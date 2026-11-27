@@ -20,12 +20,12 @@ sudo apt install --no-install-recommends mutter mutter-dev-bin
   ```
 - **Terminal 2** — Launch WayPlank inside that Mutter window (loads standard `dock1`):
   ```bash
-  WAYLAND_DISPLAY=wayland-9 env -u LD_PRELOAD GTK_CSD=1 ./build/wayplank -r -d
+  WAYLAND_DISPLAY=wayland-9 env -u LD_PRELOAD GTK_CSD=1 ./build/linux/wayplank -r -d
   ```
 
 ### Test Method B (Single-Command One-Liner)
 ```bash
-MUTTER_DEBUG_DUMMY_MODE_SPECS=800x600 env -u LD_PRELOAD GTK_CSD=1 mutter --wayland --devkit --no-x11 --virtual-monitor=800x600 --wayland-display=wayland-9 -- sh -c "env -u LD_PRELOAD GTK_CSD=1 ./build/wayplank -r -d"
+MUTTER_DEBUG_DUMMY_MODE_SPECS=800x600 env -u LD_PRELOAD GTK_CSD=1 mutter --wayland --devkit --no-x11 --virtual-monitor=800x600 --wayland-display=wayland-9 -- sh -c "env -u LD_PRELOAD GTK_CSD=1 ./build/linux/wayplank -r -d"
 ```
 
 ### Screenshot Capture
@@ -65,7 +65,7 @@ sudo apt install --no-install-recommends gnome-shell gnome-shell-extension-prefs
   ```
 - **Terminal 2** — Launch WayPlank inside that GNOME nested window:
   ```bash
-  WAYLAND_DISPLAY=wayland-9 dbus-run-session ./build/wayplank -d
+  WAYLAND_DISPLAY=wayland-9 dbus-run-session ./build/linux/wayplank -d
   ```
 
 ### Managing WayPlank GNOME Shell Extension
@@ -100,7 +100,7 @@ sudo apt install --no-install-recommends labwc grim slurp
 
 ### Test Command (Nested Window with WayPlank and Terminal)
 ```bash
-dbus-run-session labwc -s "sh -c './build/wayplank -d & konsole'"
+dbus-run-session labwc -s "sh -c './build/linux/wayplank -d & konsole'"
 ```
 
 ### Purge
@@ -130,7 +130,7 @@ sudo apt install --no-install-recommends \
 
 #### Test Command (Runs LXQt Session Inside a Nested Labwc Window with WayPlank)
 ```bash
-dbus-run-session labwc -s "sh -c './build/wayplank -d & startlxqt'"
+dbus-run-session labwc -s "sh -c './build/linux/wayplank -d & startlxqt'"
 ```
 
 #### Purge
@@ -164,7 +164,7 @@ sudo apt install --no-install-recommends \
 
 #### Test Command (Runs XFCE Desktop Inside a Nested Labwc Window with WayPlank)
 ```bash
-dbus-run-session labwc -s "sh -c './build/wayplank -d & xfce4-session'"
+dbus-run-session labwc -s "sh -c './build/linux/wayplank -d & xfce4-session'"
 ```
 
 #### Purge

@@ -84,7 +84,7 @@ To compile, package, and execute ISA-88 FAT testing from a Linux workstation, se
    sudo pkg install -y \
        rsync git vala pkgconf gmake gettext-tools python3 \
        gtk3 gtk-layer-shell libgee json-glib wayland wayland-protocols \
-       labwc seatd dbus gvfs grim slurp swaylock dunst wl-clipboard xclip
+       labwc seatd dbus gvfs grim slurp swaylock dunst wl-clipboard xclip wlr-randr
    ```
 6. **Enable `dbus` + `seatd` + `video` Group:**
    ```sh
@@ -96,27 +96,132 @@ To compile, package, and execute ISA-88 FAT testing from a Linux workstation, se
    ```
 
 ### 2.2 Fullscreen Wayland on Hypervisors Without FreeBSD Kernel DRM (`VMware SVGA II` / `VirtualBox`)
+
 FreeBSD's `drm-kmod` ships bare-metal GPU drivers only (`amdgpu`, `i915kms`, `radeonkms`); virtual GPU DRM modules (`vmwgfx`, `vboxvideo`) were removed, so `/dev/dri/card0` does not exist inside VMware or VirtualBox guests.
 
-To boot **100% native fullscreen Wayland (`XFCE 4.20 Wayland + labwc + Xwayland`)** directly from LightDM while keeping VMware auto-resize and host ↔ guest copy/paste:
-1. Compile a minimal `libX11` borderless fullscreen helper (`/usr/local/bin/wlr-x11-fullscreen`) that tracks `MapNotify`/`ConfigureNotify` on outer `:0` and calls `XMoveResizeWindow(dpy, win, 0, 0, DisplayWidth, DisplayHeight)`.
-2. Install a bidirectional clipboard bridge (`/usr/local/bin/wlr-x11-clipbridge`) syncing outer `:0` (`xclip`, updated by `vmtoolsd -n vmusr`) ↔ inner `$WAYLAND_DISPLAY` (`wl-copy`/`wl-paste`).
-3. Wrap the session in `/usr/local/bin/start-vmware-wayland` calling `xset s off s noblank`, exporting `WLR_BACKENDS=x11`, `WLR_RENDERER=pixman`, `WLR_X11_OUTPUTS=1`, `XDG_SESSION_TYPE=wayland`, `GDK_BACKEND=wayland`, `QT_QPA_PLATFORM=wayland`, launching `vmware-user-suid-wrapper`, `wlr-x11-fullscreen`, and `wlr-x11-clipbridge`, and executing `dbus-run-session -- startxfce4 --wayland`.
-4. **Prevent VMware Black Screen on Idle (Disable Screensaver & Wayland DPMS):**
+You can configure a **completely fresh FreeBSD / GhostBSD VM** (no desktop pre-installed) to boot **100% native fullscreen Wayland** across all 3 desktops (**Xfce/Labwc**, **KDE Plasma 6/KWin**, **GNOME Shell/Mutter**) with live `1 ↔ 2` dual-monitor hot-plug either **automatically** (Option A) or **manually** (Option B).
+
+#### Option A — Automated One-Command Provisioning (Recommended)
+
+Run [`bsd_bootstrap/BSD in vmware ssh config.sh`](bsd_bootstrap/BSD%20in%20vmware%20ssh%20config.sh) from this folder. It is 100% self-contained (embeds the C source of `wlr-x11-fullscreen`, all Python/POSIX wrappers, LightDM configs, and `/etc/X11/xorg.conf` via `cat <<'EOF'`), idempotent, and contains zero hardcoded passwords:
+
+```bash
+# 1. Full install from Linux host over SSH (fresh FreeBSD/GhostBSD VM -> all 3 desktops + configs):
+./bsd_bootstrap/"BSD in vmware ssh config.sh" <user>@<VM_IP>
+
+# 2. Same as above, also patching VMware .vmx display settings (when VM is powered off):
+./bsd_bootstrap/"BSD in vmware ssh config.sh" <user>@<VM_IP> --vmx /path/to/FreeBSD.vmx
+
+# 3. Re-deploy/recompile helpers & configs only (skip pkg install):
+./bsd_bootstrap/"BSD in vmware ssh config.sh" <user>@<VM_IP> --skip-pkg
+
+# 4. Install base Wayland/Labwc stack only (skip KDE/GNOME/Xfce desktops):
+./bsd_bootstrap/"BSD in vmware ssh config.sh" <user>@<VM_IP> --skip-desktops
+
+# 5. Or run directly inside the FreeBSD / GhostBSD VM without SSH:
+bash "./bsd_bootstrap/BSD in vmware ssh config.sh" --local
+```
+
+#### Option B — Complete Step-by-Step Manual Setup
+
+1. **Install Base Xorg/XLibre, VMware SVGA II Driver, LightDM, Wayland & All 3 Desktops:**
+   ```sh
+   sudo pkg update
+
+   # On GhostBSD / FreeBSD 15 XLibre (use xorg-minimal + xf86-video-vmware + xf86-input-* on classic Xorg):
+   sudo pkg install -y \
+       xlibre-minimal xlibre-xf86-video-vmware xlibre-xf86-input-vmmouse \
+       xlibre-xf86-input-libinput xlibre-xf86-input-evdev xlibre-xf86-input-keyboard xlibre-xf86-input-mouse \
+       xwayland xrandr xset xsetroot libXinerama xorg-fonts-truetype \
+       lightdm slick-greeter open-vm-tools consolekit2 adwaita-icon-theme
+
+   # Xfce 4.20 + Labwc (wlroots):
+   sudo pkg install -y \
+       xfce4-session xfce4-panel xfce4-desktop xfce4-terminal \
+       xfce4-power-manager xfce4-settings xfce4-screensaver \
+       xfce4-appfinder xfce4-whiskermenu-plugin thunar labwc wlr-randr
+
+   # KDE Plasma 6 (KWin):
+   sudo pkg install -y \
+       plasma6-plasma-desktop plasma6-kwin plasma6-plasma-workspace \
+       plasma6-kactivitymanagerd plasma6-plasma-integration-qt6 \
+       plasma6-libkscreen plasma6-breeze plasma6-breeze-gtk \
+       plasma6-systemsettings plasma6-xdg-desktop-portal-kde \
+       kf6-kded kf6-kglobalaccel konsole dolphin
+
+   # GNOME Shell (Mutter):
+   sudo pkg install -y \
+       gnome-shell gnome-control-center adwaita-icon-theme-legacy py312-gobject3
+   ```
+2. **Enable VMware & LightDM Services and Create `/etc/X11/xorg.conf` (if missing):**
+   ```sh
+   sudo sysrc lightdm_enable="YES" vmware_guestd_enable="YES" vmware_guest_vmblock_enable="YES"
+   sudo service vmware-guestd start
+   ```
+   Ensure `/etc/X11/xorg.conf` uses `Driver "vmware"` with `Option "HWcursor" "false"` and `Option "StaticXinerama" "false"` (exact template embedded in [`BSD in vmware ssh config.sh`](bsd_bootstrap/BSD%20in%20vmware%20ssh%20config.sh)).
+3. **Compile & Install the Xinerama-Aware Helper (`/usr/local/bin/wlr-x11-fullscreen`):**
+   Compile with `cc -O2 -Wall -Wextra wlr-x11-fullscreen.c -o /usr/local/bin/wlr-x11-fullscreen -I/usr/local/include -L/usr/local/lib -lX11 -lXinerama` (full C source embedded in [`BSD in vmware ssh config.sh`](bsd_bootstrap/BSD%20in%20vmware%20ssh%20config.sh)):
+   - `--query`: prints `<NUM_OUT> <SCREEN_W> <SCREEN_H>` from `XineramaQueryScreens()` (falling back to splitting `root_w / 2` when `root_w >= 3000`).
+   - `--span`: for **GNOME Shell / Mutter nested**, pins its single `3840×1080` X11 stage window to `(0, 0)` borderlessly via `XMoveWindow` without fighting Mutter's own Cogl/XInput stage geometry.
+   - `--hotplug <mode>`: for **KWin** and **Labwc/Xfce**, parks output #2 off-screen when `nheads == 1`, tiles outputs deterministically by XID onto `(0,0)` and `(1920,0)` when `nheads == 2`, and invokes `/usr/local/bin/vmware-wayland-hotplug <mode> <1|2>` on every `1 ↔ 2` transition.
+4. **Install the Runtime Wrappers & Shims under `/usr/local/bin/` (`chmod 0755`):**
+   *(Exact sources for all 6 files are embedded in [`BSD in vmware ssh config.sh`](bsd_bootstrap/BSD%20in%20vmware%20ssh%20config.sh).)*
+   - `/usr/local/bin/vmware-wayland-hotplug`: Python 3 controller driving `kscreen-doctor` (KDE Plasma 6) and `wlr-randr` (Labwc/Xfce) to dynamically toggle output #2 live when VMware switches `1920×1080 ↔ 3840×1080`.
+   - `/usr/local/bin/gnome-nested-session-shim`: Python 3 D-Bus shim exporting `org.gnome.SessionManager` (using `pgrep -a` + `os.kill()`) so GNOME's **Log Out / Power Off / Restart** menu works cleanly without `gnome-session`.
+   - `/usr/local/bin/wlr-x11-clipbridge`: bidirectional clipboard bridge syncing outer `:0` (`xclip`) ↔ inner `$WAYLAND_DISPLAY` (`wl-copy`/`wl-paste`) — launched **only for wlroots/Labwc** (Mutter does not implement `zwlr_data_control`).
+   - `/usr/local/bin/start-kde-nested`: starts `kactivitymanagerd`, `kded6`, `kglobalacceld`, `org_kde_powerdevil`, and `plasmashell` inside nested `kwin_wayland`.
+   - `/usr/local/bin/lightdm-vmware-user` + `/usr/local/etc/lightdm/lightdm.conf.d/50-vmware-user.conf` (`display-setup-script=/usr/local/bin/lightdm-vmware-user`): starts `vmware-user-suid-wrapper` already at the LightDM greeter.
+   - `/usr/local/bin/start-vmware-wayland <xfce|kde|gnome>`: always provisions `VIRTUAL_OUT=2` virtual outputs, sets `XCURSOR_PATH=/usr/local/share/icons:/usr/share/icons` and `xset s off s noblank`, and launches the chosen compositor.
+5. **Prevent VMware Black Screen on Idle (Disable Screensaver & Wayland DPMS):**
    ```sh
    xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/dpms-enabled -n -t bool -s false
    xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/blank-on-ac -n -t int -s 0
    mkdir -p ~/.config/autostart
    printf "[Desktop Entry]\nType=Application\nName=Screensaver\nHidden=true\n" > ~/.config/autostart/xfce4-screensaver.desktop
    ```
-5. Register `/usr/local/share/xsessions/xfce-vmware-wayland.desktop` pointing to `/usr/local/bin/start-vmware-wayland xfce`, and clean `/usr/local/etc/lightdm/lightdm.conf` so only the working Wayland & X11 fallback sessions appear:
+6. **Register the 3 Clean LightDM Session Entries & Greeter Config:**
+   Create `xfce-vmware-wayland.desktop`, `kde-vmware-wayland.desktop`, and `gnome-vmware-wayland.desktop` under `/usr/local/share/wayplank-xsessions/` pointing to `/usr/local/bin/start-vmware-wayland {xfce,kde,gnome}`, add `only-on-monitor=0` to `/usr/local/etc/lightdm/slick-greeter.conf`, and configure `/usr/local/etc/lightdm/lightdm.conf`:
    ```ini
    [LightDM]
-   sessions-directory=/usr/local/share/xsessions
+   sessions-directory=/usr/local/share/wayplank-xsessions
    [Seat:*]
+   greeter-session=slick-greeter
    user-session=xfce-vmware-wayland
    ```
-6. Take a clean VM snapshot once logged into `Xfce Wayland (VMware Fullscreen)` with `labwc` and `Xwayland :1` verified active.
+7. **Reboot & Snapshot:** Reboot the VM, verify fullscreen Wayland + live `1 ↔ 2` dual-monitor hot-plug across all 3 compositors, and take a clean VM snapshot.
+
+### 2.3 Multi-Compositor & Dual-Monitor (`2× 1920×1080`) Setup on FreeBSD VMware
+
+On FreeBSD inside VMware, Xorg's `vmware_drv.so` runs without KMS/RandR12+ (`Disabling RandR12+ support`), so VMware exposes 2 monitors to outer `:0` as a single wide virtual screen (`3840×1080`) partitioned into 2 heads via **Xinerama** rather than separate `Virtual1`/`Virtual2` RandR outputs.
+
+#### 1. Host & VMware `.vmx` Prerequisites (VM Powered Off)
+- Ensure **`guestOS`** in `FreeBSD.vmx` is **`other6xlinux-64`** or **`freebsd14-64`** (**never** legacy `freebsd-64`, which VMware treats as FreeBSD 10 and refuses multi-monitor).
+- Add/verify in `FreeBSD.vmx`:
+  ```ini
+  svga.autodetect = "FALSE"
+  svga.numDisplays = "2"
+  svga.vramSize = "268435456"
+  svga.maxWidth = "5120"
+  svga.maxHeight = "3200"
+  ```
+- **Host Monitor Alignment (Critical):** On the Linux host, align both monitors horizontally at **`y = 0`** (e.g. primary `(0, 0)` `1920×1080`, secondary `(1920, 0)` `1920×1080`). A vertical offset (e.g. `y = 100` → `3840×1180`) causes VMware's non-KMS SVGA driver to clip or fall back to mirroring.
+
+#### 2. Per-Compositor Dual-Monitor & Live `1 ↔ 2` Hot-Plug Flags Inside `/usr/local/bin/start-vmware-wayland`
+Per-head `SCREEN_W`×`SCREEN_H` is auto-detected from `/usr/local/bin/wlr-x11-fullscreen --query`, and **`VIRTUAL_OUT=2`** is always provisioned so switching between 1 and 2 displays works **live even after login**:
+
+| Compositor Session | LightDM Menu Entry | Launch & Live `1 ↔ 2` Hot-Plug Mechanism | Key FreeBSD / VMware Pitfalls |
+| :--- | :--- | :--- | :--- |
+| **Labwc / Xfce** (`wlroots`) | `Xfce Wayland (VMware Fullscreen)` | `wlr-x11-fullscreen --hotplug xfce` + `WLR_BACKENDS=x11` `WLR_RENDERER=pixman` **`WLR_X11_OUTPUTS=2`** → `dbus-run-session -- startxfce4 --wayland`; `vmware-wayland-hotplug` toggles output #2 via **`wlr-randr`** (`--off` ↔ `--on --pos 1920,0`) | Uses `wlr-x11-clipbridge` for host ↔ guest clipboard. |
+| **KDE Plasma 6** (`KWin`) | `KDE Plasma 6 Wayland (VMware Fullscreen)` | `wlr-x11-fullscreen --hotplug kde` + `LIBGL_ALWAYS_SOFTWARE=1` `KWIN_COMPOSE=Q` `env -u QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME=generic` `/usr/local/bin/kwin_wayland --x11-display "$OUTER_DISPLAY" --xwayland --no-lockscreen` **`--output-count 2 --width "$SCREEN_W" --height "$SCREEN_H"`** `--exit-with-session /usr/local/bin/start-kde-nested`; `vmware-wayland-hotplug` toggles `X11-1` via **`kscreen-doctor`** (`disable` ↔ `enable position.1920,0`) | **FreeBSD Qt 6.11.2 workaround:** `QT_QPA_PLATFORMTHEME=generic` + `-u QT_QPA_PLATFORM` on `kwin_wayland` prevents `QKdeTheme` `SIGSEGV` at init; `/usr/local/bin/start-kde-nested` restores `QT_QPA_PLATFORM=wayland` & `QT_QPA_PLATFORMTHEME=kde` and starts `kactivitymanagerd`, `kded6`, `kglobalacceld`, `org_kde_powerdevil`, `plasmashell`. |
+| **GNOME Shell** (`Mutter`) | `GNOME Shell Wayland (VMware Fullscreen)` | `wlr-x11-fullscreen --span` (no `--hotplug`) + `gnome-nested-session-shim` + `XCURSOR_PATH=/usr/local/share/icons:/usr/share/icons` + `LIBGL_ALWAYS_SOFTWARE=1` **`MUTTER_DEBUG_NUM_DUMMY_MONITORS=2`** **`MUTTER_DEBUG_DUMMY_MODE_SPECS="${SCREEN_W}x${SCREEN_H}"`** → `rm -f "$XDG_RUNTIME_DIR/gnome-shell-disable-extensions"` → `gnome-shell --nested --wayland --wayland-display wayland-0` | Mutter nested renders both dummy monitors inside **one** `3840×1080` X11 stage window (`--span` pins origin to `(0,0)` via `XMoveWindow` without resizing externally; do **not** call `ApplyMonitorsConfig` on `MetaBackendX11Nested`, which breaks nested X11 clicks). `XCURSOR_PATH` fixes the white-square cursor fallback. `/usr/local/bin/gnome-nested-session-shim` exposes `org.gnome.SessionManager` (using `pgrep -a` + `os.kill()` because FreeBSD `pkill` skips its own `PPID`) so GNOME's **Log Out / Power Off / Restart** menu works cleanly without `gnome-session`. Do **not** run `wlr-x11-clipbridge` (Mutter lacks `zwlr_data_control`). |
+
+#### 3. Operational Procedure (Switching Compositors & Live `1 ↔ 2` Dual Monitors)
+1. Boot the FreeBSD VM to the LightDM greeter.
+2. **CRITICAL — Start Full Screen from the LEFT primary monitor `(0, 0)`:** Always drag the VMware Workstation window onto your **left/primary host monitor `(0, 0)`** *before* pressing **`Ctrl+Alt+Enter`** (Full Screen) and clicking **Cycle Multiple Monitors**. If you enter Full Screen from the right monitor `(1920, 0)`, VMware sends `DisplayTopology_Set 2` with `Screen 1` at `(1920, 0)` and `Screen 2` at `(0, 0)`, which makes FreeBSD's legacy non-KMS `vmware_drv` mirror both displays!
+3. Select any session from LightDM (`Xfce Wayland`, `KDE Plasma 6 Wayland`, or `GNOME Shell Wayland`) and log in — whether you start with **1 monitor or 2 monitors**:
+   - Click **Cycle Multiple Monitors** at any time (before or after login!) to toggle smoothly between **1 monitor (`1920×1080`)** and **2 extended monitors (`3840×1080`)** across all 3 compositors.
+4. **Switching Compositor:** Log out cleanly back to LightDM (including via GNOME's top-right **Log Out…** menu) and choose the next compositor.
+5. **Quick Troubleshooting:** If VMware mirrors both displays, exit Full Screen (`Ctrl+Alt+Enter`), move the VMware window to the **left/primary host monitor `(0, 0)`**, re-enter Full Screen (`Ctrl+Alt+Enter`), and click **Cycle Multiple Monitors** once.
 
 ---
 

@@ -261,7 +261,7 @@ namespace Plank
 					"evaluateScript",
 					new Variant ("(s)", script),
 					new VariantType ("(s)"),
-					DBusCallFlags.NONE,
+					DBusCallFlags.NO_AUTO_START,
 					150,
 					null
 				);

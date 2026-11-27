@@ -74,9 +74,9 @@ namespace Plank
 			Button = PopupButton.RIGHT;
 
 			notify["IsAttached"].connect (on_attached_changed);
+			start_listeners ();
 			schedule_network_poll ();
 			start_timer ();
-			start_listeners ();
 		}
 
 		private bool cleaned_up = false;
@@ -95,11 +95,11 @@ namespace Plank
 
 		public override void cleanup ()
 		{
+			if (cleaned_up)
+				return;
 			is_disposed = true;
-			if (!cleaned_up) {
-				cleaned_up = true;
-				notify["IsAttached"].disconnect (on_attached_changed);
-			}
+			cleaned_up = true;
+			notify["IsAttached"].disconnect (on_attached_changed);
 			stop_timer ();
 			stop_live_menu_timer ();
 			stop_listeners ();
@@ -156,7 +156,8 @@ namespace Plank
 				Source.remove (menu_live_timer_id);
 				menu_live_timer_id = 0;
 			}
-			live_menu_rows.clear ();
+			if (live_menu_rows != null)
+				live_menu_rows.clear ();
 		}
 
 		bool on_live_menu_tick ()

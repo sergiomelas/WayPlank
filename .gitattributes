@@ -1,0 +1,6 @@
+*.md text working-tree-encoding=UTF-8 eol=lf
+*.sh text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.vala text eol=lf
+*.vapi text eol=lf

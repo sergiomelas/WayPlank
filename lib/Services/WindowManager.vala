@@ -42,6 +42,7 @@ namespace Plank
 		}
 
 		public signal void windows_refreshed ();
+		public signal void captions_updated ();
 
 		bool cleaned_up = false;
 
@@ -53,7 +54,7 @@ namespace Plank
 			cached_windows = Hal.Windows.get_windows ();
 			sync_window_profiles ();
 			Hal.Windows.state_changed.connect (refresh_windows);
-			ApplicationDiscovery.get_default ().changed.connect (refresh_windows);
+			ApplicationDiscovery.get_default ().changed.connect (on_discovery_changed);
 		}
 
 		void cleanup ()
@@ -62,7 +63,15 @@ namespace Plank
 				return;
 			cleaned_up = true;
 			Hal.Windows.state_changed.disconnect (refresh_windows);
-			ApplicationDiscovery.get_default ().changed.disconnect (refresh_windows);
+			ApplicationDiscovery.get_default ().changed.disconnect (on_discovery_changed);
+		}
+
+		void on_discovery_changed ()
+		{
+			cached_windows = Hal.Windows.get_windows ();
+			sync_window_profiles ();
+			matches_cache.clear ();
+			windows_refreshed ();
 		}
 
 		~WindowManager ()
@@ -150,7 +159,7 @@ namespace Plank
 			ApplicationIdentity.resolve_unresolved_browser_windows ();
 		}
 
-		static bool is_same_non_geometry_state (Gee.ArrayList<WindowInfo>? prev, Gee.ArrayList<WindowInfo> next)
+		static bool is_same_structural_state (Gee.ArrayList<WindowInfo>? prev, Gee.ArrayList<WindowInfo> next)
 		{
 			if (prev == null || prev.size != next.size)
 				return false;
@@ -170,8 +179,7 @@ namespace Plank
 					|| a.ApplicationId != b.ApplicationId
 					|| a.DesktopFileName != b.DesktopFileName
 					|| a.ResourceClass != b.ResourceClass
-					|| a.ResourceName != b.ResourceName
-					|| a.Caption != b.Caption)
+					|| a.ResourceName != b.ResourceName)
 					return false;
 			}
 			return true;
@@ -180,9 +188,17 @@ namespace Plank
 		void refresh_windows ()
 		{
 			var next_windows = Hal.Windows.get_windows ();
-			if (initial_browser_scan_done && is_same_non_geometry_state (cached_windows, next_windows)) {
-				for (int i = 0; i < cached_windows.size; i++)
+			if (initial_browser_scan_done && is_same_structural_state (cached_windows, next_windows)) {
+				bool caption_changed = false;
+				for (int i = 0; i < cached_windows.size; i++) {
 					cached_windows[i].Geometry = next_windows[i].Geometry;
+					if (cached_windows[i].Caption != next_windows[i].Caption) {
+						cached_windows[i].Caption = next_windows[i].Caption;
+						caption_changed = true;
+					}
+				}
+				if (caption_changed)
+					captions_updated ();
 				return;
 			}
 			cached_windows = next_windows;

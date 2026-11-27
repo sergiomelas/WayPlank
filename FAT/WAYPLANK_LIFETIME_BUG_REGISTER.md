@@ -2,8 +2,8 @@
 
 > **Project:** WayPlank (Lightweight native Wayland dock based on Plank architecture)  
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **Scope:** Complete Lifetime Audit — From Inception (`v0.1.0`) to Present (`v0.7.2` Public Beta 3 `100.0%` 3-Compositor Linux Qualified `397/397` • `v0.7.3` / `v0.7.3.2` Public Beta 4 + Hotfix `100.0%` 4-Platform Qualified `529/529` • **`v0.7.4` Final Public Beta 5 `100.0%` 7-Platform Qualified `942/942`** — CONCLUDED & FROZEN in [`FAT/2026-11-25 FAT 0.7.4.txt`](2026-11-25%20FAT%200.7.4.txt): `958` Tests Defined / `942` Applicable across 7 Platforms [3 FreeBSD + 1 Windows + 3 Linux]: `881 [ok]` + `61 [ko->ok]` numbered tests + `2 [ko->ok]` on `0. Crashes` [`63` verifications across `14` unique IDs], `16 [NA]`, `0 [ko]`)  
-> **Period:** 2026-09-19 to 2026-11-25  
+> **Scope:** Complete Lifetime Audit — From Inception (`v0.1.0`) to Present (`v0.7.2` Public Beta 3 `100.0%` 3-Compositor Linux Qualified `397/397` • `v0.7.3` / `v0.7.3.2` Public Beta 4 + Hotfix `100.0%` 4-Platform Qualified `529/529` • **`v0.7.4` / `v0.7.4.2` Final Public Beta 5 + Hotfix 1 `100.0%` 7-Platform Qualified `942/942`** — CONCLUDED & FROZEN in [`FAT/2026-11-25 FAT 0.7.4.txt`](2026-11-25%20FAT%200.7.4.txt): `958` Tests Defined / `942` Applicable across 7 Platforms [3 FreeBSD + 1 Windows + 3 Linux]: `880 [ok]` + `62 [ko->ok]` numbered tests + `4 [ko->ok]` on `0. Crashes` [`66` verifications across `15` unique IDs], `16 [NA]`, `0 [ko]`)  
+> **Period:** 2026-09-19 to 2026-11-30  
 > **Standard:** ISA-88 Qualification Standard  
 > **Master HAL Specifications:** [Documentation/Architecture/README.md](../Documentation/Architecture/README.md), [HAL_COMPOSITORS.md](../Documentation/Architecture/HAL_COMPOSITORS.md), [HAL_BUSES.md](../Documentation/Architecture/HAL_BUSES.md), [APPLICATION_IDENTITY_ENGINE.md](../Documentation/Architecture/APPLICATION_IDENTITY_ENGINE.md), [HAL_LINUX_BACKEND.md](../Documentation/Architecture/HAL_LINUX_BACKEND.md), [HAL_WINDOWS_BACKEND.md](../Documentation/Architecture/HAL_WINDOWS_BACKEND.md) & [HAL_BSD_BACKEND.md](../Documentation/Architecture/HAL_BSD_BACKEND.md)
 
@@ -14,16 +14,16 @@
 * **ERA 1 (Pre-FAT Foundation & X11 Purge: `v0.1.0` – `v0.4.2`)**:
   - **Milestones**: 6 (`v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.4.1`, `v0.4.2`)
   - **Architectural Bugs & Blockers Resolved**: **34** `[ko->ok]`
-* **ERA 2 (Multi-Compositor & Multi-OS Qualification — Public Beta Series: `v0.4.3` – `v0.7.4`)**:
-  - **Milestones**: 14 (`v0.4.3`, `v0.5.0`, `v0.5.1`, `v0.5.2`, `v0.6.0`, `v0.6.1`, `v0.6.2.1`, `v0.6.2.2`, `v0.6.2.3`, `v0.7.0`, `v0.7.1.2`, `v0.7.2`, `v0.7.3.2`, **`v0.7.4`**)
-  - **Formal Tests Executed**: **4,690** Total Test Definitions across Platforms & Compositors (**`958`** in `v0.7.4` across **7 platforms**: 3 FreeBSD + 1 Windows + 3 Linux)
-  - **Unique Functional Bugs Squashed**: **168** `[ko->ok]` (`100` through `v0.7.1.2` + `24` in `v0.7.2` + `30` in `v0.7.3.2` + **`14` in `v0.7.4`**)
-  - **Total Multi-Compositor / Multi-OS Verifications**: **380** `[ko->ok]` in ERA 2 (`192` through `v0.7.1.2` + `59` in `v0.7.2` + `66` in `v0.7.3.2` + **`63` in `v0.7.4`** [`61` numbered + `2` on `0. Crashes`] across 7 platforms)
-  - **Open FAT Regressions Remaining (`2026-11-25` — `v0.7.4` Final Public Beta 5 CONCLUDED & FROZEN at `100.0%` 7-Platform Qualified)**: **0 Open `[ko]` Defects** (**`881 [ok]` + `61 [ko->ok]` + `2 [ko->ok]` on `0. Crashes` [`63` verifications across `14` unique IDs] + `0 [ko->test]` + `0 [  ]` + `16 [NA]` + `0 [ko]` = `942/942` Applicable `100.0% PASS`** across all **7 platforms** in [`FAT/2026-11-25 FAT 0.7.4.txt`](2026-11-25%20FAT%200.7.4.txt): **FreeBSD GNOME `138/138`**, **FreeBSD KDE Plasma 6 `138/138`**, **FreeBSD Labwc `133/133`**, **Windows 11 `137/137`**, **Linux GNOME `134/134`**, **Linux KDE Plasma 6 `134/134`**, **Linux Labwc `128/128`**)
+* **ERA 2 (Multi-Compositor & Multi-OS Qualification — Public Beta Series: `v0.4.3` – `v0.7.4.2`)**:
+  - **Milestones**: 14 (`v0.4.3`, `v0.5.0`, `v0.5.1`, `v0.5.2`, `v0.6.0`, `v0.6.1`, `v0.6.2.1`, `v0.6.2.2`, `v0.6.2.3`, `v0.7.0`, `v0.7.1.2`, `v0.7.2`, `v0.7.3.2`, **`v0.7.4.2`**)
+  - **Formal Tests Executed**: **4,690** Total Test Definitions across Platforms & Compositors (**`958`** in `v0.7.4 / v0.7.4.2` across **7 platforms**: 3 FreeBSD + 1 Windows + 3 Linux)
+  - **Unique Functional Bugs Squashed**: **169** `[ko->ok]` (`100` through `v0.7.1.2` + `24` in `v0.7.2` + `30` in `v0.7.3.2` + **`15` in `v0.7.4 / v0.7.4.2`**)
+  - **Total Multi-Compositor / Multi-OS Verifications**: **383** `[ko->ok]` in ERA 2 (`192` through `v0.7.1.2` + `59` in `v0.7.2` + `66` in `v0.7.3.2` + **`66` in `v0.7.4 / v0.7.4.2`** [`62` numbered + `4` on `0. Crashes`] across 7 platforms)
+  - **Open FAT Regressions (`2026-11-30` — `v0.7.4.2` Public Beta 5 Hotfix 1 CONCLUDED & FROZEN across 7 Platforms)**: **0 Open `[ko]` Defects | 0 Pending (`942/942` = `100.0%` PASSED)** in [`FAT/2026-11-25 FAT 0.7.4.txt`](2026-11-25%20FAT%200.7.4.txt) — all `v0.7.4.2` remediations verified live (KWin/Mutter/Labwc `50 ms` caption-storm freeze elimination, `HideManager` `/proc/<pid>/fd` cache + Zone 1 Core Intellihide/Hover/Disabled fix [`compute_disabled()` in `update_hidden()`, `pointer_inside` tracking, `GRAB`/`UNGRAB` crossing handling, coalesced `PRIORITY_LOW` `schedule_interaction_sync()`], `MutterBackend` `BRIDGE_GEN` reload match, `DockWindow.draw()` deferred popup reposition, and `NetworkDockItem` teardown safety).
 * **GRAND TOTAL ACROSS LIFETIME**:
-  - **Total Milestones**: **20 Qualified Releases** (`6` ERA 1 Pre-FAT + `14` ERA 2 Formal FAT, culminating in **`v0.7.4` Final Public Beta 5 `100.0%` 7-Platform Qualified `942/942`**)
-  - **Total Unique Functional & Architectural Bugs Squashed**: **202** `[ko->ok]` (`34` ERA 1 + `168` ERA 2: `188` through `v0.7.3.2` + **`14` unique `[ko->ok]` IDs** `0. Crashes`, `1.9`, `1.10`, `2.6`, `3.3`, `3.4`, `5.3`, `6.5`, `6.13`, `7.2`, `7.8`, `7.17`, `15.3`, `15.6` verified live across 7 platforms in `v0.7.4`)
-  - **Total Multi-Compositor / Multi-OS Verification Instances**: **414** `[ko->ok]` (`34` ERA 1 + `380` ERA 2: `351` through `v0.7.3.2` + **`63` `[ko->ok]` verifications** across 7 platforms in `v0.7.4`)
+  - **Total Milestones**: **20 Qualified Releases** (`6` ERA 1 Pre-FAT + `14` ERA 2 Formal FAT, culminating in **`v0.7.4.2` Final Public Beta 5 Hotfix 1 `100.0%` 7-Platform Qualified `942/942`**)
+  - **Total Unique Functional & Architectural Bugs Squashed**: **203** `[ko->ok]` (`34` ERA 1 + `169` ERA 2: `188` through `v0.7.3.2` + **`15` unique `[ko->ok]` IDs** `0. Crashes`, `1.9`, `1.10`, `2.6`, `3.3`, `3.4`, `5.3`, `6.5`, `6.13`, `7.2`, `7.8`, `7.17`, `9.8`, `15.3`, `15.6` verified live across 7 platforms in `v0.7.4 / v0.7.4.2`)
+  - **Total Multi-Compositor / Multi-OS Verification Instances**: **417** `[ko->ok]` (`34` ERA 1 + `383` ERA 2: `351` through `v0.7.3.2` + **`66` `[ko->ok]` verifications** across 7 platforms in `v0.7.4 / v0.7.4.2`)
 
 ---
 

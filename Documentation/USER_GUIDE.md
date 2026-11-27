@@ -1,10 +1,10 @@
 # WayPlank User Guide & Reference Manual
 
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **Release Version:** `v0.7.3.2` (**Public Beta 4 — Unified Linux Wayland & Native Windows Release**)  
-> *Trademark Notice: WayPlank is an independent, non-commercial open-source project licensed under GPLv3 and is not affiliated with, endorsed by, or sponsored by Microsoft Corporation, Apple Inc., Google LLC, or The Linux Foundation. Windows, macOS, Chrome, Linux, and all related names/logos are trademarks of their respective owners.*
+> **Release Version:** `v0.7.4.2` (**Final Public Beta 5 Hotfix — Unified Linux Wayland, Native FreeBSD & Native Windows Release**)  
+> *Trademark Notice: WayPlank is an independent, non-commercial open-source project licensed under GPLv3 and is not affiliated with, endorsed by, or sponsored by Microsoft Corporation, Apple Inc., Google LLC, The Linux Foundation, or The FreeBSD Foundation. Windows, macOS, Chrome, Linux, FreeBSD, and all related names/logos are trademarks of their respective owners.*
 
-Welcome to **WayPlank**, the fast, lightweight, and modern dock designed natively for modern Linux Wayland desktop environments (**KDE Plasma**, **GNOME**, **Labwc**, and beyond) and **Windows (`7 ⟷ 11+`)**.
+Welcome to **WayPlank**, the fast, lightweight, and modern dock engineered from one 100% OS-agnostic Core across **Linux Wayland** (**KDE Plasma**, **GNOME**, **Labwc**, and beyond), **FreeBSD / GhostBSD Wayland** (**KDE Plasma**, **GNOME**, **Labwc**), and **Windows (`7 ⟷ 11+`)**.
 
 This manual provides an in-depth reference for all features, configuration options, gestures, and advanced setups—such as folder-based application menus, docklets, accordion collapsing, multi-monitor layouts, and our modular Hardware Abstraction Layer (HAL).
 
@@ -24,7 +24,7 @@ This manual provides an in-depth reference for all features, configuration optio
 4. [Built-in Docklets & Accordion Mode](#4-built-in-docklets--accordion-mode)
    - [Complete List of 16 Docklets](#complete-list-of-16-docklets)
    - [Choosing Docklet Position (Left vs. Right System Tray Style)](#choosing-docklet-position-left-vs-right-system-tray-style)
-   - [Accordion Mode (Space-Saving Collapsible Docklets & Smart Pinned Apps Accordion)](#accordion-mode-space-saving-collapsible-docklets--smart-pinned-apps-accordion)
+   - [Accordion Mode (Symmetric Smart Accordions for Pinned Items & Docklets)](#accordion-mode-symmetric-smart-accordions-for-pinned-items--docklets)
    - [3×3 Session & Power Control Center](#33-session--power-control-center)
    - [Configuring the Weather Docklet](#configuring-the-weather-docklet)
 5. [Categorization, Dynamic Separators & System Menu Access](#5-categorization-dynamic-separators--system-menu-access)
@@ -40,7 +40,7 @@ This manual provides an in-depth reference for all features, configuration optio
    - [Multi-Instance Isolation & Independent Dock Items](#multi-instance-isolation--independent-dock-items)
    - [Independent Pinning & Cold Relaunch](#independent-pinning--cold-relaunch)
    - [Chromium PWA & Web App Matching](#chromium-pwa--web-app-matching)
-   - [Multi-Profile Browser Isolation (`Chrome:<Profile>` & `BrowserProfile`)](#multi-profile-browser-isolation-chromeprofile--browserprofile)
+   - [Multi-Profile Browser Isolation (`<Browser>:<Profile>` & `BrowserProfile`)](#multi-profile-browser-isolation-browserprofile--browserprofile)
 7. [Mouse Gestures & Shortcuts](#7-mouse-gestures--shortcuts)
    - [Click Actions](#click-actions)
    - [Scroll Gestures](#scroll-gestures)
@@ -63,8 +63,8 @@ This manual provides an in-depth reference for all features, configuration optio
    - [Dock Size, Zoom Level & Icons Visual Effects](#dock-size-zoom-level--icons-visual-effects)
 11. [Command Line Usage, Localization & Packaging](#11-command-line-usage-localization--packaging)
    - [CLI Commands](#cli-commands)
-   - [Multi-Language Translation Catalogs (Public Beta v0.7.0 / v0.7.1)](#multi-language-translation-catalogs-public-beta-v070--v071)
-   - [Automated Packaging (Debian/Ubuntu & openSUSE/Fedora/RHEL)](#automated-packaging-debianubuntu--opensusefedorarhel)
+   - [Multi-Language Translation Catalogs (Public Beta `v0.7.4.2`)](#multi-language-translation-catalogs-public-beta-v0742)
+   - [Automated Packaging (Linux `.deb`/`.rpm`, FreeBSD `.pkg` & Windows)](#automated-packaging-linux-debrpm-freebsd-pkg--windows)
    - [Configuration File Paths](#configuration-file-paths)
    - [GSettings Database Keys](#gsettings-database-keys)
 12. [Troubleshooting & FAQ](#12-troubleshooting--faq)
@@ -73,11 +73,11 @@ This manual provides an in-depth reference for all features, configuration optio
 
 ## 1. Introduction
 
-WayPlank is a native port and evolution of the classic Plank dock, rebuilt to thrive in modern Wayland display servers without X11 or XWayland workarounds.
+WayPlank is a native port and evolution of the classic Plank dock, rebuilt around a 3-Zone Hardware Abstraction Layer (`hal/`) to run natively on **Linux Wayland**, **FreeBSD / GhostBSD Wayland**, and **Windows (`7 ⟷ 11+`)** without X11 or XWayland workarounds.
 
 ### Key Highlights
-- **Modular Multi-Compositor HAL:** Zero-configuration runtime detection and high-performance native window tracking across **KDE Plasma (KWin D-Bus Scripting Bridge)**, **GNOME (Monolithic Mutter Extension)**, and **Labwc/wlroots (`zwlr_foreign_toplevel`)** with zero X11 or XWayland dependencies.
-- **Hardware-Level Brightness Control:** Atomic multi-monitor synchronization via KWin DRM `kscreen-doctor` calls, overcoming user-space PowerDevil I2C permission barriers on external HDMI/DisplayPort screens.
+- **3-OS / 7-Platform Native HAL:** Zero-configuration runtime detection and high-performance window tracking across **Linux & FreeBSD Wayland** (**KDE Plasma 6 / KWin**, **GNOME Shell / Mutter**, and **Labwc / wlroots**) plus **Windows `7 ⟷ 11+`** (`Win32 / DWM`, standalone Zero-DLL `wayplank.exe`).
+- **Hardware-Level Brightness Control:** Multi-monitor synchronization across **Linux** (KWin DRM `kscreen-doctor`, `/sys/class/backlight`, `ddcutil`), **FreeBSD** (`<sys/backlight.h>`, `hw.acpi.video.*`, `ddcutil`), and **Windows** (4-tier cascade: `WMI` / `\\.\LCD` IOCTL / `DXVA2` High-Level / `VCP 0x10`).
 - **Categorized Dock Layout:** Automatic visual grouping of Folders, Docklets, Pinned Launchers, Running Windows, and the Trash can.
 - **Folder Launchers:** Turn any directory into a Cairo-Dock style popup application menu with 60 FPS dynamic zoom elevation.
 - **Accordion Docklets:** Keep system widgets accessible without cluttering your desktop space.
@@ -125,16 +125,17 @@ flowchart LR
 ### Multi-Window Navigation & Cairo Preview Cards
 Starting in **v0.6.2.3**, WayPlank provides modern elevated Cairo preview cards when clicking applications with multiple open windows (while hovering displays the application tooltip):
 - **Live Compositor Thumbnails**:
-  - Under **KDE Plasma 6 (KWin)**, live window previews are captured via `org.kde.KWin.ScreenShot2` D-Bus IPC.
-  - Under **GNOME Shell (Mutter)**, live window previews are captured via the internal Mutter extension bridge (`/mutter/screen/preview`).
-  - Under **Labwc / wlroots**, elegant high-contrast blank cards display the application icon, window title, and interactive action controls.
+  - Under **KDE Plasma 6 (KWin)** (Linux & FreeBSD), live window previews are captured via `org.kde.KWin.ScreenShot2` D-Bus IPC.
+  - Under **GNOME Shell (Mutter)** (Linux & FreeBSD), live window previews are captured via the companion `wayplank-bridge@wayplank.org` extension (`org.wayplank.GnomeBridge.CaptureWindow` ➔ `/dev/shm/wayplank_thumb_*.png`).
+  - Under **Windows (`7 ⟷ 11+`)**, live window previews are captured off-thread at 60 FPS via `PrintWindow(PW_RENDERFULLCONTENT)` with `BitBlt` fallback.
+  - Under **Labwc / wlroots** (Linux & FreeBSD), clean high-DPI fallback cards display the application icon, live window title, and interactive action controls.
 - **Card Controls**:
   - **Left-Click Card**: Activates and raises the target window to the foreground (`WindowManager.activate()`).
-  - **Close Button (X)**: Top-right corner of each card lets you close that specific window instance directly (`WindowManager.close_window()`).
+  - **Close Button (X)** or **Middle-Click**: Closes that specific window instance directly (`WindowManager.close_window()`).
 - **Preferences Toggle**:
-  - In **Preferences $\rightarrow$ Behaviour**, you can toggle **Window Preview Cards** between visual window preview cards and classic cyclic window switching.
+  - In **Preferences $\rightarrow$ Behaviour**, you can toggle **Window Preview Cards** between visual window preview cards and classic cyclic window switching, and enable capability-driven **Workspace Only** filtering on **KWin**, **Mutter**, and **Windows 10/11+** (`IVirtualDesktopManager`, automatically disabled with an explanatory tooltip on **Labwc** and **Windows 7/8**).
 - **Recent Files Jump List**:
-  - Right-clicking compatible applications reveals a "Recent Documents" submenu powered by FreeDesktop `Gtk.RecentManager`, allowing one-click reopening of recently accessed documents.
+  - Right-clicking compatible applications reveals a "Recent Files" submenu powered by FreeDesktop `Gtk.RecentManager` on Linux/FreeBSD and native COM `IApplicationDocumentLists` (Taskbar Jump Lists) on Windows, allowing one-click reopening of recently accessed documents.
 
 ---
 
@@ -207,17 +208,17 @@ WayPlank includes 16 built-in docklets that provide live system controls and sta
 | `docklet://desktop` | Show/Hide Desktop toggle (minimizes or unminimizes all windows). |
 | `docklet://preferences` | One-click access to WayPlank Preferences dialog. |
 | `docklet://dnd` (or `docklet://donotdisturb`) | One-click toggle for desktop notification silencing (Do Not Disturb) with FreeDesktop portal integration and dynamic active/silenced bell icon indicators. |
-| `docklet://network` | Live network connectivity monitor (Wi-Fi / Ethernet), signal strength, IP address inspection, and quick launch to network settings. |
-| `docklet://volume` | Audio volume level with scroll-to-adjust and mute toggle. |
-| `docklet://brightness` | Screen brightness control with scroll-to-adjust. |
+| `docklet://network` | Priority multi-interface network monitor (`Wi-Fi → Physical Ethernet → Virtual`) with 4-arc Wi-Fi signal icons, live 1s `↓ RX / ↑ TX` throughput menu, per-interface & Copy-All IP actions, and quick launch to network settings. |
+| `docklet://volume` | Audio volume level with scroll-to-adjust and mute toggle (PipeWire/PulseAudio/ALSA on Linux, PipeWire/PulseAudio/OSS `/dev/mixer*` on FreeBSD, CoreAudio on Windows). |
+| `docklet://brightness` | Multi-monitor hardware screen brightness control with scroll-to-adjust (KWin DRM / sysfs / DDC/CI on Linux, `<sys/backlight.h>` / ACPI / DDC/CI on FreeBSD, 4-tier WMI / `\\.\LCD` / `DXVA2` / `VCP 0x10` on Windows). |
 | `docklet://battery` | Battery charge percentage and charging status for laptops. |
-| `docklet://cpu` | Real-time CPU usage monitor meter. |
+| `docklet://cpu` | Real-time Global System Pressure monitor (CPU, RAM with OpenZFS ARC accounting on FreeBSD, and Disk I/O). |
 | `docklet://weather` | Real-time weather conditions and temperature. |
 | `docklet://clock` | Classic analog clock showing system time. |
 | `docklet://digital-clock` | Digital 12h/24h time display. |
-| `docklet://mpris` | Media player controller (Play/Pause, Next, Previous track). |
+| `docklet://mpris` | Media player controller (Play/Pause, Next, Previous track via MPRIS2 on Linux/FreeBSD and WinRT GSMTC on Windows). |
 | `docklet://screenshot` | Instant desktop screen capture utility. |
-| `docklet://session` | 3×3 Session & Power center (Lock Screen, Switch User, Log Out, Suspend, Hibernate, Hybrid Sleep, Restart, UEFI / BIOS firmware setup, Shut Down) with automatic `systemd-logind` hardware capability detection. |
+| `docklet://session` | 3×3 Session & Power center (Lock Screen, Switch User, Log Out, Suspend, Hibernate, Hybrid Sleep, Restart, UEFI / BIOS firmware setup, Shut Down) with automatic capability detection (`systemd-logind` on Linux, `ConsoleKit2`/`acpiconf`/`shutdown` on FreeBSD, `PowrProf`/`ExitWindowsEx` on Windows). |
 | `docklet://ejector` | Safe removal and unmounting of removable USB drives and volumes. |
 
 ### Choosing Docklet Position (Left vs. Right System Tray Style)
@@ -261,7 +262,7 @@ Clicking the **Session / Power** docklet (`docklet://session`) opens a centered 
   - **Restart**: Opens an in-place confirmation view before rebooting the operating system.
   - **UEFI / BIOS**: Opens an in-place confirmation view and reboots directly into the motherboard's UEFI / BIOS firmware setup interface (`systemctl reboot --firmware-setup` / `SetRebootToFirmwareSetup`).
   - **Shut Down**: Opens a destructive-styled confirmation view before powering off the machine.
-- **Automatic Hardware & Kernel Capability Detection (`systemd-logind`)**: When the Session & Power dialog or context menu opens, WayPlank queries `org.freedesktop.login1.Manager` (`CanHibernate`, `CanHybridSleep`, `CanRebootToFirmwareSetup`). If a capability is unavailable on the host machine (for example, when swap hibernation is unconfigured, blocked by Secure Boot kernel lockdown, or running on a legacy non-UEFI system), the corresponding button is automatically disabled (`sensitive = false`) with an explanatory tooltip so an unsupported action can never be triggered accidentally.
+- **Automatic Hardware & OS Capability Detection (`systemd-logind` / `ConsoleKit2` / `PowrProf`)**: When the Session & Power dialog or context menu opens, WayPlank queries the active OS power backend (`org.freedesktop.login1.Manager` on Linux, `ConsoleKit2` / `acpiconf` / `shutdown` on FreeBSD, or `PowrProf` / `ExitWindowsEx` on Windows). If a capability is unavailable on the host machine (for example, when swap hibernation is unconfigured, blocked by Secure Boot kernel lockdown, or running on a legacy non-UEFI system), the corresponding button is automatically disabled (`sensitive = false`) with an explanatory tooltip so an unsupported action can never be triggered accidentally.
 
 ### Configuring the Weather Docklet
 The weather docklet fetches local meteorological data:
@@ -489,22 +490,25 @@ On Wayland compositors supporting `gtk-layer-shell` (KDE Plasma, Labwc) and GNOM
 
 ### Multi-Monitor Hardware Brightness Control (SP/PV Decoupling)
 WayPlank's integrated Screen Brightness docklet features per-monitor hardware backlight and DDC/CI level synchronization:
-- **KWin DRM Integration**: On KDE Plasma, WayPlank synchronizes brightness levels through KWin's DRM `kscreen-doctor` bridge and kernel interfaces, allowing fluid backlight adjustments across all connected displays without requiring root permissions or external background daemons.
-- **Dedicated Background Worker with Target Coalescing**: On GNOME/Mutter and Labwc/wlroots, slow synchronous DDC/CI hardware I2C bus calls (`ddcutil`, `brightnessctl`) can introduce latency. WayPlank serializes hardware communication across a dedicated background worker thread with rapid target coalescing, keeping the dock completely fluid at 60 FPS even during heavy multi-monitor I2C transactions.
+- **KWin DRM & Sysfs Integration (Linux)**: On KDE Plasma, WayPlank synchronizes brightness levels through KWin's DRM `kscreen-doctor` bridge and `/sys/class/backlight` interfaces without requiring root permissions or external daemons; on GNOME/Mutter and Labwc/wlroots, a dedicated background worker serializes `ddcutil` / `brightnessctl` I2C calls with rapid target coalescing.
+- **Native FreeBSD Backlight (`hal/BSD/`)**: Uses official `<sys/backlight.h>` (`/dev/backlight/*` `ioctl`) and `hw.acpi.video.*` `sysctl` for internal laptop panels, with `ddcutil` fallback for external monitors.
+- **Windows 4-Tier Hardware Brightness Cascade (`hal/Windows/`)**: Serialized behind `G_LOCK` with a single-worker coalesced async scroll writer: (1) WMI `ROOT\WMI` (`Active == TRUE` preference + first-instance fallback), (2) kernel `\\.\LCD` IOCTL with discrete supported-level snapping, (3) dynamic `dxva2.dll` High-Level `Get/SetMonitorBrightness`, and (4) Low-Level `VCP 0x10` Luminance fallback.
 - **Set Point (SP) vs Process Variable (PV) Decoupling**: In industrial process control, an operator's commanded Set Point must never be clobbered by delayed sensor feedback. WayPlank implements an authoritative SP architecture: once you dial a brightness value, background polling cannot overwrite your target.
-- **8-Second Settling Window & ±3% Deadband**: External D-Bus property updates originating from self-echoes or intermediate hardware steps are filtered through an 8-second settling window and a ±3% deadband, preventing badge bounce, slider flicker, and hardware oscillation across external HDMI/DP monitors and internal laptop panels.
+- **8-Second Settling Window & ±3% Deadband**: External D-Bus/hardware property updates originating from self-echoes or intermediate hardware steps are filtered through an 8-second settling window and a ±3% deadband, preventing badge bounce, slider flicker, and hardware oscillation across external HDMI/DP monitors and internal laptop panels.
 
 ---
 
 ## 9. Hardware Abstraction Layer (HAL) & Compositor Architecture
 
-Unlike legacy X11—where any client could inspect global window lists and coordinates—the **Wayland security model** isolates applications from one another. To deliver running indicators, window activation, live preview cards, Dodge/Intellihide overlap tracking, and multi-monitor brightness sync with **zero user configuration**, WayPlank routes all OS, compositor, and system bus communication through a unified **Hardware & Bus Abstraction Layer (`hal/Interfaces/`)**.
+Unlike legacy X11—where any client could inspect global window lists and coordinates—the **Wayland security model** isolates applications from one another. To deliver running indicators, window activation, live preview cards, Dodge/Intellihide overlap tracking, and multi-monitor brightness sync with **zero user configuration** across **Linux**, **FreeBSD**, and **Windows**, WayPlank routes all OS, compositor, and system bus communication through a unified **Hardware & Bus Abstraction Layer (`hal/Interfaces/`)**.
 
 For complete developer specifications, see the official architectural blueprints in the repository `Documentation/Architecture/` folder:
 - 🏗️ **Master System Architecture Overview:** [`Documentation/Architecture/README.md`](Architecture/README.md)
 - 🏛️ **Master Compositor & Shell HAL Specification:** [`Documentation/Architecture/HAL_COMPOSITORS.md`](Architecture/HAL_COMPOSITORS.md)
 - 🚌 **Master IPC & System Bus HAL Specification:** [`Documentation/Architecture/HAL_BUSES.md`](Architecture/HAL_BUSES.md)
 - 🎯 **Application Identity Engine & `IAppSystem` Data Abstraction:** [`Documentation/Architecture/APPLICATION_IDENTITY_ENGINE.md`](Architecture/APPLICATION_IDENTITY_ENGINE.md)
+- 🐧 **Linux Kernel Backend (`hal/Linux/`):** [`Documentation/Architecture/HAL_LINUX_BACKEND.md`](Architecture/HAL_LINUX_BACKEND.md)
+- 😈 **FreeBSD Kernel Backend (`hal/BSD/`):** [`Documentation/Architecture/HAL_BSD_BACKEND.md`](Architecture/HAL_BSD_BACKEND.md)
 - 🪟 **Windows Compositor/Bus Backend (`wayplank.exe`, `7 ⟷ 11+`):** [`Documentation/Architecture/HAL_WINDOWS_BACKEND.md`](Architecture/HAL_WINDOWS_BACKEND.md)
 
 ```mermaid
@@ -521,30 +525,31 @@ flowchart TD
     end
 
     subgraph COMP_TARGETS ["🪟 Compositor Drivers Below the Interface (HAL_COMPOSITORS.md)"]
-        KWIN["KWin (KDE Plasma 6)"]
-        MUTTER["Mutter (GNOME Shell)"]
-        LABWC["Labwc / wlroots"]
+        KWIN["KWin (KDE Plasma 6 — Linux & FreeBSD)"]
+        MUTTER["Mutter (GNOME Shell — Linux & FreeBSD)"]
+        LABWC["Labwc / wlroots (Linux & FreeBSD)"]
         WINCOMP["Windows Compositor (Win 7 ⟷ 11+ Pure Win32 + Dynamic DWM)"]
     end
 
-    subgraph BUS_TARGETS ["🚌 System & IPC Bus Drivers Below the Interface (HAL_BUSES.md)"]
-        DBUS["D-Bus (Freedesktop Session & System Bus)"]
+    subgraph BUS_TARGETS ["🚌 System, Kernel & IPC Bus Drivers Below the Interface"]
+        DBUS["Freedesktop D-Bus + Linux Kernel (hal/Linux/)"]
+        BSD["Freedesktop D-Bus + FreeBSD Kernel (hal/BSD/ — v0.7.4 Qualified)"]
         WINBUS["Windows Bus (Named Pipes / SetWinEventHook / CoreAudio / DXVA2)"]
     end
 
     UI & DOCKLETS & ID ==> HAL_IFACE
-    C_IFACE ==>|"Zero-Config Auto-Bind (v0.7.2 Freeze)"| KWIN & MUTTER & LABWC
-    C_IFACE ==>|"Native Win32 Zero-DLL (v0.7.3 Qualified)"| WINCOMP
-    B_IFACE ==>|"Event-Driven Broker (v0.7.2 Freeze)"| DBUS
-    B_IFACE ==>|"Native Win32 Telemetry & IPC (v0.7.3 Qualified)"| WINBUS
+    C_IFACE ==>|"Zero-Config Auto-Bind (Linux & FreeBSD)"| KWIN & MUTTER & LABWC
+    C_IFACE ==>|"Native Win32 Zero-DLL (v0.7.4 Qualified)"| WINCOMP
+    B_IFACE ==>|"Event-Driven Broker + /proc & /sys"| DBUS
+    B_IFACE ==>|"libprocstat / sysctl / OpenZFS ARC / OSS"| BSD
+    B_IFACE ==>|"Native Win32 Telemetry & IPC (v0.7.4 Qualified)"| WINBUS
 ```
 
 ### What Users Get Out of the Box (Zero Configuration)
-- **Automatic Session Detection**: At startup, WayPlank detects your active session automatically—no CLI flags, config edits, or manual plugin setup needed.
-- **Windows (`Win32 / DWM`, `Windows 7 ⟷ 11+`)**: Zero-DLL standalone PE32+ executable (`wayplank.exe`, **25 stock Windows OS DLLs only**) + 64-bit NSIS installer (`WayPlank-0.7.4-Setup.exe`) with `< 0.5 s` startup via persistent Start Menu `.lnk` index cache (`lnk-index-cache.ini`), Windows Taskbar suppression (`ITaskbarList::DeleteTab`), `SetWinEventHook` window tracking, 1st-click active window minimize, off-thread 60 FPS `PrintWindow` preview cards, `SHAppBarMessage` Panel Mode struts, COM `IShellLinkW` / UWP `AUMID`, Explorer icon stores, WinRT GSMTC Media Player, WMI + `DXVA2` brightness, CoreAudio, `WinHTTP` Weather, Recycle Bin, and USB Ejector docklets.
-- **KDE Plasma 6 (`KWin`)**: Event-driven window tracking with 0% idle polling, live `ScreenShot2` window preview thumbnails, floating panel awareness, auto-healing across `kwin_wayland --replace`, and hardware DRM backlight sync.
-- **GNOME Shell (`Mutter`)**: Sub-second (`0.74s`) startup via a self-deploying, auto-recovering companion extension delivering live window thumbnails, Intellihide, Panel Mode struts, and multi-monitor stage edge reveal.
-- **Labwc & `wlroots` (`LXQt` / `XFCE` Wayland)**: Native `gtk-layer-shell` surface anchoring and `zwlr_foreign_toplevel` C protocol tracking with Cairo icon/title preview cards and Honest UI capability adaptation.
+- **Automatic Session Detection**: At startup, WayPlank detects your active OS and compositor automatically—no CLI flags, config edits, or manual plugin setup needed.
+- **Linux Wayland (`hal/Freedesktop/` + `hal/Linux/`)**: Native `.deb` and `.rpm` packages (`build/linux/`) across **KDE Plasma 6 (`KWin`)** (0% idle polling, live `ScreenShot2` previews, auto-healing on `kwin_wayland --replace`, DRM backlight), **GNOME Shell (`Mutter`)** (sub-second startup via self-deploying `v074_bridge_8` extension with live previews, Intellihide, Panel Mode struts, and multi-monitor stage reveal), and **Labwc / `wlroots`** (`gtk-layer-shell` + `zwlr_foreign_toplevel` C bridge with Honest UI adaptation).
+- **FreeBSD 14.x / 15.x & GhostBSD Wayland (`hal/Freedesktop/` + `hal/BSD/`)**: Native FreeBSD ELF & `.pkg` (`build/bsd/wayplank-0.7.4.2.pkg`) sharing 100% of KWin, Mutter, and Labwc support while using pure FreeBSD kernel APIs (`libprocstat`, `sysctl`, OpenZFS ARC-aware memory, `libdevstat`, ACPI battery, PipeWire/PulseAudio + OSS `/dev/mixer*`, `<sys/backlight.h>`, `getifaddrs`/`PF_ROUTE` network telemetry, and `ConsoleKit2` session power — zero `/proc`, zero `/sys`).
+- **Windows (`Win32 / DWM`, `Windows 7 ⟷ 11+`, `hal/Windows/`)**: Zero-DLL standalone PE32+ executable (`build/windows/wayplank.exe`, **25 stock Windows OS DLLs only**) + 64-bit NSIS installer (`build/windows/WayPlank-0.7.4.2-Setup.exe`) with `< 0.5 s` startup via persistent Start Menu `.lnk` index cache (`lnk-index-cache.ini`), Windows Taskbar suppression (`ITaskbarList::DeleteTab`), `SetWinEventHook` window tracking, 1st-click active window minimize, off-thread 60 FPS `PrintWindow` preview cards, `SHAppBarMessage` Panel Mode struts, `IVirtualDesktopManager` Workspace Only, COM `IShellLinkW` / UWP `AUMID`, Explorer icon stores, WinRT GSMTC Media Player, 4-tier WMI/`\\.\LCD`/`DXVA2`/`VCP 0x10` brightness, CoreAudio, `WinHTTP` Weather, Recycle Bin, and USB Ejector docklets.
 
 ---
 
@@ -623,9 +628,9 @@ wayplank -v
 # or: wayplank --version
 ```
 
-### Multi-Language Translation Catalogs (Public Beta `v0.7.3.2`)
+### Multi-Language Translation Catalogs (Public Beta `v0.7.4.2`)
 WayPlank ships with complete multi-language translation catalogs and an automated translation framework via `po/generate_translations.py`:
-- **Complete String Catalogs Ready**: All **572** user-facing strings, tooltips, onboarding cards, settings labels, rename dialogs, and docklet strings have been fully translated across **7 community languages** (plus native English `en`):
+- **Complete String Catalogs Ready**: All **588** user-facing strings, tooltips, onboarding cards, settings labels, rename dialogs, and docklet strings have been fully translated across **7 community languages** (plus native English `en`):
   1. **Simplified Chinese (`zh_CN`)** — Community contribution by 史有虎 (IFtiger-hu).
   2. **Italian (`it`)**
   3. **Spanish (`es`)**
@@ -633,7 +638,7 @@ WayPlank ships with complete multi-language translation catalogs and an automate
   5. **Catalan (`ca`)**
   6. **German (`de`)** — Community contribution by Renate Schwiedernoch.
   7. **Ukrainian (`uk`)** — Community contribution by Michailo Buchko.
-- **Monolithic Embedded Localization Architecture**: All 7 language catalogs (`583/583` strings — 100%) are designed for monolithic in-memory `GResource` resolution with **Zero Host Pollution** (`0` external files installed in `/usr/share/locale/`), dynamically rendering the dock UI in the user's desktop language based on `LANG` / `LC_MESSAGES` on Linux/FreeBSD and Windows UI locale on Windows.
+- **Monolithic Embedded Localization Architecture**: All 7 language catalogs (`588/588` strings — 100%) are designed for monolithic in-memory `GResource` resolution with **Zero Host Pollution** (`0` external files installed in `/usr/share/locale/`), dynamically rendering the dock UI in the user's desktop language based on `LANG` / `LC_MESSAGES` on Linux/FreeBSD and Windows UI locale on Windows.
 - **Automatic Browser Translation of the User Guide (`wayplank_user_guide.html`, `FAT 2.6`)**: Opening the User Guide from **Shortcuts & Gestures $\rightarrow$ Open Complete User Guide (Browser)** extracts `wayplank_user_guide.html` and automatically translates the manual into your active WayPlank locale (`LANGUAGE` / `LC_ALL` / `LC_MESSAGES` / `LANG`, 100% compatible with `"FAT/Test Files/Freedesktop/Localization/switch_lang.sh"` and `switch_lang.ps1` without changing the OS language), complete with a floating top-right language selector (`#wp-lang-select`), mainland China fallback (`res.zvo.cn/translate/translate.js`), and `notranslate` protection for code blocks and Mermaid diagrams.
 - **Balanced 600×520 Preferences Geometry**: The Preferences window layout is engineered with compact 600×520 constraints to guarantee that all localized strings fit cleanly with zero horizontal label truncation.
 - **Call for Translators**: Contributors can easily add new languages or refine existing strings directly in `po/generate_translations.py`.
@@ -645,7 +650,7 @@ WayPlank provides native, standalone packaging scripts under `builders/{linux,bs
   ```bash
   chmod +x builders/linux/BuildDeb.sh
   ./builders/linux/BuildDeb.sh
-  sudo apt install ./build/linux/wayplank_0.7.4_amd64.deb
+  sudo apt install ./build/linux/wayplank_0.7.4.2_amd64.deb
   ```
   *(Installing or upgrading the `.deb` package automatically signals any running WayPlank process via `SIGWINCH` to re-exec cleanly into the newly installed binary with zero downtime.)*
 
@@ -654,22 +659,22 @@ WayPlank provides native, standalone packaging scripts under `builders/{linux,bs
   chmod +x builders/linux/BuildRpm.sh
   ./builders/linux/BuildRpm.sh
   # On openSUSE:
-  sudo zypper install ./build/linux/wayplank-0.7.4-1.x86_64.rpm
+  sudo zypper install ./build/linux/wayplank-0.7.4.2-1.x86_64.rpm
   # On Fedora / RHEL:
-  sudo dnf install ./build/linux/wayplank-0.7.4-1.x86_64.rpm
+  sudo dnf install ./build/linux/wayplank-0.7.4.2-1.x86_64.rpm
   ```
 
 - **FreeBSD 14.x / 15.x & GhostBSD (`.pkg`, Native on FreeBSD)**:
   ```sh
   chmod +x builders/bsd/BuildPkg.sh
   ./builders/bsd/BuildPkg.sh
-  sudo pkg add -f ./build/bsd/wayplank-0.7.4.pkg
+  sudo pkg add -f ./build/bsd/wayplank-0.7.4.2.pkg
   ```
 
 - **Windows `7 ⟷ 11+` (Zero-DLL `.exe` & 64-Bit NSIS Installer, Cross-Compiled on Linux)**:
   ```bash
   WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
-  # Produces build/windows/wayplank.exe (portable Zero-DLL) and build/windows/WayPlank-0.7.4-Setup.exe
+  # Produces build/windows/wayplank.exe (portable Zero-DLL) and build/windows/WayPlank-0.7.4.2-Setup.exe
   ```
 
 > 💡 **Headless / CI Automation**: All build scripts support non-interactive execution via `WAYPLANK_NO_PROMPT=1` (e.g., `WAYPLANK_NO_PROMPT=1 ./builders/linux/BuildDeb.sh`).
@@ -695,11 +700,12 @@ gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1
 gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ docklets-on-right true
 gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ anchor-always-left false
 
-# Toggle accordion docklets, smart pinned apps accordion (0 = Off, 1 = Auto-Fit Capacity, 2 = Top Most Used), and click-to-expand mode
-gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ accordion-docklets true
-gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ pinned-accordion-mode 1
+# Configure symmetric Smart Accordions (0 = Off, 1 = Auto-Fit Capacity, 2 = Top Most Used) and click-to-expand mode
+gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ pinned-accordion-mode 2
 gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ pinned-accordion-count 6
-gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ accordion-click-to-expand false
+gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ docklet-accordion-mode 2
+gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ docklet-accordion-count 1
+gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ accordion-click-to-expand true
 
 # Toggle dock overflow smooth scrolling
 gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ scroll-overflow true
@@ -732,19 +738,18 @@ gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1
 gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ effect-duration 600
 ```
 
-#### Complete 43-Key GSettings Reference (`net.launchpad.plank.dock.settings`)
+#### Complete 45-Key GSettings Reference (`net.launchpad.plank.dock.settings`)
 
 | GSettings Key | Type | Default | Description |
 | :--- | :---: | :---: | :--- |
-| `theme` | `s` | `'Default'` | Active dock theme (`Default`, `Arian Theme Dark/Light`, `IFtiger Theme Dark/Light`, `Transparent`, or custom). |
+| `theme` | `s` | `'Arian Theme Light'` | Active dock theme (`Default`, `Arian Theme Dark/Light`, `IFtiger Theme Dark/Light`, `Transparent`, or custom). |
 | `position` | `enum` | `'bottom'` | Screen edge placement (`bottom`, `top`, `left`, `right`). |
-| `primary-display` | `b` | `true` | Automatically follow the desktop's designated Primary Display (KWin / Mutter). |
-| `monitor` | `s` | `''` | Connector name of the pinned monitor when `primary-display` is `false` (`''` = active/primary). |
+| `monitor` | `s` | `''` | Connector name of the pinned monitor (`''` = automatically follow the desktop's Primary Display). |
 | `alignment` | `enum` | `'center'` | Dock placement along the screen edge (`fill`, `start`, `end`, `center`). |
 | `items-alignment` | `enum` | `'center'` | Icon alignment inside `fill` panel mode (`start`, `end`, `center`). |
 | `icon-size` | `i` | `48` | Base icon size in pixels (`24`–`128`). |
 | `offset` | `i` | `0` | Dock offset along the screen edge (`-100` to `100` percent). |
-| `zoom-enabled` | `b` | `false` | Enable smooth cursor hover icon magnification. |
+| `zoom-enabled` | `b` | `true` | Enable smooth cursor hover icon magnification. |
 | `zoom-percent` | `i` | `150` | Icon magnification percentage when `zoom-enabled` is `true` (`100`–`200`). |
 | `anticipate-zoom` | `b` | `true` | Claim anticipatory hover runway (`false` = strict 60px input mask passthrough until hover). |
 | `hide-mode` | `enum` | `'intelligent'` | Auto-hide behavior (`none`, `intelligent`, `auto`, `dodge-maximized`, `window-dodge`, `dodge-active`). |
@@ -764,21 +769,24 @@ gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1
 | `show-window-cards` | `b` | `true` | Open floating Cairo `WindowCardsWindow` when clicking multi-window apps. |
 | `restore-minimized-windows` | `b` | `true` | Unminimize windows when activating an application. |
 | `pinned-only` | `b` | `false` | Show only pinned launchers (`false` = show unpinned running apps). |
-| `current-workspace-only` | `b` | `false` | Track and display only windows on the active virtual workspace. |
+| `current-workspace-only` | `b` | `false` | Track and display only windows on the active virtual workspace (KWin, Mutter & Windows 10/11+). |
 | `show-running-indicators` | `b` | `true` | Render illuminated dots beneath running applications and folders. |
 | `show-attention-indicators` | `b` | `true` | Animate and highlight applications requesting urgent attention. |
 | `categorize-items` | `b` | `true` | Automatically group items into `[Folders] | [Pinned Apps] | [Running Apps] | [Docklets] | [Trash]`. |
 | `docklets-on-right` | `b` | `true` | Place Docklets before Trash in System Tray style (`false` = place Docklets after Folders). |
-| `anchor-always-left` | `b` | `false` | Pin the dedicated WayPlank icon at index `0` on the far left (`MONLMIP Rank 1`). |
-| `system-menu-access` | `i` | `2` | System Menu access (`1` Docklets Only, `2` Docklets with Fallback, `3` All Icons, `4` Dedicated Icon). |
+| `anchor-always-left` | `b` | `true` | Pin the dedicated WayPlank icon at index `0` on the far left (`MONLMIP Rank 1`). |
+| `system-menu-access` | `i` | `4` | System Menu access (`1` Docklets Only, `2` Docklets with Fallback, `3` All Icons, `4` Dedicated Icon). |
 | `show-dock-item` | `b` | `false` | Legacy Plank alias synchronized with `system-menu-access = 4`. |
-| `show-trash` | `b` | `true` | Anchor the Trash docklet (`docklet://trash`) at the far right of the dock. |
-| `accordion-docklets` | `b` | `true` | Collapse active docklets into an expandable accordion drawer. |
-| `pinned-accordion-mode` | `i` | `0` | Smart Pinned Apps Accordion (`0` Off, `1` Auto-Fit Capacity, `2` Top Most Used). |
-| `pinned-accordion-count` | `i` | `6` | Number of most-used pinned apps kept visible in `Top Most Used` mode (`1`–`20`). |
-| `accordion-click-to-expand` | `b` | `false` | Expand accordions on click instead of pointer hover. |
+| `accordion-docklets` | `b` | `true` | Legacy mirror synchronized with `docklet-accordion-mode != 0` for downgrade safety. |
+| `docklet-accordion-mode` | `i` | `2` | Smart Docklet Accordion (`0` Off, `1` Auto-Fit Capacity, `2` Top Most Used; per-dock in `[MultiDock]`). |
+| `docklet-accordion-count` | `i` | `1` | Number of most-used docklets kept visible in `Top Most Used` mode (`1`–`14`; per-dock in `[MultiDock]`). |
+| `pinned-accordion-mode` | `i` | `2` | Smart Pinned / All Accordion (`0` Off, `1` Auto-Fit Capacity, `2` Top Most Used; works in Categorized & Free Mode; per-dock in `[MultiDock]`). |
+| `pinned-accordion-count` | `i` | `6` | Number of most-used items kept visible in `Top Most Used` mode (`1`–`20`; per-dock in `[MultiDock]`). |
+| `accordion-click-to-expand` | `b` | `true` | Expand accordions on click instead of pointer hover. |
 | `accordion-delay` | `u` | `1000` | Auto-collapse delay in milliseconds (`500`–`20000`). |
 | `dock-items` / `free-dock-items` / `categorized-dock-items` | `as` | `[]` | Ordered `.dockitem` filename arrays for active, free, and categorized item order. |
+
+*(Plus `enabled-docks` (`as`, default `['dock1']`) under the root `net.launchpad.plank` schema.)*
 
 #### Per-Item `.dockitem` Keys (`~/.config/wayplank/dock1/launchers/*.dockitem`)
 - `Launcher`: Target URI (`file:///.../*.desktop`, directory `file:///...`, or `docklet://<name>`).

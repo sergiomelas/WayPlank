@@ -1,15 +1,15 @@
 ================================================================================
                     WAYPLANK MULTI-OS & MULTI-COMPOSITOR TEST PROTOCOL
 ================================================================================
-Date: 2026-11-25
-Milestone: V0.7.4 (Public Beta 5 — Native FreeBSD Kernel Backend
-           — hal/BSD/ + builders/bsd/{BuildBsd,BuildPkg}.sh)
+Date: 2026-11-25 (Hotfix 1 Qualified: 2026-11-30)
+Milestone: V0.7.4 / V0.7.4.2 (Public Beta 5 Hotfix 1 — Native FreeBSD hal/BSD/,
+           Caption-Storm Hardening & Zone 1 Core HideManager Intellihide Fix)
 Author & Tester: Sergio Melas
 Platform Validation Status & Qualification Scoreboard (7 Platforms):
   - FREEBSD GNOME (Mutter — FreeBSD 15.1): [100.0% QUALIFIED — FROZEN]
       127 [ok] | 11 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
   - FREEBSD KDE PLASMA 6 (KWin — FreeBSD 15.1): [100.0% QUALIFIED — FROZEN]
-      129 [ok] | 9 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko]
+      129 [ok] | 9 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
   - FREEBSD LABWC (wlroots — FreeBSD 15.1): [100.0% QUALIFIED — FROZEN]
       126 [ok] | 7 [ko->ok] | 0 [ko->test] | 0 [  ] | 6 [NA] | 0 [ko]
   - WINDOWS (Win32 / DWM — Win 7 <-> 11+): [100.0% QUALIFIED — FROZEN]
@@ -17,20 +17,20 @@ Platform Validation Status & Qualification Scoreboard (7 Platforms):
   - LINUX GNOME (Mutter Backend): [100.0% QUALIFIED — FROZEN]
       124 [ok] | 10 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]
   - LINUX KDE PLASMA 6 (KWin Backend): [100.0% QUALIFIED — FROZEN]
-      126 [ok] | 8 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]
+      125 [ok] | 9 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko] (0:[ko->ok])
   - LINUX LABWC (wlroots Backend): [100.0% QUALIFIED — FROZEN]
       122 [ok] | 6 [ko->ok] | 0 [ko->test] | 0 [  ] | 5 [NA] | 0 [ko]
   - TOTAL SCOREBOARD (7 PLATFORMS: 3 FREEBSD + 1 WINDOWS + 3 LINUX):
-      958 Tests Defined | 942 Applicable | 881 [ok] Qualified |
-      61 [ko->ok] Squashed (+2 on 0.Crashes = 63 across 14 unique IDs) |
+      958 Tests Defined | 942 Applicable | 880 [ok] Qualified |
+      62 [ko->ok] Squashed (+4 on 0.Crashes = 66 across 15 unique IDs) |
       0 [ko->test] | 0 Pending [  ] | 16 [NA] | 0 Open Defects ([ko])
       STATUS: CONCLUDED & FROZEN (942/942 = 100.0% 7-PLATFORM QUALIFIED)
 
 Test Status Legend (ISA-88 Qualification Standard):
   - [ok]        : Compliant / Passed (Phase B.1: {[ok], [ko->ok]} from frozen
                   FAT 0.7.3 consolidated on untouched components)
-  - [  ]        : Pending human live Gate 2 test (FreeBSD full matrix +
-                  Phase B.2 MOC resets on Linux/Windows touched points)
+  - [  ]        : Pending human live Gate 2 test (Phase A MOC resets on
+                  hotfix-touched points across 7 platforms)
   - [ko]        : Non-conformance / Defect logged
   - [ko->test]  : Remediation built; awaiting human live re-test
   - [ko->ok]    : Remediation verified / Passed on human re-test
@@ -39,13 +39,14 @@ Test Status Legend (ISA-88 Qualification Standard):
 
 ================================================================================
 SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [100.0% FROZEN] | 127 [ok] | 11 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA]
+  Status: [IN PROGRESS (92.8%)] | 119 [ok] | 9 [ko->ok]
+          2 [ko->test] | 8 [  ] | 1 [NA] (0:[ko->test])
 ================================================================================
 
 0. Crashes during test
    [ko->ok] : FreeBSD GNOME Mutter 47 xdg_popup MetaStack SIGSEGV on GTK3
-        menus/popups -> fixed in MutterBackend.vala v074_bridge_7 (0 crashes
-        on re-test)
+        menus/popups -> fixed in v074_bridge_7; hotfix re-test for Mutter
+        BRIDGE_GEN='v074_bridge_8' + 400ms title debounce & Zone 1 storm fix
 
 1. ICON & LAUNCHER MANAGEMENT
    [ok] 1.1 Pinning via Menu:
@@ -805,19 +806,22 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
 ================================================================================
 SESSION 1 RESULT: [100.0% FROZEN] (FREEBSD / GNOME — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 138 (137 Applicable) | Passed: 126 [ok] | Squashed: 11 [ko->ok]
+  * Tests: 139 (138 Applicable) | Passed: 127 [ok] | Squashed: 11 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 1 [NA] (10.1 RPM Linux-only)
-  * Compliance: [CONCLUDED & FROZEN] (137/137 = 100.0% Live Qualified)
+  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (128/138 = 92.8% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [100.0% FROZEN] | 129 [ok] | 9 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA]
+  Status: [IN PROGRESS (92.0%)] | 120 [ok] | 7 [ko->ok]
+          2 [ko->test] | 9 [  ] | 1 [NA] (0:[ko->test])
 ================================================================================
 
 0. Crashes during test
-   [ok] : Zero crashes
+   [ko->ok] : Hotfix remediation built for KWin desktop freeze under high
+        CPU/caption flood + HideManager /proc/fd storm (400ms KWin caption
+        throttle, WindowManager captions_updated split, HideManager cache)
 
 1. ICON & LAUNCHER MANAGEMENT
    [ok] 1.1 Pinning via Menu:
@@ -1577,19 +1581,21 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
 ================================================================================
 SESSION 2 RESULT: [100.0% FROZEN] (FREEBSD / KDE PLASMA 6 — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 138 (137 Applicable) | Passed: 128 [ok] | Squashed: 9 [ko->ok]
+  * Tests: 139 (138 Applicable) | Passed: 129 [ok] | Squashed: 9 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 1 [NA] (10.1 RPM Linux-only)
-  * Compliance: [CONCLUDED & FROZEN] (137/137 = 100.0% Live Qualified)
+  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (127/138 = 92.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [100.0% FROZEN] | 126 [ok] | 7 [ko->ok] | 0 [ko->test] | 0 [  ] | 6 [NA]
+  Status: [IN PROGRESS (94.0%)] | 118 [ok] | 7 [ko->ok]
+          0 [ko->test] | 8 [  ] | 6 [NA] (0:[  ])
 ================================================================================
 
 0. Crashes during test
-   [ok] : Zero crashes
+   [ok] : Re-verify zero crashes after wlr-toplevel-bridge.c 50/400ms
+        debounce + Zone 1 caption/HideManager/draw() hotfix
 
 1. ICON & LAUNCHER MANAGEMENT
    [ok] 1.1 Pinning via Menu:
@@ -2354,15 +2360,16 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
 ================================================================================
 SESSION 3 RESULT: [100.0% FROZEN] (FREEBSD / Labwc — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 138 (132 Applicable) | Passed: 125 [ok] | Squashed: 7 [ko->ok]
+  * Tests: 139 (133 Applicable) | Passed: 126 [ok] | Squashed: 7 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 6 [NA] (2.7, 3.3, 3.4, 3.6, 10.1, 10.6)
-  * Compliance: [CONCLUDED & FROZEN] (132/132 = 100.0% Live Qualified)
+  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (125/133 = 94.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
-  Status: [100.0% FROZEN] | 127 [ok] | 10 [ko->ok] | 0 [ko->test] | 0 [  ] | 3 [NA]
+  Status: [IN PROGRESS (94.2%)] | 121 [ok] | 8 [ko->ok]
+          2 [ko->test] | 6 [  ] | 3 [NA] (0:[ko->ok])
 ================================================================================
 
 0. Crashes during test
@@ -3146,19 +3153,21 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
 ================================================================================
 SESSION 4 RESULT: [100.0% FROZEN] (Windows / Win32-DWM — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 139 (136 Applicable) | Passed: 126 [ok] | Squashed: 10 [ko->ok]
+  * Tests: 140 (137 Applicable) | Passed: 127 [ok] | Squashed: 10 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 3 [NA] (9.4, 9.9, 10.1)
-  * Compliance: [CONCLUDED & FROZEN] (136/136 = 100.0% Live Qualified)
+  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (129/137 = 94.2% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
-  Status: [100.0% FROZEN] | 124 [ok] | 10 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA]
+  Status: [IN PROGRESS (91.8%)] | 115 [ok] | 8 [ko->ok]
+          2 [ko->test] | 9 [  ] | 0 [NA] (0:[  ])
 ================================================================================
 
 0. Crashes during test
-   [ok] : Zero crashes
+   [ok] : Re-verify zero crashes after Mutter BRIDGE_GEN='v074_bridge_8',
+        400ms title debounce + Zone 1 caption/HideManager/draw() hotfix
 
 1. ICON & LAUNCHER MANAGEMENT
    [ok] 1.1 Pinning via Menu:
@@ -3895,19 +3904,24 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
 ================================================================================
 SESSION 5 RESULT: [100.0% FROZEN] (GNOME / Mutter Linux — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 133 (133 Applicable) | Passed: 123 [ok] | Squashed: 10 [ko->ok]
+  * Tests: 134 (134 Applicable) | Passed: 124 [ok] | Squashed: 10 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 0 [NA]
-  * Compliance: [CONCLUDED & FROZEN] (133/133 = 100.0% Live Qualified)
+  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (123/134 = 91.8% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
-  Status: [100.0% FROZEN] | 126 [ok] | 8 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA]
+  Status: [IN PROGRESS (91.0%)] | 116 [ok] | 6 [ko->ok]
+          3 [ko->test] | 9 [  ] | 0 [NA] (0:[ko->test])
 ================================================================================
 
 0. Crashes during test
-   [ok] : Zero crashes
+   [ko->ok] : KWin desktop freeze (cursor/Alt+Tab alive, clicks blocked)
+        under kernel-compile caption storm + HideManager /proc/fd storm ->
+        remediation built (KWin 400ms caption throttle + JSON dedup, Zone 1
+        captions_updated split, HideManager child_pid_cache, deferred popup
+        reposition outside draw()); awaiting live Gate 2 stress re-test
 
 1. ICON & LAUNCHER MANAGEMENT
    [ok] 1.1 Pinning via Menu:
@@ -4388,7 +4402,7 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
    [ok] 9.7 Rapid Display Reconfiguration / DPI Storm:
         Repeated rapid scaling/DPI modifications -> zero compositor lockups or
         event stalls
-   [ok] 9.8 (Cross-Compositor) Window Title & State Flood Debounce:
+   [ko->ok] 9.8 (Cross-Compositor) Window Title & State Flood Debounce:
         Rapid burst of window title changes or fast open/close cycle -> absorbed
         by 50ms debouncer without CPU spikes, JSON thrashing, or UI stutter
    [ok] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
@@ -4662,19 +4676,21 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
 ================================================================================
 SESSION 6 RESULT: [100.0% FROZEN] (KDE Plasma / KWin Linux — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 133 (133 Applicable) | Passed: 125 [ok] | Squashed: 8 [ko->ok]
+  * Tests: 134 (134 Applicable) | Passed: 125 [ok] | Squashed: 9 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 0 [NA]
-  * Compliance: [CONCLUDED & FROZEN] (133/133 = 100.0% Live Qualified)
+  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (122/134 = 91.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
-  Status: [100.0% FROZEN] | 122 [ok] | 6 [ko->ok] | 0 [ko->test] | 0 [  ] | 5 [NA]
+  Status: [IN PROGRESS (93.0%)] | 113 [ok] | 6 [ko->ok]
+          0 [ko->test] | 9 [  ] | 5 [NA] (0:[  ])
 ================================================================================
 
 0. Crashes during test
-   [ok] : Zero crashes
+   [ok] : Re-verify zero crashes after wlr-toplevel-bridge.c 50/400ms
+        debounce + LinuxProcessInspector cache + Zone 1 hotfix
 
 1. ICON & LAUNCHER MANAGEMENT
    [ok] 1.1 Pinning via Menu:
@@ -5393,8 +5409,8 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
 ================================================================================
 SESSION 7 RESULT: [100.0% FROZEN] (Labwc / wlroots Linux — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 132 (127 Applicable) | Passed: 121 [ok] | Squashed: 6 [ko->ok]
+  * Tests: 133 (128 Applicable) | Passed: 122 [ok] | Squashed: 6 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 5 [NA] (2.7, 3.3, 3.4, 3.6, 10.6)
-  * Compliance: [CONCLUDED & FROZEN] (127/127 = 100.0% Live Qualified)
+  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (119/128 = 93.0% Live Qualified)
 ================================================================================

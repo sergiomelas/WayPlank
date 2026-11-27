@@ -39,6 +39,8 @@ typedef struct {
     gboolean maximized;
     gboolean fullscreen;
     gboolean has_parent;
+    gboolean dirty_state;
+    gboolean dirty_title;
     int minimized_sequence;
     GPtrArray *outputs; /* struct wl_output * entered (output_enter/leave) */
 } WlrToplevel;
@@ -49,6 +51,8 @@ static struct zwlr_foreign_toplevel_manager_v1 *toplevel_manager = NULL;
 static struct wl_seat *default_seat = NULL;
 static uint32_t default_seat_name = 0;
 static WlrStateChangedCallback state_changed_cb = NULL;
+static guint state_debounce_timer_id = 0;
+static guint title_debounce_timer_id = 0;
 
 static GList *toplevel_list = NULL;
 static GList *desktop_hidden_list = NULL;
@@ -89,14 +93,62 @@ static const struct zwlr_foreign_toplevel_handle_v1_listener handle_listener = {
     .parent = handle_toplevel_parent,
 };
 
+static gboolean
+dispatch_state_changed_cb (gpointer user_data)
+{
+    (void)user_data;
+    state_debounce_timer_id = 0;
+    if (title_debounce_timer_id > 0) {
+        g_source_remove (title_debounce_timer_id);
+        title_debounce_timer_id = 0;
+    }
+    if (state_changed_cb)
+        state_changed_cb ();
+    return G_SOURCE_REMOVE;
+}
+
+static gboolean
+dispatch_title_changed_cb (gpointer user_data)
+{
+    (void)user_data;
+    title_debounce_timer_id = 0;
+    if (state_changed_cb)
+        state_changed_cb ();
+    return G_SOURCE_REMOVE;
+}
+
+static void
+schedule_wlr_state_changed (gboolean structural_change)
+{
+    if (!state_changed_cb || !bridge_initialized)
+        return;
+
+    if (structural_change) {
+        if (title_debounce_timer_id > 0) {
+            g_source_remove (title_debounce_timer_id);
+            title_debounce_timer_id = 0;
+        }
+        if (state_debounce_timer_id == 0)
+            state_debounce_timer_id = g_timeout_add (50, dispatch_state_changed_cb, NULL);
+    } else {
+        if (state_debounce_timer_id > 0 || title_debounce_timer_id > 0)
+            return;
+        title_debounce_timer_id = g_timeout_add (400, dispatch_title_changed_cb, NULL);
+    }
+}
+
 static void
 handle_toplevel_title (void *data, struct zwlr_foreign_toplevel_handle_v1 *handle, const char *title)
 {
     (void)handle;
     WlrToplevel *t = (WlrToplevel *)data;
     if (!t) return;
+    const char *next = title ? title : "";
+    if (g_strcmp0 (t->title, next) == 0)
+        return;
     g_free (t->title);
-    t->title = g_strdup (title ? title : "");
+    t->title = g_strdup (next);
+    t->dirty_title = TRUE;
 }
 
 static void
@@ -105,8 +157,12 @@ handle_toplevel_app_id (void *data, struct zwlr_foreign_toplevel_handle_v1 *hand
     (void)handle;
     WlrToplevel *t = (WlrToplevel *)data;
     if (!t) return;
+    const char *next = app_id ? app_id : "";
+    if (g_strcmp0 (t->app_id, next) == 0)
+        return;
     g_free (t->app_id);
-    t->app_id = g_strdup (app_id ? app_id : "");
+    t->app_id = g_strdup (next);
+    t->dirty_state = TRUE;
 }
 
 static void
@@ -122,6 +178,7 @@ handle_toplevel_output_enter (void *data, struct zwlr_foreign_toplevel_handle_v1
             return;
     }
     g_ptr_array_add (t->outputs, output);
+    t->dirty_state = TRUE;
 }
 
 static void
@@ -130,7 +187,8 @@ handle_toplevel_output_leave (void *data, struct zwlr_foreign_toplevel_handle_v1
     (void)handle;
     WlrToplevel *t = (WlrToplevel *)data;
     if (!t || !output || !t->outputs) return;
-    g_ptr_array_remove (t->outputs, output);
+    if (g_ptr_array_remove (t->outputs, output))
+        t->dirty_state = TRUE;
 }
 
 static void
@@ -172,6 +230,9 @@ handle_toplevel_state (void *data, struct zwlr_foreign_toplevel_handle_v1 *handl
         t->minimized_sequence = ++global_min_seq;
     }
 
+    if (t->maximized != is_max || t->minimized != is_min || t->active != is_act || t->fullscreen != is_full)
+        t->dirty_state = TRUE;
+
     t->maximized = is_max;
     t->minimized = is_min;
     t->active = is_act;
@@ -183,10 +244,18 @@ handle_toplevel_done (void *data, struct zwlr_foreign_toplevel_handle_v1 *handle
 {
     (void)handle;
     WlrToplevel *t = (WlrToplevel *)data;
+    if (!t)
+        return;
+    gboolean structural = t->dirty_state;
+    gboolean title_only = t->dirty_title;
+    t->dirty_state = FALSE;
+    t->dirty_title = FALSE;
     if (is_wayplank_toplevel (t))
         return;
-    if (state_changed_cb) {
-        state_changed_cb ();
+    if (structural) {
+        schedule_wlr_state_changed (TRUE);
+    } else if (title_only) {
+        schedule_wlr_state_changed (FALSE);
     }
 }
 
@@ -209,8 +278,8 @@ handle_toplevel_closed (void *data, struct zwlr_foreign_toplevel_handle_v1 *hand
     if (handle) {
         zwlr_foreign_toplevel_handle_v1_destroy (handle);
     }
-    if (!was_wayplank && state_changed_cb) {
-        state_changed_cb ();
+    if (!was_wayplank) {
+        schedule_wlr_state_changed (TRUE);
     }
 }
 
@@ -220,7 +289,11 @@ handle_toplevel_parent (void *data, struct zwlr_foreign_toplevel_handle_v1 *hand
     (void)handle;
     WlrToplevel *t = (WlrToplevel *)data;
     if (!t) return;
-    t->has_parent = (parent != NULL);
+    gboolean next_has_parent = (parent != NULL);
+    if (t->has_parent != next_has_parent) {
+        t->has_parent = next_has_parent;
+        t->dirty_state = TRUE;
+    }
 }
 
 /* Manager listener */
@@ -235,6 +308,7 @@ manager_handle_toplevel (void *data, struct zwlr_foreign_toplevel_manager_v1 *ma
     t->handle = handle;
     t->title = g_strdup ("");
     t->app_id = g_strdup ("");
+    t->dirty_state = TRUE;
     toplevel_list = g_list_append (toplevel_list, t);
 
     zwlr_foreign_toplevel_handle_v1_add_listener (handle, &handle_listener, t);
@@ -335,6 +409,15 @@ wlr_toplevel_bridge_init (WlrStateChangedCallback callback)
 void
 wlr_toplevel_bridge_cleanup (void)
 {
+    if (state_debounce_timer_id > 0) {
+        g_source_remove (state_debounce_timer_id);
+        state_debounce_timer_id = 0;
+    }
+    if (title_debounce_timer_id > 0) {
+        g_source_remove (title_debounce_timer_id);
+        title_debounce_timer_id = 0;
+    }
+
     for (GList *l = toplevel_list; l != NULL; l = l->next) {
         WlrToplevel *t = (WlrToplevel *)l->data;
         if (t->handle) {

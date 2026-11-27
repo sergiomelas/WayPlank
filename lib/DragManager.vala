@@ -1313,7 +1313,7 @@ namespace Plank
 			disconnect_hovered_item_handler ();
 			controller.hover.hide ();
 			controller.renderer.animated_draw ();
-			hide_manager.update_hovered ();
+			hide_manager.schedule_interaction_sync ();
 		}
 
 		/**
@@ -1595,7 +1595,7 @@ namespace Plank
 				drag_hover_timer_id = 0U;
 			}
 			
-			controller.hide_manager.update_hovered ();
+			controller.hide_manager.update_hovered_with_coords (-1, -1);
 			drag_known = false;
 			
 			if (ExternalDragActive) {
@@ -1614,7 +1614,7 @@ namespace Plank
 					controller.window.update_hovered (-1, -1);
 					controller.check_collapse_after_interaction ();
 					controller.renderer.animated_draw ();
-					controller.hide_manager.update_hovered ();
+					controller.hide_manager.update_hovered_with_coords (-1, -1);
 					return false;
 				});
 			}

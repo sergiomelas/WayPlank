@@ -344,20 +344,39 @@ namespace Plank
 				return empty;
 			}
 
-			if (!include_children_and_fds) {
-				ProcessSnapshot? cached = null;
-				cache_mutex.lock ();
-				if (pid_snapshot_cache != null)
-					cached = pid_snapshot_cache.get (pid);
-				cache_mutex.unlock ();
-				if (cached != null) {
-					if (is_process_alive (pid))
+			ProcessSnapshot? cached = null;
+			cache_mutex.lock ();
+			if (pid_snapshot_cache != null)
+				cached = pid_snapshot_cache.get (pid);
+			cache_mutex.unlock ();
+			if (cached != null) {
+				if (is_process_alive (pid)) {
+					if (!include_children_and_fds)
 						return cached;
-					invalidate_process_cmdline (pid);
-					var dead = new ProcessSnapshot ();
-					dead.pid = pid;
-					return dead;
+
+					var full_snap = new ProcessSnapshot ();
+					full_snap.pid = cached.pid;
+					full_snap.is_alive = true;
+					full_snap.uid_matches_self = cached.uid_matches_self;
+					full_snap.executable_comm = cached.executable_comm;
+					full_snap.exe_realpath = cached.exe_realpath;
+					full_snap.working_dir = cached.working_dir;
+					full_snap.cmdline_argv = cached.cmdline_argv;
+					full_snap.full_cmdline = cached.full_cmdline;
+					full_snap.env_appimage = cached.env_appimage;
+					full_snap.env_wineprefix = cached.env_wineprefix;
+					full_snap.child_pids = read_child_pids (pid);
+					var c_cmds = new string[full_snap.child_pids.length];
+					for (int i = 0; i < full_snap.child_pids.length; i++)
+						c_cmds[i] = get_process_cmdline (full_snap.child_pids[i]);
+					full_snap.child_cmdlines = c_cmds;
+					full_snap.open_fd_targets = read_open_fd_targets (pid);
+					return full_snap;
 				}
+				invalidate_process_cmdline (pid);
+				var dead = new ProcessSnapshot ();
+				dead.pid = pid;
+				return dead;
 			}
 
 			var snap = new ProcessSnapshot ();

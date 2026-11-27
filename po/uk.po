@@ -6,10 +6,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: wayplank 0.7.4\n"
+"Project-Id-Version: wayplank 0.7.4.2\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-11-25 22:16+0100\n"
-"PO-Revision-Date: 2026-11-25 22:16+0100\n"
+"POT-Creation-Date: 2026-11-30 20:07+0100\n"
+"PO-Revision-Date: 2026-11-30 20:07+0100\n"
 "Last-Translator: Michailo Buchko <mixabuchko@gmail.com>\n"
 "Language-Team: Ukrainian <uk@li.org>\n"
 "Language: uk\n"
@@ -20,7 +20,7 @@ msgstr ""
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: hal/Freedesktop/Dbus/NetworkManagerDbusService.vala:364
-#: lib/Items/NetworkDockItem.vala:360 lib/Items/NetworkDockItem.vala:369
+#: lib/Items/NetworkDockItem.vala:361 lib/Items/NetworkDockItem.vala:370
 msgid "Wired Connection"
 msgstr "Дротове з'єднання"
 
@@ -127,7 +127,7 @@ msgstr "_Закрити"
 msgid "_Keep in Dock"
 msgstr "_Залишити в доку"
 
-#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1252
+#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1270
 msgid "Keep Always _Visible"
 msgstr "Завжди _видима"
 
@@ -136,7 +136,7 @@ msgid "Move to _Folder"
 msgstr "Перемістити до _теки"
 
 #: lib/Items/ApplicationDockItem.vala:393 lib/Widgets/DockFolderDialogs.vala:65
-#: lib/Widgets/DockWindow.vala:941
+#: lib/Widgets/DockWindow.vala:959
 msgid "Folder"
 msgstr "Тека"
 
@@ -198,7 +198,7 @@ msgstr "Параметри _живлення..."
 #: lib/Items/ClockDockItem.vala:256 lib/Items/CpuDockItem.vala:162
 #: lib/Items/DigitalClockDockItem.vala:241
 #: lib/Items/DoNotDisturbDockItem.vala:237 lib/Items/EjectorDockItem.vala:211
-#: lib/Items/MprisDockItem.vala:498 lib/Items/NetworkDockItem.vala:617
+#: lib/Items/MprisDockItem.vala:498 lib/Items/NetworkDockItem.vala:618
 #: lib/Items/ScreenshotDockItem.vala:103 lib/Items/SessionDockItem.vala:121
 #: lib/Items/ShowDesktopDockItem.vala:75 lib/Items/TrashDockItem.vala:154
 #: lib/Items/VolumeDockItem.vala:282 lib/Items/WeatherDockItem.vala:591
@@ -437,77 +437,77 @@ msgstr "_Наступна доріжка"
 msgid "P_revious Track"
 msgstr "_Попередня доріжка"
 
-#: lib/Items/NetworkDockItem.vala:72 lib/Items/NetworkDockItem.vala:491
+#: lib/Items/NetworkDockItem.vala:72 lib/Items/NetworkDockItem.vala:492
 msgid "Network"
 msgstr "Мережа"
 
-#: lib/Items/NetworkDockItem.vala:257 lib/Items/NetworkDockItem.vala:381
-#: lib/Items/NetworkDockItem.vala:576
+#: lib/Items/NetworkDockItem.vala:258 lib/Items/NetworkDockItem.vala:382
+#: lib/Items/NetworkDockItem.vala:577
 #, c-format
 msgid "Wi-Fi: %s (%d%%)"
 msgstr "Wi-Fi: %s (%d%%)"
 
-#: lib/Items/NetworkDockItem.vala:260 lib/Items/NetworkDockItem.vala:391
-#: lib/Items/NetworkDockItem.vala:578
+#: lib/Items/NetworkDockItem.vala:261 lib/Items/NetworkDockItem.vala:392
+#: lib/Items/NetworkDockItem.vala:579
 #, c-format
 msgid "Virtual: %s"
 msgstr "Віртуальна: %s"
 
-#: lib/Items/NetworkDockItem.vala:262 lib/Items/NetworkDockItem.vala:389
-#: lib/Items/NetworkDockItem.vala:391 lib/Items/NetworkDockItem.vala:398
-#: lib/Items/NetworkDockItem.vala:400 lib/Items/NetworkDockItem.vala:578
-#: lib/Items/NetworkDockItem.vala:580
+#: lib/Items/NetworkDockItem.vala:263 lib/Items/NetworkDockItem.vala:390
+#: lib/Items/NetworkDockItem.vala:392 lib/Items/NetworkDockItem.vala:399
+#: lib/Items/NetworkDockItem.vala:401 lib/Items/NetworkDockItem.vala:579
+#: lib/Items/NetworkDockItem.vala:581
 msgid "Connected"
 msgstr "Підключено"
 
-#: lib/Items/NetworkDockItem.vala:263 lib/Items/NetworkDockItem.vala:400
-#: lib/Items/NetworkDockItem.vala:580
+#: lib/Items/NetworkDockItem.vala:264 lib/Items/NetworkDockItem.vala:401
+#: lib/Items/NetworkDockItem.vala:581
 #, c-format
 msgid "Ethernet: %s"
 msgstr "Ethernet: %s"
 
-#: lib/Items/NetworkDockItem.vala:379
+#: lib/Items/NetworkDockItem.vala:380
 #, c-format
 msgid "Wi-Fi: %s (%d%%) - %s"
 msgstr "Wi-Fi: %s (%d%%) - %s"
 
-#: lib/Items/NetworkDockItem.vala:389
+#: lib/Items/NetworkDockItem.vala:390
 #, c-format
 msgid "Virtual: %s - %s"
 msgstr "Віртуальна: %s - %s"
 
-#: lib/Items/NetworkDockItem.vala:398
+#: lib/Items/NetworkDockItem.vala:399
 #, c-format
 msgid "Ethernet: %s - %s"
 msgstr "Ethernet: %s - %s"
 
-#: lib/Items/NetworkDockItem.vala:407 lib/Items/NetworkDockItem.vala:582
+#: lib/Items/NetworkDockItem.vala:408 lib/Items/NetworkDockItem.vala:583
 msgid "Network: Disconnected"
 msgstr "Мережа: відключено"
 
-#: lib/Items/NetworkDockItem.vala:533 lib/Items/NetworkDockItem.vala:535
+#: lib/Items/NetworkDockItem.vala:534 lib/Items/NetworkDockItem.vala:536
 msgid "Click to copy IP address"
 msgstr "Натисніть, щоб скопіювати IP-адресу"
 
-#: lib/Items/NetworkDockItem.vala:533
+#: lib/Items/NetworkDockItem.vala:534
 msgid "Gateway"
 msgstr "Шлюз"
 
-#: lib/Items/NetworkDockItem.vala:568 lib/Items/NetworkDockItem.vala:596
+#: lib/Items/NetworkDockItem.vala:569 lib/Items/NetworkDockItem.vala:597
 #, c-format
 msgid "Gateway: %s"
 msgstr "Шлюз: %s"
 
-#: lib/Items/NetworkDockItem.vala:590
+#: lib/Items/NetworkDockItem.vala:591
 #, c-format
 msgid "IP: %s"
 msgstr "IP: %s"
 
-#: lib/Items/NetworkDockItem.vala:605
+#: lib/Items/NetworkDockItem.vala:606
 msgid "Copy _IP Address"
 msgstr "Копіювати _IP-адресу"
 
-#: lib/Items/NetworkDockItem.vala:610
+#: lib/Items/NetworkDockItem.vala:611
 msgid "_Network Settings..."
 msgstr "Параметри _мережі..."
 
@@ -524,7 +524,7 @@ msgid "Report a _Bug Online..."
 msgstr "Повідомити про _помилку в мережі..."
 
 #: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:369
-#: lib/Widgets/DockWindow.vala:1380
+#: lib/Widgets/DockWindow.vala:1398
 msgid "_Shortcuts & Gestures..."
 msgstr "_Скорочення та жести..."
 
@@ -554,7 +554,7 @@ msgid "_Close This Dock"
 msgstr "_Закрити цю панель"
 
 #: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:399
-#: lib/Widgets/DockWindow.vala:1396
+#: lib/Widgets/DockWindow.vala:1414
 msgid "_Quit"
 msgstr "_Завершити"
 
@@ -630,7 +630,7 @@ msgstr "_Не турбувати"
 msgid "_Apply"
 msgstr "_Застосувати"
 
-#: lib/Items/PreferencesDockItem.vala:324 lib/Widgets/DockWindow.vala:1386
+#: lib/Items/PreferencesDockItem.vala:324 lib/Widgets/DockWindow.vala:1404
 msgid "_Preferences..."
 msgstr "_Параметри..."
 
@@ -1140,43 +1140,43 @@ msgstr "Скинути до _типового"
 msgid "_Rename"
 msgstr "_Перейменувати"
 
-#: lib/Widgets/DockWindow.vala:943
+#: lib/Widgets/DockWindow.vala:961
 msgid "Running"
 msgstr "Запущено"
 
-#: lib/Widgets/DockWindow.vala:945
+#: lib/Widgets/DockWindow.vala:963
 msgid "Docklet"
 msgstr "Докліт"
 
-#: lib/Widgets/DockWindow.vala:1426 lib/Widgets/DockWindow.vala:1468
+#: lib/Widgets/DockWindow.vala:1444 lib/Widgets/DockWindow.vala:1486
 msgid "Developer _Tools"
 msgstr "_Засоби розробника"
 
-#: lib/Widgets/DockWindow.vala:1433
+#: lib/Widgets/DockWindow.vala:1451
 msgid "Open config folder"
 msgstr "Відкрити теку конфігурації"
 
-#: lib/Widgets/DockWindow.vala:1442
+#: lib/Widgets/DockWindow.vala:1460
 msgid "Open current theme file"
 msgstr "Відкрити файл поточної теми"
 
-#: lib/Widgets/DockWindow.vala:1449
+#: lib/Widgets/DockWindow.vala:1467
 msgid "Print app usage ranking"
 msgstr "Вивести рейтинг використання програм"
 
-#: lib/Widgets/DockWindow.vala:1475
+#: lib/Widgets/DockWindow.vala:1493
 msgid "Print info to stdout"
 msgstr "Вивести інформацію в stdout"
 
-#: lib/Widgets/DockWindow.vala:1485
+#: lib/Widgets/DockWindow.vala:1503
 msgid "Open dockitem file"
 msgstr "Відкрити файл dockitem"
 
-#: lib/Widgets/DockWindow.vala:1494
+#: lib/Widgets/DockWindow.vala:1512
 msgid "Open launcher file"
 msgstr "Відкрити файл запускача"
 
-#: lib/Widgets/DockWindow.vala:1501
+#: lib/Widgets/DockWindow.vala:1519
 msgid "Print usage score"
 msgstr "Вивести оцінку використання"
 
@@ -2019,11 +2019,11 @@ msgstr "Відчувається як %d%s"
 msgid "No forecast data available"
 msgstr "Немає даних прогнозу"
 
-#: lib/Widgets/WindowCardsWindow.vala:509
+#: lib/Widgets/WindowCardsWindow.vala:518
 msgid "Application"
 msgstr "Програма"
 
-#: lib/Widgets/WindowCardsWindow.vala:667
+#: lib/Widgets/WindowCardsWindow.vala:676
 msgid "Minimized"
 msgstr "Згорнуто"
 

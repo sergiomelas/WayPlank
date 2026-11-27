@@ -1101,6 +1101,9 @@ namespace Plank
 
 		public void check_collapse_after_interaction (Gtk.Window? closing_win = null)
 		{
+			if (hide_manager != null)
+				hide_manager.schedule_interaction_sync ();
+
 			if (app_provider != null && app_provider.is_accordion_enabled ()) {
 				if (app_provider.has_drag_expansion ()) {
 					if (!is_interaction_active (closing_win)) {

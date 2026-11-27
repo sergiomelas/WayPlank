@@ -307,7 +307,7 @@ const IFACE_XML = `
 
 export default class WayplankBridgeImpl {
     enable() {
-        this._bridgeGen = 'v072_bridge_4';
+        this._bridgeGen = 'v074_bridge_8';
         this._docks = new Map();
         this._hoverByPid = new Map();
         this._poofByPid = new Map();
@@ -592,6 +592,10 @@ export default class WayplankBridgeImpl {
         if (this._notifyTimeout) {
             GLib.Source.remove(this._notifyTimeout);
             this._notifyTimeout = 0;
+        }
+        if (this._titleTimeout) {
+            GLib.Source.remove(this._titleTimeout);
+            this._titleTimeout = 0;
         }
 
         for (const [win, sigs] of this._windowSignals.entries()) {
@@ -1358,9 +1362,12 @@ export default class WayplankBridgeImpl {
             }
         }));
         sigs.push(win.connect('notify::title', () => {
-            applyRole(win);
-            if (this._classifyWindow(win) === 'other')
-                this._notifyWindowsChanged();
+            const titleKind = this._classifyWindow(win);
+            if (titleKind === 'other') {
+                this._notifyTitleChanged();
+            } else {
+                applyRole(win);
+            }
         }));
         sigs.push(win.connect('notify::wm-class', () => {
             applyRole(win);
@@ -1477,8 +1484,26 @@ export default class WayplankBridgeImpl {
             GLib.Source.remove(this._notifyTimeout);
             this._notifyTimeout = 0;
         }
+        if (this._titleTimeout) {
+            GLib.Source.remove(this._titleTimeout);
+            this._titleTimeout = 0;
+        }
         this._notifyTimeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
             this._notifyTimeout = 0;
+            if (this._dbusImpl) {
+                try {
+                    this._dbusImpl.emit_signal('WindowsChanged', null);
+                } catch (e) { }
+            }
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _notifyTitleChanged() {
+        if (this._notifyTimeout || this._titleTimeout)
+            return;
+        this._titleTimeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 400, () => {
+            this._titleTimeout = 0;
             if (this._dbusImpl) {
                 try {
                     this._dbusImpl.emit_signal('WindowsChanged', null);
@@ -2931,7 +2956,7 @@ export default class WayplankBridgeImpl {
 					"GetCurrentState",
 					null,
 					new VariantType ("(ua((ssss)a(siiddada{sv})a{sv})a(iiduba(ssss)a{sv})a{sv})"),
-					DBusCallFlags.NONE,
+					DBusCallFlags.NO_AUTO_START,
 					1000
 				);
 				var lms = reply.get_child_value (2);

@@ -6,10 +6,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: wayplank 0.7.4\n"
+"Project-Id-Version: wayplank 0.7.4.2\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-11-25 22:16+0100\n"
-"PO-Revision-Date: 2026-11-25 22:16+0100\n"
+"POT-Creation-Date: 2026-11-30 20:07+0100\n"
+"PO-Revision-Date: 2026-11-30 20:07+0100\n"
 "Last-Translator: Sergio Melas <sergiomelas@gmail.com>\n"
 "Language-Team: Catalan <ca@li.org>\n"
 "Language: ca\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: hal/Freedesktop/Dbus/NetworkManagerDbusService.vala:364
-#: lib/Items/NetworkDockItem.vala:360 lib/Items/NetworkDockItem.vala:369
+#: lib/Items/NetworkDockItem.vala:361 lib/Items/NetworkDockItem.vala:370
 msgid "Wired Connection"
 msgstr "Connexió per cable"
 
@@ -126,7 +126,7 @@ msgstr "_Tanca"
 msgid "_Keep in Dock"
 msgstr "_Mantén al dock"
 
-#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1252
+#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1270
 msgid "Keep Always _Visible"
 msgstr "Mantén sempre _visible"
 
@@ -135,7 +135,7 @@ msgid "Move to _Folder"
 msgstr "Mou a la _carpeta"
 
 #: lib/Items/ApplicationDockItem.vala:393 lib/Widgets/DockFolderDialogs.vala:65
-#: lib/Widgets/DockWindow.vala:941
+#: lib/Widgets/DockWindow.vala:959
 msgid "Folder"
 msgstr "Carpeta"
 
@@ -197,7 +197,7 @@ msgstr "Configuració d'_energia..."
 #: lib/Items/ClockDockItem.vala:256 lib/Items/CpuDockItem.vala:162
 #: lib/Items/DigitalClockDockItem.vala:241
 #: lib/Items/DoNotDisturbDockItem.vala:237 lib/Items/EjectorDockItem.vala:211
-#: lib/Items/MprisDockItem.vala:498 lib/Items/NetworkDockItem.vala:617
+#: lib/Items/MprisDockItem.vala:498 lib/Items/NetworkDockItem.vala:618
 #: lib/Items/ScreenshotDockItem.vala:103 lib/Items/SessionDockItem.vala:121
 #: lib/Items/ShowDesktopDockItem.vala:75 lib/Items/TrashDockItem.vala:154
 #: lib/Items/VolumeDockItem.vala:282 lib/Items/WeatherDockItem.vala:591
@@ -436,77 +436,77 @@ msgstr "Pista s_egüent"
 msgid "P_revious Track"
 msgstr "Pista a_nterior"
 
-#: lib/Items/NetworkDockItem.vala:72 lib/Items/NetworkDockItem.vala:491
+#: lib/Items/NetworkDockItem.vala:72 lib/Items/NetworkDockItem.vala:492
 msgid "Network"
 msgstr "Xarxa"
 
-#: lib/Items/NetworkDockItem.vala:257 lib/Items/NetworkDockItem.vala:381
-#: lib/Items/NetworkDockItem.vala:576
+#: lib/Items/NetworkDockItem.vala:258 lib/Items/NetworkDockItem.vala:382
+#: lib/Items/NetworkDockItem.vala:577
 #, c-format
 msgid "Wi-Fi: %s (%d%%)"
 msgstr "Wi-Fi: %s (%d%%)"
 
-#: lib/Items/NetworkDockItem.vala:260 lib/Items/NetworkDockItem.vala:391
-#: lib/Items/NetworkDockItem.vala:578
+#: lib/Items/NetworkDockItem.vala:261 lib/Items/NetworkDockItem.vala:392
+#: lib/Items/NetworkDockItem.vala:579
 #, c-format
 msgid "Virtual: %s"
 msgstr "Virtual: %s"
 
-#: lib/Items/NetworkDockItem.vala:262 lib/Items/NetworkDockItem.vala:389
-#: lib/Items/NetworkDockItem.vala:391 lib/Items/NetworkDockItem.vala:398
-#: lib/Items/NetworkDockItem.vala:400 lib/Items/NetworkDockItem.vala:578
-#: lib/Items/NetworkDockItem.vala:580
+#: lib/Items/NetworkDockItem.vala:263 lib/Items/NetworkDockItem.vala:390
+#: lib/Items/NetworkDockItem.vala:392 lib/Items/NetworkDockItem.vala:399
+#: lib/Items/NetworkDockItem.vala:401 lib/Items/NetworkDockItem.vala:579
+#: lib/Items/NetworkDockItem.vala:581
 msgid "Connected"
 msgstr "Connectat"
 
-#: lib/Items/NetworkDockItem.vala:263 lib/Items/NetworkDockItem.vala:400
-#: lib/Items/NetworkDockItem.vala:580
+#: lib/Items/NetworkDockItem.vala:264 lib/Items/NetworkDockItem.vala:401
+#: lib/Items/NetworkDockItem.vala:581
 #, c-format
 msgid "Ethernet: %s"
 msgstr "Ethernet: %s"
 
-#: lib/Items/NetworkDockItem.vala:379
+#: lib/Items/NetworkDockItem.vala:380
 #, c-format
 msgid "Wi-Fi: %s (%d%%) - %s"
 msgstr "Wi-Fi: %s (%d%%) - %s"
 
-#: lib/Items/NetworkDockItem.vala:389
+#: lib/Items/NetworkDockItem.vala:390
 #, c-format
 msgid "Virtual: %s - %s"
 msgstr "Virtual: %s - %s"
 
-#: lib/Items/NetworkDockItem.vala:398
+#: lib/Items/NetworkDockItem.vala:399
 #, c-format
 msgid "Ethernet: %s - %s"
 msgstr "Ethernet: %s - %s"
 
-#: lib/Items/NetworkDockItem.vala:407 lib/Items/NetworkDockItem.vala:582
+#: lib/Items/NetworkDockItem.vala:408 lib/Items/NetworkDockItem.vala:583
 msgid "Network: Disconnected"
 msgstr "Xarxa: Desconnectada"
 
-#: lib/Items/NetworkDockItem.vala:533 lib/Items/NetworkDockItem.vala:535
+#: lib/Items/NetworkDockItem.vala:534 lib/Items/NetworkDockItem.vala:536
 msgid "Click to copy IP address"
 msgstr "Fes clic per copiar l'adreça IP"
 
-#: lib/Items/NetworkDockItem.vala:533
+#: lib/Items/NetworkDockItem.vala:534
 msgid "Gateway"
 msgstr "Passarel·la"
 
-#: lib/Items/NetworkDockItem.vala:568 lib/Items/NetworkDockItem.vala:596
+#: lib/Items/NetworkDockItem.vala:569 lib/Items/NetworkDockItem.vala:597
 #, c-format
 msgid "Gateway: %s"
 msgstr "Passarel·la: %s"
 
-#: lib/Items/NetworkDockItem.vala:590
+#: lib/Items/NetworkDockItem.vala:591
 #, c-format
 msgid "IP: %s"
 msgstr "IP: %s"
 
-#: lib/Items/NetworkDockItem.vala:605
+#: lib/Items/NetworkDockItem.vala:606
 msgid "Copy _IP Address"
 msgstr "Copia l'adreça _IP"
 
-#: lib/Items/NetworkDockItem.vala:610
+#: lib/Items/NetworkDockItem.vala:611
 msgid "_Network Settings..."
 msgstr "Configuració de _xarxa..."
 
@@ -523,7 +523,7 @@ msgid "Report a _Bug Online..."
 msgstr "Informa d'un _error en línia..."
 
 #: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:369
-#: lib/Widgets/DockWindow.vala:1380
+#: lib/Widgets/DockWindow.vala:1398
 msgid "_Shortcuts & Gestures..."
 msgstr "_Dreceres i gestos..."
 
@@ -553,7 +553,7 @@ msgid "_Close This Dock"
 msgstr "_Tanca aquest dock"
 
 #: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:399
-#: lib/Widgets/DockWindow.vala:1396
+#: lib/Widgets/DockWindow.vala:1414
 msgid "_Quit"
 msgstr "_Surt"
 
@@ -629,7 +629,7 @@ msgstr "No _molesteu"
 msgid "_Apply"
 msgstr "_Aplica"
 
-#: lib/Items/PreferencesDockItem.vala:324 lib/Widgets/DockWindow.vala:1386
+#: lib/Items/PreferencesDockItem.vala:324 lib/Widgets/DockWindow.vala:1404
 msgid "_Preferences..."
 msgstr "_Preferències..."
 
@@ -1139,43 +1139,43 @@ msgstr "Restableix per _defecte"
 msgid "_Rename"
 msgstr "_Canvia el nom"
 
-#: lib/Widgets/DockWindow.vala:943
+#: lib/Widgets/DockWindow.vala:961
 msgid "Running"
 msgstr "En execució"
 
-#: lib/Widgets/DockWindow.vala:945
+#: lib/Widgets/DockWindow.vala:963
 msgid "Docklet"
 msgstr "Docklet"
 
-#: lib/Widgets/DockWindow.vala:1426 lib/Widgets/DockWindow.vala:1468
+#: lib/Widgets/DockWindow.vala:1444 lib/Widgets/DockWindow.vala:1486
 msgid "Developer _Tools"
 msgstr "Eines de _desenvolupament"
 
-#: lib/Widgets/DockWindow.vala:1433
+#: lib/Widgets/DockWindow.vala:1451
 msgid "Open config folder"
 msgstr "Obre la carpeta de configuració"
 
-#: lib/Widgets/DockWindow.vala:1442
+#: lib/Widgets/DockWindow.vala:1460
 msgid "Open current theme file"
 msgstr "Obre el fitxer del tema actual"
 
-#: lib/Widgets/DockWindow.vala:1449
+#: lib/Widgets/DockWindow.vala:1467
 msgid "Print app usage ranking"
 msgstr "Imprimeix la classificació d'ús d'apps"
 
-#: lib/Widgets/DockWindow.vala:1475
+#: lib/Widgets/DockWindow.vala:1493
 msgid "Print info to stdout"
 msgstr "Imprimeix informació a stdout"
 
-#: lib/Widgets/DockWindow.vala:1485
+#: lib/Widgets/DockWindow.vala:1503
 msgid "Open dockitem file"
 msgstr "Obre el fitxer dockitem"
 
-#: lib/Widgets/DockWindow.vala:1494
+#: lib/Widgets/DockWindow.vala:1512
 msgid "Open launcher file"
 msgstr "Obre el fitxer del llançador"
 
-#: lib/Widgets/DockWindow.vala:1501
+#: lib/Widgets/DockWindow.vala:1519
 msgid "Print usage score"
 msgstr "Imprimeix la puntuació d'ús"
 
@@ -2018,11 +2018,11 @@ msgstr "Sensació de %d%s"
 msgid "No forecast data available"
 msgstr "No hi ha dades de previsió disponibles"
 
-#: lib/Widgets/WindowCardsWindow.vala:509
+#: lib/Widgets/WindowCardsWindow.vala:518
 msgid "Application"
 msgstr "Aplicació"
 
-#: lib/Widgets/WindowCardsWindow.vala:667
+#: lib/Widgets/WindowCardsWindow.vala:676
 msgid "Minimized"
 msgstr "Minimitzada"
 

@@ -6,10 +6,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: wayplank 0.7.4\n"
+"Project-Id-Version: wayplank 0.7.4.2\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-11-25 22:16+0100\n"
-"PO-Revision-Date: 2026-11-25 22:16+0100\n"
+"POT-Creation-Date: 2026-11-30 20:07+0100\n"
+"PO-Revision-Date: 2026-11-30 20:07+0100\n"
 "Last-Translator: 史有虎 (IFtiger-hu) <2212363803@qq.com>\n"
 "Language-Team: Chinese (Simplified) <zh_CN@li.org>\n"
 "Language: zh_CN\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: hal/Freedesktop/Dbus/NetworkManagerDbusService.vala:364
-#: lib/Items/NetworkDockItem.vala:360 lib/Items/NetworkDockItem.vala:369
+#: lib/Items/NetworkDockItem.vala:361 lib/Items/NetworkDockItem.vala:370
 msgid "Wired Connection"
 msgstr "有线网络连接"
 
@@ -125,7 +125,7 @@ msgstr "关闭(_C)"
 msgid "_Keep in Dock"
 msgstr "固定到 Dock(_K)"
 
-#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1252
+#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1270
 msgid "Keep Always _Visible"
 msgstr "始终保持可见(_V)"
 
@@ -134,7 +134,7 @@ msgid "Move to _Folder"
 msgstr "移动到文件夹(_F)"
 
 #: lib/Items/ApplicationDockItem.vala:393 lib/Widgets/DockFolderDialogs.vala:65
-#: lib/Widgets/DockWindow.vala:941
+#: lib/Widgets/DockWindow.vala:959
 msgid "Folder"
 msgstr "文件夹"
 
@@ -196,7 +196,7 @@ msgstr "电源设置(_P)..."
 #: lib/Items/ClockDockItem.vala:256 lib/Items/CpuDockItem.vala:162
 #: lib/Items/DigitalClockDockItem.vala:241
 #: lib/Items/DoNotDisturbDockItem.vala:237 lib/Items/EjectorDockItem.vala:211
-#: lib/Items/MprisDockItem.vala:498 lib/Items/NetworkDockItem.vala:617
+#: lib/Items/MprisDockItem.vala:498 lib/Items/NetworkDockItem.vala:618
 #: lib/Items/ScreenshotDockItem.vala:103 lib/Items/SessionDockItem.vala:121
 #: lib/Items/ShowDesktopDockItem.vala:75 lib/Items/TrashDockItem.vala:154
 #: lib/Items/VolumeDockItem.vala:282 lib/Items/WeatherDockItem.vala:591
@@ -435,77 +435,77 @@ msgstr "下一曲(_N)"
 msgid "P_revious Track"
 msgstr "上一曲(_R)"
 
-#: lib/Items/NetworkDockItem.vala:72 lib/Items/NetworkDockItem.vala:491
+#: lib/Items/NetworkDockItem.vala:72 lib/Items/NetworkDockItem.vala:492
 msgid "Network"
 msgstr "网络"
 
-#: lib/Items/NetworkDockItem.vala:257 lib/Items/NetworkDockItem.vala:381
-#: lib/Items/NetworkDockItem.vala:576
+#: lib/Items/NetworkDockItem.vala:258 lib/Items/NetworkDockItem.vala:382
+#: lib/Items/NetworkDockItem.vala:577
 #, c-format
 msgid "Wi-Fi: %s (%d%%)"
 msgstr "Wi-Fi: %s (%d%%)"
 
-#: lib/Items/NetworkDockItem.vala:260 lib/Items/NetworkDockItem.vala:391
-#: lib/Items/NetworkDockItem.vala:578
+#: lib/Items/NetworkDockItem.vala:261 lib/Items/NetworkDockItem.vala:392
+#: lib/Items/NetworkDockItem.vala:579
 #, c-format
 msgid "Virtual: %s"
 msgstr "虚拟网络: %s"
 
-#: lib/Items/NetworkDockItem.vala:262 lib/Items/NetworkDockItem.vala:389
-#: lib/Items/NetworkDockItem.vala:391 lib/Items/NetworkDockItem.vala:398
-#: lib/Items/NetworkDockItem.vala:400 lib/Items/NetworkDockItem.vala:578
-#: lib/Items/NetworkDockItem.vala:580
+#: lib/Items/NetworkDockItem.vala:263 lib/Items/NetworkDockItem.vala:390
+#: lib/Items/NetworkDockItem.vala:392 lib/Items/NetworkDockItem.vala:399
+#: lib/Items/NetworkDockItem.vala:401 lib/Items/NetworkDockItem.vala:579
+#: lib/Items/NetworkDockItem.vala:581
 msgid "Connected"
 msgstr "已连接"
 
-#: lib/Items/NetworkDockItem.vala:263 lib/Items/NetworkDockItem.vala:400
-#: lib/Items/NetworkDockItem.vala:580
+#: lib/Items/NetworkDockItem.vala:264 lib/Items/NetworkDockItem.vala:401
+#: lib/Items/NetworkDockItem.vala:581
 #, c-format
 msgid "Ethernet: %s"
 msgstr "有线网络: %s"
 
-#: lib/Items/NetworkDockItem.vala:379
+#: lib/Items/NetworkDockItem.vala:380
 #, c-format
 msgid "Wi-Fi: %s (%d%%) - %s"
 msgstr "Wi-Fi: %s (%d%%) - %s"
 
-#: lib/Items/NetworkDockItem.vala:389
+#: lib/Items/NetworkDockItem.vala:390
 #, c-format
 msgid "Virtual: %s - %s"
 msgstr "虚拟网络: %s - %s"
 
-#: lib/Items/NetworkDockItem.vala:398
+#: lib/Items/NetworkDockItem.vala:399
 #, c-format
 msgid "Ethernet: %s - %s"
 msgstr "有线网络: %s - %s"
 
-#: lib/Items/NetworkDockItem.vala:407 lib/Items/NetworkDockItem.vala:582
+#: lib/Items/NetworkDockItem.vala:408 lib/Items/NetworkDockItem.vala:583
 msgid "Network: Disconnected"
 msgstr "网络: 已断开"
 
-#: lib/Items/NetworkDockItem.vala:533 lib/Items/NetworkDockItem.vala:535
+#: lib/Items/NetworkDockItem.vala:534 lib/Items/NetworkDockItem.vala:536
 msgid "Click to copy IP address"
 msgstr "点击复制 IP 地址"
 
-#: lib/Items/NetworkDockItem.vala:533
+#: lib/Items/NetworkDockItem.vala:534
 msgid "Gateway"
 msgstr "网关"
 
-#: lib/Items/NetworkDockItem.vala:568 lib/Items/NetworkDockItem.vala:596
+#: lib/Items/NetworkDockItem.vala:569 lib/Items/NetworkDockItem.vala:597
 #, c-format
 msgid "Gateway: %s"
 msgstr "网关: %s"
 
-#: lib/Items/NetworkDockItem.vala:590
+#: lib/Items/NetworkDockItem.vala:591
 #, c-format
 msgid "IP: %s"
 msgstr "IP 地址: %s"
 
-#: lib/Items/NetworkDockItem.vala:605
+#: lib/Items/NetworkDockItem.vala:606
 msgid "Copy _IP Address"
 msgstr "复制 IP 地址(_I)"
 
-#: lib/Items/NetworkDockItem.vala:610
+#: lib/Items/NetworkDockItem.vala:611
 msgid "_Network Settings..."
 msgstr "网络设置(_N)..."
 
@@ -522,7 +522,7 @@ msgid "Report a _Bug Online..."
 msgstr "在线报告问题(_B)..."
 
 #: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:369
-#: lib/Widgets/DockWindow.vala:1380
+#: lib/Widgets/DockWindow.vala:1398
 msgid "_Shortcuts & Gestures..."
 msgstr "快捷键与手势(_S)..."
 
@@ -552,7 +552,7 @@ msgid "_Close This Dock"
 msgstr "关闭此程序坞(_C)"
 
 #: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:399
-#: lib/Widgets/DockWindow.vala:1396
+#: lib/Widgets/DockWindow.vala:1414
 msgid "_Quit"
 msgstr "退出(_Q)"
 
@@ -628,7 +628,7 @@ msgstr "请勿打扰(_D)"
 msgid "_Apply"
 msgstr "应用(_A)"
 
-#: lib/Items/PreferencesDockItem.vala:324 lib/Widgets/DockWindow.vala:1386
+#: lib/Items/PreferencesDockItem.vala:324 lib/Widgets/DockWindow.vala:1404
 msgid "_Preferences..."
 msgstr "首选项(_P)..."
 
@@ -1138,43 +1138,43 @@ msgstr "恢复默认(_D)"
 msgid "_Rename"
 msgstr "重命名(_R)"
 
-#: lib/Widgets/DockWindow.vala:943
+#: lib/Widgets/DockWindow.vala:961
 msgid "Running"
 msgstr "运行中"
 
-#: lib/Widgets/DockWindow.vala:945
+#: lib/Widgets/DockWindow.vala:963
 msgid "Docklet"
 msgstr "Docklet 插件"
 
-#: lib/Widgets/DockWindow.vala:1426 lib/Widgets/DockWindow.vala:1468
+#: lib/Widgets/DockWindow.vala:1444 lib/Widgets/DockWindow.vala:1486
 msgid "Developer _Tools"
 msgstr "开发者工具(_T)"
 
-#: lib/Widgets/DockWindow.vala:1433
+#: lib/Widgets/DockWindow.vala:1451
 msgid "Open config folder"
 msgstr "打开配置目录"
 
-#: lib/Widgets/DockWindow.vala:1442
+#: lib/Widgets/DockWindow.vala:1460
 msgid "Open current theme file"
 msgstr "打开当前主题文件"
 
-#: lib/Widgets/DockWindow.vala:1449
+#: lib/Widgets/DockWindow.vala:1467
 msgid "Print app usage ranking"
 msgstr "打印应用使用排名"
 
-#: lib/Widgets/DockWindow.vala:1475
+#: lib/Widgets/DockWindow.vala:1493
 msgid "Print info to stdout"
 msgstr "打印信息至控制台"
 
-#: lib/Widgets/DockWindow.vala:1485
+#: lib/Widgets/DockWindow.vala:1503
 msgid "Open dockitem file"
 msgstr "打开 dockitem 文件"
 
-#: lib/Widgets/DockWindow.vala:1494
+#: lib/Widgets/DockWindow.vala:1512
 msgid "Open launcher file"
 msgstr "打开启动器 .desktop 文件"
 
-#: lib/Widgets/DockWindow.vala:1501
+#: lib/Widgets/DockWindow.vala:1519
 msgid "Print usage score"
 msgstr "打印使用得分"
 
@@ -2017,11 +2017,11 @@ msgstr "体感温度 %d%s"
 msgid "No forecast data available"
 msgstr "暂无天气预报数据"
 
-#: lib/Widgets/WindowCardsWindow.vala:509
+#: lib/Widgets/WindowCardsWindow.vala:518
 msgid "Application"
 msgstr "应用程序"
 
-#: lib/Widgets/WindowCardsWindow.vala:667
+#: lib/Widgets/WindowCardsWindow.vala:676
 msgid "Minimized"
 msgstr "已最小化"
 

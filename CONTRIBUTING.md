@@ -161,7 +161,7 @@ We actively track all community suggestions, bug reports, post-release audits, a
 
 WayPlank features a standalone translation architecture managed through a central dictionary script: [`po/generate_translations.py`](po/generate_translations.py).
 
-Currently, **7 translated languages + English** are qualified at **100% (583/583 strings)**:
+Currently, **7 translated languages + English** are qualified at **100% (588/588 strings)**:
 
 * **Natively Maintained by Author** *(Complete & Closed)*:
   - English (`en`) — In-source native fallback

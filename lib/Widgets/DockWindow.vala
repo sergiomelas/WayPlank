@@ -61,6 +61,7 @@ namespace Plank
 		Gee.ArrayList<Gtk.MenuItem>? menu_items;
 
 		uint hover_reposition_timer_id = 0U;
+		uint popup_reposition_idle_id = 0U;
 
 		uint long_press_timer_id = 0U;
 		bool long_press_active = false;
@@ -103,6 +104,10 @@ namespace Plank
 			unmap.connect (() => {
 				cancel_long_press ();
 				disarm_drag_candidate ();
+				if (popup_reposition_idle_id > 0U) {
+					GLib.Source.remove (popup_reposition_idle_id);
+					popup_reposition_idle_id = 0U;
+				}
 			});
 
 			// Track position setting changes
@@ -248,6 +253,10 @@ namespace Plank
 			if (hover_reposition_timer_id > 0U) {
 				GLib.Source.remove (hover_reposition_timer_id);
 				hover_reposition_timer_id = 0U;
+			}
+			if (popup_reposition_idle_id > 0U) {
+				GLib.Source.remove (popup_reposition_idle_id);
+				popup_reposition_idle_id = 0U;
 			}
 			if (HoveredItem != null)
 				HoveredItem.notify["Text"].disconnect (on_hovered_item_text_changed);
@@ -622,7 +631,8 @@ namespace Plank
 
 		public override bool enter_notify_event (Gdk.EventCrossing event)
 		{
-			if (event.detail == Gdk.NotifyType.INFERIOR || event.mode != Gdk.CrossingMode.NORMAL)
+			if (event.detail == Gdk.NotifyType.INFERIOR
+				|| (event.mode != Gdk.CrossingMode.NORMAL && event.mode != Gdk.CrossingMode.UNGRAB))
 				return Gdk.EVENT_PROPAGATE;
 
 			if (drag_button_pressed && (event.state & Gdk.ModifierType.BUTTON1_MASK) == 0)
@@ -903,11 +913,19 @@ namespace Plank
 		{
 			controller.renderer.draw (cr, controller.renderer.frame_time);
 
-			if (controller.folder_menu.get_visible ())
-				controller.folder_menu.update_position ();
-
-			if (controller.window_cards.get_visible ())
-				controller.window_cards.update_position ();
+			if (popup_reposition_idle_id == 0U
+				&& (controller.folder_menu.get_visible () || controller.window_cards.get_visible ())) {
+				popup_reposition_idle_id = GLib.Idle.add (() => {
+					popup_reposition_idle_id = 0U;
+					if (is_window_cleaned_up || controller == null)
+						return GLib.Source.REMOVE;
+					if (controller.folder_menu != null && controller.folder_menu.get_visible ())
+						controller.folder_menu.update_position ();
+					if (controller.window_cards != null && controller.window_cards.get_visible ())
+						controller.window_cards.update_position ();
+					return GLib.Source.REMOVE;
+				});
+			}
 
 			return Gdk.EVENT_STOP;
 		}
@@ -1515,11 +1533,7 @@ namespace Plank
 		{
 			update_icon_regions ();
 			unowned HideManager hide_manager = controller.hide_manager;
-			hide_manager.update_hovered ();
-			if (!hide_manager.Hovered) {
-				set_hovered_provider (null);
-				set_hovered (null);
-			}
+			hide_manager.schedule_interaction_sync ();
 
 			controller.check_collapse_after_interaction ();
 
@@ -1531,6 +1545,7 @@ namespace Plank
 		{
 			update_icon_regions ();
 			controller.hover.hide ();
+			controller.hide_manager.sync_disabled_now ();
 			if (controller.app_provider != null)
 				controller.app_provider.cancel_collapse_timer ();
 			controller.renderer.animated_draw ();

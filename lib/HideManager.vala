@@ -63,7 +63,9 @@ namespace Plank
 		uint unhide_timer_id = 0U;
 		uint prefs_changed_timer_id = 0U;
 		uint pressure_reveal_timer_id = 0U;
+		uint interaction_sync_idle_id = 0U;
 		bool pressure_reveal_active = false;
+		bool pointer_inside = false;
 		
 		bool pointer_update = true;
 		bool window_intersect = false;
@@ -71,6 +73,7 @@ namespace Plank
 		bool active_application_intersect = false;
 		bool active_maximized_window_intersect = false;
 		bool dialog_windows_intersect = false;
+		Gee.HashMap<string, bool> child_pid_cache = new Gee.HashMap<string, bool> ();
 		
 		public bool unhide_pending ()
 		{
@@ -149,6 +152,7 @@ namespace Plank
 			}
 			
 			stop_timers ();
+			child_pid_cache.clear ();
 			_controller = null;
 		}
 
@@ -157,11 +161,79 @@ namespace Plank
 			cleanup ();
 		}
 		
+		bool compute_disabled ()
+		{
+			if (is_cleaned_up || controller == null || controller.window == null)
+				return false;
+			unowned DockWindow window = controller.window;
+			unowned DragManager? drag_manager = controller.drag_manager;
+			return (window.menu_is_visible ()
+				|| (controller.folder_menu != null && controller.folder_menu.get_visible ())
+				|| (controller.window_cards != null && controller.window_cards.get_visible ())
+				|| (drag_manager != null && (drag_manager.InternalDragActive || drag_manager.ExternalDragActive || drag_manager.RemovalActive))
+				|| AbstractMain.is_about_open
+				|| (controller.renderer != null && controller.renderer.easter_egg_active));
+		}
+
+		public void sync_disabled_now ()
+		{
+			if (is_cleaned_up || controller == null || controller.window == null)
+				return;
+			var disabled = compute_disabled ();
+			if (Disabled != disabled) {
+				Disabled = disabled;
+				update_hidden ();
+			}
+		}
+
+		public void schedule_interaction_sync ()
+		{
+			if (is_cleaned_up || controller == null)
+				return;
+			if (interaction_sync_idle_id > 0U)
+				return;
+			// PRIORITY_LOW lets any pending UNGRAB / NORMAL enter_notify_event in the
+			// GDK queue update pointer_inside first (preventing flicker even at HideDelay == 0).
+			interaction_sync_idle_id = GLib.Idle.add_full (GLib.Priority.LOW, () => {
+				interaction_sync_idle_id = 0U;
+				if (is_cleaned_up || controller == null || controller.window == null)
+					return GLib.Source.REMOVE;
+
+				freeze_notify ();
+				bool update_needed = false;
+				if (!pointer_inside) {
+					if (Hovered) {
+						Hovered = false;
+						update_needed = true;
+					}
+					controller.window.update_hovered (-1, -1);
+				}
+				var disabled = compute_disabled ();
+				if (Disabled != disabled) {
+					Disabled = disabled;
+					update_needed = true;
+				}
+				if (update_needed)
+					update_window_intersect ();
+				else
+					update_hidden ();
+				thaw_notify ();
+				return GLib.Source.REMOVE;
+			});
+		}
+
 		/**
 		 * Checks to see if the dock is being hovered by the mouse cursor.
 		 */
 		public void update_hovered ()
 		{
+			if (is_cleaned_up || controller == null || controller.window == null)
+				return;
+			if (!pointer_inside) {
+				update_hovered_with_coords (-1, -1);
+				return;
+			}
+
 			unowned DockWindow window = controller.window;
 			
 			// get current mouse pointer location
@@ -172,11 +244,6 @@ namespace Plank
 				var pointer = seat != null ? seat.get_pointer () : null;
 				if (pointer != null)
 					gdk_win.get_device_position (pointer, out x, out y, null);
-			}
-
-			if (x < 0 && y < 0) {
-				x = controller.renderer.local_cursor.x;
-				y = controller.renderer.local_cursor.y;
 			}
 			
 			update_hovered_with_coords (x, y);
@@ -190,9 +257,9 @@ namespace Plank
 		 */
 		public void update_hovered_with_coords (int x, int y)
 		{
+			if (is_cleaned_up || controller == null || controller.window == null)
+				return;
 			unowned PositionManager position_manager = controller.position_manager;
-			unowned DockWindow window = controller.window;
-			unowned DragManager drag_manager = controller.drag_manager;
 			
 			freeze_notify ();
 			
@@ -204,6 +271,7 @@ namespace Plank
 			// use the dock rect and cursor location to determine if dock is hovered
 			var hovered = (x >= dock_rect.x && x < dock_rect.x + dock_rect.width
 				&& y >= dock_rect.y && y < dock_rect.y + dock_rect.height);
+			pointer_inside = hovered;
 			
 			if (Hovered != hovered) {
 				Hovered = hovered;
@@ -211,7 +279,7 @@ namespace Plank
 			}
 			
 			// disable hiding if menu is visible, folder menu is visible, drags are active, destruction handshake is running, or About / Easter Egg is active
-			var disabled = (window.menu_is_visible () || controller.folder_menu.get_visible () || controller.window_cards.get_visible () || drag_manager.InternalDragActive || drag_manager.ExternalDragActive || drag_manager.RemovalActive || AbstractMain.is_about_open || (controller.renderer != null && controller.renderer.easter_egg_active));
+			var disabled = compute_disabled ();
 			if (Disabled != disabled) {
 				Disabled = disabled;
 				update_needed = true;
@@ -315,6 +383,10 @@ namespace Plank
 
 		void update_hidden ()
 		{
+			var live_disabled = compute_disabled ();
+			if (Disabled != live_disabled)
+				Disabled = live_disabled;
+
 			if (Disabled || AbstractMain.is_about_open || (controller.renderer != null && controller.renderer.easter_egg_active)) {
 				if (hide_timer_id > 0U) {
 					GLib.Source.remove (hide_timer_id);
@@ -459,9 +531,11 @@ namespace Plank
 		[CCode (instance_pos = -1)]
 		bool handle_enter_notify_event (Gtk.Widget widget, Gdk.EventCrossing event)
 		{
-			if (event.detail == Gdk.NotifyType.INFERIOR || event.mode != Gdk.CrossingMode.NORMAL)
+			if (event.detail == Gdk.NotifyType.INFERIOR
+				|| (event.mode != Gdk.CrossingMode.NORMAL && event.mode != Gdk.CrossingMode.UNGRAB))
 				return Gdk.EVENT_PROPAGATE;
 
+			pointer_inside = true;
 			if (!Hovered)
 				update_hovered_with_coords ((int) event.x, (int) event.y);
 			
@@ -471,9 +545,21 @@ namespace Plank
 		[CCode (instance_pos = -1)]
 		bool handle_leave_notify_event (Gtk.Widget widget, Gdk.EventCrossing event)
 		{
-			if (event.detail == Gdk.NotifyType.INFERIOR || event.mode != Gdk.CrossingMode.NORMAL)
+			if (event.detail == Gdk.NotifyType.INFERIOR)
 				return Gdk.EVENT_PROPAGATE;
 
+			if (event.mode == Gdk.CrossingMode.GRAB) {
+				// A menu/drag grab took pointer ownership: clear pointer_inside so
+				// interaction close can immediately hide if no UNGRAB enter arrives,
+				// while keeping current Hovered/zoom smooth until the popup closes.
+				pointer_inside = false;
+				return Gdk.EVENT_PROPAGATE;
+			}
+
+			if (event.mode != Gdk.CrossingMode.NORMAL)
+				return Gdk.EVENT_PROPAGATE;
+
+			pointer_inside = false;
 			if (Hovered)
 				update_hovered_with_coords (-1, -1);
 			
@@ -484,21 +570,51 @@ namespace Plank
 		// intelligent hiding code
 		//
 		
+		bool is_process_child_of (int parent_pid, int child_pid)
+		{
+			string key = "%d:%d".printf (parent_pid, child_pid);
+			if (child_pid_cache.has_key (key))
+				return child_pid_cache.get (key);
+
+			bool found = false;
+			var snap = Hal.Apps.inspect_process (parent_pid, true);
+			foreach (int cpid in snap.child_pids) {
+				if (cpid == child_pid) {
+					found = true;
+					break;
+				}
+			}
+
+			if (child_pid_cache.size > 256)
+				child_pid_cache.clear ();
+			child_pid_cache.set (key, found);
+			return found;
+		}
+
 		bool active_family_intersects (Gdk.Rectangle dock_rect, bool whole_app)
 		{
 			var windows = Hal.Windows.get_windows ();
-			if (windows.size == 0)
+			if (windows.size == 0) {
+				if (child_pid_cache.size > 0)
+					child_pid_cache.clear ();
 				return Hal.Windows.active_window_intersects (dock_rect);
+			}
 
 			var active_wins = new Gee.ArrayList<WindowInfo> ();
+			bool any_active_dialog = false;
 			foreach (var w in windows) {
 				if (!w.Active || w.Minimized || !w.CurrentDesktop)
 					continue;
+				if (w.IsDialog)
+					any_active_dialog = true;
 				if (w.Geometry.width > 0 && w.Geometry.height > 0
 					&& w.Geometry.intersect (dock_rect, null))
 					return true;
 				active_wins.add (w);
 			}
+
+			if (!any_active_dialog && child_pid_cache.size > 0)
+				child_pid_cache.clear ();
 
 			if (active_wins.size == 0)
 				return Hal.Windows.active_window_intersects (dock_rect);
@@ -522,11 +638,8 @@ namespace Plank
 						return true;
 
 					if (aw.IsDialog && aw.Pid > 0 && w.Pid > 0 && w.Pid != aw.Pid) {
-						var snap = Hal.Apps.inspect_process (w.Pid, true);
-						foreach (int child_pid in snap.child_pids) {
-							if (child_pid == aw.Pid)
-								return true;
-						}
+						if (is_process_child_of (w.Pid, aw.Pid))
+							return true;
 					}
 				}
 			}
@@ -591,6 +704,11 @@ namespace Plank
 			if (unhide_timer_id > 0U) {
 				GLib.Source.remove (unhide_timer_id);
 				unhide_timer_id = 0U;
+			}
+
+			if (interaction_sync_idle_id > 0U) {
+				GLib.Source.remove (interaction_sync_idle_id);
+				interaction_sync_idle_id = 0U;
 			}
 		}
 		

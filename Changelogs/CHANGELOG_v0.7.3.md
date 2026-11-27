@@ -21,7 +21,7 @@ Architecture References:
 ## 1. 🪜 Incremental Windows Milestone Record (`W1` ➔ `W6`)
 
 ### 1.1. Milestone W1 — Linux-Hosted 4-Tier Static MinGW Sysroot, Built-In Static SVG Loader, `BuildWin.sh` & 64-Bit NSIS Installer *(Complete & Live-Booted on Windows 10)*
-- **Zero-DLL Linux Cross-Compilation Pipeline ([`BuildWin.sh`](../BuildWin.sh) & [`deps/README.md`](../deps/README.md)):**
+- **Zero-DLL Linux Cross-Compilation Pipeline ([`builders/windows/BuildWin.sh`](../builders/windows/BuildWin.sh) & [`deps/README.md`](../deps/README.md)):**
   - Automated, resumable 4-Tier static MinGW-w64 (`x86_64-w64-mingw32-gcc-posix` / `g++-posix`) sysroot builder in gitignored `./deps/win32/sysroot` covering all **20 static archives**:
     - Tier 1: `zlib 1.3.1`, `libffi 3.4.6`, `libiconv 1.17`, `gettext-runtime 0.22.5`, `pcre2 10.44`
     - Tier 2: `glib-2.0 2.80.5`, `libgee-0.8 0.20.6`, `json-glib-1.0 1.8.0`
@@ -33,7 +33,7 @@ Architecture References:
   - Compiled directly into `libgdk_pixbuf-2.0.a` (`-DINCLUDE_svg`, external `loaders.cache` probe disabled) with `size_func` HiDPI scaling so all 63 embedded WayPlank vector icons render crisply on Windows with zero external DLLs.
 - **Bootstrap HAL & Embedded Schema Extraction (`hal/Windows/WindowsHalBootstrap.vala`, `hal/Windows/Compositor/win32-bridge.{c,h}`, `vapi/windows/win32-bridge.vapi`):**
   - Exports `wayplank_hal_platform_{bootstrap,early_runtime,early_apps}`, auto-extracts embedded `gschemas.compiled` from `GResource` to `%LOCALAPPDATA%\WayPlank\glib-2.0\schemas\`, and implements backslash-safe `CommandLineToArgvW` tokenization.
-- **64-Bit Windows NSIS Installer ([`BuildNsis.sh`](../BuildNsis.sh) $\rightarrow$ `build/WayPlank-0.7.3-Setup.exe`, `8.8 MB` LZMA):**
+- **64-Bit Windows NSIS Installer ([`builders/windows/BuildNsis.sh`](../builders/windows/BuildNsis.sh) $\rightarrow$ `build/WayPlank-0.7.3-Setup.exe`, `8.8 MB` LZMA):**
   - Linux-hosted `makensis` packager supporting both **System-Wide Admin (`C:\Program Files\WayPlank`)** and **Per-User (`%LOCALAPPDATA%\Programs\WayPlank`)** modes (`MULTIUSER_USE_PROGRAMFILES64` + `SetRegView 64`), Start Menu / Desktop shortcuts, optional Autostart, Windows Installed Apps registration, and clean `Uninstall.exe`.
 - **Live Verification:** Installed and booted cleanly on Windows 10 x64 (VMware Workstation) displaying the translucent Cairo dock, zoom physics, embedded SVG docklets, and tooltips with zero missing DLLs.
 - **Test Suite Reorganization:** Partitioned `FAT/Test Files/` into shared `Files/` & `Themes/`, `Freedesktop/` (existing Linux testers/links/localization/environment/QEMU), and native PowerShell `Windows/` (`test_fullscreen.ps1`, `test_notification.ps1`, `test_urgency.ps1`, `.url` links, `switch_lang.ps1`, `Test-Environments.ps1`, `WAYPLANK_WINDOWS_TEST_CHEATSHEET.md`).

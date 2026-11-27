@@ -17,7 +17,7 @@
   - [1.2 Zero-Hack Mandate & 100% Official FreeBSD Kernel APIs](#12-zero-hack-mandate--100-official-freebsd-kernel-apis)
   - [1.3 3-Zone Reuse Map (Linux vs. FreeBSD vs. Windows)](#13-3-zone-reuse-map-linux-vs-freebsd-vs-windows)
 - [2. Complete Kernel Link-Seam Contract (`hal/Linux/` ⟷ `hal/BSD/`)](#2-complete-kernel-link-seam-contract-hallinux--halbsd)
-- [3. Native C Kernel Bridge Specification (`hal/BSD/bsd-kernel-bridge.{c,h}` & `vapi/bsd/`)](#3-native-c-kernel-bridge-specification-halbsdbds-kernel-bridgech--vapibsd)
+- [3. Native C Kernel Bridge Specification (`hal/BSD/bsd-kernel-bridge.{c,h}` & `vapi/bsd/`)](#3-native-c-kernel-bridge-specification-halbsdbsd-kernel-bridgech--vapibsd)
   - [3.1 Process Inspection (`libprocstat(3)` & `sysctl(3)`)](#31-process-inspection-libprocstat3--sysctl3)
   - [3.2 CPU, RAM & Disk I/O Telemetry (`sysctl(3)` & `libdevstat(3)`)](#32-cpu-ram--disk-io-telemetry-sysctl3--libdevstat3)
   - [3.3 Battery & AC Power (`sysctl(3)` ACPI)](#33-battery--ac-power-sysctl3-acpi)

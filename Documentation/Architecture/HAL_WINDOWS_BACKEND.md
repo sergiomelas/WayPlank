@@ -7,13 +7,13 @@
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
 > **ISA-88 Document Control & MOC:** `DOC-ARCH-WIN-005` • **Revision `2.5`** (`2026-11-25` • **`v0.7.4` Final Public Beta 5 — `100.0%` 7-Platform Qualified `942/942`** — 4-Tier Brightness Hardening [`WMI Active==TRUE` ➔ `\\.\LCD` IOCTL ➔ `DXVA2` High-Level & `VCP 0x10`, `G_LOCK`, Coalesced Async Scroll, `ProbeVersion=2` — `#38`], `IVirtualDesktopManager` Workspace Only, `GA_ROOTOWNER` Intellihide/Dodge Active Popup Parent-Focus Retention, UWP/Metro `aumid://` Launch & Synthetic Icon Fallback, `GSETTINGS_SCHEMA_DIR` Fix, Priority Network + Live 1s RX/TX, `107` Embedded SVGs, Zero-DLL Gate `GREEN` at 25 Stock OS DLLs & `builders/windows/{BuildWin,BuildNsis}.sh` ➔ `build/windows/`)  
 > **Companion Master Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [Repository `README.md`](../../README.md) • [CONTRIBUTING.md](../../CONTRIBUTING.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md) • [USER_GUIDE.md](../USER_GUIDE.md)  
-> **Status:** **CONCLUDED & FROZEN — `v0.7.4` Final Public Beta 5 `100.0%` 7-Platform Qualified (`942/942`, `0 [ko]`: Windows 11 `137/137` + FreeBSD `409/409` + Linux `396/396`)** (`build/windows/wayplank.exe` `24 MB` + `build/windows/WayPlank-0.7.4-Setup.exe` `8.9 MB`)
+> **Status:** **CONCLUDED & FROZEN — `v0.7.4.2` Final Public Beta 5 Hotfix 1 `100.0%` 7-Platform Qualified (`942/942`, `0 [ko]`: Windows 11 `137/137` + FreeBSD `409/409` + Linux `396/396`)** (`build/windows/wayplank.exe` `24 MB` + `build/windows/WayPlank-0.7.4.2-Setup.exe` `8.9 MB`)
 
 ---
 
 > [!NOTE]
-> # 🪟 `v0.7.4` FINAL PUBLIC BETA 5 — `100.0%` 7-PLATFORM QUALIFIED (`942/942`)
-> **All Windows Milestones (`W1`–`W6`), `v0.7.3.2` Hotfix & `v0.7.4` Multi-OS Parity passed `100.0%` on real hardware (`137/137` Windows 11 + `409/409` FreeBSD + `396/396` Linux = `942/942`, `0 [ko]`).** `build/windows/wayplank.exe` (`24 MB`, **25 evergreen Windows OS DLLs only**) and `build/windows/WayPlank-0.7.4-Setup.exe` (`8.9 MB` LZMA) cross-compile 100% on Linux via `builders/windows/{BuildWin,BuildNsis}.sh`.
+> # 🪟 `v0.7.4.2` FINAL PUBLIC BETA 5 HOTFIX 1 — `100.0%` 7-PLATFORM QUALIFIED (`942/942`)
+> **All Windows Milestones (`W1`–`W6`), `v0.7.3.2` Hotfix & `v0.7.4` / `v0.7.4.2` Multi-OS Parity & Hotfix 1 passed `100.0%` on real hardware (`137/137` Windows 11 + `409/409` FreeBSD + `396/396` Linux = `942/942`, `0 [ko]`).** `build/windows/wayplank.exe` (`24 MB`, **25 evergreen Windows OS DLLs only**) and `build/windows/WayPlank-0.7.4.2-Setup.exe` (`8.9 MB` LZMA) cross-compile 100% on Linux via `builders/windows/{BuildWin,BuildNsis}.sh`.
 
 ---
 
@@ -65,7 +65,7 @@ flowchart TD
         CROSS --> LINK;
 
         LINK --> STRIP["x86_64-w64-mingw32-strip --strip-all"];
-        STRIP --> OUT["build/wayplank.exe (Monolithic Zero-DLL PE32+)"];
+        STRIP --> OUT["build/windows/wayplank.exe (Monolithic Zero-DLL PE32+)"];
     end
 
     subgraph TARGET ["Windows 7 ⟷ 11+ Clean Host (Zero Developer Tools Installed)"]
@@ -330,7 +330,7 @@ flowchart TD
         M4 --> M5;
     end
 
-    M5 ==> M6["Milestone W6: Release Automation (BuildWin.sh -> Zero-DLL build/wayplank.exe)"];
+    M5 ==> M6["Milestone W6: Release Automation (builders/windows/BuildWin.sh -> Zero-DLL build/windows/wayplank.exe)"];
 ```
 
 ---

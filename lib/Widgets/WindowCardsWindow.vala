@@ -131,6 +131,7 @@ namespace Plank
 			});
 
 			WindowManager.get_default ().windows_refreshed.connect (on_windows_refreshed);
+			WindowManager.get_default ().captions_updated.connect (on_captions_updated);
 			theme_changed_id = SystemTheme.get_default ().theme_changed.connect (on_system_theme_changed);
 		}
 
@@ -171,6 +172,7 @@ namespace Plank
 			cancel_dismiss_timer ();
 			cancel_position_timers ();
 			WindowManager.get_default ().windows_refreshed.disconnect (on_windows_refreshed);
+			WindowManager.get_default ().captions_updated.disconnect (on_captions_updated);
 			if (theme_changed_id != 0UL) {
 				SystemTheme.get_default ().disconnect (theme_changed_id);
 				theme_changed_id = 0UL;
@@ -265,6 +267,13 @@ namespace Plank
 				Hal.Windows.perform_window_action (uuid, WindowAction.ACTIVATE);
 			}
 			return Gdk.EVENT_STOP;
+		}
+
+		void on_captions_updated ()
+		{
+			if (!get_visible () || TargetItem == null || cards_box == null)
+				return;
+			cards_box.queue_draw ();
 		}
 
 		void on_windows_refreshed ()

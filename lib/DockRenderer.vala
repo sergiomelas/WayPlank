@@ -491,9 +491,9 @@ namespace Plank
 			
 			unowned Gee.ArrayList<unowned DockItem> new_items = controller.VisibleItems;
 			
-			// FIXME This should never happen
+			// Transient empty state during layout/accordion reload
 			if (new_items.size <= 0) {
-				critical ("No items available to initialize frame");
+				debug ("No items available to initialize frame");
 				return;
 			}
 			

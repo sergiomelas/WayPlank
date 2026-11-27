@@ -6,10 +6,11 @@
 > **ISA-88 Document Control & MOC:** `DOC-ARCH-BUS-003` • **Revision `2.4`** (`2026-11-25` • `v0.7.4` Final Public Beta 5 — **`100.0%` 7-Platform Qualified `942/942`** — Native FreeBSD `hal/BSD/` Kernel Telemetry & `ConsoleKit2` Session Power, Multi-OS Priority Network + Live 1s RX/TX, Linux `SysFs/LinuxNetworkTelemetry.vala` & Windows 4-Tier Brightness Hardening `#38`)  
 > **Companion Architecture Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md) • [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)  
 > **Single Source of Truth:** Master System & IPC Bus HAL reference linked by [README.md](../../README.md), [CONTRIBUTING.md](../../CONTRIBUTING.md), [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md), [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md), and [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)  
-> **Staged Execution & Qualification Record (`v0.7.1.2` ➔ `v0.7.2` ➔ `v0.7.3`):**
+> **Staged Execution & Qualification Record (`v0.7.1.2` ➔ `v0.7.2` ➔ `v0.7.3.2` ➔ `v0.7.4`):**
 > - **Prior Baseline `v0.7.1.2` (Public Beta 2 Hotfix — Concluded 2026-11-14, `100.0%` FAT Qualified `375/375`):** Core window identity resolved and locked once per window lifecycle inside `ApplicationIdentity` (including event-driven `com.canonical.dbusmenu` submenu `id=61` + `Local State` Chrome multi-profile isolation).
 > - **Translator Freeze `v0.7.2` (Public Beta 3 — Concluded 2026-11-18, `100.0%` FAT Qualified `397/397`):** Unpacked and translated 100% of D-Bus `GLib.Variant` payloads, GVFS/XDG protocols, and Linux `/proc`/`/sys` telemetry behind frozen OS-blind domain contracts (`IBusBackend`, `ISystemTelemetry`, `IPlatformRuntime`) in `hal/Interfaces/`.
-> - **Current Live Release `v0.7.3` (Public Beta 4 — Concluded 2026-11-19, `100.0%` 4-Platform FAT Qualified `525/525`):** Implemented and live-certified `hal/Windows/{Bus,Telemetry}/` using **Pure Baseline Win32 C APIs + Dynamic `GetProcAddress`** (`Win32AppMenuBus` + `Local State`, `VK_MEDIA_*`, Registry `AppsUseLightTheme`, CoreAudio, `DXVA2`, `PowrProf`, `SHQueryRecycleBinW`, `DeviceIoControl` Ejector, `WinHTTP`, `BitBlt`/`PrintWindow` Screenshot, `CreateMutexW` Single-Instance, `WM_POWERBROADCAST` Resume) plugged directly into the frozen `v0.7.2` translators.
+> - **Windows Plug-In `v0.7.3` / `v0.7.3.2` (Public Beta 4 + Hotfix — Concluded 2026-11-22, `100.0%` 4-Platform FAT Qualified `529/529`):** Implemented and live-certified `hal/Windows/{Bus,Telemetry}/` using **Pure Baseline Win32 C APIs + Dynamic `GetProcAddress`** (`Win32AppMenuBus` + `Local State`, WinRT `GSMTC`, Registry `AppsUseLightTheme`, CoreAudio, WMI+`DXVA2`, `PowrProf`, `SHQueryRecycleBinW`, `DeviceIoControl` Ejector, `WinHTTP`, `BitBlt`/`PrintWindow` Screenshot, `CreateMutexW`, `WM_POWERBROADCAST`).
+> - **Current Live Release `v0.7.4` (Final Public Beta 5 — Concluded 2026-11-25, `100.0%` 7-Platform FAT Qualified `942/942`):** Added native FreeBSD `hal/BSD/` kernel telemetry & `ConsoleKit2` session power (`FreedesktopSessionPower.vala`), multi-OS priority Network + live 1s RX/TX (`LinuxNetworkTelemetry.vala`, `bsd-kernel-bridge.c`, `Win32Telemetry.vala`), and 4-tier Windows brightness hardening (`#38`).
 
 ---
 
@@ -34,7 +35,7 @@
   - [4.3 Complete Audit of Freedesktop D-Bus, XDG & Linux Telemetry Endpoints](#43-complete-audit-of-freedesktop-d-bus-xdg--linux-telemetry-endpoints)
 - [5. Driver 2: Native `Windows Bus` & Telemetry Backend (`hal/Windows/{Bus,Telemetry}/` — Plugged in `v0.7.3`)](#5-driver-2-native-windows-bus--telemetry-backend-halwindowsbustelemetry--plugged-in-v073)
 - [6. 1:1 Cross-OS Equivalence & Translator Hook-Up Matrix (`D-Bus/Linux` ⟷ `hal/Interfaces/` ⟷ `Windows Bus`)](#6-11-cross-os-equivalence--translator-hook-up-matrix-d-buslinux--halinterfaces--windows-bus)
-- [7. Two-Phase Bus Consolidation Roadmap (`v0.7.2` Translator Freeze ➔ `v0.7.3` Windows Bus Plug-In)](#7-two-phase-bus-consolidation-roadmap-v072-translator-freeze--v073-windows-bus-plug-in)
+- [7. Multi-OS Bus Consolidation Roadmap (`v0.7.2` ➔ `v0.7.3` ➔ `v0.7.4` — Complete)](#7-multi-os-bus-consolidation-roadmap-v072--v073--v074--complete)
 
 ---
 
@@ -97,7 +98,7 @@ flowchart TD
     IBUS ==>|"Linux / BSD D-Bus"| ZONE3_FDO;
     ITELEM ==>|"Linux / BSD XDG / GVFS"| ZONE3_FDO;
     ITELEM ==>|"Linux /proc & /sys"| LIN_KERN;
-    ITELEM -.->|"BSD sysctl (v0.7.4)"| BSD_KERN;
+    ITELEM ==>|"BSD sysctl (v0.7.4 Live)"| BSD_KERN;
     IBUS ==>|"Win32 / Pipe / GSMTC"| ZONE3_WIN;
     ITELEM ==>|"Win32 / COM / DXVA2"| ZONE3_WIN;
 ```

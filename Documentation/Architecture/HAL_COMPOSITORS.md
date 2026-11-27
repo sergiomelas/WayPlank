@@ -6,10 +6,11 @@
 > **ISA-88 Document Control & MOC:** `DOC-ARCH-COMP-002` • **Revision `2.2`** (`2026-11-25` • `v0.7.4` Final Public Beta 5 Closure — Native `hal/BSD/` + Shared `hal/Freedesktop/` Live-Certified across GNOME/KDE/Labwc, Mutter `v074_bridge_8` [`xdg_popup` Guard + Atomic `move_resize_frame` + Transient Parent Focus], KWin `transientFor`, Win32 `GA_ROOTOWNER` + `IVirtualDesktopManager`, **`100.0%` 7-Platform FAT Qualified `942/942`**)  
 > **Companion Architecture Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md) • [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)  
 > **Single Source of Truth:** Master Compositor & Shell HAL reference linked by [README.md](../../README.md), [CONTRIBUTING.md](../../CONTRIBUTING.md), [USER_GUIDE.md](../USER_GUIDE.md), [WAYPLANK_FORK_INTEGRATION_ROADMAP.md](../Historic/WAYPLANK_FORK_INTEGRATION_ROADMAP.md), [WAYPLANK_COMPOSITORS_CHEATSHEET.md](../../FAT/Test%20Files/WAYPLANK_COMPOSITORS_CHEATSHEET.md), and [WAYPLANK_LIFETIME_BUG_REGISTER.md](../../FAT/WAYPLANK_LIFETIME_BUG_REGISTER.md)  
-> **Staged Execution & Qualification Record (`v0.7.1.2` ➔ `v0.7.2` ➔ `v0.7.3`):**
+> **Staged Execution & Qualification Record (`v0.7.1.2` ➔ `v0.7.2` ➔ `v0.7.3.2` ➔ `v0.7.4`):**
 > - **Prior Baseline `v0.7.1.2` (Public Beta 2 Hotfix — Concluded 2026-11-14, `100.0%` FAT Qualified `375/375`):** Wayland 3-compositor HAL (`KWin`, `Mutter`, `Labwc`).
 > - **Translator Freeze `v0.7.2` (Public Beta 3 — Concluded 2026-11-18, `100.0%` FAT Qualified `397/397`):** Introduced the 100% OS-blind **Agnostic Boundary Translator Layer (`hal/Interfaces/`)** and concentrated all Wayland, D-Bus, XDG, and Linux drivers into `hal/{Freedesktop,Linux}/` behind the 8-Gate Dual-Zone HAL Purity Firewall.
-> - **Current Live Release `v0.7.3` (Public Beta 4 — Concluded 2026-11-19, `100.0%` 4-Platform FAT Qualified `525/525`):** Plugged complete native **Windows `7 ⟷ 11+`** drivers (`hal/Windows/{WindowsHalBootstrap,Compositor,Bus,AppSystem,Telemetry}/` + `./BuildWin.sh` + `./BuildNsis.sh` $\rightarrow$ Zero-DLL `build/wayplank.exe` & `build/WayPlank-0.7.3-Setup.exe`) directly into the frozen `v0.7.2` `hal/Interfaces/` translators with zero edits to the frozen Linux HAL.
+> - **Windows Plug-In `v0.7.3` / `v0.7.3.2` (Public Beta 4 + Hotfix — Concluded 2026-11-22, `100.0%` 4-Platform FAT Qualified `529/529`):** Plugged complete native **Windows `7 ⟷ 11+`** drivers (`hal/Windows/{WindowsHalBootstrap,Compositor,Bus,AppSystem,Telemetry}/` + `builders/windows/{BuildWin,BuildNsis}.sh` $\rightarrow$ Zero-DLL `build/windows/wayplank.exe` & `build/windows/WayPlank-<ver>-Setup.exe`) directly into the frozen `v0.7.2` `hal/Interfaces/` translators.
+> - **Current Live Release `v0.7.4` (Final Public Beta 5 — Concluded 2026-11-25, `100.0%` 7-Platform FAT Qualified `942/942`):** Shared 100% of `hal/Freedesktop/` (`KWin`, `Mutter` `v074_bridge_8`, `Labwc`) with native FreeBSD `hal/BSD/` (`builders/bsd/{BuildBsd,BuildPkg}.sh` $\rightarrow$ `build/bsd/`), added cross-OS Intellihide/Dodge Active popup parent-focus retention (`KWinBridge` `transientFor`, `MutterBackend` `v074_bridge_8`, `Win32` `GA_ROOTOWNER`), capability-driven multi-OS `Workspace Only`, and unified `builders/{linux,bsd,windows}/` $\rightarrow$ `build/{linux,bsd,windows}/`.
 
 ---
 
@@ -23,7 +24,7 @@
 - [3. The 4 Compositor Drivers & OS Bootstraps Below the Translator Layer](#3-the-4-compositor-drivers--os-bootstraps-below-the-translator-layer)
   - [3.1 4-Compositor Contract Matrix & Non-Negotiable Safety Invariants](#31-4-compositor-contract-matrix--non-negotiable-safety-invariants)
 - [4. Compile-Time Target Matrix & Automated Dual-Zone HAL Purity Firewall](#4-compile-time-target-matrix--automated-dual-zone-hal-purity-firewall)
-- [5. Two-Phase Beta Consolidation Roadmap (`v0.7.2` Translator Freeze ➔ `v0.7.3` Windows Plug-In)](#5-two-phase-beta-consolidation-roadmap-v072-translator-freeze--v073-windows-plug-in)
+- [5. Multi-OS Beta Consolidation Roadmap (`v0.7.2` Linux ➔ `v0.7.3` Windows ➔ `v0.7.4` FreeBSD — Complete)](#5-multi-os-beta-consolidation-roadmap-v072-linux--v073-windows--v074-freebsd--complete)
 
 ---
 
@@ -45,7 +46,7 @@
 
 ### 1.2 The Compositor & Surface Boundary Translator Principle (`hal/Interfaces/`)
 
-Because **`hal/Interfaces/` is compiled unmodified into both `build/wayplank` (Linux/BSD) and `build/wayplank.exe` (Windows)**, `hal/Interfaces/` cannot reference `GtkLayerShell`, `DBusConnection`, `XdgSessionDesktop`, `KWinBackend`, `MutterBackend`, `LabwcBackend`, or `HWND`. Instead, WayPlank enforces a strict **3-Zone Dichotomic Architecture**:
+Because **`hal/Interfaces/` is compiled unmodified into `build/linux/wayplank` (Linux), `build/bsd/wayplank` (FreeBSD), and `build/windows/wayplank.exe` (Windows)**, `hal/Interfaces/` cannot reference `GtkLayerShell`, `DBusConnection`, `XdgSessionDesktop`, `KWinBackend`, `MutterBackend`, `LabwcBackend`, or `HWND`. Instead, WayPlank enforces a strict **3-Zone Dichotomic Architecture**:
 
 1. **Zone 1 — 100% OS-Agnostic Portable Core (`src/` + `lib/` + `vapi/core/`):**
    - Written purely against cross-platform **Vala + GLib/GObject/GIO + Gee + Json-GLib + Cairo + Pango + GdkPixbuf + GTK3**.
@@ -186,19 +187,23 @@ fi
 
 ---
 
-## 5. Two-Phase Beta Consolidation Roadmap (`v0.7.2` Translator Freeze ➔ `v0.7.3` Windows Plug-In)
+## 5. Multi-OS Beta Consolidation Roadmap (`v0.7.2` Linux ➔ `v0.7.3` Windows ➔ `v0.7.4` FreeBSD — Complete)
 
 ```mermaid
 flowchart LR
-    B1["❄️ v0.7.1.2 Public Beta 2 Hotfix: 100% FAT Baseline + MOC-0.7.2-HAL-001 Rev 2.0 Architecture"] ==> B2["🔀 v0.7.2 Public Beta 3: Agnostic Boundary Translator + Linux Drivers + Dual-Zone Firewall + 100% FAT 0.7.2"];
-    B2 ==> B3["🪟 v0.7.3 Public Beta 4: WindowsHalBootstrap + hal/Windows/ + BuildWin.sh -> Zero-DLL wayplank.exe"];
+    B1["❄️ v0.7.1.2 Public Beta 2 Hotfix: 100% FAT Baseline"] ==> B2["🔀 v0.7.2 Public Beta 3: Agnostic Translator Freeze + Linux HAL (397/397)"];
+    B2 ==> B3["🪟 v0.7.3.2 Public Beta 4: hal/Windows/ -> Zero-DLL build/windows/wayplank.exe (529/529)"];
+    B3 ==> B4["😈 v0.7.4 Final Public Beta 5: hal/BSD/ + Shared hal/Freedesktop/ (942/942)"];
 ```
 
-### Phase 1 — `v0.7.2` (Public Beta 3): Agnostic Boundary Translator & Linux Freeze (`MOC-0.7.2-HAL-001`)
-- [x] **Move 1 — Physical Directory Skeleton & Zero-Logic Driver Relocation *(Implemented & Smoke-Checked at `938d3be`, `backup/0.7.2-move-1`)*:** Create `hal/{Interfaces,Freedesktop,Linux}/` & `vapi/{core,freedesktop}/`, relocate `21` existing backend/protocol/VAPI files, wire `BuildBin.sh` & `po/generate_translations.py`, and verify `.deb` build (`0` warnings).
-- [x] **Move 2 — Compositor Shell, Input-Region, Thumbnail & Capability Translators (`[M2-01]`–`[M2-25]`, *Implemented, Remediated & 3-Compositor Smoke-Checked at `73da67d` / `backup/0.7.2-move-3b`)*:** Freeze pure `Hal`, `PlatformCapabilities` (incl. `uses_shell_anchored_surfaces`), `IDockShell` (incl. `apply_input_region`, `PopupSurfaceKind`, `place_transient_overlay`, `focus_on_map=false` & initial-only `present()`), `IWindowBackend` (purged of `DBusConnection`, + `is_compositor_managed()`), and `IThumbnailProvider`; extract Wayland probe into `FreedesktopHalBootstrap.vala` and `LayerShellDockShell.vala`; purify all `13` Core widget/layout/controller callers *(formal ISA-88 `FAT 0.7.2` qualification pending)*.
-- [x] **Move 3 — Bus, Telemetry, 16-Docklet, C/VAPI, Runtime Translators & 33-Item Remediation (`[M3-01]`–`[M3-52]`, *Implemented, Remediated across Sub-Gates A/B/C & Live Smoke-Checked, `backup/0.7.2-move-3b`)*:** Freeze `IBusBackend` (`IDockIpcServer`, `IMediaController`, `INotificationBus`, `IDesktopThemeBus`, `ILauncherBadgeBus`), `ISystemTelemetry` (`9` providers incl. `ITrashProvider` & `IEjectorProvider`), and `IPlatformRuntime` (`DesktopUtilityKind`, HTTP, archive, isolated KeyFile validator, autostart, signals); relocate `<unistd.h>`/`<sys/prctl.h>` to `vapi/freedesktop/unix-compat.vapi`; retire `Unity.vala`/`DBusManager.vala`/`lib/DBus/`; close all `33/33` post-audit remediation items (`FAT 0.1`, `FAT 6.9`, portable Cairo `ImageSurface`, `g_ascii_formatd`, Win32/DOS path & theme guards, `13` GResource vector fallback SVGs) *(formal ISA-88 `FAT 0.7.2` qualification pending)*.
-- [x] **Move 4 — `IAppSystem` Data Translator, Cross-OS Path/Argv Purity & Firewall (`[M4-01]`–`[M4-40]`, *All `40/40` Items Implemented across Sub-Gates M4-A, M4-B & M4-C + Mutter `v072_bridge_2` `BEFORE_REDRAW` Hotplug Safety, Dual-Zone Firewall `GREEN` [`0` leaks], 65,025-Case Identity Matrix `100.0% PASS` at `backup/0.7.2-move-4`; Ready for Formal `FAT 0.7.2` Qualification*):** Freeze `IAppSystem` (`AppDescriptor`, `ProcessSnapshot`, `RecentDocInfo`, zero-timer `browser_sessions_changed`) and `IAppMenuBus`; replace POSIX `Shell.parse_argv` (`\` trap) with `Hal.Runtime.parse_command_argv()` and Unix `has_prefix("/")` with `GLib.Path.is_absolute()`; activate the **Dual-Zone HAL Purity Firewall** in `BuildBin.sh` and submit for formal human **`FAT 0.7.2`** qualification (`399` tests) at **`100.0%` (`0 [ko]`)** across KWin, Mutter, and Labwc.
+### Phase 1 — `v0.7.2` (Public Beta 3 — Qualified `397/397`): Agnostic Boundary Translator & Linux Freeze (`MOC-0.7.2-HAL-001`)
+- [x] **Move 1 — Physical Directory Skeleton & Zero-Logic Driver Relocation:** Created `hal/{Interfaces,Freedesktop,Linux}/` & `vapi/{core,freedesktop}/`, relocated `21` backend/protocol/VAPI files, and wired `BuildBin.sh` & `po/generate_translations.py`.
+- [x] **Move 2 — Compositor Shell, Input-Region, Thumbnail & Capability Translators (`[M2-01]`–`[M2-25]`):** Froze `Hal`, `PlatformCapabilities`, `IDockShell`, `IWindowBackend`, and `IThumbnailProvider`; extracted `FreedesktopHalBootstrap.vala` & `LayerShellDockShell.vala`; purified all `13` Core widget/layout/controller callers.
+- [x] **Move 3 — Bus, Telemetry, 16-Docklet, C/VAPI, Runtime Translators & 33-Item Remediation (`[M3-01]`–`[M3-52]`):** Froze `IBusBackend`, `ISystemTelemetry`, and `IPlatformRuntime`; relocated `<unistd.h>`/`<sys/prctl.h>` to `vapi/freedesktop/unix-compat.vapi`; retired `Unity.vala`/`DBusManager.vala`/`lib/DBus/`.
+- [x] **Move 4 — `IAppSystem` Data Translator, Cross-OS Path/Argv Purity & Firewall (`[M4-01]`–`[M4-40]`):** Froze `IAppSystem` & `IAppMenuBus`, activated the 8-Gate Dual-Zone HAL Purity Firewall (`GREEN`), certified `65,025/65,025` Identity Matrix parity, and concluded **`FAT 0.7.2` (`397/397`, `100.0%`)**.
 
-### Phase 2 — `v0.7.3` (Public Beta 4): Native Windows Southbound Plug-In (`hal/Windows/`)
-5. **Move W1–W6 — `WindowsHalBootstrap` & `hal/Windows/` Plug-In:** Implement `hal/Windows/{WindowsHalBootstrap,Compositor,Bus,AppSystem,Telemetry}/` against the frozen `v0.7.2` `hal/Interfaces/` translators and enable `./BuildWin.sh` ([HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)) without modifying a single line of Zone 1 Core or Zone 2 Translator code.
+### Phase 2 — `v0.7.3` / `v0.7.3.2` (Public Beta 4 — Qualified `529/529`): Native Windows Southbound Plug-In (`hal/Windows/`)
+- [x] **Moves W1–W6 — `WindowsHalBootstrap` & `hal/Windows/` Plug-In:** Implemented `hal/Windows/{WindowsHalBootstrap,Compositor,Bus,AppSystem,Telemetry}/` and `builders/windows/{BuildWin,BuildNsis}.sh` ([HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)) producing Zero-DLL `build/windows/wayplank.exe` & `WayPlank-<ver>-Setup.exe` (`529/529`, `100.0%`).
+
+### Phase 3 — `v0.7.4` (Final Public Beta 5 — Qualified `942/942`): Native FreeBSD Plug-In (`hal/BSD/`) & Multi-OS Parity
+- [x] **Milestones B1–B5 — `BsdKernelBootstrap` & Shared `hal/Freedesktop/`:** Plugged native `hal/BSD/` ([HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md)) under shared `hal/Freedesktop/` (`KWin`, `Mutter` `v074_bridge_8`, `Labwc`), unified `builders/{linux,bsd,windows}/` $\rightarrow$ `build/{linux,bsd,windows}/`, and achieved `942/942` (`100.0%`) 7-Platform FAT qualification.

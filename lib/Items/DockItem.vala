@@ -695,7 +695,14 @@ namespace Plank
 				Gdk.cairo_set_source_pixbuf (cr, pbuf, (surface.Width - pbuf.width) / 2, (surface.Height - pbuf.height) / 2);
 				cr.paint ();
 			} else if (icon != null) {
-				cr.set_source_surface (icon, 0, 0);
+				// Themed icons keep their aspect ratio (e.g. 4:3 flags), so center them like pixbufs
+				double ox = 0.0, oy = 0.0;
+				if (icon.get_type () == Cairo.SurfaceType.IMAGE) {
+					unowned Cairo.ImageSurface img = (Cairo.ImageSurface) icon;
+					ox = (surface.Width - img.get_width ()) / 2;
+					oy = (surface.Height - img.get_height ()) / 2;
+				}
+				cr.set_source_surface (icon, ox, oy);
 				cr.paint ();
 			} else {
 				// Fallback when icon cannot be found: NEVER leave surface empty or render a dead black box

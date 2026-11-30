@@ -24,7 +24,8 @@ WayPlank will **NEVER** be distributed as a multi-file bundle requiring external
 | 5 | **Català** (Catalan) | `ca` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (588/588) |
 | 6 | **Deutsch** (German) | `de` | Renate Schwiedernoch `<renate.schwiedernoch@gmail.com>` | **100% Translated** (588/588) |
 | 7 | **Українська** (Ukrainian) | `uk` | Michailo Buchko `<mixabuchko@gmail.com>` | **100% Translated** (588/588) |
-| 8 | **English** | `en` | Native in-source fallback language | **100% Native** (Zero files needed) |
+| 8 | **Русский** (Russian) | `ru` | sfs `<sfslinux@gmail.com>` | **100% Translated** (588/588) |
+| 9 | **English** | `en` | Native in-source fallback language | **100% Native** (Zero files needed) |
 
 ---
 

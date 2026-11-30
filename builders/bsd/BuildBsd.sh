@@ -142,7 +142,7 @@ echo "   ✅ Gate 3 GREEN: hal/Interfaces/ compiles standalone with 0 OS package
 valac -C -d "${TMP_ISO_DIR}/fdo" \
     --vapidir="vapi/core" --vapidir="vapi/freedesktop" \
     --pkg posix --pkg gio-unix-2.0 --pkg gtk+-3.0 --pkg gtk-layer-shell-0 \
-    --pkg json-glib-1.0 --pkg gee-0.8 --pkg compat --pkg config --pkg wlr-bridge \
+    --pkg json-glib-1.0 --pkg gee-0.8 --pkg compat --pkg config --pkg wlr-bridge --pkg ext-capture \
     $Z2_VALA_FILES $FDO_VALA_FILES
 echo "   ✅ Gate 4 GREEN: hal/Freedesktop/ compiles standalone without hal/BSD/ or hal/Linux/."
 
@@ -198,6 +198,10 @@ C_SOURCES="lib/resources.c"
 [ -f lib/gtk-compat.c ] && C_SOURCES="${C_SOURCES} lib/gtk-compat.c"
 [ -f hal/Freedesktop/Wlroots/wlr-foreign-toplevel-management-protocol.c ] && C_SOURCES="${C_SOURCES} hal/Freedesktop/Wlroots/wlr-foreign-toplevel-management-protocol.c"
 [ -f hal/Freedesktop/Wlroots/wlr-toplevel-bridge.c ] && C_SOURCES="${C_SOURCES} hal/Freedesktop/Wlroots/wlr-toplevel-bridge.c"
+for f in ext-foreign-toplevel-list-v1-protocol.c ext-image-capture-source-v1-protocol.c \
+         ext-image-copy-capture-v1-protocol.c ext-capture-bridge.c; do
+    C_SOURCES="${C_SOURCES} hal/Freedesktop/Wlroots/${f}"
+done
 [ -f hal/BSD/bsd-kernel-bridge.c ] && C_SOURCES="${C_SOURCES} hal/BSD/bsd-kernel-bridge.c"
 
 # shellcheck disable=SC2086
@@ -217,6 +221,7 @@ if valac -g \
     --pkg unix-compat \
     --pkg config \
     --pkg wlr-bridge \
+    --pkg ext-capture \
     --pkg bsd-kernel-bridge \
     -X -DGETTEXT_PACKAGE=\"wayplank\" \
     -X -DPACKAGE_VERSION=\"${PKG_VER}\" \

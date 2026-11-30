@@ -383,7 +383,10 @@ namespace Plank
 			caps.supports_dodge_active = WindowCapabilities.hide_mode_supported (HideType.DODGE_ACTIVE);
 			caps.fallback_hide_mode = WindowControl.is_mutter () ? HideType.AUTO : HideType.DODGE_MAXIMIZED;
 			caps.supports_primary_display = WindowCapabilities.primary_display_supported ();
-			caps.supports_live_thumbnails = WindowControl.is_kwin () || WindowControl.is_mutter ();
+			bool native_thumbnails = WindowControl.is_kwin () || WindowControl.is_mutter ();
+			// wlroots-style compositors with single-window ext-image-copy-capture (labwc >= 0.20, niri-git)
+			bool ext_thumbnails = !native_thumbnails && WlrootsThumbnailService.probe ();
+			caps.supports_live_thumbnails = native_thumbnails || ext_thumbnails;
 			caps.supports_panel_struts = true;
 			caps.supports_poof_overlay = !WindowControl.is_labwc ();
 			caps.supports_quit_action = !environment_is_session_desktop (XdgSessionDesktop.PANTHEON);
@@ -402,9 +405,11 @@ namespace Plank
 
 			var shell = new LayerShellDockShell ();
 			IWindowBackend windows = new FreedesktopWindowBackendAdapter ();
-			IThumbnailProvider thumbnails = caps.supports_live_thumbnails
+			IThumbnailProvider thumbnails = native_thumbnails
 				? (IThumbnailProvider) KWinThumbnailService.get_default ()
-				: (IThumbnailProvider) new NullThumbnailProvider ();
+				: (ext_thumbnails
+					? (IThumbnailProvider) WlrootsThumbnailService.get_default ()
+					: (IThumbnailProvider) new NullThumbnailProvider ());
 
 			Hal.bind_display_stack (caps, shell, windows, thumbnails);
 			Hal.bind_system_stack (

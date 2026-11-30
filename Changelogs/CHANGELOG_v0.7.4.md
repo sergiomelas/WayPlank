@@ -81,7 +81,7 @@ Architecture References:
 
 ## 4. 📦 Unified 3-OS Delivery Pipeline (`builders/{linux,bsd,windows}/` ➔ `build/{linux,bsd,windows}/`)
 
-All 7 release deliverables built cleanly from a single unified repository tree (`588/588` 8-language translations, `107` embedded SVGs, `8/8` HAL Purity Firewall `GREEN`, `0` Pitfall #14 UAFs, `25` evergreen Windows OS DLLs only):
+All 7 release deliverables built cleanly from a single unified repository tree (`588/588` 9-language translations, `107` embedded SVGs, `8/8` HAL Purity Firewall `GREEN`, `0` Pitfall #14 UAFs, `25` evergreen Windows OS DLLs only):
 - **Linux (`build/linux/`):** `wayplank` (`14M`), `wayplank_0.7.4.2_amd64.deb` (`4.9M`), `wayplank-0.7.4.2-1.x86_64.rpm` (`3.4M`)
 - **FreeBSD (`build/bsd/`):** `wayplank` (`13M`), `wayplank-0.7.4.2.pkg` (`4.9M`)
 - **Windows (`build/windows/`):** `wayplank.exe` (`24M`), `WayPlank-0.7.4.2-Setup.exe` (`8.9M`)
@@ -100,5 +100,7 @@ All 7 release deliverables built cleanly from a single unified repository tree (
   - Replaced stale post-menu/post-popup `update_hovered ()` calls with a single coalesced `GLib.Idle.add_full (GLib.Priority.LOW, ...)` `schedule_interaction_sync ()` (cancelled in `stop_timers ()` / `cleanup ()`) wired through `DockWindow.on_menu_hide ()`, `DockController.check_collapse_after_interaction ()`, and `DragManager.drag_end ()`.
 - **Deferred Popup Reposition & `NetworkDockItem` Teardown Safety (`lib/Widgets/DockWindow.vala`, `lib/Widgets/WindowCardsWindow.vala`, `lib/Items/NetworkDockItem.vala`):**
   - Deferred popup repositioning out of `DockWindow.draw()` (enforcing Pitfall #8 zero IPC/reposition inside render loops) and hardened `NetworkDockItem` teardown lifecycle.
+- **Russian (`ru`) Localization (`PR #40` by `@sfs-pra` — `9` Languages Total, `588/588` Strings):**
+  - Integrated complete Russian (`ru`) translation catalog (`po/generate_translations.py`, `po/ru.po`, `po/README.md`, `AbstractMain.vala` HTML User Guide selector & `zvoMap`, `VERSION` credits, `switch_lang.{sh,ps1}`), bringing embedded in-RAM localization to **8 compiled `.mo` catalogs + English (`9` languages, `588/588` messages)** with zero edits to existing catalogs.
 - **FreeBSD VMware Multi-Compositor Live `1 ↔ 2` Dual-Monitor Qualification Tooling (`FAT/Test Files/WAYPLANK_BSD_TEST_CHEATSHEET.md`, `FAT/Test Files/bsd_bootstrap/BSD in vmware ssh config.sh`):**
   - Added fully documented and automated FreeBSD 15.1 VMware multi-compositor (`Xfce/Labwc`, `KDE Plasma 6`, `GNOME Shell`) live dual-monitor (`1 ↔ 2`) bootstrap scripts for reproducible 7-platform FAT testing.

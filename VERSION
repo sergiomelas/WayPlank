@@ -1,6 +1,6 @@
 [Release]
 Version=0.7.4.2
-Decoration=Public Beta 5 Hotfix
+Decoration=Public Beta 5 Hotfix 1
 Year=2026
 ProgramName=WayPlank
 CopyrightHolder=Sergio Melas
@@ -39,8 +39,10 @@ Entry1=Sergio Melas | English, Italiano, Español, Français, Català | https://
 Entry2=史有虎 (IFtiger-hu) | 简体中文 (zh_CN) | https://github.com/IFtiger-hu-hub
 Entry3=Renate Schwiedernoch (@reni001) | Deutsch (de) | https://github.com/reni001
 Entry4=Michailo Buchko (@Gabenoh) | Українська (uk) | https://github.com/Gabenoh
+Entry5=sfs (@sfs-pra) | Русский (ru) | https://github.com/sfs-pra
 HallOfFame1=German (de) Localization: Renate Schwiedernoch (@reni001)
 HallOfFame2=Ukrainian (uk) Localization & Ergonomics: Michailo Buchko (@Gabenoh)
+HallOfFame3=Russian (ru) Localization: sfs (@sfs-pra)
 
 [Credits:artwork]
 Heading=Themes & Artwork

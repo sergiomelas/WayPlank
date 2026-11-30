@@ -3652,7 +3652,7 @@ translations = {
         "ca": "Sergio Melas <sergiomelas@gmail.com>",
         "de": "Renate Schwiedernoch <renate.schwiedernoch@gmail.com>",
         "uk": "Michailo Buchko <mixabuchko@gmail.com>",
-        "ru": "Русский перевод: сообщество WayPlank"
+        "ru": "sfs <sfslinux@gmail.com>"
     },
     "ℹ️ Leave blank (or click ✖ to clear) to re-detect your location using IP.": {
         "zh_CN": "ℹ️ 留空 (或点击 ✖ 清空) 可通过公网 IP 自动重新检测所在城市。",

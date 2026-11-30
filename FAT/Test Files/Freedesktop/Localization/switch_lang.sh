@@ -53,7 +53,7 @@ for po in "${REPO_ROOT}"/po/*.po; do
     [ -f "$po" ] && AVAILABLE_LANGS+=("$(basename "$po" .po)")
 done
 if [ "${#AVAILABLE_LANGS[@]}" -eq 0 ]; then
-    AVAILABLE_LANGS=("ca" "de" "es" "fr" "it" "uk" "zh_CN")
+    AVAILABLE_LANGS=("ca" "de" "es" "fr" "it" "ru" "uk" "zh_CN")
 fi
 AVAILABLE_LANGS+=("en")
 

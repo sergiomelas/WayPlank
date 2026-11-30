@@ -2690,7 +2690,8 @@ namespace Plank
                   'fr': 'french',
                   'ca': 'catalan',
                   'de': 'german',
-                  'uk': 'ukrainian'
+                  'uk': 'ukrainian',
+                  'ru': 'russian'
                 };
                 if (zvoMap[targetLang]) {
                   window.translate.selectLanguageTag.show = false;

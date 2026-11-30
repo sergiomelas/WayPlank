@@ -49,6 +49,7 @@ A warm, heartfelt thank you to every contributor, translator, tester, and bug re
 * **[@IFtiger-hu-hub](https://github.com/IFtiger-hu-hub) — 史有虎 (IFtiger-hu)**: Author of the WayPlank community fork, contributor of native RPM packaging (`builders/linux/BuildRpm.sh`), overflow smooth scrolling, launcher deduplication, Flatpak & matcher hardening ([PR #15](https://github.com/sergiomelas/WayPlank/pull/15)), Simplified Chinese (`zh_CN`) localization, and Windows brightness widget feedback ([#38](https://github.com/sergiomelas/WayPlank/issues/38)).
 * **[@reni001](https://github.com/reni001) — Renate Schwiedernoch**: Author and maintainer of the German (`de`) localization catalog ([#7](https://github.com/sergiomelas/WayPlank/issues/7)), Arch / Garuda Linux manual binary installation documentation improvements ([#28](https://github.com/sergiomelas/WayPlank/issues/28)), and `v0.7.1`/`v0.7.3` Garuda Linux startup & terminal diagnostic reporting ([#29](https://github.com/sergiomelas/WayPlank/issues/29), [#37](https://github.com/sergiomelas/WayPlank/issues/37)).
 * **[@Gabenoh](https://github.com/Gabenoh) — Michailo Buchko**: Author of the Ukrainian (`uk`) localization catalog ([#8](https://github.com/sergiomelas/WayPlank/issues/8)), minimalist docklets / `SystemMenuAccess` ergonomics proposal ([Discussion #3](https://github.com/sergiomelas/WayPlank/discussions/3)), and layer-shell click passthrough & above-dock input-mask deadzone testing ([#12](https://github.com/sergiomelas/WayPlank/issues/12), [#34](https://github.com/sergiomelas/WayPlank/issues/34)).
+* **[@sfs-pra](https://github.com/sfs-pra) — sfs**: Author of the Russian (`ru`) localization catalog (`588/588` strings, [PR #40](https://github.com/sergiomelas/WayPlank/pull/40)).
 * **[@tcliuqiang](https://github.com/tcliuqiang)**: Extensive multi-compositor bug hunting and feature proposals — Cold-start HiDPI 4K@1.5x fractional scaling ([#5](https://github.com/sergiomelas/WayPlank/issues/5)), Reserve Screen Space / Panel Mode & SR Flip-Flop ([#9](https://github.com/sergiomelas/WayPlank/issues/9), [#17](https://github.com/sergiomelas/WayPlank/issues/17), [#36](https://github.com/sergiomelas/WayPlank/issues/36)), Fullscreen Auto-Hide ([#10](https://github.com/sergiomelas/WayPlank/issues/10)), Show Desktop persistence ([#13](https://github.com/sergiomelas/WayPlank/issues/13)), CLI/QEMU/AppImage discovery ([#14](https://github.com/sergiomelas/WayPlank/issues/14), [#16](https://github.com/sergiomelas/WayPlank/issues/16)), screen lock / DPMS self-healing ([#18](https://github.com/sergiomelas/WayPlank/issues/18)), and `v0.7.1` GNOME re-layout upward dock drift reporting ([#32](https://github.com/sergiomelas/WayPlank/issues/32)).
 * **[@winteriscariot](https://github.com/winteriscariot)**: Multi-monitor primary display resolution ([#1](https://github.com/sergiomelas/WayPlank/issues/1)) and Application Identity / Chromium PWA isolation testing ([#6](https://github.com/sergiomelas/WayPlank/issues/6)), and `v0.7.x` browser-tab / terminal app-matching regression reporting ([#30](https://github.com/sergiomelas/WayPlank/issues/30)).
 * **[@Jolmas](https://github.com/Jolmas)**: Labwc / wlroots multi-workspace dock visibility reporting and verification ([#11](https://github.com/sergiomelas/WayPlank/issues/11)).
@@ -161,7 +162,7 @@ We actively track all community suggestions, bug reports, post-release audits, a
 
 WayPlank features a standalone translation architecture managed through a central dictionary script: [`po/generate_translations.py`](po/generate_translations.py).
 
-Currently, **7 translated languages + English** are qualified at **100% (588/588 strings)**:
+Currently, **8 translated languages + English (9 languages total)** are qualified at **100% (588/588 strings)**:
 
 * **Natively Maintained by Author** *(Complete & Closed)*:
   - English (`en`) — In-source native fallback
@@ -173,6 +174,7 @@ Currently, **7 translated languages + English** are qualified at **100% (588/588
   - 简体中文 (`zh_CN`) — 史有虎 (IFtiger-hu)
   - Deutsch (`de`) — Renate Schwiedernoch
   - Українська (`uk`) — Michailo Buchko
+  - Русский (`ru`) — sfs ([@sfs-pra](https://github.com/sfs-pra))
 
 > [!NOTE]
 > Contributions for **new languages** (e.g., Polish, Portuguese, Dutch, Japanese, Turkish, Swedish, etc.) are warmly welcome! If you speak a language not listed above, follow the steps below to contribute.

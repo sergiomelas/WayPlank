@@ -29,9 +29,9 @@ WayPlank will **NEVER** be distributed as a multi-file bundle requiring external
 
 ---
 
-## 2. 🗺️ Monolithic Integration Architecture & Step-by-Step Implementation (Final Public Beta 5 `v0.7.4`)
+## 2. 🗺️ Monolithic Integration Architecture & Step-by-Step Implementation (Final Public Beta 5 Hotfix 1 `v0.7.4.2`)
 
-In **WayPlank Final Public Beta 5 (`v0.7.4`)**, all 7 translation catalogs (`588/588` strings — 100%) and generation tools are maintained in the `po/` directory for monolithic in-memory `GResource` integration across Linux (`build/linux/wayplank`), FreeBSD (`build/bsd/wayplank`), and Windows (`build/windows/wayplank.exe`).
+In **WayPlank Final Public Beta 5 Hotfix 1 (`v0.7.4.2`)**, all 8 translation catalogs (`588/588` strings — 100%, plus native English = **9 languages**) and generation tools are maintained in the `po/` directory for monolithic in-memory `GResource` integration across Linux (`build/linux/wayplank`), FreeBSD (`build/bsd/wayplank`), and Windows (`build/windows/wayplank.exe`).
 
 The 100% monolithic embedded localization engine follows these exact technical steps:
 
@@ -88,21 +88,21 @@ wayplank_i18n_init ();
 
 ### Step 5: Zero Host Pollution & Pure Monolithic Packaging (`builders/{linux,bsd,windows}/`)
 In strict compliance with WayPlank's **Zero Host Pollution** architecture (identical to how embedded docklet SVG assets are handled):
-- **Zero `/usr/share/locale/` Files**: Neither `builders/linux/BuildDeb.sh`, `builders/linux/BuildRpm.sh`, `builders/bsd/BuildPkg.sh`, nor `builders/windows/BuildNsis.sh` installs external `.mo` files into system locale directories. All 7 language catalogs live exclusively inside the single monolithic executable via `GResource` in RAM.
+- **Zero `/usr/share/locale/` Files**: Neither `builders/linux/BuildDeb.sh`, `builders/linux/BuildRpm.sh`, `builders/bsd/BuildPkg.sh`, nor `builders/windows/BuildNsis.sh` installs external `.mo` files into system locale directories. All 8 language catalogs live exclusively inside the single monolithic executable via `GResource` in RAM.
 - **Full Debian, RPM & FreeBSD `pkg(8)` Policy Compliance**: Because the binary resolves translations entirely from internal memory and no external locale tree is created in the package payload, `dpkg-deb`, `lintian`, `rpmbuild`, and `pkg create` validate the package with **0 warnings and 0 errors**.
 
 ---
 
 ## 3. 🛠️ Maintenance & Tools
 
-To regenerate or re-verify all 7 language catalogs from the active codebase:
+To regenerate or re-verify all 8 language catalogs from the active codebase:
 
 ```bash
 python3 po/generate_translations.py
 ```
 
 This script guarantees:
-- **100% message coverage** (`588/588` messages across all 7 languages).
+- **100% message coverage** (`588/588` messages across all 8 languages).
 - **Validation** with GNU `msgfmt -c -v`.
 - **Consistent ordering and validation** across all catalogs.
 

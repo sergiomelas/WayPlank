@@ -67,7 +67,7 @@ WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
 
 Every release build enforces the following non-negotiable gates before emitting a package:
 
-- **Monolithic Single-Binary Invariant:** Zero runtime `libplank.so` shared library; all internal libraries, 6 stock themes, 107 embedded SVGs, 8-language `.mo` catalogs (`588/588` strings), and `VERSION` metadata are embedded inside the single executable.
+- **Monolithic Single-Binary Invariant:** Zero runtime `libplank.so` shared library; all internal libraries, 6 stock themes, 107 embedded SVGs, 9-language `.mo` catalogs (`588/588` strings), and `VERSION` metadata are embedded inside the single executable.
 - **8-Gate Dual-Zone HAL Purity Firewall (Linux & FreeBSD):** Fails the build immediately if any OS-specific API (`Posix.*`, `DesktopAppInfo`, `GtkLayerShell`, `/proc`, `/sys`, `.desktop` parsing, or compositor branching) leaks into Zone 1 (`src/`, `lib/`) or Zone 2 (`hal/Interfaces/`), or if `/proc`/`/sys` leaks into `hal/BSD/`.
 - **Vala Closure `GDestroyNotify` / Pitfall #14 UAF Scan:** Inspects compiled machine code via `objdump` (Linux) / `llvm-objdump` (FreeBSD) to guarantee `0` dangling `blockN_data_unref` closure allocations.
 - **Windows Zero-DLL Gate (`objdump -p`):** Guarantees `build/windows/wayplank.exe` imports **only** evergreen stock Windows OS DLLs (`25` system DLLs; zero GTK, MinGW, MSYS2, or Cygwin DLLs).

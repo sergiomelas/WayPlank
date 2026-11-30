@@ -9,7 +9,7 @@ Branch / Baseline   : hal-v0.7.2 @ 90ecd59 (tag: backup/0.7.2-move-3)
 Target Checkpoint   : tag: backup/0.7.2-move-3b + build/wayplank_0.7.2_amd64.deb
                       (100% Move 1-3 qualified BEFORE Move 4 begins)
 
-ISA-88 PROCEDURAL STATE MACHINE LEGEND (AI_RULES.md Section 2):
+ISA-88 PROCEDURAL STATE MACHINE LEGEND (ISA-88 FAT Standard):
   [  ]       Pending execution / verification
   [ok]       Passed cleanly on first execution & verified
   [ko]       Failed build or live qualification (defect opened)
@@ -17,7 +17,7 @@ ISA-88 PROCEDURAL STATE MACHINE LEGEND (AI_RULES.md Section 2):
   [ko->ok]   Defect squashed & verified on re-test (indelible audit trail)
 
 ================================================================================
-0. GOVERNANCE, CHANGE CLASSIFICATION & BUILD GATES (AI_RULES.md COMPLIANCE)
+0. GOVERNANCE, CHANGE CLASSIFICATION & BUILD GATES (ISA-88 MOC COMPLIANCE)
 ================================================================================
   1. Approval Gate (SOP Step 3):
      Every Unit Procedure (Sub-Gate A -> Sub-Gate B -> Sub-Gate C) requires
@@ -36,7 +36,7 @@ ISA-88 PROCEDURAL STATE MACHINE LEGEND (AI_RULES.md Section 2):
      - `po/POTFILES.in` is synced in `[M1-11]`, while `po/wayplank.pot` and all
        `po/*.po` catalogs are NEVER edited by hand and community strings in
        `po/generate_translations.py` remain 100% untouched.
-     - Formal `FAT/*.txt` protocols are NEVER modified by the AI assistant.
+     - Formal `FAT/*.txt` protocols are signed off exclusively by the human maintainer.
 
   3. Three-Tier HAL Change Classification (SOP Section 1.0):
      - Tier 1 (Pure Core / UI / Build — HAL-Neutral):
@@ -441,7 +441,7 @@ fallbacks so every dialog/docklet renders crisp icons even with zero system icon
        and qualifies live behavior before Move 4 begins.
   [ok] [M123-TAG] Upon Maintainer Sign-Off:
        Commit Moves 1-3 closure (`v0.7.2: Move 3 after Remediation`), tag
-       `backup/0.7.2-move-3b`, and archive `.deb` in `/home/sergio/Others/WayPlank/_Debs/`.
+       `backup/0.7.2-move-3b`, and archive `.deb` in the local release archive.
 
 ================================================================================
 5. SOP SECTION 1.4 ANTI-REGRESSION INVARIANT SIGN-OFF CHECKLIST

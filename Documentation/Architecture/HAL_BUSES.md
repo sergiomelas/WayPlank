@@ -3,14 +3,14 @@
 > **Canonical Specification for the Agnostic IPC, Event Bus & Telemetry Boundary Translator (`hal/Interfaces/`) — `D-Bus` ➔ Translator ➔ `Windows Bus`**  
 > **Pedigree:** Scattered Per-Widget `GLib.Bus.get_sync` & `/proc` Calls (`v0.7.0`–`v0.7.1.2`) ➔ Frozen Agnostic Bus/Telemetry Translators + `hal/{Freedesktop,Linux}/` (`v0.7.2` Public Beta 3) ➔ Native `hal/Windows/{Bus,Telemetry}/` Plug-In (`v0.7.3` Public Beta 4)  
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-BUS-003` • **Revision `2.4`** (`2026-11-25` • `v0.7.4` Final Public Beta 5 — **`100.0%` 7-Platform Qualified `942/942`** — Native FreeBSD `hal/BSD/` Kernel Telemetry & `ConsoleKit2` Session Power, Multi-OS Priority Network + Live 1s RX/TX, Linux `SysFs/LinuxNetworkTelemetry.vala` & Windows 4-Tier Brightness Hardening `#38`)  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-BUS-003` • **Revision `2.5`** (`2026-12-01` • `V0.7.4.2` Final Public Beta 5 Hotfix 1 — **`100.0%` 7-Platform Qualified `949/949`** — Native FreeBSD `hal/BSD/` Kernel Telemetry & `ConsoleKit2` Session Power, Labwc `0.20+` `ext-image-copy-capture-v1` Live Thumbnails `#43`, Multi-OS Priority Network + Live 1s RX/TX, Linux `SysFs/LinuxNetworkTelemetry.vala` & Windows 4-Tier Brightness Hardening `#38`)  
 > **Companion Architecture Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md) • [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)  
 > **Single Source of Truth:** Master System & IPC Bus HAL reference linked by [README.md](../../README.md), [CONTRIBUTING.md](../../CONTRIBUTING.md), [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md), [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md), and [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)  
-> **Staged Execution & Qualification Record (`v0.7.1.2` ➔ `v0.7.2` ➔ `v0.7.3.2` ➔ `v0.7.4`):**
+> **Staged Execution & Qualification Record (`v0.7.1.2` ➔ `v0.7.2` ➔ `v0.7.3.2` ➔ `V0.7.4.2`):**
 > - **Prior Baseline `v0.7.1.2` (Public Beta 2 Hotfix — Concluded 2026-11-14, `100.0%` FAT Qualified `375/375`):** Core window identity resolved and locked once per window lifecycle inside `ApplicationIdentity` (including event-driven `com.canonical.dbusmenu` submenu `id=61` + `Local State` Chrome multi-profile isolation).
 > - **Translator Freeze `v0.7.2` (Public Beta 3 — Concluded 2026-11-18, `100.0%` FAT Qualified `397/397`):** Unpacked and translated 100% of D-Bus `GLib.Variant` payloads, GVFS/XDG protocols, and Linux `/proc`/`/sys` telemetry behind frozen OS-blind domain contracts (`IBusBackend`, `ISystemTelemetry`, `IPlatformRuntime`) in `hal/Interfaces/`.
 > - **Windows Plug-In `v0.7.3` / `v0.7.3.2` (Public Beta 4 + Hotfix — Concluded 2026-11-22, `100.0%` 4-Platform FAT Qualified `529/529`):** Implemented and live-certified `hal/Windows/{Bus,Telemetry}/` using **Pure Baseline Win32 C APIs + Dynamic `GetProcAddress`** (`Win32AppMenuBus` + `Local State`, WinRT `GSMTC`, Registry `AppsUseLightTheme`, CoreAudio, WMI+`DXVA2`, `PowrProf`, `SHQueryRecycleBinW`, `DeviceIoControl` Ejector, `WinHTTP`, `BitBlt`/`PrintWindow` Screenshot, `CreateMutexW`, `WM_POWERBROADCAST`).
-> - **Current Live Release `v0.7.4.2` (Final Public Beta 5 Hotfix 1 — Concluded 2026-11-30, `100.0%` 7-Platform FAT Qualified `942/942`):** Added native FreeBSD `hal/BSD/` kernel telemetry & `ConsoleKit2` session power (`FreedesktopSessionPower.vala`), multi-OS priority Network + live 1s RX/TX (`LinuxNetworkTelemetry.vala`, `bsd-kernel-bridge.c`, `Win32Telemetry.vala`), and 4-tier Windows brightness hardening (`#38`).
+> - **Current Live Release `V0.7.4.2` (Final Public Beta 5 Hotfix 1 — Concluded 2026-11-30, `100.0%` 7-Platform FAT Qualified `949/949`):** Added native FreeBSD `hal/BSD/` kernel telemetry & `ConsoleKit2` session power (`FreedesktopSessionPower.vala`), Labwc `0.20+` `ext-image-copy-capture-v1` live preview capture (`#43`), multi-OS priority Network + live 1s RX/TX (`LinuxNetworkTelemetry.vala`, `bsd-kernel-bridge.c`, `Win32Telemetry.vala`), and 4-tier Windows brightness hardening (`#38`).
 
 ---
 
@@ -267,7 +267,7 @@ On GNOME Shell (Mutter 45–48+), the companion extension **`wayplank-bridge@way
 
 - **Dock & Popup Positioning (`LayerShellDockShell`):** Uses `gtk-layer-shell` anchors, margins, and `set_exclusive_zone(thickness)`.
 - **Window State Stream (`wlr-toplevel-bridge.c`):** Streams `title`, `app_id`, `activated`, `minimized`, `maximized`, and `fullscreen`.
-- **Capabilities & Compensation:** Resolves `PID` via `LinuxProcessInspector`, gates overlap checks on `t->active`, and sets `supports_live_thumbnails = false` and `supports_poof_overlay = false` in `PlatformCapabilities`.
+- **Capabilities & Compensation:** Resolves `PID` via `LinuxProcessInspector`/`BsdProcessInspector`, gates overlap checks on `t->active`, enables `supports_live_thumbnails = true` on Labwc/wlroots `0.20+` (`WlrootsThumbnailService` + `ext-capture-bridge.c` via `ext-image-copy-capture-v1`, `#43`; `false` fallback on `< 0.20`), and sets `supports_poof_overlay = false` in `PlatformCapabilities`.
 
 ---
 
@@ -295,7 +295,7 @@ Because WayPlank renders **100% of its dock graphics, parabolic zoom, 26 visual 
 | **`IDockShell.apply_input_region` (`#34`)** | `window.input_shape_combine_region(region)` | `window.input_shape_combine_region(region)` | `window.input_shape_combine_region(region)` | `SetWindowRgn` + `WM_NCHITTEST` (`HTTRANSPARENT`) |
 | **`IDockShell.position_popup_surface` & `place_transient_overlay`** | `gtk-layer-shell` margins + `PositionHover` (`PoofWindow` VSync 3-Beat) | Extension `PositionHover(exact_title, x, y)` (`move_frame`) | `gtk-layer-shell` edge anchors + margins (`supports_poof_overlay = false`) | `SetWindowPos(popup_hwnd, HWND_TOPMOST, x, y, ...)` |
 | **`IWindowBackend` Foreign Window Rect** | KWin JS `client.frameGeometry` | Extension JS `win.get_frame_rect()` | Active-output approximation (`t->active`) | `DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)` / `GetWindowRect` |
-| **`IThumbnailProvider` Live Capture** | `org.kde.KWin.ScreenShot2` UNIX pipe (`alpha = 255`) | Extension `CaptureWindowPreview` via `/dev/shm/*.png` | Disabled (`supports_live_thumbnails = false` $\rightarrow$ icon cards) | `PrintWindow(PW_RENDERFULLCONTENT)` / `BitBlt` (`alpha = 255`) |
+| **`IThumbnailProvider` Live Capture** | `org.kde.KWin.ScreenShot2` UNIX pipe (`alpha = 255`) | Extension `CaptureWindowPreview` via `/dev/shm/*.png` | On-demand `wl_shm` via `ext-image-copy-capture-v1` on Labwc/wlroots `0.20+` (`#43`; icon cards on `< 0.20`) | `PrintWindow(PW_RENDERFULLCONTENT)` / `BitBlt` (`alpha = 255`) |
 
 ---
 

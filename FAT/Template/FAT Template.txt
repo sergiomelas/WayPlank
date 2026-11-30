@@ -221,6 +221,11 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [  ] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals
@@ -789,7 +794,7 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           (Exec=/usr/local/bin/wayplank), hot-reloads on SIGWINCH, and cleanly
           uninstalls via 'sudo pkg delete -y wayplank'.
 ================================================================================
-SESSION 1 RESULT: (FREEBSD / Labwc-wlroots)
+SESSION 1 RESULT: (FREEBSD / GNOME-Mutter)
 ================================================================================
   * Tests: [  ] | Passed: [  ] [ok] | Squashed: [  ] [ko->ok]
   * Protocol Limitations: [  ] [NA] | Open Defects: [  ] [ko] | Final
@@ -982,6 +987,11 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [  ] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals
@@ -1550,7 +1560,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           (Exec=/usr/local/bin/wayplank), hot-reloads on SIGWINCH, and cleanly
           uninstalls via 'sudo pkg delete -y wayplank'.
 ================================================================================
-SESSION 2 RESULT: (FREEBSD / Labwc-wlroots)
+SESSION 2 RESULT: (FREEBSD / KDE-KWin)
 ================================================================================
   * Tests: [  ] | Passed: [  ] [ok] | Squashed: [  ] [ko->ok]
   * Protocol Limitations: [  ] [NA] | Open Defects: [  ] [ko] | Final
@@ -1743,6 +1753,11 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [  ] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals
@@ -2503,6 +2518,11 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           persists across restarts/reboots in %LOCALAPPDATA%\wayplank\latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [  ] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals
@@ -3273,6 +3293,11 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [  ] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals
@@ -4014,6 +4039,11 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [  ] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals
@@ -4765,6 +4795,11 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [  ] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals

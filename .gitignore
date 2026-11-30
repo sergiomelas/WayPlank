@@ -19,7 +19,20 @@ agents.md
 GEMINI.md
 Gemini.md
 gemini.md
+CLAUDE.md
+claude.md
+.claude/
+.github/copilot-instructions.md
+.github/instructions/
+.cursor/
+.cursorrules
+.windsurf/
+*AI_limits*
+*AI_LIMITS*
+Executive Summary/
 AI_private/
+To do.txt
+TODO_local*
 FAT/Test Files/Freedesktop/Qemu/*.img
 FAT/Test Files/Freedesktop/Qemu/*.qcow2
 .idea/

@@ -4,7 +4,7 @@ Comment=Open https://www.youtube.com/ in Google Chrome.
 Exec=/opt/google/chrome/google-chrome --app=https://www.youtube.com
 GenericName[en_US]=
 GenericName=
-Icon=/home/sergio/Others/Interface/Lauchers/Icons/youtube.png
+Icon=web-browser
 MimeType=
 Name[en_US]=Youtube
 Name=Youtube

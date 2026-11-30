@@ -7,24 +7,24 @@ Milestone: V0.7.4 / V0.7.4.2 (Public Beta 5 Hotfix 1 — Native FreeBSD hal/BSD/
 Author & Tester: Sergio Melas
 Platform Validation Status & Qualification Scoreboard (7 Platforms):
   - FREEBSD GNOME (Mutter — FreeBSD 15.1): [100.0% QUALIFIED — FROZEN]
-      127 [ok] | 11 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
+      127 [ok] | 12 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
   - FREEBSD KDE PLASMA 6 (KWin — FreeBSD 15.1): [100.0% QUALIFIED — FROZEN]
-      129 [ok] | 9 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
+      129 [ok] | 10 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
   - FREEBSD LABWC (wlroots — FreeBSD 15.1): [100.0% QUALIFIED — FROZEN]
-      126 [ok] | 7 [ko->ok] | 0 [ko->test] | 0 [  ] | 6 [NA] | 0 [ko]
+      126 [ok] | 8 [ko->ok] | 0 [ko->test] | 0 [  ] | 6 [NA] | 0 [ko]
   - WINDOWS (Win32 / DWM — Win 7 <-> 11+): [100.0% QUALIFIED — FROZEN]
-      127 [ok] | 10 [ko->ok] | 0 [ko->test] | 0 [  ] | 3 [NA] | 0 [ko] (0:[ko->ok])
+      127 [ok] | 11 [ko->ok] | 0 [ko->test] | 0 [  ] | 3 [NA] | 0 [ko] (0:[ko->ok])
   - LINUX GNOME (Mutter Backend): [100.0% QUALIFIED — FROZEN]
-      124 [ok] | 10 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]
+      124 [ok] | 11 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]
   - LINUX KDE PLASMA 6 (KWin Backend): [100.0% QUALIFIED — FROZEN]
-      125 [ok] | 9 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko] (0:[ko->ok])
+      125 [ok] | 10 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko] (0:[ko->ok])
   - LINUX LABWC (wlroots Backend): [100.0% QUALIFIED — FROZEN]
-      122 [ok] | 6 [ko->ok] | 0 [ko->test] | 0 [  ] | 5 [NA] | 0 [ko]
+      122 [ok] | 7 [ko->ok] | 0 [ko->test] | 0 [  ] | 5 [NA] | 0 [ko]
   - TOTAL SCOREBOARD (7 PLATFORMS: 3 FREEBSD + 1 WINDOWS + 3 LINUX):
-      958 Tests Defined | 942 Applicable | 880 [ok] Qualified |
-      62 [ko->ok] Squashed (+4 on 0.Crashes = 66 across 15 unique IDs) |
+      965 Tests Defined | 949 Applicable | 880 [ok] Qualified |
+      69 [ko->ok] Squashed (+4 on 0.Crashes = 73 across 16 unique IDs) |
       0 [ko->test] | 0 Pending [  ] | 16 [NA] | 0 Open Defects ([ko])
-      STATUS: CONCLUDED & FROZEN (942/942 = 100.0% 7-PLATFORM QUALIFIED)
+      STATUS: CONCLUDED & FROZEN (949/949 = 100.0% 7-PLATFORM QUALIFIED)
 
 Test Status Legend (ISA-88 Qualification Standard):
   - [ok]        : Compliant / Passed (Phase B.1: {[ok], [ko->ok]} from frozen
@@ -39,8 +39,8 @@ Test Status Legend (ISA-88 Qualification Standard):
 
 ================================================================================
 SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [IN PROGRESS (92.8%)] | 119 [ok] | 9 [ko->ok]
-          2 [ko->test] | 8 [  ] | 1 [NA] (0:[ko->test])
+  Status: [100.0% QUALIFIED — FROZEN] | 127 [ok] | 12 [ko->ok]
+          0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
 ================================================================================
 
 0. Crashes during test
@@ -227,6 +227,14 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [ko->ok] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
+        - Fixed via single-source HideManager.compute_disabled(), explicit
+          pointer_inside tracking on GRAB/UNGRAB, and LOW-priority
+          schedule_interaction_sync() (V0.7.4.2).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [ok] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals
@@ -806,16 +814,16 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
 ================================================================================
 SESSION 1 RESULT: [100.0% FROZEN] (FREEBSD / GNOME — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 139 (138 Applicable) | Passed: 127 [ok] | Squashed: 11 [ko->ok]
+  * Tests: 140 (139 Applicable) | Passed: 127 [ok] | Squashed: 12 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 1 [NA] (10.1 RPM Linux-only)
-  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (128/138 = 92.8% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (139/139 = 100.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [IN PROGRESS (92.0%)] | 120 [ok] | 7 [ko->ok]
-          2 [ko->test] | 9 [  ] | 1 [NA] (0:[ko->test])
+  Status: [100.0% QUALIFIED — FROZEN] | 129 [ok] | 10 [ko->ok]
+          0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
 ================================================================================
 
 0. Crashes during test
@@ -1002,6 +1010,14 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [ko->ok] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
+        - Fixed via single-source HideManager.compute_disabled(), explicit
+          pointer_inside tracking on GRAB/UNGRAB, and LOW-priority
+          schedule_interaction_sync() (V0.7.4.2).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [ok] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals
@@ -1581,16 +1597,16 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
 ================================================================================
 SESSION 2 RESULT: [100.0% FROZEN] (FREEBSD / KDE PLASMA 6 — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 139 (138 Applicable) | Passed: 129 [ok] | Squashed: 9 [ko->ok]
+  * Tests: 140 (139 Applicable) | Passed: 129 [ok] | Squashed: 10 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 1 [NA] (10.1 RPM Linux-only)
-  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (127/138 = 92.0% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (139/139 = 100.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [IN PROGRESS (94.0%)] | 118 [ok] | 7 [ko->ok]
-          0 [ko->test] | 8 [  ] | 6 [NA] (0:[  ])
+  Status: [100.0% QUALIFIED — FROZEN] | 126 [ok] | 8 [ko->ok]
+          0 [ko->test] | 0 [  ] | 6 [NA] | 0 [ko] (0:[ok])
 ================================================================================
 
 0. Crashes during test
@@ -1779,6 +1795,14 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [ko->ok] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
+        - Fixed via single-source HideManager.compute_disabled(), explicit
+          pointer_inside tracking on GRAB/UNGRAB, and LOW-priority
+          schedule_interaction_sync() (V0.7.4.2).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [ok] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals
@@ -2360,16 +2384,16 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
 ================================================================================
 SESSION 3 RESULT: [100.0% FROZEN] (FREEBSD / Labwc — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 139 (133 Applicable) | Passed: 126 [ok] | Squashed: 7 [ko->ok]
+  * Tests: 140 (134 Applicable) | Passed: 126 [ok] | Squashed: 8 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 6 [NA] (2.7, 3.3, 3.4, 3.6, 10.1, 10.6)
-  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (125/133 = 94.0% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (134/134 = 100.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
-  Status: [IN PROGRESS (94.2%)] | 121 [ok] | 8 [ko->ok]
-          2 [ko->test] | 6 [  ] | 3 [NA] (0:[ko->ok])
+  Status: [100.0% QUALIFIED — FROZEN] | 127 [ok] | 11 [ko->ok]
+          0 [ko->test] | 0 [  ] | 3 [NA] | 0 [ko] (0:[ko->ok])
 ================================================================================
 
 0. Crashes during test
@@ -2569,6 +2593,14 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           persists across restarts/reboots in %LOCALAPPDATA%\wayplank\latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [ko->ok] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
+        - Fixed via single-source HideManager.compute_disabled(), explicit
+          pointer_inside tracking on GRAB/UNGRAB, and LOW-priority
+          schedule_interaction_sync() (V0.7.4.2).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [ok] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals
@@ -3153,16 +3185,16 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
 ================================================================================
 SESSION 4 RESULT: [100.0% FROZEN] (Windows / Win32-DWM — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 140 (137 Applicable) | Passed: 127 [ok] | Squashed: 10 [ko->ok]
+  * Tests: 141 (138 Applicable) | Passed: 127 [ok] | Squashed: 11 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 3 [NA] (9.4, 9.9, 10.1)
-  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (129/137 = 94.2% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (138/138 = 100.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
-  Status: [IN PROGRESS (91.8%)] | 115 [ok] | 8 [ko->ok]
-          2 [ko->test] | 9 [  ] | 0 [NA] (0:[  ])
+  Status: [100.0% QUALIFIED — FROZEN] | 124 [ok] | 11 [ko->ok]
+          0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko] (0:[ok])
 ================================================================================
 
 0. Crashes during test
@@ -3357,6 +3389,14 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [ko->ok] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
+        - Fixed via single-source HideManager.compute_disabled(), explicit
+          pointer_inside tracking on GRAB/UNGRAB, and LOW-priority
+          schedule_interaction_sync() (V0.7.4.2).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [ok] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals
@@ -3904,16 +3944,16 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
 ================================================================================
 SESSION 5 RESULT: [100.0% FROZEN] (GNOME / Mutter Linux — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 134 (134 Applicable) | Passed: 124 [ok] | Squashed: 10 [ko->ok]
+  * Tests: 135 (135 Applicable) | Passed: 124 [ok] | Squashed: 11 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 0 [NA]
-  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (123/134 = 91.8% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (135/135 = 100.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
-  Status: [IN PROGRESS (91.0%)] | 116 [ok] | 6 [ko->ok]
-          3 [ko->test] | 9 [  ] | 0 [NA] (0:[ko->test])
+  Status: [100.0% QUALIFIED — FROZEN] | 125 [ok] | 10 [ko->ok]
+          0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko] (0:[ko->ok])
 ================================================================================
 
 0. Crashes during test
@@ -4116,6 +4156,14 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [ko->ok] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
+        - Fixed via single-source HideManager.compute_disabled(), explicit
+          pointer_inside tracking on GRAB/UNGRAB, and LOW-priority
+          schedule_interaction_sync() (V0.7.4.2).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [ok] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals
@@ -4676,16 +4724,16 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
 ================================================================================
 SESSION 6 RESULT: [100.0% FROZEN] (KDE Plasma / KWin Linux — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 134 (134 Applicable) | Passed: 125 [ok] | Squashed: 9 [ko->ok]
+  * Tests: 135 (135 Applicable) | Passed: 125 [ok] | Squashed: 10 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 0 [NA]
-  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (122/134 = 91.0% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (135/135 = 100.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
-  Status: [IN PROGRESS (93.0%)] | 113 [ok] | 6 [ko->ok]
-          0 [ko->test] | 9 [  ] | 5 [NA] (0:[  ])
+  Status: [100.0% QUALIFIED — FROZEN] | 122 [ok] | 7 [ko->ok]
+          0 [ko->test] | 0 [  ] | 5 [NA] | 0 [ko] (0:[ok])
 ================================================================================
 
 0. Crashes during test
@@ -4870,6 +4918,14 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+   [ko->ok] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
+        - Under Intellihide / Autohide / Dodge with an overlapping window,
+          open and dismiss a context menu, folder drawer, or preview cards:
+          verify dock hides automatically once dismissed (no stuck-open
+          flip-flop requiring a second hover pass to re-arm hide).
+        - Fixed via single-source HideManager.compute_disabled(), explicit
+          pointer_inside tracking on GRAB/UNGRAB, and LOW-priority
+          schedule_interaction_sync() (V0.7.4.2).
 4. VIRTUAL DESKTOPS & WORKSPACES
    [ok] 4.1 Empty Workspace Switch:
         Window covers dock on WS1 -> switch to empty WS2 -> dock reveals
@@ -5409,8 +5465,8 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
 ================================================================================
 SESSION 7 RESULT: [100.0% FROZEN] (Labwc / wlroots Linux — 0 Pending, 0 Open)
 ================================================================================
-  * Tests: 133 (128 Applicable) | Passed: 122 [ok] | Squashed: 6 [ko->ok]
+  * Tests: 134 (129 Applicable) | Passed: 122 [ok] | Squashed: 7 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 5 [NA] (2.7, 3.3, 3.4, 3.6, 10.6)
-  * Compliance: [HOTFIX RE-TEST IN PROGRESS] (119/128 = 93.0% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (129/129 = 100.0% Live Qualified)
 ================================================================================

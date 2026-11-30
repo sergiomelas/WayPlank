@@ -5,15 +5,15 @@
 > **Mandate:** Compiled 100% on Linux — Zero Compilers or Runtimes Needed on Windows  
 > **Target Asset:** Single Monolithic Standalone Executable (`build/windows/wayplank.exe`) with **ZERO External DLLs**  
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-WIN-005` • **Revision `2.5`** (`2026-11-25` • **`v0.7.4` Final Public Beta 5 — `100.0%` 7-Platform Qualified `942/942`** — 4-Tier Brightness Hardening [`WMI Active==TRUE` ➔ `\\.\LCD` IOCTL ➔ `DXVA2` High-Level & `VCP 0x10`, `G_LOCK`, Coalesced Async Scroll, `ProbeVersion=2` — `#38`], `IVirtualDesktopManager` Workspace Only, `GA_ROOTOWNER` Intellihide/Dodge Active Popup Parent-Focus Retention, UWP/Metro `aumid://` Launch & Synthetic Icon Fallback, `GSETTINGS_SCHEMA_DIR` Fix, Priority Network + Live 1s RX/TX, `107` Embedded SVGs, Zero-DLL Gate `GREEN` at 25 Stock OS DLLs & `builders/windows/{BuildWin,BuildNsis}.sh` ➔ `build/windows/`)  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-WIN-005` • **Revision `2.6`** (`2026-12-01` • **`V0.7.4.2` Final Public Beta 5 Hotfix 1 — `100.0%` 7-Platform Qualified `949/949`** — 4-Tier Brightness Hardening [`WMI Active==TRUE` ➔ `\\.\LCD` IOCTL ➔ `DXVA2` High-Level & `VCP 0x10`, `G_LOCK`, Coalesced Async Scroll, `ProbeVersion=2` — `#38`], `IVirtualDesktopManager` Workspace Only, `GA_ROOTOWNER` Intellihide/Dodge Active Popup Parent-Focus Retention, UWP/Metro `aumid://` Launch & Synthetic Icon Fallback, `GSETTINGS_SCHEMA_DIR` Fix, Priority Network + Live 1s RX/TX, `107` Embedded SVGs, Zero-DLL Gate `GREEN` at 25 Stock OS DLLs & `builders/windows/{BuildWin,BuildNsis}.sh` ➔ `build/windows/`)  
 > **Companion Master Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [Repository `README.md`](../../README.md) • [CONTRIBUTING.md](../../CONTRIBUTING.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md) • [USER_GUIDE.md](../USER_GUIDE.md)  
-> **Status:** **CONCLUDED & FROZEN — `v0.7.4.2` Final Public Beta 5 Hotfix 1 `100.0%` 7-Platform Qualified (`942/942`, `0 [ko]`: Windows 11 `137/137` + FreeBSD `409/409` + Linux `396/396`)** (`build/windows/wayplank.exe` `22 MB` + `build/windows/WayPlank-0.7.4.2-Setup.exe` `7.2 MB`)
+> **Status:** **CONCLUDED & FROZEN — `V0.7.4.2` Final Public Beta 5 Hotfix 1 `100.0%` 7-Platform Qualified (`949/949`, `0 [ko]`: Windows 11 `138/138` + FreeBSD `412/412` + Linux `399/399`)** (`build/windows/wayplank.exe` `22 MB` + `build/windows/WayPlank-0.7.4.2-Setup.exe` `7.2 MB`)
 
 ---
 
 > [!NOTE]
-> # 🪟 `v0.7.4.2` FINAL PUBLIC BETA 5 HOTFIX 1 — `100.0%` 7-PLATFORM QUALIFIED (`942/942`)
-> **All Windows Milestones (`W1`–`W6`), `v0.7.3.2` Hotfix & `v0.7.4` / `v0.7.4.2` Multi-OS Parity & Hotfix 1 passed `100.0%` on real hardware (`137/137` Windows 11 + `409/409` FreeBSD + `396/396` Linux = `942/942`, `0 [ko]`).** `build/windows/wayplank.exe` (`22 MB`, **25 evergreen Windows OS DLLs only**) and `build/windows/WayPlank-0.7.4.2-Setup.exe` (`7.2 MB` LZMA) cross-compile 100% on Linux via `builders/windows/{BuildWin,BuildNsis}.sh`.
+> # 🪟 `V0.7.4.2` FINAL PUBLIC BETA 5 HOTFIX 1 — `100.0%` 7-PLATFORM QUALIFIED (`949/949`)
+> **All Windows Milestones (`W1`–`W6`), `v0.7.3.2` Hotfix & `v0.7.4` / `V0.7.4.2` Multi-OS Parity & Hotfix 1 passed `100.0%` on real hardware (`138/138` Windows 11 + `412/412` FreeBSD + `399/399` Linux = `949/949`, `0 [ko]`).** `build/windows/wayplank.exe` (`22 MB`, **25 evergreen Windows OS DLLs only**) and `build/windows/WayPlank-0.7.4.2-Setup.exe` (`7.2 MB` LZMA) cross-compile 100% on Linux via `builders/windows/{BuildWin,BuildNsis}.sh`.
 
 ---
 
@@ -55,7 +55,7 @@ flowchart TD
     subgraph HOST ["Linux Host Build Environment (Ubuntu / Debian)"]
         direction TB
         VALA["Vala Compiler (valac -C): src/ + lib/ + vapi/core/ + hal/Interfaces/ + hal/Windows/"] -->|"Transpiles to Portable ANSI C"| C_SRC["C Sources (*.c)"];
-        RES["glib-compile-resources + glib-compile-schemas"] -->|"Compiles Vectors, Themes, Schemas, 8 Locales"| RES_OBJ["plank-resources.o"];
+        RES["glib-compile-resources + glib-compile-schemas"] -->|"Compiles Vectors, Themes, Schemas, 8 .mo Locales (9 Languages)"| RES_OBJ["plank-resources.o"];
 
         C_SRC --> CROSS["Linux Cross-Compiler (x86_64-w64-mingw32-gcc -D_WIN32)"];
         RES_OBJ --> CROSS;
@@ -81,7 +81,7 @@ flowchart TD
         direction TB
         subgraph CORE ["Zone 1 Core + Zone 2 Translators + Zone 3D hal/Windows/"]
             V["Vala Core, hal/Interfaces & hal/Windows (Transpiled to Native C)"];
-            R["Embedded GResource (Vectors, Themes, UI, gschemas.compiled, 8 Locales)"];
+            R["Embedded GResource (Vectors, Themes, UI, gschemas.compiled, 8 .mo Locales / 9 Languages)"];
         end
         subgraph USERLAND ["Static Userland Libraries (.a Archives — Zero GVFS/D-Bus Needed)"]
             direction LR

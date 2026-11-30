@@ -44,7 +44,7 @@ powershell -ExecutionPolicy Bypass -File "Windows\Testers\test_notification.ps1"
 # Win32 FlashWindowEx Urgency / DemandsAttention test:
 powershell -ExecutionPolicy Bypass -File "Windows\Testers\test_urgency.ps1"
 
-# Test all 8 embedded languages without changing Windows OS language:
+# Test all 9 languages (8 embedded .mo catalogs + native English) without changing Windows OS language:
 powershell -ExecutionPolicy Bypass -File "Windows\Localization\switch_lang.ps1" zh_CN
 
 # Test fault-tolerant latch-state.ini recovery & clean first-run onboarding:

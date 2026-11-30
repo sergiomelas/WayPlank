@@ -5,7 +5,7 @@
 > **Target OS:** Stock **FreeBSD `14.x` / `15.x-RELEASE`** & **GhostBSD** (`x86_64` / `aarch64`, Wayland compositors: **GNOME Shell / Mutter**, **KDE Plasma 6 / KWin**, **Labwc / wlroots**)  
 > **Target Assets:** Native ELF Monolith (`build/bsd/wayplank`) & Native FreeBSD Package (`build/bsd/wayplank-<ver>.pkg`) via `builders/bsd/{BuildBsd,BuildPkg}.sh`  
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-BSD-006` • **Revision `1.1`** (`2026-11-25` • **`MOC-0.7.4-BSD-001` — CONCLUDED & FROZEN As-Built (`v0.7.4` Final Public Beta 5 `100.0%` 7-Platform FAT Qualified `942/942`, `0 [ko]` in [`FAT/2026-11-25 FAT 0.7.4.txt`](../../FAT/2026-11-25%20FAT%200.7.4.txt): FreeBSD GNOME `138/138`, FreeBSD KDE `138/138`, FreeBSD Labwc `133/133`)**)  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-BSD-006` • **Revision `1.2`** (`2026-12-01` • **`MOC-0.7.4-BSD-001` — CONCLUDED & FROZEN As-Built (`V0.7.4.2` Final Public Beta 5 Hotfix 1 `100.0%` 7-Platform FAT Qualified `949/949`, `0 [ko]` in [`FAT/2026-11-25 FAT 0.7.4.txt`](../../FAT/2026-11-25%20FAT%200.7.4.txt): FreeBSD GNOME `139/139`, FreeBSD KDE `139/139`, FreeBSD Labwc `134/134`)**)  
 > **Companion Master Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) *(Peer As-Built Contract)* • [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)
 
 ---

@@ -1,7 +1,7 @@
 # WayPlank User Guide & Reference Manual
 
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **Release Version:** `v0.7.4.2` (**Final Public Beta 5 Hotfix — Unified Linux Wayland, Native FreeBSD & Native Windows Release**)  
+> **Release Version:** `V0.7.4.2` (**Final Public Beta 5 Hotfix 1 — Unified Linux Wayland, Native FreeBSD & Native Windows Release**)  
 > *Trademark Notice: WayPlank is an independent, non-commercial open-source project licensed under GPLv3 and is not affiliated with, endorsed by, or sponsored by Microsoft Corporation, Apple Inc., Google LLC, The Linux Foundation, or The FreeBSD Foundation. Windows, macOS, Chrome, Linux, FreeBSD, and all related names/logos are trademarks of their respective owners.*
 
 Welcome to **WayPlank**, the fast, lightweight, and modern dock engineered from one 100% OS-agnostic Core across **Linux Wayland** (**KDE Plasma**, **GNOME**, **Labwc**, and beyond), **FreeBSD / GhostBSD Wayland** (**KDE Plasma**, **GNOME**, **Labwc**), and **Windows (`7 ⟷ 11+`)**.
@@ -63,7 +63,7 @@ This manual provides an in-depth reference for all features, configuration optio
    - [Dock Size, Zoom Level & Icons Visual Effects](#dock-size-zoom-level--icons-visual-effects)
 11. [Command Line Usage, Localization & Packaging](#11-command-line-usage-localization--packaging)
    - [CLI Commands](#cli-commands)
-   - [Multi-Language Translation Catalogs (Public Beta `v0.7.4.2`)](#multi-language-translation-catalogs-public-beta-v0742)
+   - [Multi-Language Translation Catalogs (Public Beta `V0.7.4.2`)](#multi-language-translation-catalogs-public-beta-v0742)
    - [Automated Packaging (Linux `.deb`/`.rpm`, FreeBSD `.pkg` & Windows)](#automated-packaging-linux-debrpm-freebsd-pkg--windows)
    - [Configuration File Paths](#configuration-file-paths)
    - [GSettings Database Keys](#gsettings-database-keys)
@@ -128,7 +128,7 @@ Starting in **v0.6.2.3**, WayPlank provides modern elevated Cairo preview cards 
   - Under **KDE Plasma 6 (KWin)** (Linux & FreeBSD), live window previews are captured via `org.kde.KWin.ScreenShot2` D-Bus IPC.
   - Under **GNOME Shell (Mutter)** (Linux & FreeBSD), live window previews are captured via the companion `wayplank-bridge@wayplank.org` extension (`org.wayplank.GnomeBridge.CaptureWindow` ➔ `/dev/shm/wayplank_thumb_*.png`).
   - Under **Windows (`7 ⟷ 11+`)**, live window previews are captured off-thread at 60 FPS via `PrintWindow(PW_RENDERFULLCONTENT)` with `BitBlt` fallback.
-  - Under **Labwc / wlroots** (Linux & FreeBSD), clean high-DPI fallback cards display the application icon, live window title, and interactive action controls.
+  - Under **Labwc / wlroots (`0.20+`)** (Linux & FreeBSD), live window previews are captured natively on demand via Wayland `ext-image-copy-capture-v1` + `ext-foreign-toplevel-list-v1` (`WlrootsThumbnailService`, Issue `#43`); older wlroots compositors (`< 0.20`) automatically degrade to clean high-DPI fallback cards showing the application icon, live window title, and interactive action controls.
 - **Card Controls**:
   - **Left-Click Card**: Activates and raises the target window to the foreground (`WindowManager.activate()`).
   - **Close Button (X)** or **Middle-Click**: Closes that specific window instance directly (`WindowManager.close_window()`).
@@ -628,7 +628,7 @@ wayplank -v
 # or: wayplank --version
 ```
 
-### Multi-Language Translation Catalogs (Public Beta `v0.7.4.2`)
+### Multi-Language Translation Catalogs (Public Beta `V0.7.4.2`)
 WayPlank ships with complete multi-language translation catalogs and an automated translation framework via `po/generate_translations.py`:
 - **Complete String Catalogs Ready**: All **588** user-facing strings, tooltips, onboarding cards, settings labels, rename dialogs, and docklet strings have been fully translated across **8 community languages** (plus native English `en` = **9 languages total**):
   1. **Simplified Chinese (`zh_CN`)** — Community contribution by 史有虎 (IFtiger-hu).

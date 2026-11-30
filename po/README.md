@@ -29,9 +29,9 @@ WayPlank will **NEVER** be distributed as a multi-file bundle requiring external
 
 ---
 
-## 2. 🗺️ Monolithic Integration Architecture & Step-by-Step Implementation (Final Public Beta 5 Hotfix 1 `v0.7.4.2`)
+## 2. 🗺️ Monolithic Integration Architecture & Step-by-Step Implementation (Final Public Beta 5 Hotfix 1 `V0.7.4.2`)
 
-In **WayPlank Final Public Beta 5 Hotfix 1 (`v0.7.4.2`)**, all 8 translation catalogs (`588/588` strings — 100%, plus native English = **9 languages**) and generation tools are maintained in the `po/` directory for monolithic in-memory `GResource` integration across Linux (`build/linux/wayplank`), FreeBSD (`build/bsd/wayplank`), and Windows (`build/windows/wayplank.exe`).
+In **WayPlank Final Public Beta 5 Hotfix 1 (`V0.7.4.2`)**, all 8 translation catalogs (`588/588` strings — 100%, plus native English = **9 languages**) and generation tools are maintained in the `po/` directory for monolithic in-memory `GResource` integration across Linux (`build/linux/wayplank`), FreeBSD (`build/bsd/wayplank`), and Windows (`build/windows/wayplank.exe`).
 
 The 100% monolithic embedded localization engine follows these exact technical steps:
 

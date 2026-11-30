@@ -3,9 +3,9 @@
 > **As-Built Specification for the Southbound Linux Kernel & OS Plumbing Layer (`hal/Linux/`) Behind the Freedesktop Shared Userland (`hal/Freedesktop/`) and Agnostic Boundary Translators (`hal/Interfaces/`)**  
 > **Pedigree:** Scattered `/proc` & `/sys` Calls (`v0.2.0`–`v0.7.1.2`) ➔ Concentrated Linux Kernel Driver Layer (`v0.7.2` Public Beta 3) ➔ Qualified Multi-OS Production Baseline (`v0.7.4` Final Public Beta 5)  
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-LIN-007` • **Revision `1.1`** (`2026-11-25` — **As-Built Baseline** matching `v0.7.4` Final Public Beta 5, **`100.0%` 7-Platform FAT Qualified `942/942`** [Linux `396/396`: GNOME `134/134`, KDE `134/134`, Labwc `128/128`], 8/8 HAL Purity Firewall `GREEN`)  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-LIN-007` • **Revision `1.2`** (`2026-12-01` — **As-Built Baseline** matching `V0.7.4.2` Final Public Beta 5 Hotfix 1, **`100.0%` 7-Platform FAT Qualified `949/949`** [Linux `399/399`: GNOME `135/135`, KDE `135/135`, Labwc `129/129`], 8/8 HAL Purity Firewall `GREEN`)  
 > **Companion Master Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md)  
-> **Single Source of Truth:** Canonical **As-Built** reference for Zone 3B (`hal/Linux/`) and its `14` C link-seam exports (`wayplank_hal_kernel_*`) consumed by `hal/Freedesktop/`. Serves as the exact behavioral contract mirrored by [`HAL_BSD_BACKEND.md`](HAL_BSD_BACKEND.md) (`DOC-ARCH-BSD-006`) for `v0.7.4`.
+> **Single Source of Truth:** Canonical **As-Built** reference for Zone 3B (`hal/Linux/`) and its `16` C link-seam exports (`wayplank_hal_kernel_*`) consumed by `hal/Freedesktop/`. Serves as the exact behavioral contract mirrored by [`HAL_BSD_BACKEND.md`](HAL_BSD_BACKEND.md) (`DOC-ARCH-BSD-006`) for `v0.7.4` / `V0.7.4.2`.
 
 ---
 
@@ -159,5 +159,5 @@ flowchart TD
 
 ## 5. Qualification Status & Non-Negotiable Invariants
 
-- **Current Qualification (`v0.7.4` — `2026-11-25`):** `100.0%` 3-Compositor Linux FAT Qualified (`396/396` applicable: GNOME `Mutter` `134/134`, KDE Plasma 6 `KWin` `134/134`, `Labwc` `128/128`, `5 [NA]`, `0 [ko]`) inside the `942/942` 7-Platform protocol [`FAT/2026-11-25 FAT 0.7.4.txt`](../../FAT/2026-11-25%20FAT%200.7.4.txt).
+- **Current Qualification (`V0.7.4.2` — `2026-11-30`):** `100.0%` 3-Compositor Linux FAT Qualified (`399/399` applicable: GNOME `Mutter` `135/135`, KDE Plasma 6 `KWin` `135/135`, `Labwc` `129/129`, `5 [NA]`, `0 [ko]`) inside the `949/949` 7-Platform protocol [`FAT/2026-11-25 FAT 0.7.4.txt`](../../FAT/2026-11-25%20FAT%200.7.4.txt).
 - **Zero-Regression Invariant (Verified in `v0.7.4`):** Plugging `hal/BSD/` produced zero Linux FAT regressions, kept `builders/linux/BuildBin.sh` 8/8 Gates `GREEN` (`0` Pitfall #14 UAFs), and kept `hal/Linux/` completely free of BSD symbols (`Gate 6B`).

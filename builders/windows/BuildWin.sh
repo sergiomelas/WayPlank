@@ -915,7 +915,7 @@ read -r -a PKG_LIBS <<< "$("$WIN_PKG_CONFIG" --libs gtk+-3.0 gee-0.8 json-glib-1
 
 "$WIN_STRIP" --strip-all "${OUT_DIR}/wayplank.exe"
 
-echo "🔍 Verifying Zero-DLL PE32+ Evergreen Windows OS Allowlist (GEMINI.md §8)..."
+echo "🔍 Verifying Zero-DLL PE32+ Evergreen Windows OS Allowlist (HAL_WINDOWS_BACKEND.md)..."
 python3 - "${OUT_DIR}/wayplank.exe" "$WIN_OBJDUMP" <<'PY'
 import subprocess, sys, re
 
@@ -923,7 +923,7 @@ exe_path, objdump_cmd = sys.argv[1], sys.argv[2]
 out = subprocess.check_output([objdump_cmd, "-p", exe_path], text=True, errors="replace")
 dlls = sorted(set(re.findall(r"DLL Name:\s+(\S+)", out)))
 
-# Evergreen Windows 7 <-> 11+ OS DLL allowlist (GEMINI.md §8 + MSVC/UCRT stock OS runtime)
+# Evergreen Windows 7 <-> 11+ OS DLL allowlist (HAL_WINDOWS_BACKEND.md + MSVC/UCRT stock OS runtime)
 ALLOWLIST = {
     "KERNEL32.DLL", "ADVAPI32.DLL", "USER32.DLL", "IMM32.DLL", "WINMM.DLL",
     "GDI32.DLL", "MSIMG32.DLL", "SHELL32.DLL", "SHLWAPI.DLL", "COMCTL32.DLL",

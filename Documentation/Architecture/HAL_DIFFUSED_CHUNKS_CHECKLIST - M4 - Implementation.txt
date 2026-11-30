@@ -13,7 +13,7 @@ Target Checkpoint   : tag: backup/0.7.2-move-4 + build/wayplank_0.7.2_amd64.deb
                       (Zone 1 + Zone 2 Firewall 100% GREEN = 0 leaks, 65,025-case
                        Identity Matrix 100% PASS, ready for formal `FAT 0.7.2`)
 
-ISA-88 PROCEDURAL STATE MACHINE LEGEND (AI_RULES.md Section 2):
+ISA-88 PROCEDURAL STATE MACHINE LEGEND (ISA-88 FAT Standard):
   [  ]       Pending execution / verification
   [ok]       Passed cleanly on first execution & verified
   [ko]       Failed build, regression matrix, or live qualification (defect opened)
@@ -21,7 +21,7 @@ ISA-88 PROCEDURAL STATE MACHINE LEGEND (AI_RULES.md Section 2):
   [ko->ok]   Defect squashed & verified on re-test (indelible audit trail)
 
 ================================================================================
-0. GOVERNANCE, CHANGE CLASSIFICATION & BUILD GATES (AI_RULES.md COMPLIANCE)
+0. GOVERNANCE, CHANGE CLASSIFICATION & BUILD GATES (ISA-88 MOC COMPLIANCE)
 ================================================================================
   1. Mandatory Human Approval Gate (SOP Step 3):
      Every Unit Procedure (`Sub-Gate M4-A -> Sub-Gate M4-B -> Sub-Gate M4-C`)
@@ -64,9 +64,9 @@ ISA-88 PROCEDURAL STATE MACHINE LEGEND (AI_RULES.md Section 2):
 
   4. Audit Trail Checkpoints (Local Only — Zero GitHub Pushes):
      At each Sub-Gate completion (upon maintainer sign-off), archive the verified
-     `.deb` in `/home/sergio/Others/WayPlank/_Debs/`, commit locally on
+     `.deb` in the local package archive, commit locally on
      `hal-v0.7.2`, and preserve the corresponding `.zip` snapshot in
-     `/home/sergio/Others/WayPlank/_Backup/3-Mantainance/Beta/` with zero repo
+     the local backup directory with zero repo
      pollution.
 
 ================================================================================
@@ -221,7 +221,7 @@ to `src/` or `lib/` Core callers, proving clean `.deb` compilation first.
   MODIFY | `hal/Freedesktop/Wlroots/LabwcBackend.vala`     | Replace direct `/proc` loop & `/proc/%d/cmdline` existence test with `Hal.Apps.is_process_alive()` and `Hal.Apps.find_pid_by_app_hint()` + `Hal.Apps.inspect_process()`.
   SYNC   | `po/POTFILES.in`                                | Register the 3 new `hal/` `.vala` files alphabetically (`BuildDeb.sh -> BuildBin.sh` runs `generate_translations.py` automatically; `0` edits to community translations).
 
-2.0C Mandatory Human Approval Gate (SOP Step 3 — STOP & WAIT)
+2.0C Mandatory Human Approval Gate (ISA-88 MOC Sign-Off)
 -------------------------------------------------------------
   [ok] [M4A-APPROVAL] Maintainer explicit approval granted to execute Sub-Gate M4-A.
 
@@ -370,7 +370,7 @@ Goal: Purify all 24 non-solver Core files in `src/` and `lib/` (`Paths`, `Utils`
 `DesktopAppInfo`, `AppInfo`, `RecentManager`, `Posix.realpath`, `Shell.parse_argv`,
 `has_prefix("/")`, `#if HAVE_DBUSMENU`, `WindowControl`, or XDG `.desktop` / DnD
 atom literals (while keeping `HelpWindow.vala:111` community-translated UI text
-`_("Drop .desktop or folder")` 100% untouched per `AI_RULES.md` §4.3).
+`_("Drop .desktop or folder")` 100% untouched per translation policy).
 
 3.0A SOP Step 1 — Forensic Audit & Anti-Regression Cross-Check (Sub-Gate M4-B)
 ------------------------------------------------------------------------------
@@ -403,7 +403,7 @@ atom literals (while keeping `HelpWindow.vala:111` community-translated UI text
        - `IconChooserDialog` preserves user `.desktop` override creation &
          `__WAYPLANK_NONE__` sentinel icon reset (`#25`), thread-safe `DrawingService`
          icon lookup, `resource://` preview, and `.png/.svg/.xpm/.ico` file filters.
-     - **Translation Immutability (`AI_RULES.md` §4.3):** `HelpWindow.vala:111`
+     - **Translation Immutability (po/README.md):** `HelpWindow.vala:111`
        contains the translated `msgid` `"Drop .desktop or folder"`. It is **NOT**
        modified so all 7 community `.po` catalogs remain 100% intact; `BuildBin.sh`
        Firewall in Sub-Gate M4-C strips `_("...")` UI translation literals before
@@ -441,7 +441,7 @@ atom literals (while keeping `HelpWindow.vala:111` community-translated UI text
   MODIFY | `lib/Widgets/SessionWindow.vala`                        | Reword any residual OS comment/guard to pure `Hal.Session` capability calls (`0` behavior change).
   MODIFY | `lib/Widgets/FirstRunWindow.vala`                       | Verify/reword residual OS-specific comment tokens (`0` behavior change).
 
-3.0C Mandatory Human Approval Gate (SOP Step 3 — STOP & WAIT)
+3.0C Mandatory Human Approval Gate (ISA-88 MOC Sign-Off)
 -------------------------------------------------------------
   [ok] [M4B-APPROVAL] Maintainer explicit approval granted to execute Sub-Gate M4-B.
 

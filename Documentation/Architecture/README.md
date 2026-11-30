@@ -2,9 +2,9 @@
 
 > **Canonical Top-Level Engineering Blueprint for the Unified Multi-Compositor & Multi-OS WayPlank Codebase**  
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-MASTER-001` • **Revision `2.9`** (`2026-11-25` • **`v0.7.4` Final Public Beta 5 — `100.0%` 7-Platform Qualified `942/942`, `0 [ko]`**: **`MOC-0.7.4-BSD-001`** Native FreeBSD `hal/BSD/` As-Built & Live-Certified across GNOME/KDE/Labwc, Smart Accordion Free Mode & Per-Dock `#31`, Windows 4-Tier Brightness `#38`, Unified `builders/{linux,bsd,windows}/` ➔ `build/{linux,bsd,windows}/`, 8-Gate HAL Purity Firewall `GREEN` on Linux & FreeBSD, Zero-DLL `wayplank.exe` at 25 Stock OS DLLs)  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-MASTER-001` • **Revision `2.10`** (`2026-12-01` • **`V0.7.4.2` Final Public Beta 5 Hotfix 1 — `100.0%` 7-Platform Qualified `949/949`, `0 [ko]`**: **`MOC-0.7.4-BSD-001`** Native FreeBSD `hal/BSD/` As-Built & Live-Certified across GNOME/KDE/Labwc, Labwc `0.20+` `WlrootsThumbnailService` Live Previews `#43`, Zone 1 `HideManager` Flip-Flop Fix `FAT 3.11`, `50 ms` Caption-Storm Hardening, Smart Accordion Free Mode & Per-Dock `#31`, Windows 4-Tier Brightness `#38`, Unified `builders/{linux,bsd,windows}/` ➔ `build/{linux,bsd,windows}/`, 8-Gate HAL Purity Firewall `GREEN` on Linux & FreeBSD, Zero-DLL `wayplank.exe` at 25 Stock OS DLLs)  
 > **Unified Brand & Executables:** **WayPlank** (`build/linux/wayplank` on Linux • `build/bsd/wayplank` on FreeBSD • `build/windows/wayplank.exe` on Windows `7 ⟷ 11+`)  
-> **Active Public Baseline (`main`):** **`v0.7.4.2` (Final Public Beta 5 Hotfix 1 — CONCLUDED & FROZEN at `100.0%` 7-Platform FAT Qualified `942/942`, `0 [ko]`)**  
+> **Active Public Baseline (`main`):** **`V0.7.4.2` (Final Public Beta 5 Hotfix 1 — CONCLUDED & FROZEN at `100.0%` 7-Platform FAT Qualified `949/949`, `0 [ko]`)**  
 > **Completed Consolidation Gate:** **`v0.7.2`** (Linux HAL Freeze) $\longrightarrow$ **`v0.7.3.2`** (Windows `hal/Windows/` Plug-In) $\longrightarrow$ **`v0.7.4`** (FreeBSD `hal/BSD/` Plug-In — `100.0%` 7-Platform Qualified)  
 > **Quick Links:** [Repository Root `README.md`](../../README.md) • [User Guide (`USER_GUIDE.md`)](../USER_GUIDE.md) • [Historic Archive (`Historic/`)](../Historic/README.md) • [Contributing (`CONTRIBUTING.md`)](../../CONTRIBUTING.md) • [Lifetime Bug Register](../../FAT/WAYPLANK_LIFETIME_BUG_REGISTER.md)
 
@@ -62,7 +62,7 @@ Every structural modification between the qualified **`v0.7.1.2`** baseline and 
 > 1. **Explicit API Format Selection:** Never rely on raw magic-byte patterns (e.g., matching leading `<svg`, `<?xml`, `<!--`, or raw header offsets) when the format or loader is known; invoke the explicit typed API (`Gdk.PixbufLoader.with_type("svg")`, Win32 Shell/GDI/COM APIs, GIO `FileInfo` attributes).
 > 2. **No Hardcoded Toolkit-Internal Path Hacks:** Never match internal library resource prefixes (such as `/org/gtk/...`) or guess toolkit internals via substring checks; query official object properties and filesystem contracts (`Gtk.IconInfo.get_filename()` + `GLib.File.query_exists()`, `PlatformCapabilities`, `Hal.*` interfaces).
 > 3. **No Fragile Manual Binary/Text Scrapers:** Never hand-parse OS binary structures or raw file headers when a documented OS/toolkit API (`IShellLinkW`, `IPropertyStore`, `SHGetStockIconInfo`, `SHGetImageList`, `PrivateExtractIconsW`, `IWbemServices`, `GKeyFile`, `Json.Parser`) provides the exact typed property.
-> 4. **Audit Before Commit:** Any PR or AI change proposal introducing raw byte-pattern matching, substring path heuristics, or undocumented format scraping is **automatically non-compliant** and must be rejected in Step 1/Step 2.
+> 4. **Audit Before Commit:** Any PR or change proposal introducing raw byte-pattern matching, substring path heuristics, or undocumented format scraping is **automatically non-compliant** and must be rejected in design review.
 > 5. **Narrow Exception — Documented Binary Container Specifications:** Reading fixed fields defined by a **published binary container or wire specification** (e.g., Microsoft ICO `ICONDIR`/`ICONDIRENTRY` payload discrimination between embedded PNG and 32-bit DIB, PE/ELF headers, or Wayland wire structures) is permitted **only** inside Zone 3 (`hal/*/`) when: (a) no available OS or static toolkit API decodes the container faithfully, (b) parsing strictly follows the published specification with full bounds checks (never ad-hoc heuristics), (c) the extracted payload is immediately handed off to an official typed decoder (e.g., `Gdk.PixbufLoader.with_type("png")`), and (d) the architectural reason is documented inline.
 
 ---
@@ -189,7 +189,7 @@ WayPlank/
 │   │   ├── Window{Backend,Capabilities,Control}.vala # Internal Freedesktop compositor facade & router
 │   │   ├── KWin/                   # KWinBackend, KWinBridge, KWinDbus, KWinThumbnailService, KWinTrashBridge
 │   │   ├── Mutter/                 # MutterBackend & embedded wayplank-bridge@wayplank.org JS extension (v074_bridge_8)
-│   │   ├── Wlroots/                # LabwcBackend, wlr-toplevel-bridge.c & wlr-foreign-toplevel protocol
+│   │   ├── Wlroots/                # LabwcBackend, wlr-toplevel-bridge.c, WlrootsThumbnailService & ext-capture-bridge.c (ext-image-copy-capture-v1)
 │   │   ├── Dbus/                   # DbusBroker, DockIpc{Server,Client}, AppMenu, Mpris, Notification, DesktopTheme, LauncherEntry, NetworkManager, FreedesktopSessionPower
 │   │   ├── Shell/                  # LayerShellDockShell & SurfaceCoordinateService
 │   │   └── Xdg/                    # XdgEnvironment, XdgAppSystem (.desktop/Recent), XdgAutostart, Freedesktop{Trash,Ejector,Screenshot}Provider

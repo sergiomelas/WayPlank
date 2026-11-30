@@ -51,7 +51,8 @@ hal/
 │   ├── Shell/               # GtkLayerShell surface/strut/mask driver & coordinate helper
 │   ├── KWin/                # KDE Plasma 6 D-Bus script bridge (transientFor), ScreenShot2 pipe & KIO trash
 │   ├── Mutter/              # GNOME Shell auto-deployed JS bridge (v074_bridge_8) & SHM thumbnails
-│   ├── Wlroots/             # zwlr_foreign_toplevel_management_v1 C bridge & LabwcBackend
+│   ├── Wlroots/             # zwlr_foreign_toplevel_management_v1 C bridge, LabwcBackend,
+│   │                        # WlrootsThumbnailService & ext-capture-bridge.c (ext-image-copy-capture-v1)
 │   ├── Dbus/                # Shared DbusBroker + MPRIS, Unity LauncherEntry, Portals, NetworkManager,
 │   │                        # FreedesktopSessionPower (systemd-logind + ConsoleKit2/acpiconf/shutdown)
 │   └── Xdg/                 # XdgAppSystem (.desktop/PWA/Chrome sessions), GVFS Trash, Ejector, Autostart

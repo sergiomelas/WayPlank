@@ -35,6 +35,9 @@ gboolean wlr_toplevel_bridge_any_window_intersects (int x, int y, int width, int
 gboolean wlr_toplevel_bridge_active_window_intersects (int x, int y, int width, int height);
 gboolean wlr_toplevel_bridge_maximized_window_intersects (int x, int y, int width, int height);
 gboolean wlr_toplevel_bridge_fullscreen_window_intersects (int x, int y, int width, int height);
+/* app_id, title and the index among earlier windows with the same app_id+title, used to find
+ * the same window in other toplevel lists (ext-capture-bridge.c). */
+gboolean wlr_toplevel_bridge_get_match_info (const gchar *uuid, gchar **app_id, gchar **title, gint *dup_index);
 
 G_END_DECLS
 

@@ -108,7 +108,7 @@ echo "   ✅ Gate 3 GREEN: hal/Interfaces/ compiles standalone with 0 OS package
 valac -C -d "${TMP_ISO_DIR}/fdo" \
     --vapidir="${BASE_DIR}/vapi/core" --vapidir="${BASE_DIR}/vapi/freedesktop" \
     --pkg posix --pkg gio-unix-2.0 --pkg gtk+-3.0 --pkg gtk-layer-shell-0 \
-    --pkg json-glib-1.0 --pkg gee-0.8 --pkg compat --pkg config --pkg wlr-bridge \
+    --pkg json-glib-1.0 --pkg gee-0.8 --pkg compat --pkg config --pkg wlr-bridge --pkg ext-capture \
     "${Z2_VALA_FILES[@]}" "${FDO_VALA_FILES[@]}"
 echo "   ✅ Gate 4 GREEN: hal/Freedesktop/ compiles standalone without hal/Linux/."
 
@@ -176,6 +176,10 @@ fi
 if [ -f "${BASE_DIR}/hal/Freedesktop/Wlroots/wlr-toplevel-bridge.c" ]; then
     C_SOURCES+=("${BASE_DIR}/hal/Freedesktop/Wlroots/wlr-toplevel-bridge.c")
 fi
+for f in ext-foreign-toplevel-list-v1-protocol.c ext-image-capture-source-v1-protocol.c \
+         ext-image-copy-capture-v1-protocol.c ext-capture-bridge.c; do
+    C_SOURCES+=("${BASE_DIR}/hal/Freedesktop/Wlroots/${f}")
+done
 
 if valac -g \
     --gresources="$BUILD_GRESOURCE_XML" \
@@ -192,6 +196,7 @@ if valac -g \
     --pkg unix-compat \
     --pkg config \
     --pkg wlr-bridge \
+    --pkg ext-capture \
     "${VALA_EXTRA_DEFINES[@]}" \
     -X -D_GNU_SOURCE \
     -X "-Dsetproctitle(x)=" \

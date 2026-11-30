@@ -749,3 +749,29 @@ wlr_toplevel_bridge_fullscreen_window_intersects (int x, int y, int width, int h
     }
     return FALSE;
 }
+
+gboolean
+wlr_toplevel_bridge_get_match_info (const gchar *uuid, gchar **app_id, gchar **title, gint *dup_index)
+{
+    WlrToplevel *found = NULL;
+    for (GList *l = toplevel_list; l != NULL; l = l->next) {
+        WlrToplevel *t = (WlrToplevel *)l->data;
+        if (g_strcmp0 (t->uuid, uuid) == 0) {
+            found = t;
+            break;
+        }
+    }
+    if (!found)
+        return FALSE;
+
+    gint idx = 0;
+    for (GList *l = toplevel_list; l != NULL && l->data != found; l = l->next) {
+        WlrToplevel *t = (WlrToplevel *)l->data;
+        if (g_strcmp0 (t->app_id, found->app_id) == 0 && g_strcmp0 (t->title, found->title) == 0)
+            idx++;
+    }
+    *app_id = g_strdup (found->app_id ? found->app_id : "");
+    *title = g_strdup (found->title ? found->title : "");
+    *dup_index = idx;
+    return TRUE;
+}

@@ -2467,6 +2467,7 @@ namespace Plank
       <option value="ca">Català</option>
       <option value="de">Deutsch</option>
       <option value="uk">Українська</option>
+      <option value="ru">Русский</option>
     </select>
   </div>
   <div id="content">Loading user guide...</div>

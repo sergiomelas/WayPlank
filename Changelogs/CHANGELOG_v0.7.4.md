@@ -26,7 +26,7 @@ Architecture References:
   - Plugs native FreeBSD 14.x / 15.x & GhostBSD kernel drivers (`hal/BSD/bsd-kernel-bridge.{c,h}`, `vapi/bsd/bsd-kernel-bridge.vapi`, `hal/BSD/BsdKernelBootstrap.vala`) directly behind the `14` C link-seam exports (`wayplank_hal_kernel_*`) consumed by `hal/Freedesktop/`, reusing 100% of Zone 1 Core, Zone 2 Translators, `KWin`, `Mutter`, `Labwc / wlroots`, `gtk-layer-shell`, D-Bus, and `XdgAppSystem`.
   - **Process & Identity (`16.2`):** Native `libprocstat(3)` + `sysctl(3)` (`KERN_PROC_ARGS`, `KERN_PROC_PATHNAME`, `KERN_PROC_ENV`, `KERN_PROC_FILEDESC`, child traversal) with zero `/proc`.
   - **System Telemetry (`16.3`, `16.4`, `16.5`):** `kern.cp_time` CPU, **OpenZFS ARC-aware RAM** (`kstat.zfs.misc.arcstats` reclaimable accounting), `libdevstat(3)` Disk I/O, ACPI `hw.acpi.battery.*`, PipeWire/PulseAudio + native OSS `/dev/mixer*` `ioctl`, `<sys/backlight.h>` + `hw.acpi.video.*` backlight, `getifaddrs` (`AF_LINK` 64-bit `ifi_ibytes`/`ifi_obytes`) + `SIOCGIFMEDIA` / `SIOCG80211` + `PF_ROUTE` default-gateway network telemetry, `ConsoleKit2` / `acpiconf` / `shutdown` session power, `/usr/bin/fetch` weather HTTP, and `setproctitle` / `KERN_PROC_PATHNAME` / `SIGWINCH` hot-reload.
-  - **Native FreeBSD Build & `.pkg` Packaging (`16.1`, `16.6`):** [`builders/bsd/BuildBsd.sh`](../builders/bsd/BuildBsd.sh) (8/8 HAL Purity Firewall `GREEN` + `llvm-objdump` `0` Pitfall #14 UAFs) and [`builders/bsd/BuildPkg.sh`](../builders/bsd/BuildPkg.sh) (`pkg create` ➔ [`build/bsd/wayplank-0.7.4.pkg`](../build/bsd/wayplank-0.7.4.pkg) installing cleanly under `/usr/local`).
+  - **Native FreeBSD Build & `.pkg` Packaging (`16.1`, `16.6`):** [`builders/bsd/BuildBsd.sh`](../builders/bsd/BuildBsd.sh) (8/8 HAL Purity Firewall `GREEN` + `llvm-objdump` `0` Pitfall #14 UAFs) and [`builders/bsd/BuildPkg.sh`](../builders/bsd/BuildPkg.sh) (`pkg create` ➔ [`build/bsd/wayplank-0.7.4.2.pkg`](../build/bsd/wayplank-0.7.4.2.pkg) installing cleanly under `/usr/local`).
   - **3-Compositor Live Verification on FreeBSD 15.1-RELEASE-p6:** Certified live across **Labwc `0.20.2`**, **KDE Plasma `6.7.5` / KWin Wayland**, and **GNOME Shell `47.10` / Mutter Wayland** (including dual concurrent docks and Breeze Light ↔ Breeze Dark live theme switching).
 
 ---
@@ -81,10 +81,10 @@ Architecture References:
 
 ## 4. 📦 Unified 3-OS Delivery Pipeline (`builders/{linux,bsd,windows}/` ➔ `build/{linux,bsd,windows}/`)
 
-All 7 release deliverables built cleanly from a single unified repository tree (`588/588` 9-language translations, `107` embedded SVGs, `8/8` HAL Purity Firewall `GREEN`, `0` Pitfall #14 UAFs, `25` evergreen Windows OS DLLs only):
-- **Linux (`build/linux/`):** `wayplank` (`14M`), `wayplank_0.7.4.2_amd64.deb` (`4.9M`), `wayplank-0.7.4.2-1.x86_64.rpm` (`3.4M`)
-- **FreeBSD (`build/bsd/`):** `wayplank` (`13M`), `wayplank-0.7.4.2.pkg` (`4.9M`)
-- **Windows (`build/windows/`):** `wayplank.exe` (`24M`), `WayPlank-0.7.4.2-Setup.exe` (`8.9M`)
+All 7 release deliverables built cleanly from a single unified repository tree (`588/588` 9-language translations, `107` embedded SVGs, `67 KB` `q20` HTML guide banner, `8/8` HAL Purity Firewall `GREEN`, `0` Pitfall #14 UAFs, `25` evergreen Windows OS DLLs only):
+- **Linux (`build/linux/`):** `wayplank` (`13M`), `wayplank_0.7.4.2_amd64.deb` (`3.2M`), `wayplank-0.7.4.2-1.x86_64.rpm` (`1.7M`)
+- **FreeBSD (`build/bsd/`):** `wayplank` (`11M`), `wayplank-0.7.4.2.pkg` (`3.3M`)
+- **Windows (`build/windows/`):** `wayplank.exe` (`22M`), `WayPlank-0.7.4.2-Setup.exe` (`7.2M`)
 
 ---
 
@@ -100,8 +100,11 @@ All 7 release deliverables built cleanly from a single unified repository tree (
   - Replaced stale post-menu/post-popup `update_hovered ()` calls with a single coalesced `GLib.Idle.add_full (GLib.Priority.LOW, ...)` `schedule_interaction_sync ()` (cancelled in `stop_timers ()` / `cleanup ()`) wired through `DockWindow.on_menu_hide ()`, `DockController.check_collapse_after_interaction ()`, and `DragManager.drag_end ()`.
 - **Deferred Popup Reposition & `NetworkDockItem` Teardown Safety (`lib/Widgets/DockWindow.vala`, `lib/Widgets/WindowCardsWindow.vala`, `lib/Items/NetworkDockItem.vala`):**
   - Deferred popup repositioning out of `DockWindow.draw()` (enforcing Pitfall #8 zero IPC/reposition inside render loops) and hardened `NetworkDockItem` teardown lifecycle.
-- **Russian (`ru`) Localization (`PR #40` by `@sfs-pra` — `9` Languages Total, `588/588` Strings) & Non-Square Themed Icon Centering (`PR #41` by `@sfs-pra`):**
-  - Integrated complete Russian (`ru`) translation catalog (`po/generate_translations.py`, `po/ru.po`, `po/README.md`, `AbstractMain.vala` HTML User Guide selector & `zvoMap`, `VERSION` credits, `switch_lang.{sh,ps1}`), bringing embedded in-RAM localization to **8 compiled `.mo` catalogs + English (`9` languages, `588/588` messages)** with zero edits to existing catalogs.
-  - Centered non-square themed `Cairo.ImageSurface` icons (e.g. 4:3 keyboard layout flags) inside their dock icon slot in `lib/Items/DockItem.vala` (`draw_icon()`), matching HiDPI pixbuf centering with zero impact on square icons.
+- **Community PRs & Issues Integrated in `v0.7.4.2` (`PR #40`, `PR #41`, `Issue #39`, `Issue #42`, `Issue #43`):**
+  - **Labwc / wlroots Live Window Previews (`Issue #43` by `@sfs-pra`, Zone 3A `hal/Freedesktop/Wlroots/`):** Added `WlrootsThumbnailService` (`IThumbnailProvider`) and on-demand `wl_shm` `ext-capture-bridge.c` implementing `ext-foreign-toplevel-list-v1` + `ext-image-capture-source-v1` + `ext-image-copy-capture-v1` for real live window thumbnails on Labwc `0.20+` / wlroots `0.20+` (Linux & FreeBSD; zero edits to Zone 1/2, zero impact on KWin/Mutter/Windows, clean fallback to `NullThumbnailProvider` on older wlroots).
+  - **Russian (`ru`) Localization (`PR #40` by `@sfs-pra` — `9` Languages Total, `588/588` Strings):** Integrated complete Russian (`ru`) translation catalog (`po/generate_translations.py`, `po/ru.po`, `po/README.md`, `AbstractMain.vala` HTML User Guide selector & `zvoMap`, `VERSION` credits, `switch_lang.{sh,ps1}`), bringing embedded in-RAM localization to **8 compiled `.mo` catalogs + English (`9` languages, `588/588` messages)** with zero edits to existing catalogs.
+  - **Non-Square Themed Icon Centering (`PR #41` by `@sfs-pra`):** Centered non-square themed `Cairo.ImageSurface` icons (e.g. 4:3 keyboard layout flags) inside their dock icon slot in `lib/Items/DockItem.vala` (`draw_icon()`), matching HiDPI pixbuf centering with zero impact on square icons.
+  - **GNOME Login Bridge Deployment Guard (`Issue #39` reported by `@tcliuqiang`):** Fixed `this._bridgeGen` mismatch in `MutterBackend.vala` (`v074_bridge_8`) and guarded the 4 extension file writes with `if (code_changed)` to eliminate spurious login reloads and file-write races during GNOME Shell startup.
+  - **Build-Time Guide Banner Compression (`Issue #42` suggested by `@sfs-pra`):** Kept single-source `Beta Release Pic - github.png` (`1.8 MB`) untouched for GitHub while converting it on the fly at build time via `builders/prepare_guide_banner.sh` (`magick`/`convert` → `~67 KB` JPEG at quality 20) for the embedded HTML User Guide (`AbstractMain.vala` `doc/banner.jpg` with `doc/banner.png` fallback), saving **~1.75 MB** across Linux, FreeBSD, and Windows monolithic binaries.
 - **FreeBSD VMware Multi-Compositor Live `1 ↔ 2` Dual-Monitor Qualification Tooling (`FAT/Test Files/WAYPLANK_BSD_TEST_CHEATSHEET.md`, `FAT/Test Files/bsd_bootstrap/BSD in vmware ssh config.sh`):**
   - Added fully documented and automated FreeBSD 15.1 VMware multi-compositor (`Xfce/Labwc`, `KDE Plasma 6`, `GNOME Shell`) live dual-monitor (`1 ↔ 2`) bootstrap scripts for reproducible 7-platform FAT testing.

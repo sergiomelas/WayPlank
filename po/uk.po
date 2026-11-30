@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.4.2\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-11-30 21:01+0100\n"
-"PO-Revision-Date: 2026-11-30 21:01+0100\n"
+"POT-Creation-Date: 2026-11-30 21:31+0100\n"
+"PO-Revision-Date: 2026-11-30 21:31+0100\n"
 "Last-Translator: Michailo Buchko <mixabuchko@gmail.com>\n"
 "Language-Team: Ukrainian <uk@li.org>\n"
 "Language: uk\n"
@@ -24,17 +24,17 @@ msgstr ""
 msgid "Wired Connection"
 msgstr "Дротове з'єднання"
 
-#: hal/Freedesktop/FreedesktopHalBootstrap.vala:394
+#: hal/Freedesktop/FreedesktopHalBootstrap.vala:397
 msgid " (Requires KWin)"
 msgstr " (Потребує KWin)"
 
-#: hal/Freedesktop/FreedesktopHalBootstrap.vala:398
+#: hal/Freedesktop/FreedesktopHalBootstrap.vala:401
 msgid ""
 "Not supported by Labwc/wlroots (the zwlr_foreign_toplevel_management_v1 "
 "protocol does not expose virtual workspaces)"
 msgstr "Не підтримується в Labwc/wlroots (протокол zwlr_foreign_toplevel_management_v1 не передає віртуальні робочі простори)"
 
-#: hal/Freedesktop/FreedesktopHalBootstrap.vala:399
+#: hal/Freedesktop/FreedesktopHalBootstrap.vala:402
 msgid ""
 "Not supported by this compositor (virtual workspace membership is not "
 "exposed)"

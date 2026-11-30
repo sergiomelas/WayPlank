@@ -35,7 +35,7 @@ rm -f "$DST"
 
 # 1. ImageMagick 7 (magick)
 if command -v magick >/dev/null 2>&1; then
-    if magick "$SRC" -strip -resize '960x>' -quality 78 -sampling-factor 4:2:0 "$DST" 2>/dev/null && [ -s "$DST" ]; then
+    if magick "$SRC" -strip -resize '960x>' -quality 20 -sampling-factor 4:2:0 "$DST" 2>/dev/null && [ -s "$DST" ]; then
         exit 0
     fi
     rm -f "$DST"
@@ -43,7 +43,7 @@ fi
 
 # 2. ImageMagick 6 (convert)
 if command -v convert >/dev/null 2>&1; then
-    if convert "$SRC" -strip -resize '960x>' -quality 78 -sampling-factor 4:2:0 "$DST" 2>/dev/null && [ -s "$DST" ]; then
+    if convert "$SRC" -strip -resize '960x>' -quality 20 -sampling-factor 4:2:0 "$DST" 2>/dev/null && [ -s "$DST" ]; then
         exit 0
     fi
     rm -f "$DST"
@@ -92,7 +92,7 @@ if not pb:
     sys.exit(1)
 
 keys = (ctypes.c_char_p * 2)(b"quality", None)
-vals = (ctypes.c_char_p * 2)(b"78", None)
+vals = (ctypes.c_char_p * 2)(b"20", None)
 ok = lib.gdk_pixbuf_savev(pb, dst, b"jpeg", keys, vals, None)
 if gobj is not None:
     gobj.g_object_unref.argtypes = [ctypes.c_void_p]

@@ -153,7 +153,7 @@ flowchart TD
   - **Gates 6A & 6B:** Zero horizontal symbol/path leaks between `hal/Freedesktop/` and `hal/Linux/`.
   - **Gate 7:** `DbusBroker.vala` is the sole `GLib.Bus.*` entry point across all of `hal/`.
   - **Gate 8:** Post-link `objdump -d build/linux/wayplank` verification proving `0` Pitfall #14 closure UAF patterns (`gdk_threads_add_{timeout,timeout_seconds,idle}` without `_full`).
-- **Monolithic Delivery (`"Il Monolito di Kubrick"`):** Single ELF binary `build/linux/wayplank` (`~14 MB`) statically embedding `107` SVGs, `6` stock themes, `8` compiled `.mo` locales (`588/588` messages), `VERSION` (`meta/VERSION`), and `USER_GUIDE.md` (`doc/guide.md`) via `GResource` — zero `libplank.so`, zero host pollution.
+- **Monolithic Delivery (`"Il Monolito di Kubrick"`):** Single ELF binary `build/linux/wayplank` (`~13 MB`) statically embedding `107` SVGs, `6` stock themes, `8` compiled `.mo` locales (`9` languages total, `588/588` messages), `VERSION` (`meta/VERSION`), and `USER_GUIDE.md` (`doc/guide.md` + `67 KB` `q20` guide banner) via `GResource` — zero `libplank.so`, zero host pollution.
 
 ---
 

@@ -7,13 +7,13 @@
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
 > **ISA-88 Document Control & MOC:** `DOC-ARCH-WIN-005` • **Revision `2.5`** (`2026-11-25` • **`v0.7.4` Final Public Beta 5 — `100.0%` 7-Platform Qualified `942/942`** — 4-Tier Brightness Hardening [`WMI Active==TRUE` ➔ `\\.\LCD` IOCTL ➔ `DXVA2` High-Level & `VCP 0x10`, `G_LOCK`, Coalesced Async Scroll, `ProbeVersion=2` — `#38`], `IVirtualDesktopManager` Workspace Only, `GA_ROOTOWNER` Intellihide/Dodge Active Popup Parent-Focus Retention, UWP/Metro `aumid://` Launch & Synthetic Icon Fallback, `GSETTINGS_SCHEMA_DIR` Fix, Priority Network + Live 1s RX/TX, `107` Embedded SVGs, Zero-DLL Gate `GREEN` at 25 Stock OS DLLs & `builders/windows/{BuildWin,BuildNsis}.sh` ➔ `build/windows/`)  
 > **Companion Master Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [Repository `README.md`](../../README.md) • [CONTRIBUTING.md](../../CONTRIBUTING.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md) • [USER_GUIDE.md](../USER_GUIDE.md)  
-> **Status:** **CONCLUDED & FROZEN — `v0.7.4.2` Final Public Beta 5 Hotfix 1 `100.0%` 7-Platform Qualified (`942/942`, `0 [ko]`: Windows 11 `137/137` + FreeBSD `409/409` + Linux `396/396`)** (`build/windows/wayplank.exe` `24 MB` + `build/windows/WayPlank-0.7.4.2-Setup.exe` `8.9 MB`)
+> **Status:** **CONCLUDED & FROZEN — `v0.7.4.2` Final Public Beta 5 Hotfix 1 `100.0%` 7-Platform Qualified (`942/942`, `0 [ko]`: Windows 11 `137/137` + FreeBSD `409/409` + Linux `396/396`)** (`build/windows/wayplank.exe` `22 MB` + `build/windows/WayPlank-0.7.4.2-Setup.exe` `7.2 MB`)
 
 ---
 
 > [!NOTE]
 > # 🪟 `v0.7.4.2` FINAL PUBLIC BETA 5 HOTFIX 1 — `100.0%` 7-PLATFORM QUALIFIED (`942/942`)
-> **All Windows Milestones (`W1`–`W6`), `v0.7.3.2` Hotfix & `v0.7.4` / `v0.7.4.2` Multi-OS Parity & Hotfix 1 passed `100.0%` on real hardware (`137/137` Windows 11 + `409/409` FreeBSD + `396/396` Linux = `942/942`, `0 [ko]`).** `build/windows/wayplank.exe` (`24 MB`, **25 evergreen Windows OS DLLs only**) and `build/windows/WayPlank-0.7.4.2-Setup.exe` (`8.9 MB` LZMA) cross-compile 100% on Linux via `builders/windows/{BuildWin,BuildNsis}.sh`.
+> **All Windows Milestones (`W1`–`W6`), `v0.7.3.2` Hotfix & `v0.7.4` / `v0.7.4.2` Multi-OS Parity & Hotfix 1 passed `100.0%` on real hardware (`137/137` Windows 11 + `409/409` FreeBSD + `396/396` Linux = `942/942`, `0 [ko]`).** `build/windows/wayplank.exe` (`22 MB`, **25 evergreen Windows OS DLLs only**) and `build/windows/WayPlank-0.7.4.2-Setup.exe` (`7.2 MB` LZMA) cross-compile 100% on Linux via `builders/windows/{BuildWin,BuildNsis}.sh`.
 
 ---
 
@@ -307,9 +307,9 @@ Cross-compiles all **20 static upstream C/C++/Vala libraries** from source tarba
 
 ### 7.2 Cross-Build C/VAPI Hygiene & 64-Bit NSIS Installer (`./builders/windows/BuildNsis.sh`):
 1. **Pure `vapi/core/compat.vapi`:** Unix `<sys/prctl.h>` (`prctl`) and `<unistd.h>` (`getpid`, `setproctitle`) are isolated in `vapi/freedesktop/unix-compat.vapi`, so `valac -C` generates C code with zero Unix `#include` directives when compiling `src/` + `lib/` + `hal/Interfaces/` + `hal/Windows/`.
-2. **`#ifndef _WIN32` C Guards & Zero-DLL Allowlist Gate:** `lib/gtk-compat.c` and `include/config.h` guard Unix paths/ELF probes under `#ifndef _WIN32`; `./builders/windows/BuildWin.sh` verifies via `x86_64-w64-mingw32-objdump -p` that `build/windows/wayplank.exe` (`24 MB` stripped) imports **only 25 evergreen Windows OS DLLs** (`0` third-party/GTK/MinGW DLLs).
+2. **`#ifndef _WIN32` C Guards & Zero-DLL Allowlist Gate:** `lib/gtk-compat.c` and `include/config.h` guard Unix paths/ELF probes under `#ifndef _WIN32`; `./builders/windows/BuildWin.sh` verifies via `x86_64-w64-mingw32-objdump -p` that `build/windows/wayplank.exe` (`22 MB` stripped) imports **only 25 evergreen Windows OS DLLs** (`0` third-party/GTK/MinGW DLLs).
 3. **Zero-DLL `GSettings` Bootstrap:** `WindowsHalBootstrap` extracts embedded `gschemas.compiled` from `GResource` directly to `%LOCALAPPDATA%\WayPlank\glib-2.0\schemas\` (with byte-exact `Memory.cmp` skip) and sets `GSETTINGS_SCHEMA_DIR` before `DockPreferences` initializes.
-4. **64-Bit Windows Installer (`./builders/windows/BuildNsis.sh`):** Invokes `./builders/windows/BuildWin.sh` then packages `build/windows/wayplank.exe` via Linux-native `makensis` into **`build/windows/WayPlank-<ver>-Setup.exe` (`8.9 MB` LZMA)** supporting both System-Wide Admin (`C:\Program Files\WayPlank`) and Per-User (`%LOCALAPPDATA%\Programs\WayPlank`) installs (`MULTIUSER_USE_PROGRAMFILES64` + `SetRegView 64`), Start Menu / Desktop shortcuts, optional Autostart, Windows Installed Apps registration, and clean `Uninstall.exe`.
+4. **64-Bit Windows Installer (`./builders/windows/BuildNsis.sh`):** Invokes `./builders/windows/BuildWin.sh` then packages `build/windows/wayplank.exe` via Linux-native `makensis` into **`build/windows/WayPlank-<ver>-Setup.exe` (`7.2 MB` LZMA)** supporting both System-Wide Admin (`C:\Program Files\WayPlank`) and Per-User (`%LOCALAPPDATA%\Programs\WayPlank`) installs (`MULTIUSER_USE_PROGRAMFILES64` + `SetRegView 64`), Start Menu / Desktop shortcuts, optional Autostart, Windows Installed Apps registration, and clean `Uninstall.exe`.
 
 ---
 

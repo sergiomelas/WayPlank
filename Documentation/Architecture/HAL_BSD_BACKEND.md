@@ -61,7 +61,7 @@ Per [`Documentation/Architecture/README.md §1.1`](README.md):
 ```mermaid
 flowchart TD
     subgraph ZONE1 ["🎨 ZONE 1: 100% OS-Agnostic Core (src/ + lib/ + vapi/core/) — 0 Edits"]
-        CORE["Cairo Dock • 16 Docklets • 6-Layer Identity Solver • Multi-Dock • CustomName • ReleaseMetadata • 8-Language GResource"]
+        CORE["Cairo Dock • 16 Docklets • 6-Layer Identity Solver • Multi-Dock • CustomName • ReleaseMetadata • 9-Language GResource"]
     end
 
     subgraph ZONE2 ["🔀 ZONE 2: Pure Vala Boundary Translators (hal/Interfaces/) — 0 Edits"]

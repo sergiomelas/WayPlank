@@ -4,7 +4,7 @@
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
 > **ISA-88 Document Control & MOC:** `DOC-ARCH-MASTER-001` • **Revision `2.9`** (`2026-11-25` • **`v0.7.4` Final Public Beta 5 — `100.0%` 7-Platform Qualified `942/942`, `0 [ko]`**: **`MOC-0.7.4-BSD-001`** Native FreeBSD `hal/BSD/` As-Built & Live-Certified across GNOME/KDE/Labwc, Smart Accordion Free Mode & Per-Dock `#31`, Windows 4-Tier Brightness `#38`, Unified `builders/{linux,bsd,windows}/` ➔ `build/{linux,bsd,windows}/`, 8-Gate HAL Purity Firewall `GREEN` on Linux & FreeBSD, Zero-DLL `wayplank.exe` at 25 Stock OS DLLs)  
 > **Unified Brand & Executables:** **WayPlank** (`build/linux/wayplank` on Linux • `build/bsd/wayplank` on FreeBSD • `build/windows/wayplank.exe` on Windows `7 ⟷ 11+`)  
-> **Active Public Baseline (`main`):** **`v0.7.4` (Final Public Beta 5 — CONCLUDED & FROZEN at `100.0%` 7-Platform FAT Qualified `942/942`, `0 [ko]`)**  
+> **Active Public Baseline (`main`):** **`v0.7.4.2` (Final Public Beta 5 Hotfix 1 — CONCLUDED & FROZEN at `100.0%` 7-Platform FAT Qualified `942/942`, `0 [ko]`)**  
 > **Completed Consolidation Gate:** **`v0.7.2`** (Linux HAL Freeze) $\longrightarrow$ **`v0.7.3.2`** (Windows `hal/Windows/` Plug-In) $\longrightarrow$ **`v0.7.4`** (FreeBSD `hal/BSD/` Plug-In — `100.0%` 7-Platform Qualified)  
 > **Quick Links:** [Repository Root `README.md`](../../README.md) • [User Guide (`USER_GUIDE.md`)](../USER_GUIDE.md) • [Historic Archive (`Historic/`)](../Historic/README.md) • [Contributing (`CONTRIBUTING.md`)](../../CONTRIBUTING.md) • [Lifetime Bug Register](../../FAT/WAYPLANK_LIFETIME_BUG_REGISTER.md)
 

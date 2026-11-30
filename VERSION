@@ -29,8 +29,11 @@ HallOfFame1=Lead Architect/Programmer & Maintainer: Sergio Melas (@sergiomelas �
 Heading=Code & Packaging
 Layout=stacked
 Author1=史有虎 (IFtiger-hu) <2212363803@qq.com>
+Author2=sfs (@sfs-pra) <sfslinux@gmail.com>
 Entry1=史有虎 (IFtiger-hu) | Community Fork, RPM Builder, Smooth Scroll & Matcher | https://github.com/IFtiger-hu-hub | 2212363803@qq.com
+Entry2=sfs (@sfs-pra) | Labwc/wlroots Live Window Previews (ext-image-copy-capture-v1), Non-Square Icon Centering & Russian (ru) | https://github.com/sfs-pra | sfslinux@gmail.com
 HallOfFame1=Community Fork, RPM Packaging, Matcher & Simplified Chinese (zh_CN): 史有虎 (IFtiger-hu / @IFtiger-hu-hub)
+HallOfFame2=Labwc/wlroots Live Thumbnails (#43), Icon Centering (#41) & Russian (ru) Localization (#40): sfs (@sfs-pra)
 
 [Credits:translators]
 Heading=Translated by

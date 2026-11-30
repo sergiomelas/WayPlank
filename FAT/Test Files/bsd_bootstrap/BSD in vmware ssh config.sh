@@ -237,6 +237,7 @@ if [ "$SKIP_PKG" -eq 0 ]; then
         lightdm slick-greeter open-vm-tools \
         rsync git vala pkgconf gmake gettext-tools python3 \
         gtk3 gtk-layer-shell libgee json-glib wayland wayland-protocols \
+        ImageMagick7-nox11 \
         labwc wlr-randr seatd dbus consolekit2 gvfs grim slurp swaylock dunst \
         wl-clipboard xclip adwaita-icon-theme sudo
 

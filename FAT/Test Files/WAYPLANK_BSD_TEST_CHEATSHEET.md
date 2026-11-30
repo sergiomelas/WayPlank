@@ -14,7 +14,8 @@ If you are already running **FreeBSD 14.x / 15.x** or **GhostBSD** on physical h
 # 1. Install build prerequisites:
 sudo pkg install -y \
     git vala pkgconf gmake gettext-tools python3 \
-    gtk3 gtk-layer-shell libgee json-glib wayland wayland-protocols
+    gtk3 gtk-layer-shell libgee json-glib wayland wayland-protocols \
+    ImageMagick7-nox11
 
 # 2. Build standalone binary (enforces all 8 HAL Purity Firewall gates):
 ./builders/bsd/BuildBsd.sh
@@ -84,6 +85,8 @@ To compile, package, and execute ISA-88 FAT testing from a Linux workstation, se
    sudo pkg install -y \
        rsync git vala pkgconf gmake gettext-tools python3 \
        gtk3 gtk-layer-shell libgee json-glib wayland wayland-protocols \
+       ImageMagick7-nox11 \
+    ImageMagick7-nox11 \
        labwc seatd dbus gvfs grim slurp swaylock dunst wl-clipboard xclip wlr-randr
    ```
 6. **Enable `dbus` + `seatd` + `video` Group:**

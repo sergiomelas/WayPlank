@@ -2323,13 +2323,24 @@ namespace Plank
 				return;
 
 			string banner_b64 = "";
+			string banner_mime = "image/png";
 			try {
-				var b_bytes = GLib.resources_lookup_data ("/net/launchpad/plank/doc/banner.png", GLib.ResourceLookupFlags.NONE);
+				var b_bytes = GLib.resources_lookup_data ("/net/launchpad/plank/doc/banner.jpg", GLib.ResourceLookupFlags.NONE);
 				if (b_bytes != null) {
 					unowned uint8[] b_data = b_bytes.get_data ();
 					banner_b64 = GLib.Base64.encode (b_data);
+					banner_mime = "image/jpeg";
 				}
-			} catch (GLib.Error e) { }
+			} catch (GLib.Error e) {
+				try {
+					var b_bytes = GLib.resources_lookup_data ("/net/launchpad/plank/doc/banner.png", GLib.ResourceLookupFlags.NONE);
+					if (b_bytes != null) {
+						unowned uint8[] b_data = b_bytes.get_data ();
+						banner_b64 = GLib.Base64.encode (b_data);
+						banner_mime = "image/png";
+					}
+				} catch (GLib.Error e2) { }
+			}
 
 			string cache_dir = Path.build_filename (Environment.get_user_cache_dir (), "wayplank");
 			DirUtils.create_with_parents (cache_dir, 0755);
@@ -2481,6 +2492,9 @@ namespace Plank
     const bannerB64 = '""");
 			builder.append (banner_b64);
 			builder.append ("""';
+    const bannerMime = '""");
+			builder.append (banner_mime);
+			builder.append ("""';
     const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
     const md = new TextDecoder().decode(bytes);
 
@@ -2544,7 +2558,7 @@ namespace Plank
           const bannerDiv = document.createElement('div');
           bannerDiv.style.textAlign = 'center';
           bannerDiv.style.margin = '20px 0 35px 0';
-          bannerDiv.innerHTML = '<img src="data:image/png;base64,' + bannerB64 + '" alt="WayPlank Release Banner" style="max-width:100%; height:auto; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.15);">';
+          bannerDiv.innerHTML = '<img src="data:' + bannerMime + ';base64,' + bannerB64 + '" alt="WayPlank Release Banner" style="max-width:100%; height:auto; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.15);">';
           const firstH1 = contentDiv.querySelector('h1');
           if (firstH1 && firstH1.nextSibling) {
             firstH1.parentNode.insertBefore(bannerDiv, firstH1.nextSibling);

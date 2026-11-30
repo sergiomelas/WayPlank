@@ -2356,24 +2356,26 @@ export default class WayplankBridgeImpl {
 				|| !FileUtils.test (impl_file, FileTest.EXISTS));
 
 			try {
-				DirUtils.create_with_parents (ext_dir, 0755);
-				// Write the implementation first, then the version pointer, then the loader,
-				// so the loader never points to a missing implementation file.
-				FileUtils.set_contents (impl_file, EXTENSION_JS);
-				FileUtils.set_contents (version_file, impl_hash);
-				FileUtils.set_contents (meta_file, EXTENSION_METADATA);
-				FileUtils.set_contents (js_file, EXTENSION_LOADER_JS);
+				if (code_changed) {
+					DirUtils.create_with_parents (ext_dir, 0755);
+					// Write the implementation first, then the version pointer, then the loader,
+					// so the loader never points to a missing implementation file.
+					FileUtils.set_contents (impl_file, EXTENSION_JS);
+					FileUtils.set_contents (version_file, impl_hash);
+					FileUtils.set_contents (meta_file, EXTENSION_METADATA);
+					FileUtils.set_contents (js_file, EXTENSION_LOADER_JS);
 
-				// Remove stale implementation files (already loaded modules stay in shell memory)
-				try {
-					var dir = Dir.open (ext_dir, 0);
-					string? name = null;
-					while ((name = dir.read_name ()) != null) {
-						if (name.has_prefix ("impl-") && name.has_suffix (".js") && name != impl_name)
-							FileUtils.unlink (Path.build_filename (ext_dir, name));
+					// Remove stale implementation files (already loaded modules stay in shell memory)
+					try {
+						var dir = Dir.open (ext_dir, 0);
+						string? name = null;
+						while ((name = dir.read_name ()) != null) {
+							if (name.has_prefix ("impl-") && name.has_suffix (".js") && name != impl_name)
+								FileUtils.unlink (Path.build_filename (ext_dir, name));
+						}
+					} catch (Error e) {
+						warning ("MutterBackend: failed to clean stale bridge implementations: %s", e.message);
 					}
-				} catch (Error e) {
-					warning ("MutterBackend: failed to clean stale bridge implementations: %s", e.message);
 				}
 
 				if (ext_enable_timer_id > 0U) {

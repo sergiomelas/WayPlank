@@ -48,7 +48,7 @@ BUILD_GRESOURCE_XML="${BASE_DIR}/data/.plank.build.gresource.xml"
 TMP_ISO_DIR=""
 
 cleanup_build_artifacts() {
-    rm -rf "${BASE_DIR}/data/locale" "${BASE_DIR}/lib/resources.c" "$BUILD_GRESOURCE_XML"
+    rm -rf "${BASE_DIR}/data/locale" "${BASE_DIR}/lib/resources.c" "$BUILD_GRESOURCE_XML" "${BASE_DIR}/data/.guide-banner.jpg"
     if [ -n "$TMP_ISO_DIR" ] && [ -d "$TMP_ISO_DIR" ]; then
         rm -rf "$TMP_ISO_DIR"
     fi
@@ -175,7 +175,14 @@ for po in "${BASE_DIR}"/po/*.po; do
 done
 echo "   📦 Encoded binary languages: ${EMBEDDED_LANGS}"
 
-awk -v entries="$LOCALE_XML_ENTRIES" '
+USE_JPG_BANNER=0
+if sh "${BASE_DIR}/builders/prepare_guide_banner.sh" "${BASE_DIR}/Beta Release Pic - github.png" "${BASE_DIR}/data/.guide-banner.jpg"; then
+    USE_JPG_BANNER=1
+    LOCALE_XML_ENTRIES="${LOCALE_XML_ENTRIES}		<file alias=\"doc/banner.jpg\" compressed=\"true\">.guide-banner.jpg</file>\n"
+fi
+
+awk -v entries="$LOCALE_XML_ENTRIES" -v use_jpg="$USE_JPG_BANNER" '
+    use_jpg == 1 && /alias="doc\/banner\.png"/ { next }
     /<\/gresource>/ { printf "%s", entries }
     { print }
 ' "${BASE_DIR}/data/plank.gresource.xml" > "$BUILD_GRESOURCE_XML"
@@ -189,7 +196,7 @@ glib-compile-resources \
     --target="${BASE_DIR}/lib/resources.c" \
     --generate-source \
     "$BUILD_GRESOURCE_XML"
-rm -rf "${BASE_DIR}/data/locale"
+rm -rf "${BASE_DIR}/data/locale" "${BASE_DIR}/data/.guide-banner.jpg"
 
 echo "🏗️ Compiling Vala & C sources to native FreeBSD binary..."
 ALL_VALA_FILES="$(find hal/Interfaces hal/Freedesktop hal/BSD lib src -name "*.vala" | sort)"

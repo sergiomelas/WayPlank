@@ -51,7 +51,7 @@ Every architectural change and bug fix goes through strict ISA-88 Factory Accept
 A huge thank you to our 400+ users, issue reporters, and translators!
 
 * **史有虎 (IFtiger-hu)** ([@IFtiger-hu-hub](https://github.com/IFtiger-hu-hub)): Author of the WayPlank community fork, contributor of native openSUSE/Fedora/RHEL RPM packaging (`BuildRpm.sh`), dock overflow smooth scrolling architecture, and launcher deduplication engine.
-* **sfs** ([@sfs-pra](https://github.com/sfs-pra)): Author of the Russian (`ru`) localization catalog (`588/588` strings, [PR #40](https://github.com/sergiomelas/WayPlank/pull/40)) and community contributor.
+* **sfs** ([@sfs-pra](https://github.com/sfs-pra)): Author of the Russian (`ru`) localization catalog (`588/588` strings, [PR #40](https://github.com/sergiomelas/WayPlank/pull/40)) and non-square themed icon centering ([PR #41](https://github.com/sergiomelas/WayPlank/pull/41)).
 
 👉 For contribution tracks, translation credits, and the live issue tracker, see [**CONTRIBUTING.md**](CONTRIBUTING.md).
 
@@ -347,7 +347,8 @@ WayPlank on FreeBSD is **Wayland-only** (it does not run on legacy X11/Xorg sess
 ```sh
 sudo pkg install -y \
     git vala pkgconf gmake gettext-tools python3 \
-    gtk3 gtk-layer-shell libgee json-glib wayland wayland-protocols
+    gtk3 gtk-layer-shell libgee json-glib wayland wayland-protocols \
+    ImageMagick7-nox11
 ```
 *(Optional Wayland desktop/runtime tools: `labwc`, `seatd`, `dbus`, `gvfs`, `grim`, `slurp`, `swaylock`, `dunst`.)*
 

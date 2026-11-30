@@ -771,7 +771,14 @@ glib-compile-schemas "$SCHEMA_STAGE" --targetdir="${BASE_DIR}/data/glib-2.0/sche
 rm -rf "$SCHEMA_STAGE"
 EXTRA_XML_ENTRIES="${EXTRA_XML_ENTRIES}		<file compressed=\"true\">glib-2.0/schemas/gschemas.compiled</file>\n"
 
-awk -v entries="$EXTRA_XML_ENTRIES" '
+USE_JPG_BANNER=0
+if sh "${BASE_DIR}/builders/prepare_guide_banner.sh" "${BASE_DIR}/Beta Release Pic - github.png" "${BASE_DIR}/data/.guide-banner.jpg"; then
+    USE_JPG_BANNER=1
+    EXTRA_XML_ENTRIES="${EXTRA_XML_ENTRIES}		<file alias=\"doc/banner.jpg\" compressed=\"true\">.guide-banner.jpg</file>\n"
+fi
+
+awk -v entries="$EXTRA_XML_ENTRIES" -v use_jpg="$USE_JPG_BANNER" '
+    use_jpg == 1 && /alias="doc\/banner\.png"/ { next }
     /<\/gresource>/ { printf "%s", entries }
     { print }
 ' "${BASE_DIR}/data/plank.gresource.xml" > "$BUILD_GRESOURCE_XML"
@@ -784,7 +791,7 @@ glib-compile-resources \
     --target="${WIN_C_DIR}/resources.c" \
     --generate-source \
     "$BUILD_GRESOURCE_XML"
-rm -rf "${BASE_DIR}/data/locale"
+rm -rf "${BASE_DIR}/data/locale" "${BASE_DIR}/data/.guide-banner.jpg"
 
 echo "🏗️ Transpiling Zone 1 + Zone 2 + hal/Windows/ Vala sources to portable C..."
 mapfile -t VALA_FILES < <(find "${BASE_DIR}/hal/Interfaces" "${BASE_DIR}/hal/Windows" "${BASE_DIR}/lib" "${BASE_DIR}/src" -name "*.vala" | sort)

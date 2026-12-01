@@ -149,6 +149,12 @@ namespace Plank
 		
 		[Description(nick = "docklets-on-right", blurb = "Whether to place the docklets category on the right after unpinned apps and before Trash.")]
 		public bool DockletsOnRight { get; set; default = true; }
+
+		[Description(nick = "show-tray", blurb = "Whether to show system tray (StatusNotifierItem) icons as docklets.")]
+		public bool ShowTray { get; set; default = false; }
+
+		[Description(nick = "tray-icon-scale", blurb = "Size of tray icons in percent of the dock icon size (50-100).")]
+		public int TrayIconScale { get; set; default = 100; }
 		
 		[Description(nick = "accordion-docklets", blurb = "Whether to collapse docklets in-line showing only the first one at rest.")]
 		public bool AccordionDocklets { get; set; default = true; }
@@ -1015,6 +1021,8 @@ namespace Plank
 				return (val >= 0 && val <= MAX_UNPIN_ANIMATION);
 			case "EffectDuration":
 				return (val >= MIN_EFFECT_DURATION && val <= MAX_EFFECT_DURATION);
+			case "TrayIconScale":
+				return (val >= 50 && val <= 100);
 			default:
 				return true;
 			}
@@ -1246,6 +1254,9 @@ namespace Plank
 				var type = prop.value_type;
 				try {
 					if (!kf.has_key ("DockPreferences", prop_name)) {
+						// Tray keys are newer than existing latch-state.ini files: keep defaults silently
+						if (prop_name == "ShowTray" || prop_name == "TrayIconScale")
+							continue;
 						// Backward-compatible silent migration from legacy AccordionDocklets (pre-v0.7.4.1)
 						if (prop_name == "DockletAccordionMode") {
 							bool legacy_ad = true;
@@ -2036,6 +2047,10 @@ namespace Plank
 		protected override void verify (string prop)
 		{
 			switch (prop) {
+			case "TrayIconScale":
+				if (TrayIconScale < 50 || TrayIconScale > 100)
+					TrayIconScale = TrayIconScale.clamp (50, 100);
+				break;
 			case "IconSize":
 				if (IconSize < MIN_ICON_SIZE)
 					IconSize = MIN_ICON_SIZE;

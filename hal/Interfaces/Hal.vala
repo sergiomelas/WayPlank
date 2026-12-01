@@ -43,6 +43,7 @@ namespace Plank
 		static ISystemTelemetry? telemetry_instance;
 		static IPlatformRuntime? runtime_instance;
 		static IAppSystem? apps_instance;
+		static ITrayBus? tray_instance;
 
 		public static PlatformCapabilities Capabilities {
 			get {
@@ -112,6 +113,19 @@ namespace Plank
 			}
 		}
 
+		public static ITrayBus Tray {
+			get {
+				if (tray_instance == null)
+					tray_instance = new NullTrayBus ();
+				return tray_instance;
+			}
+		}
+
+		public static void bind_tray (ITrayBus tray)
+		{
+			tray_instance = tray;
+		}
+
 		public static void initialize ()
 		{
 			hal_platform_bootstrap ();
@@ -155,6 +169,8 @@ namespace Plank
 				telemetry_instance.cleanup ();
 			if (runtime_instance != null)
 				runtime_instance.cleanup ();
+			if (tray_instance != null)
+				tray_instance.cleanup ();
 			if (bus_instance != null)
 				bus_instance.cleanup ();
 		}

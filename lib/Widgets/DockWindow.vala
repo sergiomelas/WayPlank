@@ -479,9 +479,10 @@ namespace Plank
 					return Gdk.EVENT_STOP;
 				}
 
-				// Plank-style Applications docklet opens its menu on left click (on release, so dragging still works).
-				// Pass last_button_event (GDK_BUTTON_PRESS) so Wayland xdg_popup.grab receives a valid press serial.
-				if (button == PopupButton.LEFT && ClickedItem is ApplicationsDockItem) {
+				// Applications and menu-only tray items open on release so dragging still works.
+				// Wayland xdg_popup.grab needs the button press serial.
+				if (button == PopupButton.LEFT && (ClickedItem is ApplicationsDockItem
+					|| (ClickedItem is TrayDockItem && ((TrayDockItem) ClickedItem).opens_menu_on_click ()))) {
 					show_menu (ClickedItem, button, event.state, (int) event.x, (int) event.y, last_button_event);
 					ClickedItem = null;
 					return Gdk.EVENT_STOP;

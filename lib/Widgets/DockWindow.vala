@@ -479,6 +479,13 @@ namespace Plank
 					return Gdk.EVENT_STOP;
 				}
 
+				// Plank-style Applications docklet opens its menu on left click (on release, so dragging still works)
+				if (button == PopupButton.LEFT && ClickedItem is ApplicationsDockItem) {
+					show_menu (ClickedItem, button, event.state, (int) event.x, (int) event.y, (Gdk.Event) event);
+					ClickedItem = null;
+					return Gdk.EVENT_STOP;
+				}
+
 				bool has_ctrl = (event.state & Gdk.ModifierType.CONTROL_MASK) != 0;
 				bool has_shift = (event.state & Gdk.ModifierType.SHIFT_MASK) != 0;
 				if (button == PopupButton.LEFT && !has_ctrl && !has_shift && ClickedItem is ApplicationDockItem) {

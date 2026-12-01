@@ -6076,6 +6076,116 @@ translations = {
         "de": "Ausgeblendete Docklets: %d",
         "uk": "Приховані доклети: %d",
         "ru": "Скрытые доклеты: %d"
+    },
+    "Applications Menu": {
+        "zh_CN": "应用程序菜单",
+        "it": "Menu applicazioni",
+        "es": "Menú de aplicaciones",
+        "fr": "Menu des applications",
+        "ca": "Menú d'aplicacions",
+        "de": "Anwendungsmenü",
+        "uk": "Меню програм",
+        "ru": "Меню приложений"
+    },
+    "A_pplications Menu": {
+        "zh_CN": "应用程序菜单(_P)",
+        "it": "Menu a_pplicazioni",
+        "es": "Menú de a_plicaciones",
+        "fr": "Menu des a_pplications",
+        "ca": "Menú d'a_plicacions",
+        "de": "_Anwendungsmenü",
+        "uk": "Меню _програм",
+        "ru": "Меню _приложений"
+    },
+    "Settings": {
+        "zh_CN": "设置",
+        "it": "Impostazioni",
+        "es": "Configuración",
+        "fr": "Paramètres",
+        "ca": "Configuració",
+        "de": "Einstellungen",
+        "uk": "Налаштування",
+        "ru": "Настройки"
+    },
+    "Sound & Video": {
+        "zh_CN": "影音",
+        "it": "Audio e video",
+        "es": "Sonido y vídeo",
+        "fr": "Son et vidéo",
+        "ca": "So i vídeo",
+        "de": "Audio und Video",
+        "uk": "Звук і відео",
+        "ru": "Аудио и видео"
+    },
+    "Universal Access": {
+        "zh_CN": "辅助功能",
+        "it": "Accesso universale",
+        "es": "Acceso universal",
+        "fr": "Accès universel",
+        "ca": "Accés universal",
+        "de": "Barrierefreiheit",
+        "uk": "Спеціальні можливості",
+        "ru": "Специальные возможности"
+    },
+    "Programming": {
+        "zh_CN": "编程",
+        "it": "Programmazione",
+        "es": "Programación",
+        "fr": "Programmation",
+        "ca": "Programació",
+        "de": "Entwicklung",
+        "uk": "Програмування",
+        "ru": "Программирование"
+    },
+    "Education": {
+        "zh_CN": "教育",
+        "it": "Istruzione",
+        "es": "Educación",
+        "fr": "Éducation",
+        "ca": "Educació",
+        "de": "Bildung",
+        "uk": "Освіта",
+        "ru": "Образование"
+    },
+    "Graphics": {
+        "zh_CN": "图形",
+        "it": "Grafica",
+        "es": "Gráficos",
+        "fr": "Graphisme",
+        "ca": "Gràfics",
+        "de": "Grafik",
+        "uk": "Графіка",
+        "ru": "Графика"
+    },
+    "System Tools": {
+        "zh_CN": "系统工具",
+        "it": "Strumenti di sistema",
+        "es": "Herramientas del sistema",
+        "fr": "Outils système",
+        "ca": "Eines del sistema",
+        "de": "Systemwerkzeuge",
+        "uk": "Системні інструменти",
+        "ru": "Системные"
+    },
+    "Accessories": {
+        "zh_CN": "附件",
+        "it": "Accessori",
+        "es": "Accesorios",
+        "fr": "Accessoires",
+        "ca": "Accessoris",
+        "de": "Zubehör",
+        "uk": "Стандартні",
+        "ru": "Стандартные"
+    },
+    "No applications available": {
+        "zh_CN": "没有可用的应用程序",
+        "it": "Nessuna applicazione disponibile",
+        "es": "No hay aplicaciones disponibles",
+        "fr": "Aucune application disponible",
+        "ca": "No hi ha aplicacions disponibles",
+        "de": "Keine Anwendungen verfügbar",
+        "uk": "Немає доступних програм",
+        "ru": "Нет доступных приложений"
     }
 }
 

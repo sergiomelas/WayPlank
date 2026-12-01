@@ -231,6 +231,10 @@ namespace Plank
 		[GtkChild]
 		unowned Gtk.Switch sw_docklet_dnd;
 		[GtkChild]
+		unowned Gtk.Switch sw_docklet_applications;
+		[GtkChild]
+		unowned Gtk.Image img_docklet_applications;
+		[GtkChild]
 		unowned Gtk.Image img_docklet_cpu;
 		[GtkChild]
 		unowned Gtk.Image img_docklet_dnd;
@@ -1928,6 +1932,7 @@ namespace Plank
 			sw_docklet_weather.notify["active"].connect (docklet_weather_toggled);
 			sw_docklet_network.notify["active"].connect (docklet_network_toggled);
 			sw_docklet_dnd.notify["active"].connect (docklet_dnd_toggled);
+			sw_docklet_applications.notify["active"].connect (docklet_applications_toggled);
 			if (bound_controller != null && bound_controller.default_provider != null)
 				bound_controller.default_provider.elements_changed.connect (default_provider_elements_changed);
 			cb_alignment.changed.connect (alignment_changed);
@@ -2010,6 +2015,7 @@ namespace Plank
 			sw_docklet_weather.notify["active"].disconnect (docklet_weather_toggled);
 			sw_docklet_network.notify["active"].disconnect (docklet_network_toggled);
 			sw_docklet_dnd.notify["active"].disconnect (docklet_dnd_toggled);
+			sw_docklet_applications.notify["active"].disconnect (docklet_applications_toggled);
 			if (bound_controller != null && bound_controller.default_provider != null)
 				bound_controller.default_provider.elements_changed.disconnect (default_provider_elements_changed);
 			cb_alignment.changed.disconnect (alignment_changed);
@@ -2289,6 +2295,11 @@ namespace Plank
 			toggle_docklet_uri (widget, "docklet://dnd");
 		}
 
+		void docklet_applications_toggled (GLib.Object widget, ParamSpec param)
+		{
+			toggle_docklet_uri (widget, "docklet://applications");
+		}
+
 		void default_provider_elements_changed (Gee.List<DockElement> added, Gee.List<DockElement> removed)
 		{
 			init_docklets_tab ();
@@ -2315,6 +2326,7 @@ namespace Plank
 				sw_docklet_weather.set_active (default_provider.item_for_uri ("docklet://weather") != null);
 				sw_docklet_network.set_active (default_provider.item_for_uri ("docklet://network") != null);
 				sw_docklet_dnd.set_active (default_provider.item_for_uri ("docklet://dnd") != null);
+				sw_docklet_applications.set_active (default_provider.item_for_uri ("docklet://applications") != null);
 			} else {
 				sw_show_trash.set_active (false);
 				sw_docklet_clock.set_active (false);
@@ -2331,6 +2343,7 @@ namespace Plank
 				sw_docklet_weather.set_active (false);
 				sw_docklet_network.set_active (false);
 				sw_docklet_dnd.set_active (false);
+				sw_docklet_applications.set_active (false);
 			}
 			
 			update_docklet_icons ();
@@ -2380,6 +2393,7 @@ namespace Plank
 			ensure_docklet_icon (img_docklet_weather, "docklet://weather", "weather-few-clouds;;weather-clear;;weather");
 			ensure_docklet_icon (img_docklet_network, "docklet://network", "network-wireless-signal-good;;network-wireless-80;;network-wireless-signal-good-symbolic;;network-wired");
 			ensure_docklet_icon (img_docklet_dnd, "docklet://dnd", "preferences-desktop-notification-bell;;notifications;;preferences-system-notifications;;notification-symbolic");
+			ensure_docklet_icon (img_docklet_applications, "docklet://applications", ApplicationsDockItem.ICON_NAMES);
 		}
 	}
 }

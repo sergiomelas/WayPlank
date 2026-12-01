@@ -115,6 +115,8 @@ namespace Plank
 				return new NetworkDockItem.with_dockitem_file (file);
 			if (launcher == "docklet://dnd" || launcher == "docklet://donotdisturb")
 				return new DoNotDisturbDockItem.with_dockitem_file (file);
+			if (launcher == "docklet://applications")
+				return new ApplicationsDockItem.with_dockitem_file (file);
 			if (launcher.has_prefix ("docklet://")) {
 				warning ("Unknown or unsupported docklet '%s' in %s, skipping", launcher, file.get_basename ());
 				return null;
@@ -361,7 +363,8 @@ namespace Plank
 				|| launcher == "docklet://weather"
 				|| launcher == "docklet://network"
 				|| launcher == "docklet://dnd"
-				|| launcher == "docklet://donotdisturb");
+				|| launcher == "docklet://donotdisturb"
+				|| launcher == "docklet://applications");
 		}
 
 		/**

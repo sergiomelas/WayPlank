@@ -36,7 +36,7 @@
 | Revision | Date | Author | Summary of Architectural Changes |
 | :---: | :---: | :--- | :--- |
 | **`1.0`** | `2026-11-22` | Sergio Melas | **Initial As-Built Specification (`DOC-ARCH-LIN-007`):** Formally documented the qualified `v0.7.2`–`v0.7.3.2` Zone 3B Linux kernel backend (`hal/Linux/`, 7 files / 1,759 LOC), all 14 `wayplank_hal_kernel_*` link-seam contracts, `BuildBin.sh` 8-Gate HAL Purity Firewall, and `.deb`/`.rpm` packaging invariants as the peer reference for [`HAL_BSD_BACKEND.md`](HAL_BSD_BACKEND.md). |
-| **`1.1`** | `2026-11-25` | Sergio Melas | **`v0.7.4` Final Public Beta 5 As-Built Sync (`942/942` `100.0%` 7-Platform Qualified):** Added `hal/Linux/SysFs/LinuxNetworkTelemetry.vala` (priority multi-interface sysfs/netlink fallback), moved builders to `builders/linux/{BuildBin,BuildDeb,BuildRpm}.sh` ➔ `build/linux/`, and verified zero Linux regressions (`396/396` in [`FAT/2026-11-25 FAT 0.7.4.txt`](../../FAT/2026-11-25%20FAT%200.7.4.txt)) alongside `hal/BSD/`. |
+| **`1.1`** | `2026-11-25` | Sergio Melas | **`v0.7.4` Final Public Beta 5 As-Built Sync (`942/942` `100.0%` 7-Platform Qualified):** Added `hal/Linux/SysFs/LinuxNetworkTelemetry.vala` (priority multi-interface sysfs/netlink fallback), moved builders to `builders/linux/{BuildBin,BuildDeb,BuildRpm}.sh` ➔ `build/linux/`, and verified zero Linux regressions (`396/396` in [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt)) alongside `hal/BSD/`. |
 
 ### 1.2 Dichotomic Split: Shared `hal/Freedesktop/` vs. Kernel-Only `hal/Linux/`
 
@@ -159,5 +159,5 @@ flowchart TD
 
 ## 5. Qualification Status & Non-Negotiable Invariants
 
-- **Current Qualification (`V0.7.4.2` — `2026-11-30`):** `100.0%` 3-Compositor Linux FAT Qualified (`399/399` applicable: GNOME `Mutter` `135/135`, KDE Plasma 6 `KWin` `135/135`, `Labwc` `129/129`, `5 [NA]`, `0 [ko]`) inside the `949/949` 7-Platform protocol [`FAT/2026-11-25 FAT 0.7.4.txt`](../../FAT/2026-11-25%20FAT%200.7.4.txt).
+- **Current Qualification (`V0.7.4.2+` — `2026-12-01`):** `100.0%` 3-Compositor Linux FAT Qualified (`402/402` applicable: GNOME `Mutter` `136/136`, KDE Plasma 6 `KWin` `136/136`, `Labwc` `130/130`, `5 [NA]`, `0 [ko]`) inside the `956/956` 7-Platform protocol [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt).
 - **Zero-Regression Invariant (Verified in `v0.7.4`):** Plugging `hal/BSD/` produced zero Linux FAT regressions, kept `builders/linux/BuildBin.sh` 8/8 Gates `GREEN` (`0` Pitfall #14 UAFs), and kept `hal/Linux/` completely free of BSD symbols (`Gate 6B`).

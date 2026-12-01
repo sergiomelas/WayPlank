@@ -103,6 +103,39 @@ namespace Plank
 			}
 		}
 
+		static bool invoke_kde_spectacle_dbus (string method, Variant params, string fallback_cmd)
+		{
+			if (Environment.find_program_in_path ("spectacle") == null)
+				return false;
+			var bus = DbusBroker.get_default ().get_session_bus ();
+			if (bus == null)
+				return false;
+			bus.call.begin (
+				"org.kde.Spectacle",
+				"/",
+				"org.kde.Spectacle",
+				method,
+				params,
+				null,
+				DBusCallFlags.NONE,
+				4000,
+				null,
+				(obj, res) => {
+					try {
+						bus.call.end (res);
+					} catch (Error e) {
+						debug ("org.kde.Spectacle.%s D-Bus call failed (%s), falling back to '%s'", method, e.message, fallback_cmd);
+						try {
+							Process.spawn_command_line_async (fallback_cmd);
+						} catch (Error spawn_err) {
+							warning ("Failed to launch %s: %s", fallback_cmd, spawn_err.message);
+						}
+					}
+				}
+			);
+			return true;
+		}
+
 		public void capture_interactive_region ()
 		{
 			if (is_gnome_session ()) {
@@ -120,13 +153,9 @@ namespace Plank
 					return;
 			}
 
-			if (is_kde_session () && Environment.find_program_in_path ("spectacle") != null) {
-				try {
-					Process.spawn_command_line_async ("spectacle -r");
+			if (is_kde_session ()) {
+				if (invoke_kde_spectacle_dbus ("RectangularRegion", new Variant ("(i)", 1), "spectacle -r"))
 					return;
-				} catch (Error e) {
-					warning ("Failed to launch spectacle: %s", e.message);
-				}
 			}
 
 			if (Environment.find_program_in_path ("grim") != null && Environment.find_program_in_path ("slurp") != null) {
@@ -168,13 +197,9 @@ namespace Plank
 					return;
 			}
 
-			if (is_kde_session () && Environment.find_program_in_path ("spectacle") != null) {
-				try {
-					Process.spawn_command_line_async ("spectacle -f");
+			if (is_kde_session ()) {
+				if (invoke_kde_spectacle_dbus ("FullScreen", new Variant ("(i)", 1), "spectacle -f"))
 					return;
-				} catch (Error e) {
-					warning ("Failed to launch spectacle: %s", e.message);
-				}
 			}
 
 			if (Environment.find_program_in_path ("grim") != null) {
@@ -216,13 +241,9 @@ namespace Plank
 				return;
 			}
 
-			if (is_kde_session () && Environment.find_program_in_path ("spectacle") != null) {
-				try {
-					Process.spawn_command_line_async ("spectacle -a");
+			if (is_kde_session ()) {
+				if (invoke_kde_spectacle_dbus ("ActiveWindow", new Variant ("(iii)", 1, 1, 1), "spectacle -a"))
 					return;
-				} catch (Error e) {
-					warning ("Failed to launch spectacle: %s", e.message);
-				}
 			}
 
 			capture_interactive_region ();

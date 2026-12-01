@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.4.2\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-11-30 21:31+0100\n"
+"POT-Creation-Date: 2026-12-01 18:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -125,7 +125,7 @@ msgstr ""
 msgid "_Keep in Dock"
 msgstr ""
 
-#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1270
+#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1278
 msgid "Keep Always _Visible"
 msgstr ""
 
@@ -134,7 +134,7 @@ msgid "Move to _Folder"
 msgstr ""
 
 #: lib/Items/ApplicationDockItem.vala:393 lib/Widgets/DockFolderDialogs.vala:65
-#: lib/Widgets/DockWindow.vala:959
+#: lib/Widgets/DockWindow.vala:967
 msgid "Folder"
 msgstr ""
 
@@ -153,54 +153,106 @@ msgstr ""
 msgid "Drop to open with %s"
 msgstr ""
 
-#: lib/Items/BatteryDockItem.vala:43
-msgid "Battery"
+#: lib/Items/ApplicationsDockItem.vala:47
+msgid "Settings"
 msgstr ""
 
-#: lib/Items/BatteryDockItem.vala:118
-msgid "Discharging"
+#: lib/Items/ApplicationsDockItem.vala:48
+msgid "Sound & Video"
 msgstr ""
 
-#: lib/Items/BatteryDockItem.vala:120
-msgid "Not charging"
+#: lib/Items/ApplicationsDockItem.vala:49
+msgid "Universal Access"
 msgstr ""
 
-#: lib/Items/BatteryDockItem.vala:122 lib/Items/FileDockItem.vala:1022
-msgid "Unknown"
+#: lib/Items/ApplicationsDockItem.vala:50
+msgid "Programming"
 msgstr ""
 
-#: lib/Items/BatteryDockItem.vala:129
-msgid "AC Power"
+#: lib/Items/ApplicationsDockItem.vala:51
+msgid "Education"
 msgstr ""
 
-#: lib/Items/BatteryDockItem.vala:133
-#, c-format
-msgid "Battery: %d%% (Charging)"
+#: lib/Items/ApplicationsDockItem.vala:52 lib/Items/FileDockItem.vala:1012
+msgid "Games"
 msgstr ""
 
-#: lib/Items/BatteryDockItem.vala:135
-#, c-format
-msgid "Battery: %d%% (Full)"
+#: lib/Items/ApplicationsDockItem.vala:53
+msgid "Graphics"
 msgstr ""
 
-#: lib/Items/BatteryDockItem.vala:137
-#, c-format
-msgid "Battery: %d%% (%s)"
+#: lib/Items/ApplicationsDockItem.vala:54 lib/Items/FileDockItem.vala:1006
+msgid "Internet"
 msgstr ""
 
-#: lib/Items/BatteryDockItem.vala:197
-msgid "_Power Settings..."
+#: lib/Items/ApplicationsDockItem.vala:55 lib/Items/FileDockItem.vala:1008
+msgid "Office"
 msgstr ""
 
-#: lib/Items/BatteryDockItem.vala:206 lib/Items/BrightnessDockItem.vala:197
-#: lib/Items/ClockDockItem.vala:256 lib/Items/CpuDockItem.vala:162
-#: lib/Items/DigitalClockDockItem.vala:241
+#: lib/Items/ApplicationsDockItem.vala:56
+msgid "System Tools"
+msgstr ""
+
+#: lib/Items/ApplicationsDockItem.vala:57
+msgid "Accessories"
+msgstr ""
+
+#: lib/Items/ApplicationsDockItem.vala:188
+msgid "Applications"
+msgstr ""
+
+#: lib/Items/ApplicationsDockItem.vala:250
+msgid "No applications available"
+msgstr ""
+
+#: lib/Items/ApplicationsDockItem.vala:272 lib/Items/BatteryDockItem.vala:208
+#: lib/Items/BrightnessDockItem.vala:197 lib/Items/ClockDockItem.vala:256
+#: lib/Items/CpuDockItem.vala:162 lib/Items/DigitalClockDockItem.vala:241
 #: lib/Items/DoNotDisturbDockItem.vala:237 lib/Items/EjectorDockItem.vala:211
 #: lib/Items/MprisDockItem.vala:498 lib/Items/NetworkDockItem.vala:618
 #: lib/Items/ScreenshotDockItem.vala:103 lib/Items/SessionDockItem.vala:121
 #: lib/Items/ShowDesktopDockItem.vala:75 lib/Items/TrashDockItem.vala:154
 #: lib/Items/VolumeDockItem.vala:282 lib/Items/WeatherDockItem.vala:591
 msgid "_Remove from Dock"
+msgstr ""
+
+#: lib/Items/BatteryDockItem.vala:45
+msgid "Battery"
+msgstr ""
+
+#: lib/Items/BatteryDockItem.vala:120
+msgid "Discharging"
+msgstr ""
+
+#: lib/Items/BatteryDockItem.vala:122
+msgid "Not charging"
+msgstr ""
+
+#: lib/Items/BatteryDockItem.vala:124 lib/Items/FileDockItem.vala:1022
+msgid "Unknown"
+msgstr ""
+
+#: lib/Items/BatteryDockItem.vala:131
+msgid "AC Power"
+msgstr ""
+
+#: lib/Items/BatteryDockItem.vala:135
+#, c-format
+msgid "Battery: %d%% (Charging)"
+msgstr ""
+
+#: lib/Items/BatteryDockItem.vala:137
+#, c-format
+msgid "Battery: %d%% (Full)"
+msgstr ""
+
+#: lib/Items/BatteryDockItem.vala:139
+#, c-format
+msgid "Battery: %d%% (%s)"
+msgstr ""
+
+#: lib/Items/BatteryDockItem.vala:199
+msgid "_Power Settings..."
 msgstr ""
 
 #: lib/Items/BrightnessDockItem.vala:85 data/ui/preferences.ui:2458
@@ -369,7 +421,7 @@ msgid "Empty"
 msgstr ""
 
 #: lib/Items/FileDockItem.vala:940 lib/Widgets/FolderMenuWindow.vala:1238
-#: lib/Widgets/PreferencesWindow.vala:990
+#: lib/Widgets/PreferencesWindow.vala:994
 msgid "_Open"
 msgstr ""
 
@@ -377,20 +429,8 @@ msgstr ""
 msgid "Open Containing _Folder"
 msgstr ""
 
-#: lib/Items/FileDockItem.vala:1006
-msgid "Internet"
-msgstr ""
-
-#: lib/Items/FileDockItem.vala:1008
-msgid "Office"
-msgstr ""
-
 #: lib/Items/FileDockItem.vala:1010
 msgid "Media"
-msgstr ""
-
-#: lib/Items/FileDockItem.vala:1012
-msgid "Games"
 msgstr ""
 
 #: lib/Items/FileDockItem.vala:1014
@@ -517,20 +557,20 @@ msgstr ""
 msgid "Drop to add to dock"
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:74 lib/Items/PreferencesDockItem.vala:377
+#: lib/Items/PlankDockItem.vala:74 lib/Items/PreferencesDockItem.vala:378
 msgid "Report a _Bug Online..."
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:369
-#: lib/Widgets/DockWindow.vala:1398
+#: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:370
+#: lib/Widgets/DockWindow.vala:1406
 msgid "_Shortcuts & Gestures..."
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:89 lib/Items/PreferencesDockItem.vala:308
+#: lib/Items/PlankDockItem.vala:89 lib/Items/PreferencesDockItem.vala:309
 msgid "Add _Folder..."
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:96 lib/Items/PreferencesDockItem.vala:315
+#: lib/Items/PlankDockItem.vala:96 lib/Items/PreferencesDockItem.vala:316
 msgid "Open _Dock..."
 msgstr ""
 
@@ -538,21 +578,21 @@ msgstr ""
 msgid "_Preferences"
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:114 lib/Items/PreferencesDockItem.vala:373
+#: lib/Items/PlankDockItem.vala:114 lib/Items/PreferencesDockItem.vala:374
 msgid "User Guide..."
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:118 lib/Items/PreferencesDockItem.vala:381
+#: lib/Items/PlankDockItem.vala:118 lib/Items/PreferencesDockItem.vala:382
 msgid "_About"
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:124 lib/Items/PreferencesDockItem.vala:387
-#: lib/Widgets/PreferencesWindow.vala:532
+#: lib/Items/PlankDockItem.vala:124 lib/Items/PreferencesDockItem.vala:388
+#: lib/Widgets/PreferencesWindow.vala:536
 msgid "_Close This Dock"
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:399
-#: lib/Widgets/DockWindow.vala:1414
+#: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:400
+#: lib/Widgets/DockWindow.vala:1422
 msgid "_Quit"
 msgstr ""
 
@@ -569,82 +609,86 @@ msgid "_Trash"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:242
-msgid "_Analog Clock"
+msgid "A_pplications Menu"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:243
-msgid "_Digital Clock"
+msgid "_Analog Clock"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:244
-msgid "_Battery"
+msgid "_Digital Clock"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:245
-msgid "_CPU / RAM Monitor"
+msgid "_Battery"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:246
-msgid "_Show Desktop"
+msgid "_CPU / RAM Monitor"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:247
-msgid "_Media Player"
+msgid "_Show Desktop"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:248
-msgid "_Volume Control"
+msgid "_Media Player"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:249
-msgid "_Screenshot"
+msgid "_Volume Control"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:250
-msgid "_Session / Power"
+msgid "_Screenshot"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:251
-msgid "_Screen Brightness"
+msgid "_Session / Power"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:252
-msgid "_Removable Drives"
+msgid "_Screen Brightness"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:253
-msgid "_Weather Forecast"
+msgid "_Removable Drives"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:254
-msgid "_Network / Wi-Fi"
+msgid "_Weather Forecast"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:255
+msgid "_Network / Wi-Fi"
+msgstr ""
+
+#: lib/Items/PreferencesDockItem.vala:256
 msgid "_Do Not Disturb"
 msgstr ""
 
-#: lib/Items/PreferencesDockItem.vala:282
+#: lib/Items/PreferencesDockItem.vala:283
 msgid "_Apply"
 msgstr ""
 
-#: lib/Items/PreferencesDockItem.vala:324 lib/Widgets/DockWindow.vala:1404
+#: lib/Items/PreferencesDockItem.vala:325 lib/Widgets/DockWindow.vala:1412
 msgid "_Preferences..."
 msgstr ""
 
-#: lib/Items/PreferencesDockItem.vala:333
+#: lib/Items/PreferencesDockItem.vala:334
 msgid "_Appearance..."
 msgstr ""
 
-#: lib/Items/PreferencesDockItem.vala:342
+#: lib/Items/PreferencesDockItem.vala:343
 msgid "_Behaviour..."
 msgstr ""
 
-#: lib/Items/PreferencesDockItem.vala:351
+#: lib/Items/PreferencesDockItem.vala:352
 msgid "A_pplications..."
 msgstr ""
 
-#: lib/Items/PreferencesDockItem.vala:360
+#: lib/Items/PreferencesDockItem.vala:361
 msgid "_Docklets..."
 msgstr ""
 
@@ -974,8 +1018,8 @@ msgstr ""
 #: lib/Widgets/DockFolderDialogs.vala:300
 #: lib/Widgets/DockFolderDialogs.vala:550
 #: lib/Widgets/DockFolderDialogs.vala:617
-#: lib/Widgets/PreferencesWindow.vala:989
-#: lib/Widgets/PreferencesWindow.vala:1086
+#: lib/Widgets/PreferencesWindow.vala:993
+#: lib/Widgets/PreferencesWindow.vala:1090
 msgid "_Cancel"
 msgstr ""
 
@@ -1058,22 +1102,22 @@ msgid "_Position:"
 msgstr ""
 
 #: lib/Widgets/DockFolderDialogs.vala:357
-#: lib/Widgets/PreferencesWindow.vala:294 data/ui/preferences.ui:222
+#: lib/Widgets/PreferencesWindow.vala:298 data/ui/preferences.ui:222
 msgid "Bottom"
 msgstr ""
 
 #: lib/Widgets/DockFolderDialogs.vala:358
-#: lib/Widgets/PreferencesWindow.vala:287 data/ui/preferences.ui:221
+#: lib/Widgets/PreferencesWindow.vala:291 data/ui/preferences.ui:221
 msgid "Top"
 msgstr ""
 
 #: lib/Widgets/DockFolderDialogs.vala:359
-#: lib/Widgets/PreferencesWindow.vala:289 data/ui/preferences.ui:219
+#: lib/Widgets/PreferencesWindow.vala:293 data/ui/preferences.ui:219
 msgid "Left"
 msgstr ""
 
 #: lib/Widgets/DockFolderDialogs.vala:360
-#: lib/Widgets/PreferencesWindow.vala:291 data/ui/preferences.ui:220
+#: lib/Widgets/PreferencesWindow.vala:295 data/ui/preferences.ui:220
 msgid "Right"
 msgstr ""
 
@@ -1138,43 +1182,43 @@ msgstr ""
 msgid "_Rename"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:961
+#: lib/Widgets/DockWindow.vala:969
 msgid "Running"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:963
+#: lib/Widgets/DockWindow.vala:971
 msgid "Docklet"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1444 lib/Widgets/DockWindow.vala:1486
+#: lib/Widgets/DockWindow.vala:1452 lib/Widgets/DockWindow.vala:1494
 msgid "Developer _Tools"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1451
+#: lib/Widgets/DockWindow.vala:1459
 msgid "Open config folder"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1460
+#: lib/Widgets/DockWindow.vala:1468
 msgid "Open current theme file"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1467
+#: lib/Widgets/DockWindow.vala:1475
 msgid "Print app usage ranking"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1493
+#: lib/Widgets/DockWindow.vala:1501
 msgid "Print info to stdout"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1503
+#: lib/Widgets/DockWindow.vala:1511
 msgid "Open dockitem file"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1512
+#: lib/Widgets/DockWindow.vala:1520
 msgid "Open launcher file"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1519
+#: lib/Widgets/DockWindow.vala:1527
 msgid "Print usage score"
 msgstr ""
 
@@ -1563,7 +1607,7 @@ msgstr ""
 msgid "WayPlank Shortcuts & Gestures"
 msgstr ""
 
-#: lib/Widgets/HelpWindow.vala:175 lib/Widgets/PreferencesWindow.vala:552
+#: lib/Widgets/HelpWindow.vala:175 lib/Widgets/PreferencesWindow.vala:556
 msgid "OK"
 msgstr ""
 
@@ -1613,130 +1657,130 @@ msgid "Image Files (*.png, *.svg, *.ico, *.jpg)"
 msgstr ""
 
 #: lib/Widgets/IconChooserDialog.vala:451
-#: lib/Widgets/PreferencesWindow.vala:1007
+#: lib/Widgets/PreferencesWindow.vala:1011
 msgid "All Files"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:314
+#: lib/Widgets/PreferencesWindow.vala:318
 #, c-format
 msgid "Screen %d"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:345
-#: lib/Widgets/PreferencesWindow.vala:346
+#: lib/Widgets/PreferencesWindow.vala:349
+#: lib/Widgets/PreferencesWindow.vala:350
 msgid "WayPlank Preferences"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:535
+#: lib/Widgets/PreferencesWindow.vala:539
 msgid ""
 "Hide and close this dock while keeping all of its pinned items and screen "
 "settings for later"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:542
+#: lib/Widgets/PreferencesWindow.vala:546
 msgid "_Delete This Dock..."
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:545
+#: lib/Widgets/PreferencesWindow.vala:549
 msgid "Permanently remove this dock and delete its pinned item configuration"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:972
+#: lib/Widgets/PreferencesWindow.vala:976
 #, c-format
 msgid "Delete user theme '%s'"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:974
+#: lib/Widgets/PreferencesWindow.vala:978
 msgid "System themes cannot be deleted"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:986
+#: lib/Widgets/PreferencesWindow.vala:990
 msgid "Install WayPlank Theme"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:994
+#: lib/Widgets/PreferencesWindow.vala:998
 msgid "Theme Archives (*.zip, *.tar.gz, *.tar.xz, *.theme)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1036
+#: lib/Widgets/PreferencesWindow.vala:1040
 msgid ""
 "No valid WayPlank/Plank theme found in the selected file.\n"
 "A valid theme must contain a 'dock.theme' configuration file."
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1061
+#: lib/Widgets/PreferencesWindow.vala:1065
 #, c-format
 msgid ""
 "A theme named '%s' already exists.\n"
 "Do you want to replace it?"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1083
+#: lib/Widgets/PreferencesWindow.vala:1087
 msgid "Install Themes"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1087
+#: lib/Widgets/PreferencesWindow.vala:1091
 msgid "_Install"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1095
+#: lib/Widgets/PreferencesWindow.vala:1099
 msgid "The archive contains multiple themes. Select which ones to install:"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1161
+#: lib/Widgets/PreferencesWindow.vala:1165
 #, c-format
 msgid ""
 "Are you sure you want to delete the theme '%s'?\n"
 "This will remove it from ~/.local/share/wayplank/themes/."
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1383 data/ui/preferences.ui:1455
+#: lib/Widgets/PreferencesWindow.vala:1387 data/ui/preferences.ui:1455
 #: data/ui/preferences.ui:1469
 msgid "Show only windows and running indicators from the current workspace"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1388
+#: lib/Widgets/PreferencesWindow.vala:1392
 msgid "Workspace filtering is not supported by this compositor"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1554 data/ui/preferences.ui:561
+#: lib/Widgets/PreferencesWindow.vala:1558 data/ui/preferences.ui:561
 msgid "Docklets Only"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1555 data/ui/preferences.ui:562
+#: lib/Widgets/PreferencesWindow.vala:1559 data/ui/preferences.ui:562
 msgid "Docklets Only (with fallback)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1556 data/ui/preferences.ui:563
+#: lib/Widgets/PreferencesWindow.vala:1560 data/ui/preferences.ui:563
 msgid "All Icons (integrated)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1557 data/ui/preferences.ui:564
+#: lib/Widgets/PreferencesWindow.vala:1561 data/ui/preferences.ui:564
 msgid "Dedicated Icon (on dock)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1574 data/ui/preferences.ui:1639
+#: lib/Widgets/PreferencesWindow.vala:1578 data/ui/preferences.ui:1639
 msgid "Accordion (Pinned):"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1574
+#: lib/Widgets/PreferencesWindow.vala:1578
 msgid "Accordion (All):"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1581 data/ui/preferences.ui:1705
+#: lib/Widgets/PreferencesWindow.vala:1585 data/ui/preferences.ui:1705
 msgid "Accordion (Docklets):"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1581
+#: lib/Widgets/PreferencesWindow.vala:1585
 msgid "Accordion (N/A):"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1768
+#: lib/Widgets/PreferencesWindow.vala:1772
 #, c-format
 msgid "Scroll on Overflow active: %dpx preserved"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1771
+#: lib/Widgets/PreferencesWindow.vala:1775
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
@@ -1744,12 +1788,12 @@ msgid ""
 "the dock smoothly scrolls with mouse wheel when items exceed screen space."
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1782
+#: lib/Widgets/PreferencesWindow.vala:1786
 #, c-format
 msgid "⚠️ Limited to %dpx by screen space (auto-shrunk)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1784
+#: lib/Widgets/PreferencesWindow.vala:1788
 #, c-format
 msgid ""
 "⚠️ Icon size set to %dpx, but clamped to %dpx by screen space.\n"
@@ -1758,12 +1802,12 @@ msgid ""
 "Behaviour."
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1792
+#: lib/Widgets/PreferencesWindow.vala:1796
 #, c-format
 msgid "Fits on screen without shrinking (limit: %dpx)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1794
+#: lib/Widgets/PreferencesWindow.vala:1798
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
@@ -1771,22 +1815,22 @@ msgid ""
 "shrinking activates)."
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2047
+#: lib/Widgets/PreferencesWindow.vala:2053
 #, c-format
 msgid "Screen %d (Disconnected)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2053
+#: lib/Widgets/PreferencesWindow.vala:2059
 msgid ""
 "Automatically display the dock on the primary monitor; disable to choose a "
 "logical multi-seat screen index"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2054
+#: lib/Widgets/PreferencesWindow.vala:2060
 msgid "Not supported by this compositor"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2134 data/ui/preferences.ui:856
+#: lib/Widgets/PreferencesWindow.vala:2140 data/ui/preferences.ui:856
 #: data/ui/preferences.ui:869
 msgid ""
 "Requires touching the physical screen edge (1px) to reveal the dock, "
@@ -1794,7 +1838,7 @@ msgid ""
 "for fluid unhiding"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2138 data/ui/preferences.ui:883
+#: lib/Widgets/PreferencesWindow.vala:2144 data/ui/preferences.ui:883
 #: data/ui/preferences.ui:896
 msgid ""
 "Reserve screen space matching the dock thickness (Panel Mode) so maximized "
@@ -1803,7 +1847,7 @@ msgid ""
 "Reserve Screen Space"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2141 data/ui/preferences.ui:1015
+#: lib/Widgets/PreferencesWindow.vala:2147 data/ui/preferences.ui:1015
 #: data/ui/preferences.ui:1029
 msgid ""
 "Begins icon magnification as the cursor approaches the dock for a fluid, "
@@ -2590,6 +2634,10 @@ msgstr ""
 msgid "Network / Wi-Fi"
 msgstr ""
 
-#: data/ui/preferences.ui:2641
+#: data/ui/preferences.ui:2663
+msgid "Applications Menu"
+msgstr ""
+
+#: data/ui/preferences.ui:2693
 msgid "Docklets"
 msgstr ""

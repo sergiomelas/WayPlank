@@ -410,7 +410,55 @@ namespace Plank
 			d.supports_files = is_exec;
 			d.supports_uris = is_exec;
 			d.is_shown_in_current_desktop = true;
+			populate_windows_categories (d, rec.path);
 			return d;
+		}
+
+		static bool hay_contains_any (string hay, string[] kws)
+		{
+			foreach (unowned string kw in kws) {
+				if (hay.contains (kw))
+					return true;
+			}
+			return false;
+		}
+
+		static void populate_windows_categories (AppDescriptor d, string source_path = "")
+		{
+			if (d.categories.size > 0)
+				return;
+
+			string dir_hint = "";
+			if (source_path.length > 0) {
+				string? parent = Path.get_dirname (source_path);
+				if (parent != null && parent.length > 0)
+					dir_hint = Path.get_basename (parent);
+			}
+			string hay = "%s %s %s %s".printf (d.display_name, d.base_id, d.exec_command, dir_hint).down ();
+
+			if (hay_contains_any (hay, { "ease of access", "accessibility", "narrator", "magnifier", "osk.exe", "on-screen keyboard", "voice access", "live captions" })) {
+				d.categories.add ("Accessibility");
+			} else if (hay_contains_any (hay, { "control panel", "control.exe", "immersivecontrolpanel", "settings", "nvidia control", "amd software", "intel graphics" })) {
+				d.categories.add ("Settings");
+			} else if (hay_contains_any (hay, { "visual studio", "vscode", "code.exe", "git", "python", "node.js", "jetbrains", "pycharm", "intellij", "android studio", "eclipse", "cmake", "mingw", "msys", "docker", "postman", "dbeaver", "sublime", "notepad++", "neovim", "qt creator", "arduino", "developer", "sdk" })) {
+				d.categories.add ("Development");
+			} else if (hay_contains_any (hay, { "chrome", "msedge", "edge", "firefox", "brave", "vivaldi", "opera", "thunderbird", "outlook", "teams", "whatsapp", "telegram", "discord", "slack", "zoom", "skype", "signal", "filezilla", "winscp", "putty", "bitwarden", "qbittorrent", "anydesk", "teamviewer", "openvpn", "wireguard", "browser", "mail" })) {
+				d.categories.add ("Network");
+			} else if (hay_contains_any (hay, { "winword", "excel", "powerpnt", "onenote", "msaccess", "mspub", "visio", "libreoffice", "soffice", "acrobat", "foxit", "sumatrapdf", "obsidian", "notion", "evernote", "microsoft 365", "office", "calendar", "sticky notes" })) {
+				d.categories.add ("Office");
+			} else if (hay_contains_any (hay, { "photoshop", "illustrator", "lightroom", "gimp", "inkscape", "blender", "krita", "mspaint", "paint", "photos", "snipping", "screensketch", "irfanview", "xnview", "darktable", "figma", "canva", "autocad", "freecad", "corel", "3d viewer" })) {
+				d.categories.add ("Graphics");
+			} else if (hay_contains_any (hay, { "vlc", "spotify", "audacity", "obs64", "obs studio", "mediaplayer", "wmplayer", "mpv", "itunes", "foobar", "winamp", "handbrake", "kdenlive", "davinci", "premiere", "clipchamp", "sound recorder", "voice recorder", "camera", "movies & tv", "groove", "zune", "plex", "kodi", "fl studio", "ableton" })) {
+				d.categories.add ("AudioVideo");
+			} else if (hay_contains_any (hay, { "steam", "epicgames", "epic games", "xbox", "gog galaxy", "retroarch", "minecraft", "battle.net", "ea desktop", "ubisoft", "solitaire", "gaming", "roblox", "riot", "playnite", "dolphin", "pcsx2", "rpcs3" })) {
+				d.categories.add ("Games");
+			} else if (hay_contains_any (hay, { "anki", "geogebra", "stellarium", "duolingo", "matlab", "octave", "rstudio", "wolfram", "zotero", "mendeley", "calibre", "kindle" })) {
+				d.categories.add ("Education");
+			} else if (hay_contains_any (hay, { "administrative tools", "windows system", "windows tools", "powershell", "windowsterminal", "cmd.exe", "command prompt", "taskmgr", "task manager", "explorer.exe", "regedit", "registry", "mmc.exe", "eventvwr", "perfmon", "resmon", "services.msc", "diskmgmt", "devmgmt", "msinfo32", "msconfig", "defrag", "cleanmgr", "firewall", "defender", "security", "hyper-v", "vmware", "virtualbox", "rufus", "sysinternals", "hwinfo", "cpu-z", "gpu-z", "crystaldisk" })) {
+				d.categories.add ("System");
+			} else {
+				d.categories.add ("Utility");
+			}
 		}
 
 		void rebuild_apps_memory_index ()
@@ -430,6 +478,7 @@ namespace Plank
 							continue;
 						var sdesc = load_synthetic_descriptor (Path.build_filename (synth_dir, name));
 						if (sdesc != null && sdesc.is_launchable) {
+							populate_windows_categories (sdesc);
 							string ukey = sdesc.uri.down ();
 							if (seen_uris.add (ukey)) {
 								next_apps.add (sdesc);
@@ -522,6 +571,7 @@ namespace Plank
 				d.supports_files = false;
 				d.supports_uris = true;
 				d.is_shown_in_current_desktop = true;
+				populate_windows_categories (d);
 				uwp_apps_by_aumid.set (akey, d);
 			});
 		}

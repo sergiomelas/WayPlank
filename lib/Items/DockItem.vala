@@ -331,6 +331,15 @@ namespace Plank
 		}
 		
 		/**
+		 * Draws the icon separately for every requested size instead of downscaling the
+		 * zoom-size master, so bitmap icons can be shown pixel-exact at rest.
+		 */
+		protected void disable_icon_downscaling ()
+		{
+			buffer = new SurfaceCache<DockItem> (SurfaceCacheFlags.NONE);
+		}
+
+		/**
 		 * Resets the buffer for this item's icon and requests a redraw.
 		 */
 		protected void reset_icon_buffer ()

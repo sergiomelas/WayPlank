@@ -512,12 +512,13 @@ namespace Plank
 					return Gdk.EVENT_STOP;
 				}
 
-				// Plank-style Applications docklet (and multi-drive Ejector) opens its menu on left click
-				// (on release, so dragging still works). Pass the current GDK_BUTTON_RELEASE event so
-				// GtkMenuShell stays in click-to-select mode instead of waiting for a second release.
+				// Plank-style Applications docklet, multi-drive Ejector, and menu-only Tray items open
+				// their menu on left-click release (so dragging still works). Pass the current
+				// GDK_BUTTON_RELEASE event so GtkMenuShell stays in click-to-select mode.
 				if (button == PopupButton.LEFT
 					&& (ClickedItem is ApplicationsDockItem
-						|| (ClickedItem is EjectorDockItem && ClickedItem.has_menu_for_button (button)))) {
+						|| (ClickedItem is EjectorDockItem && ClickedItem.has_menu_for_button (button))
+						|| (ClickedItem is TrayDockItem && ((TrayDockItem) ClickedItem).opens_menu_on_click ()))) {
 					show_menu (ClickedItem, button, event.state, (int) event.x, (int) event.y, (Gdk.Event) event);
 					ClickedItem = null;
 					return Gdk.EVENT_STOP;

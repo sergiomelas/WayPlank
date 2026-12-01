@@ -42,6 +42,7 @@ namespace Plank
 		public DockWindow window { get; protected set; }
 		public HoverWindow hover { get; protected set; }
 		public FolderMenuWindow folder_menu { get; protected set; }
+		TrayManager? tray_manager = null;
 		public WindowCardsWindow window_cards { get; protected set; }
 		public string last_explicit_monitor { get; set; default = ""; }
 		
@@ -229,6 +230,11 @@ namespace Plank
 				dock_itself_item = null;
 			}
 
+			if (tray_manager != null) {
+				tray_manager.cleanup ();
+				tray_manager = null;
+			}
+
 			base.cleanup ();
 			default_provider = null;
 
@@ -344,6 +350,9 @@ namespace Plank
 			}
 			if (!has_default_provider)
 				add (default_provider);
+
+			if (tray_manager == null)
+				tray_manager = new TrayManager (this);
 
 			schedule_serialize_item_positions ();
 		}

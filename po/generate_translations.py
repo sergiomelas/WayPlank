@@ -6186,6 +6186,46 @@ translations = {
         "de": "Keine Anwendungen verfügbar",
         "uk": "Немає доступних програм",
         "ru": "Нет доступных приложений"
+    },
+    "System Tray": {
+        "zh_CN": "系统托盘",
+        "it": "Vassoio di sistema",
+        "es": "Bandeja del sistema",
+        "fr": "Barre d'état système",
+        "ca": "Safata del sistema",
+        "de": "System-Tray",
+        "uk": "Системний лоток",
+        "ru": "Системный лоток"
+    },
+    "Show tray icons of applications (StatusNotifierItem) as docklets": {
+        "zh_CN": "将应用程序的托盘图标 (StatusNotifierItem) 显示为插件",
+        "it": "Mostra le icone delle applicazioni nel vassoio (StatusNotifierItem) come docklet",
+        "es": "Mostrar los iconos de bandeja de las aplicaciones (StatusNotifierItem) como docklets",
+        "fr": "Afficher les icônes de la barre d'état des applications (StatusNotifierItem) comme docklets",
+        "ca": "Mostra les icones de safata de les aplicacions (StatusNotifierItem) com a docklets",
+        "de": "Tray-Symbole von Anwendungen (StatusNotifierItem) als Docklets anzeigen",
+        "uk": "Показувати піктограми програм у лотку (StatusNotifierItem) як докліти",
+        "ru": "Показывать значки приложений в системном лотке (StatusNotifierItem) как доклеты"
+    },
+    "Tray Icon Size (%):": {
+        "zh_CN": "托盘图标大小 (%):",
+        "it": "Dimensione icone vassoio (%):",
+        "es": "Tamaño de iconos de bandeja (%):",
+        "fr": "Taille des icônes de la barre d'état (%) :",
+        "ca": "Mida de les icones de safata (%):",
+        "de": "Tray-Symbolgröße (%):",
+        "uk": "Розмір піктограм лотка (%):",
+        "ru": "Размер значков лотка (%):"
+    },
+    "Tray Icon": {
+        "zh_CN": "托盘图标",
+        "it": "Icona del vassoio",
+        "es": "Icono de bandeja",
+        "fr": "Icône de la barre d'état",
+        "ca": "Icona de safata",
+        "de": "Tray-Symbol",
+        "uk": "Піктограма лотка",
+        "ru": "Значок лотка"
     }
 }
 

@@ -70,6 +70,7 @@ namespace Plank
 		public bool supports_pressure_reveal { get; set; default = false; }
 		public bool supports_hardware_brightness { get; set; default = true; }
 		public bool supports_workspace_filtering { get; set; default = false; }
+		public bool supports_system_tray { get; set; default = false; }
 		public bool uses_shell_anchored_surfaces { get; set; default = false; }
 		public string unsupported_hide_mode_suffix { get; set; default = ""; }
 		public string workspace_filtering_unavailable_reason { get; set; default = ""; }

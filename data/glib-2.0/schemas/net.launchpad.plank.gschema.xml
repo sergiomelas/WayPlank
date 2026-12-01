@@ -189,6 +189,17 @@
 			<summary>Anchor WayPlank icon always at far left with separator</summary>
 			<description>If true, the WayPlank preferences icon is always placed at the far left of the dock with its own vertical separator.</description>
 		</key>
+		<key name="show-tray" type="b">
+			<default>false</default>
+			<summary>Show system tray icons</summary>
+			<description>If true, StatusNotifierItem tray icons are shown as docklets on the dock.</description>
+		</key>
+		<key name="tray-icon-scale" type="i">
+			<range min="50" max="100"/>
+			<default>100</default>
+			<summary>Tray icon size</summary>
+			<description>Size of tray icons in percent of the dock icon size.</description>
+		</key>
 		<key name="docklets-on-right" type="b">
 			<default>true</default>
 			<summary>Place docklets on the right near Trash</summary>

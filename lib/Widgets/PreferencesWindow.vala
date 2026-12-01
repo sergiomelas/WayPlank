@@ -92,6 +92,12 @@ namespace Plank
 		[GtkChild]
 		unowned Gtk.Adjustment adj_hide_delay;
 		[GtkChild]
+		unowned Gtk.Adjustment adj_tray_scale;
+		[GtkChild]
+		unowned Gtk.Switch sw_show_tray;
+		[GtkChild]
+		unowned Gtk.SpinButton sp_tray_scale;
+		[GtkChild]
 		unowned Gtk.Adjustment adj_unhide_delay;
 		[GtkChild]
 		unowned Gtk.Adjustment adj_iconsize;
@@ -867,6 +873,13 @@ namespace Plank
 				break;
 			case "DockletsOnRight":
 				sw_docklets_on_right.set_active (prefs.DockletsOnRight);
+				break;
+			case "ShowTray":
+				sw_show_tray.set_active (prefs.ShowTray);
+				sp_tray_scale.sensitive = Hal.Capabilities.supports_system_tray && prefs.ShowTray;
+				break;
+			case "TrayIconScale":
+				adj_tray_scale.value = prefs.TrayIconScale;
 				break;
 			case "AccordionDocklets":
 				break;
@@ -1746,6 +1759,16 @@ namespace Plank
 			prefs.DockletsOnRight = ((Gtk.Switch) widget).get_active ();
 		}
 
+		void show_tray_toggled (GLib.Object widget, ParamSpec param)
+		{
+			prefs.ShowTray = ((Gtk.Switch) widget).get_active ();
+		}
+
+		void tray_scale_changed (Gtk.Adjustment adj)
+		{
+			prefs.TrayIconScale = (int) Math.round (adj.value);
+		}
+
 		void anchor_always_left_toggled (GLib.Object widget, ParamSpec param)
 		{
 			bool active = ((Gtk.Switch) widget).get_active ();
@@ -2120,6 +2143,8 @@ namespace Plank
 			sw_categorize_items.notify["active"].connect (categorize_items_toggled);
 			btn_reorder_free_items.clicked.connect (reorder_free_items_clicked);
 			sw_docklets_on_right.notify["active"].connect (docklets_on_right_toggled);
+			sw_show_tray.notify["active"].connect (show_tray_toggled);
+			adj_tray_scale.value_changed.connect (tray_scale_changed);
 			sw_anchor_always_left.notify["active"].connect (anchor_always_left_toggled);
 			sw_accordion_click_to_expand.notify["active"].connect (accordion_click_to_expand_toggled);
 			sw_show_window_cards.notify["active"].connect (show_window_cards_toggled);
@@ -2203,6 +2228,8 @@ namespace Plank
 			sw_categorize_items.notify["active"].disconnect (categorize_items_toggled);
 			btn_reorder_free_items.clicked.disconnect (reorder_free_items_clicked);
 			sw_docklets_on_right.notify["active"].disconnect (docklets_on_right_toggled);
+			sw_show_tray.notify["active"].disconnect (show_tray_toggled);
+			adj_tray_scale.value_changed.disconnect (tray_scale_changed);
 			sw_anchor_always_left.notify["active"].disconnect (anchor_always_left_toggled);
 			sw_accordion_click_to_expand.notify["active"].disconnect (accordion_click_to_expand_toggled);
 			sw_show_window_cards.notify["active"].disconnect (show_window_cards_toggled);
@@ -2358,6 +2385,10 @@ namespace Plank
 			sw_tooltips_enabled.set_active (prefs.TooltipsEnabled);
 			sw_categorize_items.set_active (prefs.CategorizeItems);
 			sw_docklets_on_right.set_active (prefs.DockletsOnRight);
+			sw_show_tray.set_active (prefs.ShowTray);
+			sw_show_tray.sensitive = Hal.Capabilities.supports_system_tray;
+			sp_tray_scale.sensitive = Hal.Capabilities.supports_system_tray && prefs.ShowTray;
+			adj_tray_scale.value = prefs.TrayIconScale;
 			sw_anchor_always_left.set_active (prefs.AnchorAlwaysLeft);
 			sw_accordion_click_to_expand.set_active (prefs.AccordionClickToExpand);
 			adj_accordion_delay.value = (prefs.AccordionDelay >= DockPreferences.MIN_ACCORDION_DELAY ? prefs.AccordionDelay : DockPreferences.DEFAULT_ACCORDION_DELAY) / 1000.0;

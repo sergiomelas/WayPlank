@@ -393,6 +393,7 @@ namespace Plank
 			caps.supports_pressure_reveal = !environment_is_session_type (XdgSessionType.WAYLAND);
 			caps.supports_hardware_brightness = true;
 			caps.supports_workspace_filtering = WindowControl.is_kwin () || WindowControl.is_mutter ();
+			caps.supports_system_tray = true;
 			caps.uses_shell_anchored_surfaces = environment_is_session_type (XdgSessionType.WAYLAND) || GtkLayerShell.is_supported ();
 			caps.unsupported_hide_mode_suffix = WindowControl.is_labwc () ? _(" (Requires KWin)") : "";
 			caps.workspace_filtering_unavailable_reason = caps.supports_workspace_filtering
@@ -418,6 +419,7 @@ namespace Plank
 				FreedesktopPlatformRuntime.get_default (),
 				XdgAppSystem.get_default ()
 			);
+			Hal.bind_tray (StatusNotifierHost.get_default ());
 		}
 	}
 }

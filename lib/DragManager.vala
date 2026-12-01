@@ -562,7 +562,7 @@ namespace Plank
 			if (item == null || controller.prefs.LockItems || RepositionMode)
 				return false;
 			if (item is SeparatorDockItem || item is PinnedExpanderDockItem || item is TrashDockItem
-				|| item is PlankDockItem || item is PlaceholderDockItem)
+				|| item is PlankDockItem || item is PlaceholderDockItem || item is TrayDockItem)
 				return false;
 			if ((controller.prefs.CategorizeItems || controller.prefs.AnchorAlwaysLeft)
 				&& (item is PreferencesDockItem || (item.Prefs != null && item.Prefs.Launcher == "docklet://preferences")))

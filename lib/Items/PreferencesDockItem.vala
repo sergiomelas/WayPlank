@@ -239,6 +239,7 @@ namespace Plank
 			var docklets_menu = new Gtk.Menu ();
 			DockletMenuEntry[] docklets = {
 				{ _("_Trash"), "docklet://trash" },
+				{ _("A_pplications Menu"), "docklet://applications" },
 				{ _("_Analog Clock"), "docklet://clock" },
 				{ _("_Digital Clock"), "docklet://digital-clock" },
 				{ _("_Battery"), "docklet://battery" },

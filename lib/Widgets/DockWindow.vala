@@ -59,6 +59,8 @@ namespace Plank
 		 */
 		Gtk.Menu? menu;
 		Gee.ArrayList<Gtk.MenuItem>? menu_items;
+		Gee.ArrayList<Gtk.Menu> stale_menus = new Gee.ArrayList<Gtk.Menu> ();
+		uint stale_menu_destroy_id = 0U;
 
 		uint hover_reposition_timer_id = 0U;
 		uint popup_reposition_idle_id = 0U;
@@ -104,10 +106,17 @@ namespace Plank
 			unmap.connect (() => {
 				cancel_long_press ();
 				disarm_drag_candidate ();
+				dismiss_menu (true);
 				if (popup_reposition_idle_id > 0U) {
 					GLib.Source.remove (popup_reposition_idle_id);
 					popup_reposition_idle_id = 0U;
 				}
+			});
+			grab_broken_event.connect ((ev) => {
+				cancel_long_press ();
+				if (ev.grab_window == null)
+					disarm_drag_candidate ();
+				return false;
 			});
 
 			// Track position setting changes
@@ -243,12 +252,8 @@ namespace Plank
 				Hal.Shell.update_exclusive_zone (this, false, 0, controller.prefs.Position);
 			}
 
-			if (menu != null) {
-				menu.show.disconnect (on_menu_show);
-				menu.hide.disconnect (on_menu_hide);
-				menu.destroy ();
-				menu = null;
-			}
+			dismiss_menu (true);
+			flush_stale_menus ();
 
 			if (hover_reposition_timer_id > 0U) {
 				GLib.Source.remove (hover_reposition_timer_id);
@@ -387,7 +392,22 @@ namespace Plank
 
 				long_press_timer_id = Timeout.add (LONG_PRESS_TIME, () => {
 					long_press_timer_id = 0U;
+					if (is_window_cleaned_up || controller == null || !get_mapped () || controller.hide_manager.Hidden || menu_is_visible ())
+						return false;
 					if (controller.drag_manager.InternalDragActive || controller.drag_manager.ExternalDragActive)
+						return false;
+					var gdk_win = get_window ();
+					var display = get_display ();
+					var seat = (display != null) ? display.get_default_seat () : null;
+					var pointer = (seat != null) ? seat.get_pointer () : null;
+					if (gdk_win == null || pointer == null)
+						return false;
+					int lx = 0, ly = 0;
+					Gdk.ModifierType mask = 0;
+					gdk_win.get_device_position (pointer, out lx, out ly, out mask);
+					if ((mask & Gdk.ModifierType.BUTTON1_MASK) == 0)
+						return false;
+					if ((lx - drag_press_x).abs () > 8 || (ly - drag_press_y).abs () > 8)
 						return false;
 					long_press_active = true;
 					disarm_drag_candidate ();
@@ -433,7 +453,7 @@ namespace Plank
 			}
 
 			if (HoveredItem != null && ClickedItem == null && menu_is_visible ())
-				menu.hide ();
+				dismiss_menu ();
 
 			if (event.button != Gdk.BUTTON_SECONDARY
 				&& ClickedItem != null && HoveredItem == ClickedItem && !menu_is_visible ()) {
@@ -479,8 +499,12 @@ namespace Plank
 					return Gdk.EVENT_STOP;
 				}
 
-				// Plank-style Applications docklet opens its menu on left click (on release, so dragging still works)
-				if (button == PopupButton.LEFT && ClickedItem is ApplicationsDockItem) {
+				// Plank-style Applications docklet (and multi-drive Ejector) opens its menu on left click
+				// (on release, so dragging still works). Pass the current GDK_BUTTON_RELEASE event so
+				// GtkMenuShell stays in click-to-select mode instead of waiting for a second release.
+				if (button == PopupButton.LEFT
+					&& (ClickedItem is ApplicationsDockItem
+						|| (ClickedItem is EjectorDockItem && ClickedItem.has_menu_for_button (button)))) {
 					show_menu (ClickedItem, button, event.state, (int) event.x, (int) event.y, (Gdk.Event) event);
 					ClickedItem = null;
 					return Gdk.EVENT_STOP;
@@ -533,12 +557,12 @@ namespace Plank
 			if (controller.drag_manager.InternalDragActive || controller.drag_manager.ExternalDragActive)
 				return Gdk.EVENT_PROPAGATE;
 
-			if (event.detail == Gdk.NotifyType.INFERIOR || event.mode != Gdk.CrossingMode.NORMAL)
-				return Gdk.EVENT_PROPAGATE;
-
 			cancel_long_press ();
 			if ((event.state & Gdk.ModifierType.BUTTON1_MASK) == 0)
 				disarm_drag_candidate ();
+
+			if (event.detail == Gdk.NotifyType.INFERIOR || event.mode != Gdk.CrossingMode.NORMAL)
+				return Gdk.EVENT_PROPAGATE;
 
 			if (controller.folder_menu.get_visible ())
 				controller.folder_menu.on_dock_leave ();
@@ -718,7 +742,7 @@ namespace Plank
 			}
 
 			if (long_press_timer_id > 0U
-				&& (!drag_button_pressed && (((int) event.x - drag_press_x).abs () > 2 || ((int) event.y - drag_press_y).abs () > 2)))
+				&& (((int) event.x - drag_press_x).abs () > 4 || ((int) event.y - drag_press_y).abs () > 4))
 				cancel_long_press ();
 
 			controller.renderer.update_local_cursor ((int) event.x, (int) event.y);
@@ -1221,15 +1245,11 @@ namespace Plank
 
 		bool show_menu (DockItem? item, PopupButton button, Gdk.ModifierType state, int event_x, int event_y, Gdk.Event? trigger_event)
 		{
-			if (menu != null) {
-				foreach (var w in menu.get_children ())
-					menu.remove (w);
+			dismiss_menu (true);
 
-				menu.show.disconnect (on_menu_show);
-				menu.hide.disconnect (on_menu_hide);
-				menu.detach ();
-				menu = null;
-			}
+			var gdk_win = get_window ();
+			if (gdk_win == null || !get_mapped () || controller.hide_manager.Hidden)
+				return false;
 
 			if (controller.folder_menu.get_visible ())
 				controller.folder_menu.close_menu ();
@@ -1337,6 +1357,9 @@ namespace Plank
 			menu.attach_to_widget (this, null);
 			menu.show.connect (on_menu_show);
 			menu.hide.connect (on_menu_hide);
+			menu.cancel.connect (on_menu_cancel);
+			menu.selection_done.connect (on_menu_selection_done);
+			menu.grab_broken_event.connect (on_menu_grab_broken);
 
 			var iterator = menu_items.bidir_list_iterator ();
 			if (controller.prefs.Position == Gtk.PositionType.TOP && button != PopupButton.LEFT) {
@@ -1359,14 +1382,16 @@ namespace Plank
 			Gdk.Gravity menu_anchor = Gdk.Gravity.SOUTH;
 			Gdk.Rectangle rect = Gdk.Rectangle ();
 			var win_rect = controller.position_manager.get_dock_window_region ();
-			int win_w = win_rect.width;
-			int win_h = win_rect.height;
+			int win_w = int.max (1, win_rect.width);
+			int win_h = int.max (1, win_rect.height);
 
 			int center_x = event_x;
 			int center_y = event_y;
 			if (item != null) {
 				controller.position_manager.get_hover_position (item, out center_x, out center_y);
 			}
+			center_x = center_x.clamp (0, win_w - 1);
+			center_y = center_y.clamp (0, win_h - 1);
 
 			switch (controller.prefs.Position) {
 			case Gtk.PositionType.TOP:
@@ -1393,7 +1418,7 @@ namespace Plank
 			}
 
 			var trigger = trigger_event != null ? trigger_event : last_button_event;
-			menu.popup_at_rect (get_window (), rect, widget_anchor, menu_anchor, trigger);
+			menu.popup_at_rect (gdk_win, rect, widget_anchor, menu_anchor, trigger);
 
 			return true;
 		}
@@ -1536,8 +1561,86 @@ namespace Plank
 			return debug_items;
 		}
 
+		void destroy_menu_widget (Gtk.Menu m)
+		{
+			if (m.get_visible ())
+				m.popdown ();
+			m.deactivate ();
+			foreach (var w in m.get_children ())
+				m.remove (w);
+			if (m.get_attach_widget () != null)
+				m.detach ();
+			m.destroy ();
+		}
+
+		void flush_stale_menus ()
+		{
+			if (stale_menu_destroy_id > 0U) {
+				GLib.Source.remove (stale_menu_destroy_id);
+				stale_menu_destroy_id = 0U;
+			}
+			while (stale_menus.size > 0) {
+				var m = stale_menus.remove_at (0);
+				destroy_menu_widget (m);
+			}
+		}
+
+		void dismiss_menu (bool immediate = false)
+		{
+			if (menu == null)
+				return;
+
+			var old_menu = menu;
+			menu = null;
+
+			old_menu.show.disconnect (on_menu_show);
+			old_menu.hide.disconnect (on_menu_hide);
+			old_menu.cancel.disconnect (on_menu_cancel);
+			old_menu.selection_done.disconnect (on_menu_selection_done);
+			old_menu.grab_broken_event.disconnect (on_menu_grab_broken);
+
+			if (old_menu.get_visible ())
+				old_menu.popdown ();
+			old_menu.deactivate ();
+
+			if (immediate) {
+				destroy_menu_widget (old_menu);
+				return;
+			}
+
+			if (!stale_menus.contains (old_menu))
+				stale_menus.add (old_menu);
+			if (stale_menu_destroy_id == 0U) {
+				stale_menu_destroy_id = GLib.Idle.add (() => {
+					stale_menu_destroy_id = 0U;
+					flush_stale_menus ();
+					return GLib.Source.REMOVE;
+				});
+			}
+		}
+
+		void on_menu_cancel ()
+		{
+			dismiss_menu (false);
+		}
+
+		void on_menu_selection_done ()
+		{
+			dismiss_menu (false);
+		}
+
+		bool on_menu_grab_broken (Gdk.EventGrabBroken event)
+		{
+			if (event.grab_window == null)
+				dismiss_menu (false);
+			return false;
+		}
+
 		void on_menu_hide ()
 		{
+			dismiss_menu (false);
+			if (is_window_cleaned_up || controller == null)
+				return;
 			update_icon_regions ();
 			unowned HideManager hide_manager = controller.hide_manager;
 			hide_manager.schedule_interaction_sync ();

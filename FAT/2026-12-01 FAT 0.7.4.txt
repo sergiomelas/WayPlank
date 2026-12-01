@@ -1,30 +1,30 @@
 ================================================================================
                     WAYPLANK MULTI-OS & MULTI-COMPOSITOR TEST PROTOCOL
 ================================================================================
-Date: 2026-11-25 (Hotfix 1 Qualified: 2026-11-30)
-Milestone: V0.7.4 / V0.7.4.2 (Public Beta 5 Hotfix 1 — Native FreeBSD hal/BSD/,
-           Caption-Storm Hardening & Zone 1 Core HideManager Intellihide Fix)
+Date: 2026-12-01 (7-Platform Qualified: 2026-12-01 — PR #46 & Hotfix 2)
+Milestone: V0.7.4 / V0.7.4.2+ (Applications Menu PR #46, Spectacle D-Bus,
+           Built-In Battery SVGs & Wayland xdg_popup Grab Hardening)
 Author & Tester: Sergio Melas
 Platform Validation Status & Qualification Scoreboard (7 Platforms):
   - FREEBSD GNOME (Mutter — FreeBSD 15.1): [100.0% QUALIFIED — FROZEN]
-      127 [ok] | 12 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
+      126 [ok] | 14 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
   - FREEBSD KDE PLASMA 6 (KWin — FreeBSD 15.1): [100.0% QUALIFIED — FROZEN]
-      129 [ok] | 10 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
+      127 [ok] | 13 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
   - FREEBSD LABWC (wlroots — FreeBSD 15.1): [100.0% QUALIFIED — FROZEN]
-      126 [ok] | 8 [ko->ok] | 0 [ko->test] | 0 [  ] | 6 [NA] | 0 [ko]
+      125 [ok] | 10 [ko->ok] | 0 [ko->test] | 0 [  ] | 6 [NA] | 0 [ko]
   - WINDOWS (Win32 / DWM — Win 7 <-> 11+): [100.0% QUALIFIED — FROZEN]
-      127 [ok] | 11 [ko->ok] | 0 [ko->test] | 0 [  ] | 3 [NA] | 0 [ko] (0:[ko->ok])
+      126 [ok] | 13 [ko->ok] | 0 [ko->test] | 0 [  ] | 3 [NA] | 0 [ko] (0:[ko->ok])
   - LINUX GNOME (Mutter Backend): [100.0% QUALIFIED — FROZEN]
-      124 [ok] | 11 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]
+      123 [ok] | 13 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]
   - LINUX KDE PLASMA 6 (KWin Backend): [100.0% QUALIFIED — FROZEN]
-      125 [ok] | 10 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko] (0:[ko->ok])
+      123 [ok] | 13 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko] (0:[ko->ok])
   - LINUX LABWC (wlroots Backend): [100.0% QUALIFIED — FROZEN]
-      122 [ok] | 7 [ko->ok] | 0 [ko->test] | 0 [  ] | 5 [NA] | 0 [ko]
+      121 [ok] | 9 [ko->ok] | 0 [ko->test] | 0 [  ] | 5 [NA] | 0 [ko]
   - TOTAL SCOREBOARD (7 PLATFORMS: 3 FREEBSD + 1 WINDOWS + 3 LINUX):
-      965 Tests Defined | 949 Applicable | 880 [ok] Qualified |
-      69 [ko->ok] Squashed (+4 on 0.Crashes = 73 across 16 unique IDs) |
+      972 Tests Defined | 956 Applicable | 871 [ok] Qualified |
+      85 [ko->ok] Squashed (+4 on 0.Crashes = 89 across 19 unique IDs) |
       0 [ko->test] | 0 Pending [  ] | 16 [NA] | 0 Open Defects ([ko])
-      STATUS: CONCLUDED & FROZEN (949/949 = 100.0% 7-PLATFORM QUALIFIED)
+      STATUS: CONCLUDED & FROZEN (956/956 = 100.0% 7-PLATFORM QUALIFIED)
 
 Test Status Legend (ISA-88 Qualification Standard):
   - [ok]        : Compliant / Passed (Phase B.1: {[ok], [ko->ok]} from frozen
@@ -39,7 +39,7 @@ Test Status Legend (ISA-88 Qualification Standard):
 
 ================================================================================
 SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [100.0% QUALIFIED — FROZEN] | 127 [ok] | 12 [ko->ok]
+  Status: [100.0% QUALIFIED — FROZEN] | 126 [ok] | 14 [ko->ok]
           0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
 ================================================================================
 
@@ -366,10 +366,14 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
+        BUG (V0.7.4.3): On Linux/BSD, system icon themes overrode WayPlank's
+        calibrated 50% battery-low*.svg fallback with a 20% bar in 35-64% band.
+        FIX: BatteryDockItem now loads WayPlank's embedded GResource battery
+        SVGs directly (resource://.../docklets/battery-*.svg) across all 3 OSes.
    [ok] 6.17 Docklet Numeric Badge Proportions, Units & Geometry:
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
@@ -391,6 +395,21 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [ko->ok] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
+        BUG (V0.7.4.3): Left-click release on ApplicationsDockItem passed a
+        GDK_BUTTON_RELEASE event to Gtk.Menu.popup_at_rect(), risking a stale
+        Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
+        FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
+        xdg_popup.grab always receives a valid button-press serial.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -817,12 +836,12 @@ SESSION 1 RESULT: [100.0% FROZEN] (FREEBSD / GNOME — 0 Pending, 0 Open)
   * Tests: 140 (139 Applicable) | Passed: 127 [ok] | Squashed: 12 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 1 [NA] (10.1 RPM Linux-only)
-  * Compliance: [100.0% QUALIFIED — FROZEN] (139/139 = 100.0% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (140/140 = 100.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [100.0% QUALIFIED — FROZEN] | 129 [ok] | 10 [ko->ok]
+  Status: [100.0% QUALIFIED — FROZEN] | 127 [ok] | 13 [ko->ok]
           0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
 ================================================================================
 
@@ -1062,10 +1081,16 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
    [ok] 6.3 External Trash Sync:
         Empty/fill trash from external file manager -> icon updates state via
         D-Bus
-   [ok] 6.4 Screenshot Docklet:
+   [ko->ok] 6.4 Screenshot Docklet:
         Click triggers rectangular selection (stationary animation,
         AnimationType.NONE - no mid-air leap); context menu triggers
         area/full/window/folder
+        BUG (V0.7.4.3): Spawning 'spectacle -r' directly inside WayPlank's cgroup
+        on KDE Plasma 6 could collide with the resident org.kde.Spectacle service
+        and leave KWin pointer clicks blocked until WayPlank exited.
+        FIX: FreedesktopScreenshotProvider now invokes org.kde.Spectacle D-Bus
+        methods asynchronously (RectangularRegion / FullScreen / ActiveWindow,
+        matching PrintScreen) with automatic CLI fallback if D-Bus fails.
    [ko->ok] 6.5 Session & Power Docklet (docklet://session):
         - Left-click opens Centered Session Dialog (SessionWindow).
         - Test Lock Screen (loginctl / swaylock fallback).
@@ -1149,10 +1174,14 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
+        BUG (V0.7.4.3): On Linux/BSD, system icon themes overrode WayPlank's
+        calibrated 50% battery-low*.svg fallback with a 20% bar in 35-64% band.
+        FIX: BatteryDockItem now loads WayPlank's embedded GResource battery
+        SVGs directly (resource://.../docklets/battery-*.svg) across all 3 OSes.
    [ok] 6.17 Docklet Numeric Badge Proportions, Units & Geometry:
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
@@ -1174,6 +1203,21 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [ko->ok] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
+        BUG (V0.7.4.3): Left-click release on ApplicationsDockItem passed a
+        GDK_BUTTON_RELEASE event to Gtk.Menu.popup_at_rect(), risking a stale
+        Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
+        FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
+        xdg_popup.grab always receives a valid button-press serial.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -1600,13 +1644,13 @@ SESSION 2 RESULT: [100.0% FROZEN] (FREEBSD / KDE PLASMA 6 — 0 Pending, 0 Open)
   * Tests: 140 (139 Applicable) | Passed: 129 [ok] | Squashed: 10 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 1 [NA] (10.1 RPM Linux-only)
-  * Compliance: [100.0% QUALIFIED — FROZEN] (139/139 = 100.0% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (140/140 = 100.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [100.0% QUALIFIED — FROZEN] | 126 [ok] | 8 [ko->ok]
-          0 [ko->test] | 0 [  ] | 6 [NA] | 0 [ko] (0:[ok])
+  Status: [100.0% QUALIFIED — FROZEN] | 125 [ok] | 10 [ko->ok]
+          0 [ko->test] | 0 [  ] | 6 [NA] | 0 [ko]
 ================================================================================
 
 0. Crashes during test
@@ -1934,10 +1978,14 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
+        BUG (V0.7.4.3): On Linux/BSD, system icon themes overrode WayPlank's
+        calibrated 50% battery-low*.svg fallback with a 20% bar in 35-64% band.
+        FIX: BatteryDockItem now loads WayPlank's embedded GResource battery
+        SVGs directly (resource://.../docklets/battery-*.svg) across all 3 OSes.
    [ok] 6.17 Docklet Numeric Badge Proportions, Units & Geometry:
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
@@ -1959,6 +2007,21 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [ko->ok] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
+        BUG (V0.7.4.3): Left-click release on ApplicationsDockItem passed a
+        GDK_BUTTON_RELEASE event to Gtk.Menu.popup_at_rect(), risking a stale
+        Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
+        FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
+        xdg_popup.grab always receives a valid button-press serial.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -2387,12 +2450,12 @@ SESSION 3 RESULT: [100.0% FROZEN] (FREEBSD / Labwc — 0 Pending, 0 Open)
   * Tests: 140 (134 Applicable) | Passed: 126 [ok] | Squashed: 8 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 6 [NA] (2.7, 3.3, 3.4, 3.6, 10.1, 10.6)
-  * Compliance: [100.0% QUALIFIED — FROZEN] (134/134 = 100.0% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (135/135 = 100.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
-  Status: [100.0% QUALIFIED — FROZEN] | 127 [ok] | 11 [ko->ok]
+  Status: [100.0% QUALIFIED — FROZEN] | 126 [ok] | 13 [ko->ok]
           0 [ko->test] | 0 [  ] | 3 [NA] | 0 [ko] (0:[ko->ok])
 ================================================================================
 
@@ -2743,10 +2806,14 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
+        BUG (V0.7.4.3): On Linux/BSD, system icon themes overrode WayPlank's
+        calibrated 50% battery-low*.svg fallback with a 20% bar in 35-64% band.
+        FIX: BatteryDockItem now loads WayPlank's embedded GResource battery
+        SVGs directly (resource://.../docklets/battery-*.svg) across all 3 OSes.
    [ok] 6.17 Docklet Numeric Badge Proportions, Units & Geometry:
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
@@ -2768,6 +2835,21 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [ko->ok] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
+        BUG (V0.7.4.3): Left-click release on ApplicationsDockItem passed a
+        GDK_BUTTON_RELEASE event to Gtk.Menu.popup_at_rect(), risking a stale
+        Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
+        FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
+        xdg_popup.grab always receives a valid button-press serial.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -3188,13 +3270,13 @@ SESSION 4 RESULT: [100.0% FROZEN] (Windows / Win32-DWM — 0 Pending, 0 Open)
   * Tests: 141 (138 Applicable) | Passed: 127 [ok] | Squashed: 11 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 3 [NA] (9.4, 9.9, 10.1)
-  * Compliance: [100.0% QUALIFIED — FROZEN] (138/138 = 100.0% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (139/139 = 100.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
-  Status: [100.0% QUALIFIED — FROZEN] | 124 [ok] | 11 [ko->ok]
-          0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko] (0:[ok])
+  Status: [100.0% QUALIFIED — FROZEN] | 123 [ok] | 13 [ko->ok]
+          0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]
 ================================================================================
 
 0. Crashes during test
@@ -3534,10 +3616,14 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
+        BUG (V0.7.4.3): On Linux/BSD, system icon themes overrode WayPlank's
+        calibrated 50% battery-low*.svg fallback with a 20% bar in 35-64% band.
+        FIX: BatteryDockItem now loads WayPlank's embedded GResource battery
+        SVGs directly (resource://.../docklets/battery-*.svg) across all 3 OSes.
    [ok] 6.17 Docklet Numeric Badge Proportions, Units & Geometry:
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
@@ -3559,6 +3645,21 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [ko->ok] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
+        BUG (V0.7.4.3): Left-click release on ApplicationsDockItem passed a
+        GDK_BUTTON_RELEASE event to Gtk.Menu.popup_at_rect(), risking a stale
+        Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
+        FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
+        xdg_popup.grab always receives a valid button-press serial.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -3947,12 +4048,12 @@ SESSION 5 RESULT: [100.0% FROZEN] (GNOME / Mutter Linux — 0 Pending, 0 Open)
   * Tests: 135 (135 Applicable) | Passed: 124 [ok] | Squashed: 11 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 0 [NA]
-  * Compliance: [100.0% QUALIFIED — FROZEN] (135/135 = 100.0% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (136/136 = 100.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
-  Status: [100.0% QUALIFIED — FROZEN] | 125 [ok] | 10 [ko->ok]
+  Status: [100.0% QUALIFIED — FROZEN] | 123 [ok] | 13 [ko->ok]
           0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko] (0:[ko->ok])
 ================================================================================
 
@@ -4209,10 +4310,16 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
    [ok] 6.3 External Trash Sync:
         Empty/fill trash from external file manager (Dolphin) -> icon updates
         state via D-Bus
-   [ok] 6.4 Screenshot Docklet:
+   [ko->ok] 6.4 Screenshot Docklet:
         Click triggers rectangular selection (stationary animation,
         AnimationType.NONE - no mid-air leap); context menu triggers
         area/full/window/folder
+        BUG (V0.7.4.3): Spawning 'spectacle -r' directly inside WayPlank's cgroup
+        on KDE Plasma 6 could collide with the resident org.kde.Spectacle service
+        and leave KWin pointer clicks blocked until WayPlank exited.
+        FIX: FreedesktopScreenshotProvider now invokes org.kde.Spectacle D-Bus
+        methods asynchronously (RectangularRegion / FullScreen / ActiveWindow,
+        matching PrintScreen) with automatic CLI fallback if D-Bus fails.
    [ok] 6.5 Session & Power Docklet (docklet://session):
         - Left-click opens Centered Session Dialog (SessionWindow).
         - Test Lock Screen (loginctl / KScreenLocker).
@@ -4296,10 +4403,14 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
+        BUG (V0.7.4.3): On Linux/BSD, system icon themes overrode WayPlank's
+        calibrated 50% battery-low*.svg fallback with a 20% bar in 35-64% band.
+        FIX: BatteryDockItem now loads WayPlank's embedded GResource battery
+        SVGs directly (resource://.../docklets/battery-*.svg) across all 3 OSes.
    [ok] 6.17 Docklet Numeric Badge Proportions, Units & Geometry:
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
@@ -4321,6 +4432,21 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [ko->ok] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
+        BUG (V0.7.4.3): Left-click release on ApplicationsDockItem passed a
+        GDK_BUTTON_RELEASE event to Gtk.Menu.popup_at_rect(), risking a stale
+        Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
+        FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
+        xdg_popup.grab always receives a valid button-press serial.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -4727,13 +4853,13 @@ SESSION 6 RESULT: [100.0% FROZEN] (KDE Plasma / KWin Linux — 0 Pending, 0 Open
   * Tests: 135 (135 Applicable) | Passed: 125 [ok] | Squashed: 10 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 0 [NA]
-  * Compliance: [100.0% QUALIFIED — FROZEN] (135/135 = 100.0% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (136/136 = 100.0% Live Qualified)
 ================================================================================
 
 ================================================================================
 SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
-  Status: [100.0% QUALIFIED — FROZEN] | 122 [ok] | 7 [ko->ok]
-          0 [ko->test] | 0 [  ] | 5 [NA] | 0 [ko] (0:[ok])
+  Status: [100.0% QUALIFIED — FROZEN] | 121 [ok] | 9 [ko->ok]
+          0 [ko->test] | 0 [  ] | 5 [NA] | 0 [ko]
 ================================================================================
 
 0. Crashes during test
@@ -5057,10 +5183,14 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
+        BUG (V0.7.4.3): On Linux/BSD, system icon themes overrode WayPlank's
+        calibrated 50% battery-low*.svg fallback with a 20% bar in 35-64% band.
+        FIX: BatteryDockItem now loads WayPlank's embedded GResource battery
+        SVGs directly (resource://.../docklets/battery-*.svg) across all 3 OSes.
    [ok] 6.17 Docklet Numeric Badge Proportions, Units & Geometry:
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
@@ -5082,6 +5212,21 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [ko->ok] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
+        BUG (V0.7.4.3): Left-click release on ApplicationsDockItem passed a
+        GDK_BUTTON_RELEASE event to Gtk.Menu.popup_at_rect(), risking a stale
+        Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
+        FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
+        xdg_popup.grab always receives a valid button-press serial.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -5468,5 +5613,5 @@ SESSION 7 RESULT: [100.0% FROZEN] (Labwc / wlroots Linux — 0 Pending, 0 Open)
   * Tests: 134 (129 Applicable) | Passed: 122 [ok] | Squashed: 7 [ko->ok]
   * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open Defects: 0 [ko]
   * Limitations: 5 [NA] (2.7, 3.3, 3.4, 3.6, 10.6)
-  * Compliance: [100.0% QUALIFIED — FROZEN] (129/129 = 100.0% Live Qualified)
+  * Compliance: [100.0% QUALIFIED — FROZEN] (130/130 = 100.0% Live Qualified)
 ================================================================================

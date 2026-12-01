@@ -838,7 +838,28 @@ namespace Plank
 					return Plank.G_RESOURCE_PATH + "/ui-icons/system-run.svg";
 				case "applications-other":
 				case "application-x-executable":
+				case "start-here":
+				case "gnome-applications":
+				case "gnome-main-menu":
 					return Plank.G_RESOURCE_PATH + "/ui-icons/applications-other.svg";
+				case "preferences-desktop-accessibility":
+					return Plank.G_RESOURCE_PATH + "/ui-icons/preferences-desktop.svg";
+				case "applications-development":
+					return Plank.G_RESOURCE_PATH + "/ui-icons/system-run.svg";
+				case "applications-science":
+					return Plank.G_RESOURCE_PATH + "/ui-icons/help-about.svg";
+				case "applications-games":
+					return Plank.G_RESOURCE_PATH + "/docklets/starred.svg";
+				case "applications-graphics":
+					return Plank.G_RESOURCE_PATH + "/ui-icons/folder-pictures.svg";
+				case "applications-internet":
+					return Plank.G_RESOURCE_PATH + "/docklets/network.svg";
+				case "applications-office":
+					return Plank.G_RESOURCE_PATH + "/ui-icons/text-x-generic.svg";
+				case "applications-system":
+					return Plank.G_RESOURCE_PATH + "/docklets/cpu.svg";
+				case "applications-accessories":
+					return Plank.G_RESOURCE_PATH + "/ui-icons/preferences-plugin.svg";
 				case "media-skip-forward":
 				case "media-skip-forward-symbolic":
 					return Plank.G_RESOURCE_PATH + "/ui-icons/media-skip-forward.svg";

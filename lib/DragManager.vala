@@ -104,6 +104,7 @@ namespace Plank
 		uint drag_leave_idle_id = 0U;
 		uint spring_hover_timer_id = 0U;
 		uint drag_button_watchdog_id = 0U;
+		bool canceling_drag = false;
 		DockItem? spring_hover_target = null;
 
 		void cancel_drag_watchdog ()
@@ -142,8 +143,15 @@ namespace Plank
 						drag_canceled = false;
 					}
 					var ctx = active_drag_context;
-					if (ctx != null)
-						drag_end (controller.window, ctx);
+					if (ctx != null) {
+						if (!canceling_drag) {
+							canceling_drag = true;
+							Gtk.drag_cancel (ctx);
+							canceling_drag = false;
+						}
+						if (!is_cleaned_up && InternalDragActive && active_drag_context == ctx && controller != null && controller.window != null)
+							drag_end (controller.window, ctx);
+					}
 					return GLib.Source.REMOVE;
 				}
 				return GLib.Source.CONTINUE;
@@ -1172,6 +1180,11 @@ namespace Plank
 		{
 			if (is_cleaned_up)
 				return;
+			if (!InternalDragActive && DragItem == null && active_drag_context == null) {
+				cancel_drag_timers ();
+				cancel_drag_watchdog ();
+				return;
+			}
 			cancel_drag_timers ();
 			cancel_drag_watchdog ();
 			cancel_spring_loaded_timer ();
@@ -2184,8 +2197,14 @@ namespace Plank
 			dropped_on_target = false;
 			left_dock_during_drag = false;
 			last_hovered_trash = false;
-			if (stale_ctx != null)
+			if (stale_ctx != null) {
 				Hal.Shell.end_drag_pointer_grab (stale_ctx);
+				if (!canceling_drag) {
+					canceling_drag = true;
+					Gtk.drag_cancel (stale_ctx);
+					canceling_drag = false;
+				}
+			}
 
 			unowned DefaultApplicationDockItemProvider? default_app_provider = controller.default_provider as DefaultApplicationDockItemProvider;
 			if (default_app_provider != null)

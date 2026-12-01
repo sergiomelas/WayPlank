@@ -146,30 +146,46 @@ namespace Plank
 				if (drives.size == 1) {
 					eject_drive_by_id (drives[0].id);
 					return AnimationType.BOUNCE;
-				} else if (drives.size > 1) {
-					var menu = new Gtk.Menu ();
-					foreach (var d in drives) {
-						string target_id = d.id;
-						var item = new Gtk.MenuItem.with_label (_("Eject '%s'").printf (d.display_name));
-						item.activate.connect (() => eject_drive_by_id (target_id));
-						menu.append (item);
-					}
-					var sep = new Gtk.SeparatorMenuItem ();
-					menu.append (sep);
-					var item_all = new Gtk.MenuItem.with_label (_("Eject All Devices"));
-					item_all.activate.connect (() => eject_all ());
-					menu.append (item_all);
-
-					menu.show_all ();
-					menu.popup_at_pointer (null);
-					return AnimationType.BOUNCE;
-				} else {
+				} else if (drives.size == 0) {
 					notify_no_devices ();
 					return AnimationType.NONE;
 				}
 			}
 
 			return AnimationType.NONE;
+		}
+
+		public override bool has_menu_for_button (PopupButton button)
+		{
+			if ((button & PopupButton.RIGHT) != 0)
+				return true;
+			if ((button & PopupButton.LEFT) != 0)
+				return get_removable_drives ().size > 1;
+			return false;
+		}
+
+		public override Gee.ArrayList<Gtk.MenuItem> get_menu_items_for_button (PopupButton button)
+		{
+			if ((button & PopupButton.LEFT) != 0 && (button & PopupButton.RIGHT) == 0) {
+				var items = new Gee.ArrayList<Gtk.MenuItem> ();
+				var drives = get_removable_drives ();
+				if (drives.size > 0) {
+					foreach (var d in drives) {
+						string target_id = d.id;
+						var eject_item = create_literal_menu_item (_("Eject '%s'").printf (d.display_name), "media-eject", true);
+						eject_item.activate.connect (() => eject_drive_by_id (target_id));
+						items.add (eject_item);
+					}
+					if (drives.size > 1) {
+						items.add (new Gtk.SeparatorMenuItem ());
+						var eject_all_item = create_literal_menu_item (_("Eject All Devices"), "media-eject", true);
+						eject_all_item.activate.connect (() => eject_all ());
+						items.add (eject_all_item);
+					}
+				}
+				return items;
+			}
+			return get_menu_items ();
 		}
 
 		private void notify_no_devices ()

@@ -28,6 +28,8 @@ namespace Plank
 		bool has_bat = false;
 		string status_desc = "Unknown";
 
+		const string RES_PREFIX = "resource://" + Plank.G_RESOURCE_PATH + "/docklets/";
+
 		public BatteryDockItem ()
 		{
 			GLib.Object (Prefs: new DockItemPreferences ());
@@ -41,7 +43,7 @@ namespace Plank
 		construct
 		{
 			Text = _("Battery");
-			Icon = "battery-full";
+			Icon = RES_PREFIX + "battery-full.svg";
 			Button = PopupButton.RIGHT;
 
 			refresh_battery_status ();
@@ -138,27 +140,27 @@ namespace Plank
 			}
 
 			if (!has_bat) {
-				Icon = "battery-ac-adapter;;battery-missing";
+				Icon = RES_PREFIX + "battery-ac-adapter.svg;;" + RES_PREFIX + "battery-missing.svg";
 			} else if (is_charging) {
 				if (percentage < 20)
-					Icon = "battery-caution-charging;;battery-empty-charging";
+					Icon = RES_PREFIX + "battery-caution-charging.svg;;" + RES_PREFIX + "battery-empty-charging.svg";
 				else if (percentage < 50)
-					Icon = "battery-low-charging;;battery-good-charging";
+					Icon = RES_PREFIX + "battery-low-charging.svg;;" + RES_PREFIX + "battery-good-charging.svg";
 				else if (percentage < 85)
-					Icon = "battery-good-charging";
+					Icon = RES_PREFIX + "battery-good-charging.svg";
 				else
-					Icon = "battery-full-charging;;battery-full-charged";
+					Icon = RES_PREFIX + "battery-full-charging.svg";
 			} else {
 				if (percentage < 15)
-					Icon = "battery-empty;;battery-caution";
+					Icon = RES_PREFIX + "battery-empty.svg;;" + RES_PREFIX + "battery-caution.svg";
 				else if (percentage < 35)
-					Icon = "battery-caution";
+					Icon = RES_PREFIX + "battery-caution.svg";
 				else if (percentage < 65)
-					Icon = "battery-low";
+					Icon = RES_PREFIX + "battery-low.svg";
 				else if (percentage < 90)
-					Icon = "battery-good";
+					Icon = RES_PREFIX + "battery-good.svg";
 				else
-					Icon = "battery-full";
+					Icon = RES_PREFIX + "battery-full.svg";
 			}
 
 			Count = has_bat ? 1 : 0;

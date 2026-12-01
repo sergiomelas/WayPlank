@@ -382,6 +382,16 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [  ] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -1148,6 +1158,16 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [  ] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -1914,6 +1934,16 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [  ] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -2690,6 +2720,16 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [  ] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -3460,6 +3500,16 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [  ] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -4201,6 +4251,16 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [  ] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -4956,6 +5016,16 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           candidate over the dock in Free Mode expands the accordion cleanly.
         - On Multi-Dock (dock1 + dock2), set distinct Smart Accordion Mode and
           Count per dock; verify independent behavior and full persistence.
+   [  ] 6.20 Applications Menu Docklet (docklet://applications — PR #46):
+        - Enable 'Applications Menu' from Preferences -> Docklets (Row 8) or
+          right-click -> 'Docklets' submenu; verify icon renders crisply with
+          GResource fallback (applications-other.svg).
+        - Left-click opens categorized menu of installed apps (sorted by
+          translated category name; lazy submenu population on first open;
+          honours NoDisplay/OnlyShowIn/TryExec and Win32 category parity);
+          clicking an app launches it and records usage in AppUsageService.
+        - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
+          drop, Accordion, and HideManager post-popup recovery work cleanly.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:

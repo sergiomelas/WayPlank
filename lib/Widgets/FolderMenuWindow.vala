@@ -48,6 +48,13 @@ namespace Plank
 		ulong custom_icon_changed_id = 0UL;
 		bool pointer_inside = false;
 		bool context_menu_active = false;
+		Gtk.Menu? active_context_menu = null;
+		Gee.ArrayList<Gtk.Menu> stale_context_menus = new Gee.ArrayList<Gtk.Menu> ();
+		uint stale_context_menu_idle_id = 0U;
+		uint deferred_close_idle_id = 0U;
+		Gdk.DragContext? active_folder_drag_ctx = null;
+		uint folder_drag_watchdog_id = 0U;
+		bool canceling_folder_drag = false;
 		string? hovered_app_uri = null;
 		int hovered_win_count = 0;
 		double smooth_scroll_dx = 0.0;
@@ -131,9 +138,13 @@ namespace Plank
 				has_last_pos = false;
 				cancel_dismiss_timer ();
 				cancel_position_timer ();
+				dismiss_context_menu (true);
+				cancel_active_folder_drag ();
 			});
 			unmap.connect (() => {
 				has_last_pos = false;
+				dismiss_context_menu (true);
+				cancel_active_folder_drag ();
 			});
 
 			WindowManager.get_default ().windows_refreshed.connect (on_windows_refreshed);
@@ -431,6 +442,13 @@ namespace Plank
 			}
 			cancel_dismiss_timer ();
 			cancel_position_timer ();
+			if (deferred_close_idle_id > 0U) {
+				GLib.Source.remove (deferred_close_idle_id);
+				deferred_close_idle_id = 0U;
+			}
+			dismiss_context_menu (true);
+			flush_stale_context_menus ();
+			cancel_active_folder_drag ();
 			remove_theme_style ();
 			_controller = null;
 		}
@@ -665,12 +683,108 @@ namespace Plank
 			}
 		}
 
+		void destroy_context_menu_widget (Gtk.Menu m)
+		{
+			if (m.get_visible ())
+				m.popdown ();
+			m.deactivate ();
+			foreach (var w in m.get_children ())
+				m.remove (w);
+			if (m.get_attach_widget () != null)
+				m.detach ();
+			m.destroy ();
+		}
+
+		void flush_stale_context_menus ()
+		{
+			if (stale_context_menu_idle_id > 0U) {
+				GLib.Source.remove (stale_context_menu_idle_id);
+				stale_context_menu_idle_id = 0U;
+			}
+			while (stale_context_menus.size > 0) {
+				var m = stale_context_menus.remove_at (0);
+				destroy_context_menu_widget (m);
+			}
+		}
+
+		void dismiss_context_menu (bool immediate = false)
+		{
+			context_menu_active = false;
+			if (active_context_menu == null)
+				return;
+
+			var old_menu = active_context_menu;
+			active_context_menu = null;
+
+			if (old_menu.get_visible ())
+				old_menu.popdown ();
+			old_menu.deactivate ();
+
+			if (immediate) {
+				destroy_context_menu_widget (old_menu);
+				return;
+			}
+
+			if (!stale_context_menus.contains (old_menu))
+				stale_context_menus.add (old_menu);
+			if (stale_context_menu_idle_id == 0U) {
+				stale_context_menu_idle_id = GLib.Idle.add (() => {
+					stale_context_menu_idle_id = 0U;
+					flush_stale_context_menus ();
+					return GLib.Source.REMOVE;
+				});
+			}
+		}
+
+		void schedule_close_menu_after_action ()
+		{
+			dismiss_context_menu (false);
+			if (deferred_close_idle_id > 0U)
+				return;
+			deferred_close_idle_id = GLib.Idle.add (() => {
+				deferred_close_idle_id = 0U;
+				if (!is_window_cleaned_up)
+					close_menu (true);
+				return GLib.Source.REMOVE;
+			});
+		}
+
+		void cancel_folder_drag_watchdog ()
+		{
+			if (folder_drag_watchdog_id > 0U) {
+				GLib.Source.remove (folder_drag_watchdog_id);
+				folder_drag_watchdog_id = 0U;
+			}
+		}
+
+		void cancel_active_folder_drag ()
+		{
+			cancel_folder_drag_watchdog ();
+			var ctx = active_folder_drag_ctx;
+			active_folder_drag_ctx = null;
+			active_folder_drag_file = null;
+			active_folder_drag_item = null;
+			if (ctx != null && !canceling_folder_drag) {
+				canceling_folder_drag = true;
+				Gtk.drag_cancel (ctx);
+				canceling_folder_drag = false;
+			}
+		}
+
 		public void close_menu (bool force = false)
 		{
 			if (!force && context_menu_active)
 				return;
+			if (deferred_close_idle_id > 0U) {
+				GLib.Source.remove (deferred_close_idle_id);
+				deferred_close_idle_id = 0U;
+			}
 			cancel_dismiss_timer ();
 			cancel_position_timer ();
+			// Release any child xdg_popup or DnD grab BEFORE hiding the parent layer-shell surface.
+			dismiss_context_menu (true);
+			flush_stale_context_menus ();
+			cancel_active_folder_drag ();
 			has_last_pos = false;
 			context_menu_active = false;
 			pointer_inside = false;
@@ -681,7 +795,8 @@ namespace Plank
 			TargetItem = null;
 			current_dir = null;
 			history.clear ();
-			controller.check_collapse_after_interaction (this);
+			if (controller != null)
+				controller.check_collapse_after_interaction (this);
 		}
 
 		void populate_items ()
@@ -1156,9 +1271,13 @@ namespace Plank
 
 		void show_app_context_menu (Gtk.Widget row, Gdk.EventButton event, File child, string uri, string title, string current_icon, int win_count)
 		{
+			if (!get_mapped () || get_window () == null)
+				return;
 			cancel_dismiss_timer ();
+			dismiss_context_menu (true);
 			context_menu_active = true;
 			var menu = new Gtk.Menu ();
+			active_context_menu = menu;
 			menu.attach_to_widget (row, null);
 
 			// 1. Windows list & window management
@@ -1173,7 +1292,7 @@ namespace Plank
 						var target_uuid = w.Id;
 						w_item.activate.connect (() => {
 							Hal.Windows.perform_window_action (target_uuid, WindowAction.ACTIVATE);
-							close_menu (true);
+							schedule_close_menu_after_action ();
 						});
 						menu.append (w_item);
 					}
@@ -1183,7 +1302,7 @@ namespace Plank
 						foreach (var w in windows) {
 							Hal.Windows.perform_window_action (w.Id, WindowAction.CLOSE);
 						}
-						close_menu (true);
+						schedule_close_menu_after_action ();
 					});
 					menu.append (close_all_item);
 				} else if (windows.size == 1) {
@@ -1191,7 +1310,7 @@ namespace Plank
 					var close_item = DockElement.create_menu_item (_("_Close"), "window-close", true);
 					close_item.activate.connect (() => {
 						Hal.Windows.perform_window_action (target_uuid, WindowAction.CLOSE);
-						close_menu (true);
+						schedule_close_menu_after_action ();
 					});
 					menu.append (close_item);
 				}
@@ -1219,7 +1338,7 @@ namespace Plank
 						} else if (fallback_cmd != "") {
 							Hal.Apps.launch_command (fallback_cmd);
 						}
-						close_menu (true);
+						schedule_close_menu_after_action ();
 					});
 					menu.append (item);
 				}
@@ -1231,21 +1350,21 @@ namespace Plank
 					var new_win_item = DockElement.create_menu_item (_("_New Window"), "window-new", true);
 					new_win_item.activate.connect (() => {
 						System.get_default ().launch (child);
-						close_menu (true);
+						schedule_close_menu_after_action ();
 					});
 					menu.append (new_win_item);
 				} else {
 					var open_item = DockElement.create_menu_item (_("_Open"), "document-open", true);
 					open_item.activate.connect (() => {
 						System.get_default ().launch (child);
-						close_menu (true);
+						schedule_close_menu_after_action ();
 					});
 					menu.append (open_item);
 				}
 			}
 
 			var recent_item = RecentFilesService.build_submenu_item (uri, () => {
-				close_menu (true);
+				schedule_close_menu_after_action ();
 			});
 			if (recent_item != null) {
 				if (menu.get_children ().length () > 0)
@@ -1267,14 +1386,14 @@ namespace Plank
 						if (app_prov != null)
 							app_prov.move_folder_launcher_to_dock (child, src_folder, null);
 					}
-					close_menu (true);
+					schedule_close_menu_after_action ();
 				});
 				menu.append (move_dock_item);
 
 				var change_icon_item = DockElement.create_menu_item (_("Change _Icon..."), "preferences-desktop-theme", true);
 				change_icon_item.activate.connect (() => {
 					var ctrl = ctrl_ref.get () as DockController;
-					close_menu (true);
+					schedule_close_menu_after_action ();
 					IconChooserDialog.show_for_launcher_uri (uri, current_icon, title, ctrl);
 				});
 				menu.append (change_icon_item);
@@ -1285,17 +1404,29 @@ namespace Plank
 					ApplicationDockItem.parse_launcher (uri, out def_icon, out def_title);
 					if (def_title == null || def_title == "")
 						def_title = child.get_basename () ?? title;
-					close_menu (true);
+					schedule_close_menu_after_action ();
 					DockFolderDialogs.show_rename_shortcut_dialog (uri, title, def_title);
 				});
 				menu.append (rename_item);
 			}
 
-			// Context menu dismiss handling: keep folder menu open if context menu is cancelled
+			// Context menu dismiss handling: keep folder menu open if context menu is cancelled,
+			// and always release + destroy the xdg_popup cleanly on hide / cancel / grab-broken.
 			menu.hide.connect (() => {
-				context_menu_active = false;
-				if (!pointer_inside)
+				dismiss_context_menu (false);
+				if (!pointer_inside && deferred_close_idle_id == 0U)
 					schedule_dismiss (DISMISS_DELAY);
+			});
+			menu.cancel.connect (() => {
+				dismiss_context_menu (false);
+			});
+			menu.selection_done.connect (() => {
+				dismiss_context_menu (false);
+			});
+			menu.grab_broken_event.connect ((ev) => {
+				if (ev.grab_window == null)
+					dismiss_context_menu (false);
+				return false;
 			});
 
 			menu.show_all ();
@@ -1304,21 +1435,30 @@ namespace Plank
 
 		void begin_row_drag_to_dock (Gtk.Widget row, Gdk.EventMotion event, GLib.File child, string icon_name, int start_x, int start_y)
 		{
+			cancel_active_folder_drag ();
 			active_folder_drag_file = child;
 			active_folder_drag_item = TargetItem;
 			cancel_dismiss_timer ();
 			context_menu_active = true;
 
-			string drag_uri = child.get_uri ();
-			row.drag_data_get.connect ((ctx, sel, info, time_) => {
-				sel.set_uris ({ drag_uri });
-			});
-			row.drag_end.connect ((ctx) => {
-				context_menu_active = false;
-				active_folder_drag_file = null;
-				active_folder_drag_item = null;
-				close_menu (true);
-			});
+			row.set_data_full ("wayplank-drag-uri", child.get_uri (), GLib.g_free);
+			if (row.get_data<int> ("wayplank-drag-hooked") == 0) {
+				row.set_data<int> ("wayplank-drag-hooked", 1);
+				row.drag_data_get.connect ((w, ctx, sel, info, time_) => {
+					unowned string? u = w.get_data<string> ("wayplank-drag-uri");
+					if (u != null && u != "")
+						sel.set_uris ({ u });
+				});
+				row.drag_end.connect ((w, ctx) => {
+					cancel_folder_drag_watchdog ();
+					if (active_folder_drag_ctx == ctx)
+						active_folder_drag_ctx = null;
+					context_menu_active = false;
+					active_folder_drag_file = null;
+					active_folder_drag_item = null;
+					schedule_close_menu_after_action ();
+				});
+			}
 
 			Gtk.TargetEntry te = { "text/uri-list", 0, 0 };
 			var targets = new Gtk.TargetList ({ te });
@@ -1332,10 +1472,36 @@ namespace Plank
 				start_y
 			);
 			if (drag_ctx != null) {
+				active_folder_drag_ctx = drag_ctx;
 				int drag_px = (controller != null) ? int.max (32, controller.position_manager.IconSize) : 48;
 				var pb = DrawingService.load_icon (icon_name, drag_px, drag_px);
 				if (pb != null)
 					Gtk.drag_set_icon_pixbuf (drag_ctx, pb, drag_px / 2, drag_px / 2);
+
+				cancel_folder_drag_watchdog ();
+				folder_drag_watchdog_id = GLib.Timeout.add (80, () => {
+					if (is_window_cleaned_up || active_folder_drag_ctx == null) {
+						folder_drag_watchdog_id = 0U;
+						return GLib.Source.REMOVE;
+					}
+					var gdk_win = get_window ();
+					var display = get_display ();
+					var seat = (display != null) ? display.get_default_seat () : null;
+					var pointer = (seat != null) ? seat.get_pointer () : null;
+					if (gdk_win == null || pointer == null)
+						return GLib.Source.CONTINUE;
+					int lx = 0, ly = 0;
+					Gdk.ModifierType mask = 0;
+					gdk_win.get_device_position (pointer, out lx, out ly, out mask);
+					if ((mask & Gdk.ModifierType.BUTTON1_MASK) == 0) {
+						folder_drag_watchdog_id = 0U;
+						cancel_active_folder_drag ();
+						context_menu_active = false;
+						schedule_close_menu_after_action ();
+						return GLib.Source.REMOVE;
+					}
+					return GLib.Source.CONTINUE;
+				});
 			} else {
 				context_menu_active = false;
 				active_folder_drag_file = null;

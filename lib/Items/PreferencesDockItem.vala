@@ -91,7 +91,6 @@ namespace Plank
 				root_menu_ref = GLib.WeakRef (null);
 				controller_ref = GLib.WeakRef (controller);
 
-				submenu.hide.connect (apply);
 				submenu.cancel.connect (apply_and_close);
 				submenu.grab_broken_event.connect ((ev) => {
 					if (ev.grab_window == null)
@@ -127,8 +126,26 @@ namespace Plank
 				applying = true;
 				var submenu = menu_ref.get () as Gtk.Menu;
 				var controller = controller_ref.get () as DockController;
-				if (submenu != null && controller != null)
-					PreferencesDockItem.apply_docklets_submenu_changes (submenu, controller);
+				if (submenu != null && controller != null) {
+					var desired = new Gee.HashMap<string, bool> ();
+					foreach (var child in submenu.get_children ()) {
+						unowned Gtk.CheckMenuItem? check = child as Gtk.CheckMenuItem;
+						if (check == null)
+							continue;
+						unowned string? d_uri = check.get_data<string> ("wayplank-docklet-uri");
+						if (d_uri != null && d_uri != "")
+							desired.set (d_uri, check.active);
+					}
+					if (desired.size > 0) {
+						var ctrl_weak = GLib.WeakRef (controller);
+						GLib.Idle.add (() => {
+							var c = ctrl_weak.get () as DockController;
+							if (c != null)
+								PreferencesDockItem.apply_docklets_snapshot (desired, c);
+							return GLib.Source.REMOVE;
+						});
+					}
+				}
 				applying = false;
 			}
 
@@ -172,26 +189,22 @@ namespace Plank
 			return Gdk.EVENT_PROPAGATE;
 		}
 
-		internal static void apply_docklets_submenu_changes (Gtk.Menu docklets_menu, DockController controller)
+		internal static void apply_docklets_snapshot (Gee.HashMap<string, bool> desired, DockController controller)
 		{
 			unowned DefaultApplicationDockItemProvider? default_provider = controller.default_provider as DefaultApplicationDockItemProvider;
 			if (default_provider == null)
 				return;
 
 			bool changed = false;
-			foreach (var child in docklets_menu.get_children ()) {
-				unowned Gtk.CheckMenuItem? check = child as Gtk.CheckMenuItem;
-				if (check == null)
-					continue;
-				unowned string? d_uri = check.get_data<string> ("wayplank-docklet-uri");
-				if (d_uri == null || d_uri == "")
-					continue;
+			foreach (var entry in desired.entries) {
+				string d_uri = entry.key;
+				bool want_active = entry.value;
 
 				bool exists = (default_provider.item_for_uri (d_uri) != null);
-				if (check.active && !exists) {
+				if (want_active && !exists) {
 					if (default_provider.add_item_with_uri (d_uri))
 						changed = true;
-				} else if (!check.active && exists) {
+				} else if (!want_active && exists) {
 					var to_remove = new Gee.ArrayList<DockItem> ();
 					foreach (var el in default_provider.Elements) {
 						unowned DockItem? item = el as DockItem;

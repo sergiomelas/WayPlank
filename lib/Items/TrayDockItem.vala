@@ -95,15 +95,29 @@ namespace Plank
 			string name = (attention && info.attention_icon_name != "") ? info.attention_icon_name : info.icon_name;
 			Gdk.Pixbuf? pixmap = (attention && info.attention_pixbuf != null) ? info.attention_pixbuf : info.icon_pixbuf;
 
-			// Prefer a themed icon (scales cleanly), then the pixmap sent by the application
+			// Prefer a themed icon (scales cleanly), retrying with "-symbolic" for themes that only ship symbolic tray icons
+			string resolved_name = "";
+			if (name != "") {
+				if (DrawingService.try_load_icon (name, 16, 16) != null) {
+					resolved_name = name;
+				} else if (!name.has_suffix ("-symbolic") && !Path.is_absolute (name) && !name.has_prefix ("file://")
+					&& DrawingService.try_load_icon (name + "-symbolic", 16, 16) != null) {
+					resolved_name = name + "-symbolic";
+				}
+			}
+
 			raster = null;
-			if (name != "" && (pixmap == null || DrawingService.try_load_icon (name, 16, 16) != null)) {
+			if (resolved_name != "") {
 				ForcePixbuf = null;
-				Icon = name;
-				raster = load_bitmap_file (name);
+				Icon = resolved_name;
+				raster = load_bitmap_file (resolved_name);
 			} else if (pixmap != null) {
 				ForcePixbuf = pixmap;
 				raster = pixmap;
+			} else if (name != "") {
+				ForcePixbuf = null;
+				Icon = name;
+				raster = load_bitmap_file (name);
 			} else {
 				ForcePixbuf = null;
 				Icon = "image-missing";

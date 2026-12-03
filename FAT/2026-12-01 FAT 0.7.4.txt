@@ -1,30 +1,30 @@
 ================================================================================
                     WAYPLANK MULTI-OS & MULTI-COMPOSITOR TEST PROTOCOL
 ================================================================================
-Date: 2026-12-03 (Reopened for Gate 2: PR #47 System Tray & 11.9 DnD Hardening)
+Date: 2026-12-03 (CONCLUDED & FROZEN — 100.0% 7-Platform Gate 2 Qualified)
 Milestone: V0.7.4 / V0.7.4.2+ (System Tray PR #47 Option A, Win32TrayBus,
            WindowEvalCache DnD/Focus Hardening & PR #46 Applications Menu)
 Author & Tester: Sergio Melas
 Platform Validation Status & Qualification Scoreboard (7 Platforms):
-  - FREEBSD GNOME (Mutter — FreeBSD 15.1): [IN PROGRESS — PENDING GATE 2]
-      126 [ok] | 14 [ko->ok] | 0 [ko->test] | 2 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
-  - FREEBSD KDE PLASMA 6 (KWin — FreeBSD 15.1): [IN PROGRESS — PENDING GATE 2]
-      127 [ok] | 13 [ko->ok] | 0 [ko->test] | 2 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
-  - FREEBSD LABWC (wlroots — FreeBSD 15.1): [IN PROGRESS — PENDING GATE 2]
-      125 [ok] | 10 [ko->ok] | 0 [ko->test] | 2 [  ] | 6 [NA] | 0 [ko]
-  - WINDOWS (Win32 / DWM — Win 7 <-> 11+): [IN PROGRESS — PENDING GATE 2]
-      126 [ok] | 13 [ko->ok] | 0 [ko->test] | 2 [  ] | 3 [NA] | 0 [ko] (0:[ko->ok])
-  - LINUX GNOME (Mutter Backend): [IN PROGRESS — PENDING GATE 2]
-      123 [ok] | 13 [ko->ok] | 0 [ko->test] | 2 [  ] | 0 [NA] | 0 [ko]
-  - LINUX KDE PLASMA 6 (KWin Backend): [IN PROGRESS — PENDING GATE 2]
-      123 [ok] | 13 [ko->ok] | 0 [ko->test] | 2 [  ] | 0 [NA] | 0 [ko] (0:[ko->ok])
-  - LINUX LABWC (wlroots Backend): [IN PROGRESS — PENDING GATE 2]
-      121 [ok] | 9 [ko->ok] | 0 [ko->test] | 2 [  ] | 5 [NA] | 0 [ko]
+  - FREEBSD GNOME (Mutter — FreeBSD 15.1): [CONCLUDED & FROZEN — 100.0% PASS]
+      127 [ok] | 15 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
+  - FREEBSD KDE PLASMA 6 (KWin — FreeBSD 15.1): [CONCLUDED & FROZEN — 100.0%]
+      128 [ok] | 14 [ko->ok] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
+  - FREEBSD LABWC (wlroots — FreeBSD 15.1): [CONCLUDED & FROZEN — 100.0% PASS]
+      126 [ok] | 11 [ko->ok] | 0 [ko->test] | 0 [  ] | 6 [NA] | 0 [ko]
+  - WINDOWS (Win32 / DWM — Win 7 <-> 11+): [CONCLUDED & FROZEN — 100.0% PASS]
+      127 [ok] | 14 [ko->ok] | 0 [ko->test] | 0 [  ] | 3 [NA] | 0 [ko] (0:[ko->ok])
+  - LINUX GNOME (Mutter Backend): [CONCLUDED & FROZEN — 100.0% PASS]
+      124 [ok] | 14 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]
+  - LINUX KDE PLASMA 6 (KWin Backend): [CONCLUDED & FROZEN — 100.0% PASS]
+      124 [ok] | 14 [ko->ok] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko] (0:[ko->ok])
+  - LINUX LABWC (wlroots Backend): [CONCLUDED & FROZEN — 100.0% PASS]
+      122 [ok] | 10 [ko->ok] | 0 [ko->test] | 0 [  ] | 5 [NA] | 0 [ko]
   - TOTAL SCOREBOARD (7 PLATFORMS: 3 FREEBSD + 1 WINDOWS + 3 LINUX):
-      986 Tests Defined | 970 Applicable | 871 [ok] Qualified |
-      85 [ko->ok] Squashed (+4 on 0.Crashes = 89 across 19 unique IDs) |
-      0 [ko->test] | 14 Pending [  ] (6.21 & 11.9 x 7) | 16 [NA] | 0 [ko]
-      STATUS: IN PROGRESS — PENDING GATE 2 (956/970 PASSED, 14 [  ] PENDING)
+      986 Tests Defined | 970 Applicable | 878 [ok] Qualified |
+      92 [ko->ok] Squashed (+4 on 0.Crashes = 96 across 20 unique IDs) |
+      0 [ko->test] | 0 Pending [  ] | 16 [NA] | 0 [ko]
+      STATUS: CONCLUDED & FROZEN — 100.0% PASS (970/970 APPLICABLE PASSED)
 
 Test Status Legend (ISA-88 Qualification Standard):
   - [ok]        : Compliant / Passed (Phase B.1: {[ok], [ko->ok]} from frozen
@@ -39,8 +39,8 @@ Test Status Legend (ISA-88 Qualification Standard):
 
 ================================================================================
 SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [IN PROGRESS — PENDING GATE 2] | 126 [ok] | 14 [ko->ok]
-          0 [ko->test] | 2 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
+  Status: [CONCLUDED & FROZEN — 100.0% PASS] | 127 [ok] | 15 [ko->ok]
+          0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
 ================================================================================
 
 0. Crashes during test
@@ -410,7 +410,7 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
         Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
         FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
         xdg_popup.grab always receives a valid button-press serial.
-   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -425,6 +425,18 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
+        BUG (PR #47 / @sfs-pra — Zone 1 Core across all 7 platforms):
+        1. batticonplus sets IconName='ac-adapter', but symbolic-only themes
+           provide 'ac-adapter-symbolic', causing a placeholder icon.
+        2. Expanded tray collapsed unexpectedly after closing any tray menu or
+           when a new window added an item in Click-to-Expand mode because
+           restore_click_to_expand_latches() hardcoded tray_expanded=false.
+        FIX: TrayDockItem.vala retries '<name>-symbolic' when '<name>' is not
+        in the active theme; DefaultApplicationDockItemProvider.vala preserves
+        tray_manual_expanded across menu dismissal/new windows until '<|' click.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -674,7 +686,7 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
-   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+   [ok] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
         Cross-OS Deadlock Hardening:
         - With many PWAs, folder drawers, and multi-dock active, drag icons
           across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
@@ -854,18 +866,18 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           (Exec=/usr/local/bin/wayplank), hot-reloads on SIGWINCH, and cleanly
           uninstalls via 'sudo pkg delete -y wayplank'.
 ================================================================================
-SESSION 1 RESULT: [IN PROGRESS — PENDING GATE 2] (FREEBSD / GNOME — 2 Pending)
+SESSION 1 RESULT: [CONCLUDED & FROZEN] (FREEBSD / GNOME — 100.0% PASS)
 ================================================================================
-  * Tests: 143 (142 Applicable) | Passed: 126 [ok] | Squashed: 14 [ko->ok]
-  * Remediations: 0 [ko->test] | Pending: 2 [  ] (6.21, 11.9) | Open: 0 [ko]
+  * Tests: 143 (142 Applicable) | Passed: 127 [ok] | Squashed: 15 [ko->ok]
+  * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open: 0 [ko]
   * Limitations: 1 [NA] (10.1 RPM Linux-only)
-  * Compliance: [IN PROGRESS — PENDING GATE 2] (140/142 Passed, 2 [  ] Pending)
+  * Compliance: [CONCLUDED & FROZEN — 100.0% PASS] (142/142 Applicable Passed)
 ================================================================================
 
 ================================================================================
 SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [IN PROGRESS — PENDING GATE 2] | 127 [ok] | 13 [ko->ok]
-          0 [ko->test] | 2 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
+  Status: [CONCLUDED & FROZEN — 100.0% PASS] | 128 [ok] | 14 [ko->ok]
+          0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko] (0:[ko->ok])
 ================================================================================
 
 0. Crashes during test
@@ -1241,7 +1253,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
         FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
         xdg_popup.grab always receives a valid button-press serial.
-   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -1256,6 +1268,18 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
+        BUG (PR #47 / @sfs-pra — Zone 1 Core across all 7 platforms):
+        1. batticonplus sets IconName='ac-adapter', but symbolic-only themes
+           provide 'ac-adapter-symbolic', causing a placeholder icon.
+        2. Expanded tray collapsed unexpectedly after closing any tray menu or
+           when a new window added an item in Click-to-Expand mode because
+           restore_click_to_expand_latches() hardcoded tray_expanded=false.
+        FIX: TrayDockItem.vala retries '<name>-symbolic' when '<name>' is not
+        in the active theme; DefaultApplicationDockItemProvider.vala preserves
+        tray_manual_expanded across menu dismissal/new windows until '<|' click.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -1505,7 +1529,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
-   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+   [ok] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
         Cross-OS Deadlock Hardening:
         - With many PWAs, folder drawers, and multi-dock active, drag icons
           across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
@@ -1685,18 +1709,18 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           (Exec=/usr/local/bin/wayplank), hot-reloads on SIGWINCH, and cleanly
           uninstalls via 'sudo pkg delete -y wayplank'.
 ================================================================================
-SESSION 2 RESULT: [IN PROGRESS — PENDING GATE 2] (FREEBSD / KDE — 2 Pending)
+SESSION 2 RESULT: [CONCLUDED & FROZEN] (FREEBSD / KDE — 100.0% PASS)
 ================================================================================
-  * Tests: 143 (142 Applicable) | Passed: 127 [ok] | Squashed: 13 [ko->ok]
-  * Remediations: 0 [ko->test] | Pending: 2 [  ] (6.21, 11.9) | Open: 0 [ko]
+  * Tests: 143 (142 Applicable) | Passed: 128 [ok] | Squashed: 14 [ko->ok]
+  * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open: 0 [ko]
   * Limitations: 1 [NA] (10.1 RPM Linux-only)
-  * Compliance: [IN PROGRESS — PENDING GATE 2] (140/142 Passed, 2 [  ] Pending)
+  * Compliance: [CONCLUDED & FROZEN — 100.0% PASS] (142/142 Applicable Passed)
 ================================================================================
 
 ================================================================================
 SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [IN PROGRESS — PENDING GATE 2] | 125 [ok] | 10 [ko->ok]
-          0 [ko->test] | 2 [  ] | 6 [NA] | 0 [ko]
+  Status: [CONCLUDED & FROZEN — 100.0% PASS] | 126 [ok] | 11 [ko->ok]
+          0 [ko->test] | 0 [  ] | 6 [NA] | 0 [ko]
 ================================================================================
 
 0. Crashes during test
@@ -2068,7 +2092,7 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
         FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
         xdg_popup.grab always receives a valid button-press serial.
-   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -2083,6 +2107,18 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
+        BUG (PR #47 / @sfs-pra — Zone 1 Core across all 7 platforms):
+        1. batticonplus sets IconName='ac-adapter', but symbolic-only themes
+           provide 'ac-adapter-symbolic', causing a placeholder icon.
+        2. Expanded tray collapsed unexpectedly after closing any tray menu or
+           when a new window added an item in Click-to-Expand mode because
+           restore_click_to_expand_latches() hardcoded tray_expanded=false.
+        FIX: TrayDockItem.vala retries '<name>-symbolic' when '<name>' is not
+        in the active theme; DefaultApplicationDockItemProvider.vala preserves
+        tray_manual_expanded across menu dismissal/new windows until '<|' click.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -2334,7 +2370,7 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
-   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+   [ok] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
         Cross-OS Deadlock Hardening:
         - With many PWAs, folder drawers, and multi-dock active, drag icons
           across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
@@ -2514,18 +2550,18 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           (Exec=/usr/local/bin/wayplank), hot-reloads on SIGWINCH, and cleanly
           uninstalls via 'sudo pkg delete -y wayplank'.
 ================================================================================
-SESSION 3 RESULT: [IN PROGRESS — PENDING GATE 2] (FREEBSD / Labwc — 2 Pending)
+SESSION 3 RESULT: [CONCLUDED & FROZEN] (FREEBSD / Labwc — 100.0% PASS)
 ================================================================================
-  * Tests: 143 (137 Applicable) | Passed: 125 [ok] | Squashed: 10 [ko->ok]
-  * Remediations: 0 [ko->test] | Pending: 2 [  ] (6.21, 11.9) | Open: 0 [ko]
+  * Tests: 143 (137 Applicable) | Passed: 126 [ok] | Squashed: 11 [ko->ok]
+  * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open: 0 [ko]
   * Limitations: 6 [NA] (2.7, 3.3, 3.4, 3.6, 10.1, 10.6)
-  * Compliance: [IN PROGRESS — PENDING GATE 2] (135/137 Passed, 2 [  ] Pending)
+  * Compliance: [CONCLUDED & FROZEN — 100.0% PASS] (137/137 Applicable Passed)
 ================================================================================
 
 ================================================================================
 SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
-  Status: [IN PROGRESS — PENDING GATE 2] | 126 [ok] | 13 [ko->ok]
-          0 [ko->test] | 2 [  ] | 3 [NA] | 0 [ko] (0:[ko->ok])
+  Status: [CONCLUDED & FROZEN — 100.0% PASS] | 127 [ok] | 14 [ko->ok]
+          0 [ko->test] | 0 [  ] | 3 [NA] | 0 [ko] (0:[ko->ok])
 ================================================================================
 
 0. Crashes during test
@@ -2919,7 +2955,7 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
         FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
         xdg_popup.grab always receives a valid button-press serial.
-   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -2934,6 +2970,18 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
+        BUG (PR #47 / @sfs-pra — Zone 1 Core across all 7 platforms):
+        1. batticonplus sets IconName='ac-adapter', but symbolic-only themes
+           provide 'ac-adapter-symbolic', causing a placeholder icon.
+        2. Expanded tray collapsed unexpectedly after closing any tray menu or
+           when a new window added an item in Click-to-Expand mode because
+           restore_click_to_expand_latches() hardcoded tray_expanded=false.
+        FIX: TrayDockItem.vala retries '<name>-symbolic' when '<name>' is not
+        in the active theme; DefaultApplicationDockItemProvider.vala preserves
+        tray_manual_expanded across menu dismissal/new windows until '<|' click.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -3179,7 +3227,7 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
-   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+   [ok] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
         Cross-OS Deadlock Hardening:
         - With many PWAs, folder drawers, and multi-dock active, drag icons
           across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
@@ -3357,18 +3405,18 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           IApplicationActivationManager::ActivateApplication + AppsFolder
           self-heal so UWP/MSIX apps (Teams, Calculator, etc.) launch cleanly.
 ================================================================================
-SESSION 4 RESULT: [IN PROGRESS — PENDING GATE 2] (Windows / Win32 — 2 Pending)
+SESSION 4 RESULT: [CONCLUDED & FROZEN] (Windows / Win32 — 100.0% PASS)
 ================================================================================
-  * Tests: 144 (141 Applicable) | Passed: 126 [ok] | Squashed: 13 [ko->ok]
-  * Remediations: 0 [ko->test] | Pending: 2 [  ] (6.21, 11.9) | Open: 0 [ko]
+  * Tests: 144 (141 Applicable) | Passed: 127 [ok] | Squashed: 14 [ko->ok]
+  * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open: 0 [ko]
   * Limitations: 3 [NA] (9.4, 9.9, 10.1)
-  * Compliance: [IN PROGRESS — PENDING GATE 2] (139/141 Passed, 2 [  ] Pending)
+  * Compliance: [CONCLUDED & FROZEN — 100.0% PASS] (141/141 Applicable Passed)
 ================================================================================
 
 ================================================================================
 SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
-  Status: [IN PROGRESS — PENDING GATE 2] | 123 [ok] | 13 [ko->ok]
-          0 [ko->test] | 2 [  ] | 0 [NA] | 0 [ko]
+  Status: [CONCLUDED & FROZEN — 100.0% PASS] | 124 [ok] | 14 [ko->ok]
+          0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]
 ================================================================================
 
 0. Crashes during test
@@ -3752,7 +3800,7 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
         Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
         FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
         xdg_popup.grab always receives a valid button-press serial.
-   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -3767,6 +3815,18 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
+        BUG (PR #47 / @sfs-pra — Zone 1 Core across all 7 platforms):
+        1. batticonplus sets IconName='ac-adapter', but symbolic-only themes
+           provide 'ac-adapter-symbolic', causing a placeholder icon.
+        2. Expanded tray collapsed unexpectedly after closing any tray menu or
+           when a new window added an item in Click-to-Expand mode because
+           restore_click_to_expand_latches() hardcoded tray_expanded=false.
+        FIX: TrayDockItem.vala retries '<name>-symbolic' when '<name>' is not
+        in the active theme; DefaultApplicationDockItemProvider.vala preserves
+        tray_manual_expanded across menu dismissal/new windows until '<|' click.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -4012,7 +4072,7 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
-   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+   [ok] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
         Cross-OS Deadlock Hardening:
         - With many PWAs, folder drawers, and multi-dock active, drag icons
           across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
@@ -4158,18 +4218,18 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
 ================================================================================
-SESSION 5 RESULT: [IN PROGRESS — PENDING GATE 2] (GNOME / Linux — 2 Pending)
+SESSION 5 RESULT: [CONCLUDED & FROZEN] (GNOME / Linux — 100.0% PASS)
 ================================================================================
-  * Tests: 138 (138 Applicable) | Passed: 123 [ok] | Squashed: 13 [ko->ok]
-  * Remediations: 0 [ko->test] | Pending: 2 [  ] (6.21, 11.9) | Open: 0 [ko]
+  * Tests: 138 (138 Applicable) | Passed: 124 [ok] | Squashed: 14 [ko->ok]
+  * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open: 0 [ko]
   * Limitations: 0 [NA]
-  * Compliance: [IN PROGRESS — PENDING GATE 2] (136/138 Passed, 2 [  ] Pending)
+  * Compliance: [CONCLUDED & FROZEN — 100.0% PASS] (138/138 Applicable Passed)
 ================================================================================
 
 ================================================================================
 SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
-  Status: [IN PROGRESS — PENDING GATE 2] | 123 [ok] | 13 [ko->ok]
-          0 [ko->test] | 2 [  ] | 0 [NA] | 0 [ko] (0:[ko->ok])
+  Status: [CONCLUDED & FROZEN — 100.0% PASS] | 124 [ok] | 14 [ko->ok]
+          0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko] (0:[ko->ok])
 ================================================================================
 
 0. Crashes during test
@@ -4562,7 +4622,7 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
         Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
         FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
         xdg_popup.grab always receives a valid button-press serial.
-   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -4577,6 +4637,18 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
+        BUG (PR #47 / @sfs-pra — Zone 1 Core across all 7 platforms):
+        1. batticonplus sets IconName='ac-adapter', but symbolic-only themes
+           provide 'ac-adapter-symbolic', causing a placeholder icon.
+        2. Expanded tray collapsed unexpectedly after closing any tray menu or
+           when a new window added an item in Click-to-Expand mode because
+           restore_click_to_expand_latches() hardcoded tray_expanded=false.
+        FIX: TrayDockItem.vala retries '<name>-symbolic' when '<name>' is not
+        in the active theme; DefaultApplicationDockItemProvider.vala preserves
+        tray_manual_expanded across menu dismissal/new windows until '<|' click.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -4829,7 +4901,7 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
-   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+   [ok] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
         Cross-OS Deadlock Hardening:
         - With many PWAs, folder drawers, and multi-dock active, drag icons
           across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
@@ -4986,18 +5058,18 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
 ================================================================================
-SESSION 6 RESULT: [IN PROGRESS — PENDING GATE 2] (KDE / Linux — 2 Pending)
+SESSION 6 RESULT: [CONCLUDED & FROZEN] (KDE / Linux — 100.0% PASS)
 ================================================================================
-  * Tests: 138 (138 Applicable) | Passed: 123 [ok] | Squashed: 13 [ko->ok]
-  * Remediations: 0 [ko->test] | Pending: 2 [  ] (6.21, 11.9) | Open: 0 [ko]
+  * Tests: 138 (138 Applicable) | Passed: 124 [ok] | Squashed: 14 [ko->ok]
+  * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open: 0 [ko]
   * Limitations: 0 [NA]
-  * Compliance: [IN PROGRESS — PENDING GATE 2] (136/138 Passed, 2 [  ] Pending)
+  * Compliance: [CONCLUDED & FROZEN — 100.0% PASS] (138/138 Applicable Passed)
 ================================================================================
 
 ================================================================================
 SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
-  Status: [IN PROGRESS — PENDING GATE 2] | 121 [ok] | 9 [ko->ok]
-          0 [ko->test] | 2 [  ] | 5 [NA] | 0 [ko]
+  Status: [CONCLUDED & FROZEN — 100.0% PASS] | 122 [ok] | 10 [ko->ok]
+          0 [ko->test] | 0 [  ] | 5 [NA] | 0 [ko]
 ================================================================================
 
 0. Crashes during test
@@ -5365,7 +5437,7 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
         Wayland xdg_popup.grab serial on KWin/Mutter/Labwc.
         FIX: DockWindow.vala now passes last_button_event (GDK_BUTTON_PRESS) so
         xdg_popup.grab always receives a valid button-press serial.
-   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -5380,6 +5452,18 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
+        BUG (PR #47 / @sfs-pra — Zone 1 Core across all 7 platforms):
+        1. batticonplus sets IconName='ac-adapter', but symbolic-only themes
+           provide 'ac-adapter-symbolic', causing a placeholder icon.
+        2. Expanded tray collapsed unexpectedly after closing any tray menu or
+           when a new window added an item in Click-to-Expand mode because
+           restore_click_to_expand_latches() hardcoded tray_expanded=false.
+        FIX: TrayDockItem.vala retries '<name>-symbolic' when '<name>' is not
+        in the active theme; DefaultApplicationDockItemProvider.vala preserves
+        tray_manual_expanded across menu dismissal/new windows until '<|' click.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [ok] 7.1 Window Opening & Foreground Raising:
@@ -5622,7 +5706,7 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
-   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+   [ok] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
         Cross-OS Deadlock Hardening:
         - With many PWAs, folder drawers, and multi-dock active, drag icons
           across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
@@ -5769,10 +5853,10 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
 ================================================================================
-SESSION 7 RESULT: [IN PROGRESS — PENDING GATE 2] (Labwc / Linux — 2 Pending)
+SESSION 7 RESULT: [CONCLUDED & FROZEN] (Labwc / Linux — 100.0% PASS)
 ================================================================================
-  * Tests: 137 (132 Applicable) | Passed: 121 [ok] | Squashed: 9 [ko->ok]
-  * Remediations: 0 [ko->test] | Pending: 2 [  ] (6.21, 11.9) | Open: 0 [ko]
+  * Tests: 137 (132 Applicable) | Passed: 122 [ok] | Squashed: 10 [ko->ok]
+  * Remediations: 0 [ko->test] | Pending: 0 [  ] | Open: 0 [ko]
   * Limitations: 5 [NA] (2.7, 3.3, 3.4, 3.6, 10.6)
-  * Compliance: [IN PROGRESS — PENDING GATE 2] (130/132 Passed, 2 [  ] Pending)
+  * Compliance: [CONCLUDED & FROZEN — 100.0% PASS] (132/132 Applicable Passed)
 ================================================================================

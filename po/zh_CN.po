@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.4.2\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-03 13:04+0100\n"
-"PO-Revision-Date: 2026-12-03 13:04+0100\n"
+"POT-Creation-Date: 2026-12-03 15:45+0100\n"
+"PO-Revision-Date: 2026-12-03 15:45+0100\n"
 "Last-Translator: 史有虎 (IFtiger-hu) <2212363803@qq.com>\n"
 "Language-Team: Chinese (Simplified) <zh_CN@li.org>\n"
 "Language: zh_CN\n"
@@ -308,41 +308,41 @@ msgstr "系统: %d%% | CPU: %d%% | 内存: %d%% (%.1f / %.1f GB) | 磁盘: %d%%"
 msgid "_System Monitor..."
 msgstr "系统监控(_S)..."
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1088
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1098
 msgid "Collapse pinned apps"
 msgstr "收起固定应用"
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1089
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1099
 msgid "Collapse hidden items"
 msgstr "折叠隐藏的项目"
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1092
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1102
 #, c-format
 msgid "Hidden pinned apps: %d"
 msgstr "已隐藏的固定应用: %d"
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1093
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1103
 #, c-format
 msgid "Hidden items: %d"
 msgstr "已隐藏项目: %d"
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1095
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1108
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1121
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1105
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1118
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1131
 msgid "Click to expand"
 msgstr "点击展开"
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1104
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1114
 msgid "Collapse docklets"
 msgstr "折叠插件"
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1106
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1116
 #, c-format
 msgid "Hidden docklets: %d"
 msgstr "已隐藏插件: %d"
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1117
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1119
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1127
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1129
 #: lib/Items/PreferencesDockItem.vala:304 data/ui/preferences.ui:2737
 msgid "System Tray"
 msgstr "系统托盘"
@@ -849,7 +849,7 @@ msgstr "打开回收站(_O)"
 msgid "_Empty Trash"
 msgstr "清空回收站(_E)"
 
-#: lib/Items/TrayDockItem.vala:113
+#: lib/Items/TrayDockItem.vala:127
 msgid "Tray Icon"
 msgstr "托盘图标"
 

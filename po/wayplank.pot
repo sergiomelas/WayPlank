@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.4.2\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-03 13:04+0100\n"
+"POT-Creation-Date: 2026-12-03 15:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -308,41 +308,41 @@ msgstr ""
 msgid "_System Monitor..."
 msgstr ""
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1088
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1098
 msgid "Collapse pinned apps"
 msgstr ""
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1089
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1099
 msgid "Collapse hidden items"
 msgstr ""
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1092
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1102
 #, c-format
 msgid "Hidden pinned apps: %d"
 msgstr ""
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1093
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1103
 #, c-format
 msgid "Hidden items: %d"
 msgstr ""
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1095
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1108
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1121
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1105
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1118
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1131
 msgid "Click to expand"
 msgstr ""
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1104
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1114
 msgid "Collapse docklets"
 msgstr ""
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1106
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1116
 #, c-format
 msgid "Hidden docklets: %d"
 msgstr ""
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1117
-#: lib/Items/DefaultApplicationDockItemProvider.vala:1119
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1127
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1129
 #: lib/Items/PreferencesDockItem.vala:304 data/ui/preferences.ui:2737
 msgid "System Tray"
 msgstr ""
@@ -849,7 +849,7 @@ msgstr ""
 msgid "_Empty Trash"
 msgstr ""
 
-#: lib/Items/TrayDockItem.vala:113
+#: lib/Items/TrayDockItem.vala:127
 msgid "Tray Icon"
 msgstr ""
 

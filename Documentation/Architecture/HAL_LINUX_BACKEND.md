@@ -3,7 +3,7 @@
 > **As-Built Specification for the Southbound Linux Kernel & OS Plumbing Layer (`hal/Linux/`) Behind the Freedesktop Shared Userland (`hal/Freedesktop/`) and Agnostic Boundary Translators (`hal/Interfaces/`)**  
 > **Pedigree:** Scattered `/proc` & `/sys` Calls (`v0.2.0`–`v0.7.1.2`) ➔ Concentrated Linux Kernel Driver Layer (`v0.7.2` Public Beta 3) ➔ Qualified Multi-OS Production Baseline (`v0.7.4` Final Public Beta 5)  
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-LIN-007` • **Revision `1.2`** (`2026-12-01` — **As-Built Baseline** matching `V0.7.4.2` Final Public Beta 5 Hotfix 1, **`100.0%` 7-Platform FAT Qualified `949/949`** [Linux `399/399`: GNOME `135/135`, KDE `135/135`, Labwc `129/129`], 8/8 HAL Purity Firewall `GREEN`)  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-LIN-007` • **Revision `1.3`** (`2026-12-03` — **As-Built Baseline** matching `V0.7.4.2+` Final Public Beta 5 Hotfix 1, **`100.0%` 7-Platform FAT Qualified `970/970`** [Linux `408/408`: GNOME `138/138`, KDE `138/138`, Labwc `132/132`], 8/8 HAL Purity Firewall `GREEN`)  
 > **Companion Master Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md)  
 > **Single Source of Truth:** Canonical **As-Built** reference for Zone 3B (`hal/Linux/`) and its `16` C link-seam exports (`wayplank_hal_kernel_*`) consumed by `hal/Freedesktop/`. Serves as the exact behavioral contract mirrored by [`HAL_BSD_BACKEND.md`](HAL_BSD_BACKEND.md) (`DOC-ARCH-BSD-006`) for `v0.7.4` / `V0.7.4.2`.
 
@@ -153,11 +153,11 @@ flowchart TD
   - **Gates 6A & 6B:** Zero horizontal symbol/path leaks between `hal/Freedesktop/` and `hal/Linux/`.
   - **Gate 7:** `DbusBroker.vala` is the sole `GLib.Bus.*` entry point across all of `hal/`.
   - **Gate 8:** Post-link `objdump -d build/linux/wayplank` verification proving `0` Pitfall #14 closure UAF patterns (`gdk_threads_add_{timeout,timeout_seconds,idle}` without `_full`).
-- **Monolithic Delivery (`"Il Monolito di Kubrick"`):** Single ELF binary `build/linux/wayplank` (`~13 MB`) statically embedding `107` SVGs, `6` stock themes, `8` compiled `.mo` locales (`9` languages total, `588/588` messages), `VERSION` (`meta/VERSION`), and `USER_GUIDE.md` (`doc/guide.md` + `67 KB` `q20` guide banner) via `GResource` — zero `libplank.so`, zero host pollution.
+- **Monolithic Delivery (`"Il Monolito di Kubrick"`):** Single ELF binary `build/linux/wayplank` (`~13 MB`) statically embedding `107` SVGs, `6` stock themes, `8` compiled `.mo` locales (`9` languages total, `604/604` messages), `VERSION` (`meta/VERSION`), and `USER_GUIDE.md` (`doc/guide.md` + `67 KB` `q20` guide banner) via `GResource` — zero `libplank.so`, zero host pollution.
 
 ---
 
 ## 5. Qualification Status & Non-Negotiable Invariants
 
-- **Current Qualification (`V0.7.4.2+` — `2026-12-01`):** `100.0%` 3-Compositor Linux FAT Qualified (`402/402` applicable: GNOME `Mutter` `136/136`, KDE Plasma 6 `KWin` `136/136`, `Labwc` `130/130`, `5 [NA]`, `0 [ko]`) inside the `956/956` 7-Platform protocol [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt).
+- **Current Qualification (`V0.7.4.2+` — `2026-12-03`):** `100.0%` 3-Compositor Linux FAT Qualified (`408/408` applicable: GNOME `Mutter` `138/138`, KDE Plasma 6 `KWin` `138/138`, `Labwc` `132/132`, `5 [NA]`, `0 [ko]`) inside the `970/970` 7-Platform protocol [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt).
 - **Zero-Regression Invariant (Verified in `v0.7.4`):** Plugging `hal/BSD/` produced zero Linux FAT regressions, kept `builders/linux/BuildBin.sh` 8/8 Gates `GREEN` (`0` Pitfall #14 UAFs), and kept `hal/Linux/` completely free of BSD symbols (`Gate 6B`).

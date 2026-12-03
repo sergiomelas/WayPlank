@@ -39,6 +39,7 @@ namespace Plank
 		 */
 		public bool tray_expanded { get; protected set; default = false; }
 		public bool tray_drag_expanded { get; private set; default = false; }
+		bool tray_manual_expanded = false;
 
 		public bool has_drag_expansion ()
 		{
@@ -379,11 +380,12 @@ namespace Plank
 			if (Prefs.AccordionClickToExpand) {
 				docklets_expanded = is_docklets_accordion_enabled () && Prefs.docklets_expanded_latch;
 				pinned_expanded = is_pinned_accordion_enabled () && Prefs.pinned_expanded_latch;
+				tray_expanded = is_tray_accordion_enabled () && tray_manual_expanded;
 			} else {
 				docklets_expanded = false;
 				pinned_expanded = false;
+				tray_expanded = false;
 			}
-			tray_expanded = false;
 			foreach (var element in internal_elements) {
 				element.IsAttached = true;
 				element.AddTime = 0;
@@ -412,7 +414,9 @@ namespace Plank
 			docklets_expanded = (is_docklets_accordion_enabled () && Prefs.AccordionClickToExpand)
 				? Prefs.docklets_expanded_latch
 				: false;
-			tray_expanded = false;
+			tray_expanded = (is_tray_accordion_enabled () && Prefs.AccordionClickToExpand)
+				? tray_manual_expanded
+				: false;
 			foreach (var element in internal_elements) {
 				element.IsAttached = true;
 				element.AddTime = 0;
@@ -473,8 +477,11 @@ namespace Plank
 				return;
 			if (!for_drag && tray_hidden_count <= 0)
 				return;
-			if (!for_drag)
+			if (!for_drag) {
 				tray_drag_expanded = false;
+				if (Prefs != null && Prefs.AccordionClickToExpand)
+					tray_manual_expanded = true;
+			}
 			if (tray_expanded)
 				return;
 			if (for_drag)
@@ -488,6 +495,7 @@ namespace Plank
 		{
 			cancel_collapse_timer ();
 			tray_drag_expanded = false;
+			tray_manual_expanded = false;
 			if (!tray_expanded)
 				return;
 			tray_expanded = false;
@@ -504,11 +512,12 @@ namespace Plank
 				return;
 			bool target_docklets = is_docklets_accordion_enabled () && Prefs.docklets_expanded_latch;
 			bool target_pinned = is_pinned_accordion_enabled () && Prefs.pinned_expanded_latch;
-			if (docklets_expanded == target_docklets && pinned_expanded == target_pinned && !tray_expanded)
+			bool target_tray = is_tray_accordion_enabled () && tray_manual_expanded;
+			if (docklets_expanded == target_docklets && pinned_expanded == target_pinned && tray_expanded == target_tray)
 				return;
 			docklets_expanded = target_docklets;
 			pinned_expanded = target_pinned;
-			tray_expanded = false;
+			tray_expanded = target_tray;
 			refresh_separators ();
 			refresh_dock_layout ();
 		}
@@ -581,8 +590,9 @@ namespace Plank
 					}
 					if (tray_drag_expanded) {
 						tray_drag_expanded = false;
-						if (tray_expanded) {
-							tray_expanded = false;
+						bool target_t = click_mode ? (is_tray_accordion_enabled () && tray_manual_expanded) : false;
+						if (tray_expanded != target_t) {
+							tray_expanded = target_t;
 							changed = true;
 						}
 					}
@@ -1141,7 +1151,7 @@ namespace Plank
 			} else {
 				docklets_expanded = is_docklets_accordion_enabled () && Prefs.docklets_expanded_latch;
 				pinned_expanded = is_pinned_accordion_enabled () && Prefs.pinned_expanded_latch;
-				tray_expanded = false;
+				tray_expanded = is_tray_accordion_enabled () && tray_manual_expanded;
 			}
 			update_expander_text ();
 			refresh_separators ();
@@ -1375,11 +1385,12 @@ namespace Plank
 			if (Prefs.AccordionClickToExpand) {
 				docklets_expanded = is_docklets_accordion_enabled () && Prefs.docklets_expanded_latch;
 				pinned_expanded = is_pinned_accordion_enabled () && Prefs.pinned_expanded_latch;
+				tray_expanded = is_tray_accordion_enabled () && tray_manual_expanded;
 			} else {
 				docklets_expanded = false;
 				pinned_expanded = false;
+				tray_expanded = false;
 			}
-			tray_expanded = false;
 			deduplicate_items ();
 			ensure_preferences_dockitem ();
 			foreach (var element in internal_elements) {
@@ -1544,11 +1555,12 @@ namespace Plank
 			if (Prefs != null && Prefs.AccordionClickToExpand) {
 				docklets_expanded = is_docklets_accordion_enabled () && Prefs.docklets_expanded_latch;
 				pinned_expanded = is_pinned_accordion_enabled () && Prefs.pinned_expanded_latch;
+				tray_expanded = is_tray_accordion_enabled () && tray_manual_expanded;
 			} else {
 				docklets_expanded = false;
 				pinned_expanded = false;
+				tray_expanded = false;
 			}
-			tray_expanded = false;
 			deduplicate_items ();
 			ensure_preferences_dockitem ();
 

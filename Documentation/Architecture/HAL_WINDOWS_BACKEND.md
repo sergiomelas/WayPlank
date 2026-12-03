@@ -7,13 +7,13 @@
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
 > **ISA-88 Document Control & MOC:** `DOC-ARCH-WIN-005` • **Revision `2.7`** (`2026-12-03` • **`V0.7.4.2+` Final Public Beta 5 — `MOC-0.7.4-TRAY-002`**: Added lightweight Windows background-app System Tray bridge **`Win32TrayBus`** [`hal/Windows/Bus/Win32TrayBus.vala`, reusing `Win32AppSystem` + `Hal.Windows`, zero extra DLLs, zero `explorer.exe` hooks], 4-Tier Brightness Hardening [`#38`], `IVirtualDesktopManager` Workspace Only, `GA_ROOTOWNER` Intellihide/Dodge Active Popup Parent-Focus Retention, UWP/Metro `aumid://` Launch & Synthetic Icon Fallback, `GSETTINGS_SCHEMA_DIR` Fix, Priority Network + Live 1s RX/TX, `107` Embedded SVGs, `604/604` 9-Language Strings, Zero-DLL Gate `GREEN` at 25 Stock OS DLLs & `builders/windows/{BuildWin,BuildNsis}.sh` ➔ `build/windows/`)  
 > **Companion Master Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [Repository `README.md`](../../README.md) • [CONTRIBUTING.md](../../CONTRIBUTING.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md) • [USER_GUIDE.md](../USER_GUIDE.md)  
-> **Status:** **IN PROGRESS — PENDING GATE 2 ON `FAT 6.21` & `11.9` (`956/970` Passed + `14 [  ]` Pending across 7 Platforms, `0 [ko]` — Windows 11 `139/141` + `2 [  ]`)** (`build/windows/wayplank.exe` `22 MB` + `build/windows/WayPlank-0.7.4.2-Setup.exe` `7.2 MB`)
+> **Status:** **CONCLUDED & FROZEN — `100.0%` 7-Platform FAT Qualified (`970/970`, `0 [ko]`, `0 [  ]` — Windows 11 `141/141`)** (`build/windows/wayplank.exe` `22 MB` + `build/windows/WayPlank-0.7.4.2-Setup.exe` `7.2 MB`)
 
 ---
 
 > [!NOTE]
-> # 🪟 `V0.7.4.2` FINAL PUBLIC BETA 5 HOTFIX 1 — `100.0%` 7-PLATFORM QUALIFIED (`949/949`)
-> **All Windows Milestones (`W1`–`W6`), `v0.7.3.2` Hotfix & `v0.7.4` / `V0.7.4.2` Multi-OS Parity & Hotfix 1 passed `100.0%` on real hardware (`138/138` Windows 11 + `412/412` FreeBSD + `399/399` Linux = `949/949`, `0 [ko]`).** `build/windows/wayplank.exe` (`22 MB`, **25 evergreen Windows OS DLLs only**) and `build/windows/WayPlank-0.7.4.2-Setup.exe` (`7.2 MB` LZMA) cross-compile 100% on Linux via `builders/windows/{BuildWin,BuildNsis}.sh`.
+> # 🪟 `V0.7.4.2` FINAL PUBLIC BETA 5 HOTFIX 1 — `100.0%` 7-PLATFORM QUALIFIED (`970/970`)
+> **All Windows Milestones (`W1`–`W6`), `v0.7.3.2` Hotfix & `v0.7.4` / `V0.7.4.2+` Multi-OS Parity, `Win32TrayBus` (`FAT 6.21`) & `WindowEvalCache`/Deadlock Hardening (`FAT 11.9`) passed `100.0%` on real hardware (`141/141` Windows 11 + `421/421` FreeBSD + `408/408` Linux = `970/970`, `0 [ko]`).** `build/windows/wayplank.exe` (`22 MB`, **25 evergreen Windows OS DLLs only**) and `build/windows/WayPlank-0.7.4.2-Setup.exe` (`7.2 MB` LZMA) cross-compile 100% on Linux via `builders/windows/{BuildWin,BuildNsis}.sh`.
 
 ---
 

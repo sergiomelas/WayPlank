@@ -1,7 +1,7 @@
 # WayPlank Prebuilt Multi-OS Deliverables (`build/`)
 
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **Current Qualified Release:** `V0.7.4.2` (Final Public Beta 5 Hotfix 1 — **`949/949` `100.0%` 7-Platform FAT Qualified & FROZEN**, [`FAT/2026-11-25 FAT 0.7.4.txt`](../FAT/2026-11-25%20FAT%200.7.4.txt))  
+> **Current Qualified Release:** `V0.7.4.2` (Final Public Beta 5 Hotfix 1 — **`970/970` `100.0%` 7-Platform FAT Qualified & FROZEN**, [`FAT/2026-12-01 FAT 0.7.4.txt`](../FAT/2026-12-01%20FAT%200.7.4.txt))  
 > **How These Are Built:** [`builders/README.md`](../builders/README.md)
 
 ---

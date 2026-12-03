@@ -407,6 +407,9 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -1206,6 +1209,9 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -2005,6 +2011,9 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -2814,6 +2823,9 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -3617,6 +3629,9 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -4391,6 +4406,9 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -5179,6 +5197,9 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
           tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
           and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
+        - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
+          (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
+          DBusMenu interaction, expanded-tray persistence, and '--attention'.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:

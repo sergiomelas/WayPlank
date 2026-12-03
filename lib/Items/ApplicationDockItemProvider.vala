@@ -175,7 +175,6 @@ namespace Plank
 						if (target != null && pinned != null && target != pinned && internal_elements.contains (target))
 							move_to (pinned, target);
 						ApplicationDiscovery.get_default ().refresh_index_now ();
-						sync_compositor_windows ();
 						return true;
 					}
 				}
@@ -213,9 +212,6 @@ namespace Plank
 
 			resume_items_monitor ();
 			ApplicationDiscovery.get_default ().refresh_index_now ();
-			sync_compositor_windows ();
-			if (AbstractMain.app_instance != null)
-				AbstractMain.app_instance.sync_windows_across_all_docks ();
 			if (item is ApplicationDockItem)
 				((ApplicationDockItem) item).refresh_indicator ();
 			return true;

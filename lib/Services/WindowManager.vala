@@ -99,11 +99,13 @@ namespace Plank
 
 		public void clear_matches_cache ()
 		{
+			ApplicationDiscovery.get_default ().invalidate_window_eval_cache ();
 			matches_cache.clear ();
 		}
 
 		public void on_browser_profile_resolved ()
 		{
+			ApplicationDiscovery.get_default ().invalidate_window_eval_cache ();
 			if (cached_windows != null) {
 				foreach (var w in cached_windows) {
 					if (w.Id != "")
@@ -202,6 +204,7 @@ namespace Plank
 				return;
 			}
 			cached_windows = next_windows;
+			ApplicationDiscovery.get_default ().invalidate_window_eval_cache ();
 			sync_window_profiles ();
 			matches_cache.clear ();
 			windows_refreshed ();

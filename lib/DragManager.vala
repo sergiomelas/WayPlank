@@ -493,7 +493,7 @@ namespace Plank
 				selection_data.set (selection_data.get_target (), 8, (uchar[]) uri.to_utf8 ());
 			} else {
 				// Always close the selection transfer cleanly with empty payload so peers
-				// never block waiting for a pipe timeout (e.g. 2s QWaylandDataOffer timeout).
+				// never block waiting for a pipe timeout during aborted drags.
 				selection_data.set (selection_data.get_target (), 8, new uchar[0]);
 			}
 		}
@@ -1751,11 +1751,6 @@ namespace Plank
 			if (marker != direct_hash (context)) {
 				marker = direct_hash (context);
 				drag_known = false;
-				unowned List<Gdk.Atom> tlist = context.list_targets ();
-				string first_t = (tlist != null) ? tlist.data.name () : "none";
-				debug ("DnD enter/motion: actions=0x%x suggested=0x%x chosen=0x%x targets=%u first=%s internal=%s external=%s",
-					(uint) actions, (uint) context.get_suggested_action (), (uint) action,
-					tlist.length (), first_t, InternalDragActive.to_string (), ExternalDragActive.to_string ());
 			}
 			
 			unowned DockWindow window = controller.window;

@@ -2289,6 +2289,11 @@ namespace Plank
 			return false;
 		}
 
+		public bool has_startup_wm_classes ()
+		{
+			return startup_wm_classes.size > 0;
+		}
+
 		public void inherit_sibling_wm_classes (ApplicationIdentity sibling)
 		{
 			if (!shares_application_with (sibling))
@@ -2316,7 +2321,11 @@ namespace Plank
 
 		public static string normalize_profile_token (string raw)
 		{
-			string s = expand_shell_path (raw).strip ().replace ("\"", "").replace ("'", "").replace ("\\", "/").down ();
+			string trimmed = raw.strip ();
+			string expanded = (trimmed.contains ("$") || trimmed.has_prefix ("~"))
+				? expand_shell_path (trimmed).strip ()
+				: trimmed;
+			string s = expanded.replace ("\"", "").replace ("'", "").replace ("\\", "/").down ();
 			while (s.length > 1 && s.has_suffix ("/"))
 				s = s.substring (0, s.length - 1);
 			return s.replace (" ", "_");
@@ -2336,7 +2345,8 @@ namespace Plank
 				return null;
 			var sb = new GLib.StringBuilder ();
 			bool esc = false;
-			for (int i = q1 + 1; i < obj_text.length; i++) {
+			int olen = obj_text.length;
+			for (int i = q1 + 1; i < olen; i++) {
 				char c = obj_text[i];
 				if (esc) {
 					sb.append_c (c);
@@ -2381,7 +2391,8 @@ namespace Plank
 				string current_key = "";
 				int entry_start = -1;
 
-				for (int i = open_brace; i < content.length; i++) {
+				int clen = content.length;
+				for (int i = open_brace; i < clen; i++) {
 					char c = content[i];
 					if (in_str) {
 						if (esc) {
@@ -2397,7 +2408,7 @@ namespace Plank
 						if (depth == 1 && entry_start < 0) {
 							int q_end = i + 1;
 							bool q_esc = false;
-							while (q_end < content.length) {
+							while (q_end < clen) {
 								char qc = content[q_end];
 								if (q_esc) {
 									q_esc = false;
@@ -2408,7 +2419,7 @@ namespace Plank
 								}
 								q_end++;
 							}
-							if (q_end < content.length) {
+							if (q_end < clen) {
 								current_key = content.substring (i + 1, q_end - i - 1);
 								i = q_end;
 								continue;

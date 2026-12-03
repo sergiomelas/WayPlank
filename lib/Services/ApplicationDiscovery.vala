@@ -37,8 +37,46 @@ namespace Plank
 		Gee.HashMap<string, File> desktop_files_by_norm_id;
 		Gee.HashMap<string, string> launcher_uris_by_norm_id;
 		Gee.HashMap<string, string> synth_signature_cache;
+		class ScoredIdentity : GLib.Object
+		{
+			public ApplicationIdentity identity;
+			public string key;
+			public int score;
+
+			public ScoredIdentity (ApplicationIdentity identity, string key, int score)
+			{
+				this.identity = identity;
+				this.key = key;
+				this.score = score;
+			}
+		}
+
+		class WindowEvalCache : GLib.Object
+		{
+			public bool plain_browser_checked = false;
+			public bool is_plain_browser = false;
+
+			public bool terminal_cmd_checked = false;
+			public bool has_terminal_cmd = false;
+
+			public bool terminal_owner_checked = false;
+			public bool has_terminal_cmd_owner_115 = false;
+
+			public bool webapp_owners_checked = false;
+			public Gee.ArrayList<ScoredIdentity> webapp_direct_owners = new Gee.ArrayList<ScoredIdentity> ();
+
+			public bool override_winners_checked = false;
+			public Gee.ArrayList<ApplicationIdentity> override_winners_115 = new Gee.ArrayList<ApplicationIdentity> ();
+
+			public bool all_scores_checked = false;
+			public Gee.ArrayList<ScoredIdentity> positive_exec_matches = new Gee.ArrayList<ScoredIdentity> ();
+			public bool has_exec_less_match_50 = false;
+		}
+
 		Gee.ArrayList<ApplicationIdentity> web_app_identities;
 		Gee.ArrayList<ApplicationIdentity> specialized_exec_identities;
+		Gee.HashMap<string, Gee.ArrayList<ApplicationIdentity>> non_specialized_by_norm_id;
+		Gee.HashMap<string, WindowEvalCache> window_eval_cache;
 		Gee.HashSet<string> suppressed_nodisplay_tokens;
 		Gee.HashSet<string> pinned_launcher_uris;
 		Gee.HashSet<string> dock_drawer_file_uris;
@@ -129,6 +167,8 @@ namespace Plank
 			synth_signature_cache = new Gee.HashMap<string, string> ();
 			web_app_identities = new Gee.ArrayList<ApplicationIdentity> ();
 			specialized_exec_identities = new Gee.ArrayList<ApplicationIdentity> ();
+			non_specialized_by_norm_id = new Gee.HashMap<string, Gee.ArrayList<ApplicationIdentity>> ();
+			window_eval_cache = new Gee.HashMap<string, WindowEvalCache> ();
 			suppressed_nodisplay_tokens = new Gee.HashSet<string> ();
 			pinned_launcher_uris = new Gee.HashSet<string> ();
 			dock_drawer_file_uris = new Gee.HashSet<string> ();
@@ -166,8 +206,10 @@ namespace Plank
 					}
 				}
 			}
-			if (diff)
+			if (diff) {
 				launcher_profile_hints = next_hints;
+				invalidate_window_eval_cache ();
+			}
 			return diff;
 		}
 
@@ -254,14 +296,157 @@ namespace Plank
 
 			web_app_identities.clear ();
 			specialized_exec_identities.clear ();
+			non_specialized_by_norm_id.clear ();
+			window_eval_cache.clear ();
 			foreach (var identity in identities.values) {
 				if (identity.is_web_app ())
 					web_app_identities.add (identity);
 				var prof_hint = identity.desktop_uri != "" ? launcher_profile_hints.get (identity.desktop_uri) : null;
 				if ((identity.is_specialized () || (prof_hint != null && prof_hint != "")) && identity.has_exec)
 					specialized_exec_identities.add (identity);
+				if (!identity.is_specialized () && identity.normalized_id != "") {
+					var bucket = non_specialized_by_norm_id.get (identity.normalized_id);
+					if (bucket == null) {
+						bucket = new Gee.ArrayList<ApplicationIdentity> ();
+						non_specialized_by_norm_id.set (identity.normalized_id, bucket);
+					}
+					bucket.add (identity);
+				}
 			}
 			ApplicationIdentity.prune_locked_launcher_uris (uri_identities.keys);
+		}
+
+		public void invalidate_window_eval_cache ()
+		{
+			if (window_eval_cache != null)
+				window_eval_cache.clear ();
+		}
+
+		static string build_window_eval_key (WindowInfo window)
+		{
+			return "%s\x1f%s\x1f%s\x1f%s\x1f%s\x1f%s\x1f%d\x1f%s\x1f%s\x1f%s".printf (
+				window.Id,
+				window.DesktopFileName,
+				window.ApplicationId,
+				window.ResourceClass,
+				window.ResourceName,
+				window.Caption,
+				window.Pid,
+				window.Executable,
+				window.Cmdline,
+				ApplicationIdentity.get_window_browser_profile (window)
+			);
+		}
+
+		WindowEvalCache get_window_eval_cache (WindowInfo window)
+		{
+			string key = build_window_eval_key (window);
+			var existing = window_eval_cache.get (key);
+			if (existing != null)
+				return existing;
+			if (window_eval_cache.size >= 128)
+				window_eval_cache.clear ();
+			var created = new WindowEvalCache ();
+			window_eval_cache.set (key, created);
+			return created;
+		}
+
+		bool ensure_window_is_plain_browser (WindowEvalCache eval, WindowInfo window)
+		{
+			if (!eval.plain_browser_checked) {
+				eval.plain_browser_checked = true;
+				eval.is_plain_browser = ApplicationIdentity.is_plain_browser_window (window);
+			}
+			return eval.is_plain_browser;
+		}
+
+		bool ensure_window_has_terminal_cmd (WindowEvalCache eval, WindowInfo window)
+		{
+			if (!eval.terminal_cmd_checked) {
+				eval.terminal_cmd_checked = true;
+				eval.has_terminal_cmd = ApplicationIdentity.window_has_terminal_command (window);
+			}
+			return eval.has_terminal_cmd;
+		}
+
+		bool ensure_window_has_terminal_cmd_owner_115 (WindowEvalCache eval, WindowInfo window)
+		{
+			if (!eval.terminal_owner_checked) {
+				eval.terminal_owner_checked = true;
+				eval.has_terminal_cmd_owner_115 = false;
+				if (ensure_window_has_terminal_cmd (eval, window)) {
+					foreach (var other in identities.values) {
+						if (!other.has_exec || other.is_terminal_emulator_launcher ())
+							continue;
+						if (other.match_score (window) >= 115) {
+							eval.has_terminal_cmd_owner_115 = true;
+							break;
+						}
+					}
+				}
+			}
+			return eval.has_terminal_cmd_owner_115;
+		}
+
+		unowned Gee.ArrayList<ScoredIdentity> ensure_webapp_direct_owners (WindowEvalCache eval, WindowInfo window)
+		{
+			if (!eval.webapp_owners_checked) {
+				eval.webapp_owners_checked = true;
+				eval.webapp_direct_owners.clear ();
+				if (!ensure_window_is_plain_browser (eval, window)) {
+					foreach (var other in web_app_identities) {
+						string? other_hint = other.desktop_uri != "" ? launcher_profile_hints.get (other.desktop_uri) : null;
+						int other_score = other.match_score (window, other_hint);
+						if (other_score >= 118)
+							eval.webapp_direct_owners.add (new ScoredIdentity (other, other.desktop_uri, other_score));
+					}
+				}
+			}
+			return eval.webapp_direct_owners;
+		}
+
+		unowned Gee.ArrayList<ApplicationIdentity> ensure_override_winners_115 (WindowEvalCache eval, WindowInfo window)
+		{
+			if (!eval.override_winners_checked) {
+				eval.override_winners_checked = true;
+				eval.override_winners_115.clear ();
+				foreach (var spec in specialized_exec_identities) {
+					if (effective_match_score_with_eval (spec, window, eval) >= 115)
+						eval.override_winners_115.add (spec);
+				}
+				if (ensure_window_has_terminal_cmd (eval, window)) {
+					foreach (var cand in identities.values) {
+						if (!cand.has_exec || cand.is_terminal_emulator_launcher ())
+							continue;
+						if (effective_match_score_with_eval (cand, window, eval) >= 115 && !eval.override_winners_115.contains (cand))
+							eval.override_winners_115.add (cand);
+					}
+				}
+			}
+			return eval.override_winners_115;
+		}
+
+		void ensure_all_exec_scores_for_window (WindowEvalCache eval, WindowInfo window)
+		{
+			if (eval.all_scores_checked)
+				return;
+			eval.all_scores_checked = true;
+			eval.positive_exec_matches.clear ();
+			eval.has_exec_less_match_50 = false;
+			foreach (var entry in identities.entries) {
+				var id_obj = entry.value;
+				int score = effective_match_score_with_eval (id_obj, window, eval);
+				if (score <= 0)
+					continue;
+				if (!id_obj.has_exec) {
+					if (score >= 50)
+						eval.has_exec_less_match_50 = true;
+					continue;
+				}
+				if (score > 118 && is_unpinned_synthetic_browser_profile (id_obj))
+					score = 118;
+				eval.positive_exec_matches.add (new ScoredIdentity (id_obj, entry.key, score));
+			}
 		}
 
 		void ensure_folder_monitors ()
@@ -326,6 +511,7 @@ namespace Plank
 			}
 			folder_monitors.clear ();
 			monitored_folder_uris.clear ();
+			window_eval_cache.clear ();
 		}
 
 		~ApplicationDiscovery ()
@@ -550,39 +736,35 @@ namespace Plank
 
 		public int effective_match_score (ApplicationIdentity identity, WindowInfo window)
 		{
+			return effective_match_score_with_eval (identity, window, get_window_eval_cache (window));
+		}
+
+		int effective_match_score_with_eval (ApplicationIdentity identity, WindowInfo window, WindowEvalCache eval)
+		{
 			string? profile_hint = identity.desktop_uri != "" ? launcher_profile_hints.get (identity.desktop_uri) : null;
 			int score = identity.match_score (window, profile_hint);
 			if (score <= 0 && !identity.is_web_app ())
 				return 0;
 
-			if (identity.is_terminal_emulator_launcher () && ApplicationIdentity.window_has_terminal_command (window)) {
-				foreach (var other in identities.values) {
-					if (other == identity || !other.has_exec || other.is_terminal_emulator_launcher ())
-						continue;
-					if (other.match_score (window) >= 115)
-						return 0;
-				}
+			if (identity.is_terminal_emulator_launcher () && ensure_window_has_terminal_cmd (eval, window)) {
+				if (ensure_window_has_terminal_cmd_owner_115 (eval, window))
+					return 0;
 			}
 
-			if (identity.is_browser_launcher () && !ApplicationIdentity.is_plain_browser_window (window)) {
-				foreach (var other in web_app_identities) {
-					string? other_hint = other.desktop_uri != "" ? launcher_profile_hints.get (other.desktop_uri) : null;
-					if (other.match_score (window, other_hint) >= 118)
-						return 0;
-				}
+			if (identity.is_browser_launcher () && !ensure_window_is_plain_browser (eval, window)) {
+				if (ensure_webapp_direct_owners (eval, window).size > 0)
+					return 0;
 			}
 
 			if (!identity.is_web_app ())
 				return score;
-			if (ApplicationIdentity.is_plain_browser_window (window))
+			if (ensure_window_is_plain_browser (eval, window))
 				return 0;
 
+			unowned Gee.ArrayList<ScoredIdentity> direct_owners = ensure_webapp_direct_owners (eval, window);
 			if (score == 119) {
-				foreach (var other in web_app_identities) {
-					if (other == identity)
-						continue;
-					string? other_hint = other.desktop_uri != "" ? launcher_profile_hints.get (other.desktop_uri) : null;
-					if (other.match_score (window, other_hint) >= 124)
+				foreach (var owner in direct_owners) {
+					if (owner.identity != identity && owner.score >= 124)
 						return 0;
 				}
 				score = 120;
@@ -591,21 +773,16 @@ namespace Plank
 			bool has_direct_owner = false;
 			bool matches_direct_owner = false;
 			int direct_owner_score = 120;
-			foreach (var other in web_app_identities) {
-				if (other == identity)
+			foreach (var owner in direct_owners) {
+				if (owner.identity == identity)
 					continue;
-				string? other_hint = other.desktop_uri != "" ? launcher_profile_hints.get (other.desktop_uri) : null;
-				int other_score = other.match_score (window, other_hint);
-				if (other_score == 119)
-					other_score = 120;
-				if (other_score >= 118) {
-					has_direct_owner = true;
-					if (identity.matches_web_app_identity (other)) {
-						matches_direct_owner = true;
-						int promoted_score = int.max (120, other_score);
-						if (promoted_score > direct_owner_score)
-							direct_owner_score = promoted_score;
-					}
+				int other_score = (owner.score == 119) ? 120 : owner.score;
+				has_direct_owner = true;
+				if (identity.matches_web_app_identity (owner.identity)) {
+					matches_direct_owner = true;
+					int promoted_score = int.max (120, other_score);
+					if (promoted_score > direct_owner_score)
+						direct_owner_score = promoted_score;
 				}
 			}
 
@@ -650,19 +827,10 @@ namespace Plank
 
 		private bool has_specialized_or_terminal_override (WindowInfo window, ApplicationIdentity? exclude = null)
 		{
-			foreach (var spec in specialized_exec_identities) {
-				if (spec == exclude)
-					continue;
-				if (effective_match_score (spec, window) >= 115)
+			var eval = get_window_eval_cache (window);
+			foreach (var winner in ensure_override_winners_115 (eval, window)) {
+				if (winner != exclude)
 					return true;
-			}
-			if (ApplicationIdentity.window_has_terminal_command (window)) {
-				foreach (var cand in identities.values) {
-					if (cand == exclude || !cand.has_exec || cand.is_terminal_emulator_launcher ())
-						continue;
-					if (effective_match_score (cand, window) >= 115)
-						return true;
-				}
 			}
 			return false;
 		}
@@ -933,22 +1101,19 @@ namespace Plank
 			var best_rank = 0;
 			string? best_id = null;
 			ApplicationIdentity? best_identity = null;
-			foreach (var entry in identities.entries) {
-				var score = effective_match_score (entry.value, window);
-				if (score < 50)
+			var eval = get_window_eval_cache (window);
+			ensure_all_exec_scores_for_window (eval, window);
+			if (eval.has_exec_less_match_50)
+				matched_exec_less_desktop = true;
+			foreach (var m in eval.positive_exec_matches) {
+				if (m.score < 50)
 					continue;
-				if (!entry.value.has_exec) {
-					matched_exec_less_desktop = true;
-					continue;
-				}
-				if (score > 118 && is_unpinned_synthetic_browser_profile (entry.value))
-					score = 118;
-				var rank = launcher_priority_rank_for_identity (entry.value);
-				if (score > best_score || (score == best_score && rank > best_rank)) {
-					best_score = score;
+				var rank = launcher_priority_rank_for_identity (m.identity);
+				if (m.score > best_score || (m.score == best_score && rank > best_rank)) {
+					best_score = m.score;
 					best_rank = rank;
-					best_id = entry.key;
-					best_identity = entry.value;
+					best_id = m.key;
+					best_identity = m.identity;
 				}
 			}
 
@@ -1422,7 +1587,8 @@ namespace Plank
 				}
 			}
 
-			var my_score = effective_match_score (my_identity, window);
+			var eval = get_window_eval_cache (window);
+			var my_score = effective_match_score_with_eval (my_identity, window, eval);
 			if (my_score <= 0)
 				return false;
 
@@ -1457,32 +1623,31 @@ namespace Plank
 					var norm_cand = ApplicationIdentity.normalize (cand);
 					if (norm_cand == "")
 						continue;
-					foreach (var entry in identities.entries) {
-						string cand_prof_hint = entry.value.desktop_uri != "" ? (launcher_profile_hints.get (entry.value.desktop_uri) ?? "") : "";
-						if (!entry.value.is_specialized () && cand_prof_hint == "" && entry.value.normalized_id == norm_cand) {
-							if (my_identity.shares_application_with (entry.value))
+					var bucket = non_specialized_by_norm_id.get (norm_cand);
+					if (bucket == null)
+						continue;
+					foreach (var cand_id in bucket) {
+						string cand_prof_hint = cand_id.desktop_uri != "" ? (launcher_profile_hints.get (cand_id.desktop_uri) ?? "") : "";
+						if (cand_prof_hint == "") {
+							if (my_identity.shares_application_with (cand_id))
 								continue;
-							if (entry.value.has_exec && effective_match_score (entry.value, window) >= 80)
+							if (cand_id.has_exec && effective_match_score_with_eval (cand_id, window, eval) >= 80)
 								return false;
 						}
 					}
 				}
 			}
 
-			foreach (var entry in identities.entries) {
-				var other = entry.value;
+			ensure_all_exec_scores_for_window (eval, window);
+			foreach (var m in eval.positive_exec_matches) {
+				if (m.score <= my_score)
+					continue;
+				var other = m.identity;
 				if (other == my_identity || (my_uri != "" && other.desktop_uri == my_uri))
 					continue;
 				if (!my_identity.is_specialized () && !other.is_specialized () && my_identity.shares_application_with (other))
 					continue;
-				var other_score = effective_match_score (other, window);
-				if (other_score > 118 && is_unpinned_synthetic_browser_profile (other))
-					other_score = 118;
-				if (other_score > my_score) {
-					if (!other.has_exec)
-						continue;
-					return false;
-				}
+				return false;
 			}
 			return true;
 		}
@@ -1802,6 +1967,8 @@ namespace Plank
 				for (int j = i + 1; j < identity_list.size; j++) {
 					var id_b = identity_list.get (j);
 					if (id_b.is_specialized ())
+						continue;
+					if (!id_a.has_startup_wm_classes () && !id_b.has_startup_wm_classes ())
 						continue;
 					if (id_a.shares_application_with (id_b)) {
 						id_a.inherit_sibling_wm_classes (id_b);

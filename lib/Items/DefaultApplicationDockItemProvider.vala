@@ -34,9 +34,15 @@ namespace Plank
 		public bool pinned_expanded { get; protected set; default = false; }
 		public bool pinned_drag_expanded { get; private set; default = false; }
 
+		/**
+		 * Whether the dedicated System Tray group is currently expanded.
+		 */
+		public bool tray_expanded { get; protected set; default = false; }
+		public bool tray_drag_expanded { get; private set; default = false; }
+
 		public bool has_drag_expansion ()
 		{
-			return docklets_drag_expanded || pinned_drag_expanded;
+			return docklets_drag_expanded || pinned_drag_expanded || tray_drag_expanded;
 		}
 
 		/**
@@ -49,8 +55,14 @@ namespace Plank
 		 */
 		public int docklets_hidden_count { get; private set; default = 0; }
 
+		/**
+		 * How many System Tray icons are currently hidden behind the tray expander.
+		 */
+		public int tray_hidden_count { get; private set; default = 0; }
+
 		bool refreshing_pinned = false;
 		bool refreshing_docklets = false;
+		bool refreshing_tray = false;
 
 		/**
 		 * Pinned apps are the regular launcher items: not transient (unpinned running)
@@ -88,7 +100,7 @@ namespace Plank
 			if (Prefs.CategorizeItems)
 				return is_pinned_app_element (el);
 			if (el is SeparatorDockItem || el is PinnedExpanderDockItem || el is PlaceholderDockItem
-				|| el is TransientDockItem || el is TrashDockItem)
+				|| el is TransientDockItem || el is TrashDockItem || el is TrayDockItem)
 				return false;
 			unowned DockItem? item = el as DockItem;
 			if (item == null || item.Prefs == null)
@@ -98,13 +110,42 @@ namespace Plank
 			return true;
 		}
 
+		bool has_non_tray_real_items ()
+		{
+			foreach (var el in internal_elements) {
+				if (el is SeparatorDockItem || el is PinnedExpanderDockItem || el is PlaceholderDockItem || el is TrayDockItem)
+					continue;
+				return true;
+			}
+			return false;
+		}
+
 		/**
-		 * Whether any accordion (docklets or smart accordion) is active: they share the
+		 * Whether the dedicated System Tray group should collapse to 1 visible icon + expander:
+		 * - On a mixed dock: active whenever > 1 tray icons are present.
+		 * - On a dedicated Tray-only dock: active only when DockletAccordionMode != OFF.
+		 */
+		public bool is_tray_accordion_enabled ()
+		{
+			int tray_count = 0;
+			foreach (var el in internal_elements) {
+				if (el is TrayDockItem)
+					tray_count++;
+			}
+			if (tray_count <= 1)
+				return false;
+			if (has_non_tray_real_items ())
+				return true;
+			return (Prefs != null && Prefs.DockletAccordionMode != DockPreferences.PINNED_ACCORDION_OFF);
+		}
+
+		/**
+		 * Whether any accordion (docklets, smart accordion, or tray) is active: they share the
 		 * Click to Expand and Collapse Delay preferences.
 		 */
 		public bool is_accordion_enabled ()
 		{
-			return is_docklets_accordion_enabled () || is_pinned_accordion_enabled ();
+			return is_docklets_accordion_enabled () || is_pinned_accordion_enabled () || is_tray_accordion_enabled ();
 		}
 
 		/**
@@ -112,12 +153,12 @@ namespace Plank
 		 */
 		public bool is_any_expanded ()
 		{
-			return docklets_expanded || pinned_expanded;
+			return docklets_expanded || pinned_expanded || tray_expanded;
 		}
 
 		public static bool is_docklet_element (DockElement el)
 		{
-			if (el is TrashDockItem || el is SeparatorDockItem || el is PlankDockItem)
+			if (el is TrashDockItem || el is SeparatorDockItem || el is PlankDockItem || el is TrayDockItem)
 				return false;
 			var item = el as DockItem;
 			if (item != null && item.Prefs != null && item.Prefs.Launcher != null)
@@ -181,7 +222,9 @@ namespace Plank
 
 		public void ensure_preferences_dockitem ()
 		{
-			if (Prefs.dock_name == "dock1" && Prefs.SystemMenuAccess != 4 && !has_non_preferences_real_items ()) {
+			if (Prefs.dock_name == "dock1" && Prefs.SystemMenuAccess != 4
+				&& !has_non_preferences_real_items ()
+				&& !(Prefs.ShowTray && Hal.Capabilities.supports_system_tray)) {
 				Prefs.SystemMenuAccess = 4;
 			}
 
@@ -289,6 +332,13 @@ namespace Plank
 				docklets_expander.cleanup ();
 				docklets_expander = null;
 			}
+			if (tray_expander != null) {
+				disconnect_element (tray_expander);
+				internal_elements.remove (tray_expander);
+				tray_expander.Container = null;
+				tray_expander.cleanup ();
+				tray_expander = null;
+			}
 
 			base.cleanup ();
 		}
@@ -325,6 +375,7 @@ namespace Plank
 			cancel_collapse_timer ();
 			docklets_drag_expanded = false;
 			pinned_drag_expanded = false;
+			tray_drag_expanded = false;
 			if (Prefs.AccordionClickToExpand) {
 				docklets_expanded = is_docklets_accordion_enabled () && Prefs.docklets_expanded_latch;
 				pinned_expanded = is_pinned_accordion_enabled () && Prefs.pinned_expanded_latch;
@@ -332,6 +383,7 @@ namespace Plank
 				docklets_expanded = false;
 				pinned_expanded = false;
 			}
+			tray_expanded = false;
 			foreach (var element in internal_elements) {
 				element.IsAttached = true;
 				element.AddTime = 0;
@@ -356,9 +408,11 @@ namespace Plank
 		{
 			cancel_collapse_timer ();
 			docklets_drag_expanded = false;
+			tray_drag_expanded = false;
 			docklets_expanded = (is_docklets_accordion_enabled () && Prefs.AccordionClickToExpand)
 				? Prefs.docklets_expanded_latch
 				: false;
+			tray_expanded = false;
 			foreach (var element in internal_elements) {
 				element.IsAttached = true;
 				element.AddTime = 0;
@@ -412,18 +466,49 @@ namespace Plank
 			refresh_dock_layout ();
 		}
 
+		public void expand_tray (bool for_drag = false)
+		{
+			cancel_collapse_timer ();
+			if (!is_tray_accordion_enabled ())
+				return;
+			if (!for_drag && tray_hidden_count <= 0)
+				return;
+			if (!for_drag)
+				tray_drag_expanded = false;
+			if (tray_expanded)
+				return;
+			if (for_drag)
+				tray_drag_expanded = true;
+			tray_expanded = true;
+			refresh_separators ();
+			refresh_dock_layout ();
+		}
+
+		public void collapse_tray ()
+		{
+			cancel_collapse_timer ();
+			tray_drag_expanded = false;
+			if (!tray_expanded)
+				return;
+			tray_expanded = false;
+			refresh_separators ();
+			refresh_dock_layout ();
+		}
+
 		public void restore_click_to_expand_latches ()
 		{
 			docklets_drag_expanded = false;
 			pinned_drag_expanded = false;
+			tray_drag_expanded = false;
 			if (Prefs == null || !Prefs.AccordionClickToExpand)
 				return;
 			bool target_docklets = is_docklets_accordion_enabled () && Prefs.docklets_expanded_latch;
 			bool target_pinned = is_pinned_accordion_enabled () && Prefs.pinned_expanded_latch;
-			if (docklets_expanded == target_docklets && pinned_expanded == target_pinned)
+			if (docklets_expanded == target_docklets && pinned_expanded == target_pinned && !tray_expanded)
 				return;
 			docklets_expanded = target_docklets;
 			pinned_expanded = target_pinned;
+			tray_expanded = false;
 			refresh_separators ();
 			refresh_dock_layout ();
 		}
@@ -447,7 +532,7 @@ namespace Plank
 				return;
 			if (dock != null && dock.is_interaction_active ())
 				return;
-			if (!docklets_expanded && !pinned_expanded)
+			if (!docklets_expanded && !pinned_expanded && !tray_expanded)
 				return;
 			if (docklets_collapse_timer_id != 0U)
 				return;
@@ -460,6 +545,8 @@ namespace Plank
 				if (!is_accordion_enabled ()) {
 					docklets_drag_expanded = false;
 					pinned_drag_expanded = false;
+					tray_drag_expanded = false;
+					tray_expanded = false;
 					foreach (var element in internal_elements) {
 						element.IsAttached = true;
 						element.AddTime = 0;
@@ -492,10 +579,18 @@ namespace Plank
 							changed = true;
 						}
 					}
+					if (tray_drag_expanded) {
+						tray_drag_expanded = false;
+						if (tray_expanded) {
+							tray_expanded = false;
+							changed = true;
+						}
+					}
 					if (!click_mode && (d == null || !d.hide_manager.Hovered)) {
-						if (docklets_expanded || pinned_expanded) {
+						if (docklets_expanded || pinned_expanded || tray_expanded) {
 							docklets_expanded = false;
 							pinned_expanded = false;
+							tray_expanded = false;
 							changed = true;
 						}
 					}
@@ -510,9 +605,10 @@ namespace Plank
 					return Source.REMOVE;
 				if (d != null && d.hide_manager.Hovered)
 					return Source.REMOVE;
-				if (docklets_expanded || pinned_expanded) {
+				if (docklets_expanded || pinned_expanded || tray_expanded) {
 					docklets_expanded = false;
 					pinned_expanded = false;
+					tray_expanded = false;
 					refresh_separators ();
 					refresh_dock_layout ();
 				}
@@ -667,7 +763,7 @@ namespace Plank
 				if (is_accordion_candidate (element))
 					continue;
 				if (element is PinnedExpanderDockItem) {
-					if (!((PinnedExpanderDockItem) element).IsDockletExpander)
+					if (element == pinned_expander)
 						continue;
 					if (element.IsAttached)
 						used += 0.5;
@@ -675,6 +771,8 @@ namespace Plank
 				}
 				if (element is SeparatorDockItem)
 					used += 0.5;
+				else if (element is TrayDockItem && element.IsAttached)
+					used += ((TrayDockItem) element).IconScale.clamp (0.5, 1.0);
 				else if (element.IsAttached)
 					used += 1.0;
 			}
@@ -809,7 +907,7 @@ namespace Plank
 				if (is_accordion_docklet (element))
 					continue;
 				if (element is PinnedExpanderDockItem) {
-					if (((PinnedExpanderDockItem) element).IsDockletExpander)
+					if (element == docklets_expander)
 						continue;
 					if (element.IsAttached)
 						used += 0.5;
@@ -817,6 +915,8 @@ namespace Plank
 				}
 				if (element is SeparatorDockItem)
 					used += 0.5;
+				else if (element is TrayDockItem && element.IsAttached)
+					used += ((TrayDockItem) element).IconScale.clamp (0.5, 1.0);
 				else if (element.IsAttached)
 					used += 1.0;
 			}
@@ -889,8 +989,95 @@ namespace Plank
 			refreshing_docklets = false;
 		}
 
+		Gee.HashSet<DockElement> compute_hidden_tray_items (bool as_collapsed = false)
+		{
+			var hidden = new Gee.HashSet<DockElement> ();
+			if (!is_tray_accordion_enabled () || (tray_expanded && !as_collapsed))
+				return hidden;
+			if (!as_collapsed && tray_drag_expanded)
+				return hidden;
+
+			var tray_list = new Gee.ArrayList<TrayDockItem> ();
+			foreach (var element in internal_elements) {
+				if (element is TrayDockItem)
+					tray_list.add ((TrayDockItem) element);
+			}
+			if (tray_list.size <= 1)
+				return hidden;
+
+			// Show 1 representative icon at rest: prefer the first icon demanding attention, else the first stable icon
+			TrayDockItem visible_one = tray_list.get (0);
+			foreach (var ti in tray_list) {
+				if (ti.NeedsAttention) {
+					visible_one = ti;
+					break;
+				}
+			}
+			foreach (var ti in tray_list) {
+				if (ti != visible_one)
+					hidden.add (ti);
+			}
+			return hidden;
+		}
+
+		void apply_tray_accordion ()
+		{
+			var hidden = compute_hidden_tray_items ();
+			var collapsed_hidden = compute_hidden_tray_items (true);
+
+			if (collapsed_hidden.size != tray_hidden_count)
+				tray_hidden_count = collapsed_hidden.size;
+
+			if (tray_hidden_count == 0 && tray_expanded)
+				tray_expanded = false;
+
+			foreach (var element in internal_elements) {
+				if (!(element is TrayDockItem) || !hidden.contains (element))
+					continue;
+				element.IsAttached = false;
+			}
+
+			sync_tray_expander ();
+		}
+
+		public void refresh_tray_accordion ()
+		{
+			if (refreshing_tray)
+				return;
+
+			unowned DockController? dock = get_dock ();
+			if (dock == null || dock.renderer == null || dock.renderer.theme == null)
+				return;
+
+			var hidden = compute_hidden_tray_items ();
+			bool changed = false;
+			foreach (var element in internal_elements) {
+				if (!(element is TrayDockItem))
+					continue;
+				if (element.IsAttached == hidden.contains (element)) {
+					changed = true;
+					break;
+				}
+			}
+			var collapsed_count = tray_expanded ? compute_hidden_tray_items (true).size : hidden.size;
+			if (collapsed_count != tray_hidden_count)
+				changed = true;
+			bool should_have_expander = is_tray_accordion_enabled ();
+			bool has_expander = (tray_expander != null && tray_expander.IsAttached);
+			if (should_have_expander != has_expander)
+				changed = true;
+			if (!changed)
+				return;
+
+			refreshing_tray = true;
+			refresh_separators ();
+			refresh_dock_layout ();
+			refreshing_tray = false;
+		}
+
 		PinnedExpanderDockItem? pinned_expander = null;
 		PinnedExpanderDockItem? docklets_expander = null;
+		PinnedExpanderDockItem? tray_expander = null;
 
 		void update_expander_text ()
 		{
@@ -924,6 +1111,19 @@ namespace Plank
 				if (docklets_expander.Text != new_docklets_text)
 					docklets_expander.Text = new_docklets_text;
 			}
+			if (tray_expander != null) {
+				string new_tray_text;
+				if (tray_expanded && tray_hidden_count > 0) {
+					new_tray_text = _("System Tray");
+				} else {
+					var hidden_text = "%s (+%d)".printf (_("System Tray"), tray_hidden_count);
+					new_tray_text = (Prefs.AccordionClickToExpand && tray_hidden_count > 0)
+						? "%s (%s)".printf (hidden_text, _("Click to expand"))
+						: hidden_text;
+				}
+				if (tray_expander.Text != new_tray_text)
+					tray_expander.Text = new_tray_text;
+			}
 		}
 
 		void handle_click_to_expand_changed ()
@@ -936,14 +1136,54 @@ namespace Plank
 				} else {
 					docklets_expanded = false;
 					pinned_expanded = false;
+					tray_expanded = false;
 				}
 			} else {
 				docklets_expanded = is_docklets_accordion_enabled () && Prefs.docklets_expanded_latch;
 				pinned_expanded = is_pinned_accordion_enabled () && Prefs.pinned_expanded_latch;
+				tray_expanded = false;
 			}
 			update_expander_text ();
 			refresh_separators ();
 			refresh_dock_layout ();
+		}
+
+		void sync_tray_expander ()
+		{
+			if (tray_expander != null) {
+				var old_index = internal_elements.index_of (tray_expander);
+				if (old_index >= 0)
+					internal_elements.remove_at (old_index);
+				tray_expander.IsAttached = false;
+			}
+
+			if (!is_tray_accordion_enabled ())
+				return;
+
+			int last_tray = -1;
+			for (int i = 0; i < internal_elements.size; i++) {
+				if (internal_elements.get (i) is TrayDockItem)
+					last_tray = i;
+			}
+			if (last_tray < 0)
+				return;
+
+			if (tray_expander == null) {
+				tray_expander = new PinnedExpanderDockItem ();
+				tray_expander.IsTrayExpander = true;
+				tray_expander.Container = this;
+				connect_element (tray_expander);
+			}
+
+			tray_expander.IsAttached = true;
+			tray_expander.AddTime = 0;
+			tray_expander.RemoveTime = 0;
+			internal_elements.insert (last_tray + 1, tray_expander);
+
+			bool show_tray_open = tray_expanded && tray_hidden_count > 0;
+			if (tray_expander.Expanded != show_tray_open)
+				tray_expander.Expanded = show_tray_open;
+			update_expander_text ();
 		}
 
 		void sync_docklets_expander ()
@@ -1139,6 +1379,7 @@ namespace Plank
 				docklets_expanded = false;
 				pinned_expanded = false;
 			}
+			tray_expanded = false;
 			deduplicate_items ();
 			ensure_preferences_dockitem ();
 			foreach (var element in internal_elements) {
@@ -1205,6 +1446,7 @@ namespace Plank
 			var remaining_elements = new Gee.ArrayList<DockElement> ();
 			TrashDockItem? trash_item = null;
 			var transient_items = new Gee.ArrayList<DockElement> ();
+			var tray_items = new Gee.ArrayList<DockElement> ();
 
 			for (int i = 0; i < internal_elements.size; i++) {
 				var el = internal_elements.get (i);
@@ -1212,6 +1454,8 @@ namespace Plank
 					continue;
 				} else if (el is TrashDockItem) {
 					trash_item = (TrashDockItem) el;
+				} else if (el is TrayDockItem) {
+					tray_items.add (el);
 				} else if (el is TransientDockItem) {
 					transient_items.add (el);
 				} else {
@@ -1260,6 +1504,10 @@ namespace Plank
 				foreach (var el in rem_docklets) ordered_elements.add (el);
 			}
 
+			foreach (var el in tray_items) {
+				ordered_elements.add (el);
+			}
+
 			if (trash_item != null) {
 				ordered_elements.add (trash_item);
 			}
@@ -1300,6 +1548,7 @@ namespace Plank
 				docklets_expanded = false;
 				pinned_expanded = false;
 			}
+			tray_expanded = false;
 			deduplicate_items ();
 			ensure_preferences_dockitem ();
 
@@ -1308,6 +1557,7 @@ namespace Plank
 			DockElement? preferences_docklet = null;
 			var pinned_apps = new Gee.ArrayList<DockElement> ();
 			var transients = new Gee.ArrayList<DockElement> ();
+			var tray_items = new Gee.ArrayList<DockElement> ();
 			TrashDockItem? trash_item = null;
 
 			for (int i = 0; i < internal_elements.size; i++) {
@@ -1316,6 +1566,8 @@ namespace Plank
 					continue;
 				if (el is TrashDockItem) {
 					trash_item = (TrashDockItem) el;
+				} else if (el is TrayDockItem) {
+					tray_items.add (el);
 				} else if (el is TransientDockItem) {
 					transients.add (el);
 				} else if (el is FileDockItem) {
@@ -1357,6 +1609,7 @@ namespace Plank
 				if (!Prefs.AnchorAlwaysLeft && preferences_docklet != null)
 					new_order.add (preferences_docklet);
 			}
+			foreach (var tr in tray_items) new_order.add (tr);
 			if (trash_item != null) new_order.add (trash_item);
 
 			internal_elements.clear ();
@@ -1442,7 +1695,13 @@ namespace Plank
 					docklets_expanded = true;
 				if (pinned_drag_expanded && is_pinned_accordion_enabled ())
 					pinned_expanded = true;
+				if (tray_drag_expanded && is_tray_accordion_enabled ())
+					tray_expanded = true;
 			}
+
+			// Apply the dedicated System Tray accordion first so Auto-Fit capacity calculations
+			// for Pinned Apps and Docklets see the exact resting Tray slot footprint.
+			apply_tray_accordion ();
 
 			// Apply both smart accordions deterministically before separator clean-up:
 			// - When Docklet Accordion is TOP_N (fixed count), compress docklets first so
@@ -1578,13 +1837,16 @@ namespace Plank
 				DockElement? preferences_docklet = null;
 				var other_docklets = new Gee.ArrayList<DockElement> ();
 				var transients = new Gee.ArrayList<DockElement> ();
+				var tray_items = new Gee.ArrayList<DockElement> ();
 
 				var orphan_prefs = new Gee.ArrayList<DockElement> ();
 				for (int i = 0; i < internal_elements.size; i++) {
 					var el = internal_elements.get (i);
 					if (el is TrashDockItem || el is SeparatorDockItem || el is PinnedExpanderDockItem)
 						continue;
-					if (el is TransientDockItem) {
+					if (el is TrayDockItem) {
+						tray_items.add (el);
+					} else if (el is TransientDockItem) {
 						var trans = (TransientDockItem) el;
 						var win_count = WindowManager.get_default ().window_count_for_app (trans.Launcher);
 						if ((win_count <= 0 && !trans.is_running ()) || (is_pinned_only () && dragging_item == null)) {
@@ -1664,6 +1926,9 @@ namespace Plank
 				if (Prefs.DockletsOnRight && docklets.size > 0)
 					groups.add (docklets);
 
+				if (tray_items.size > 0)
+					groups.add (tray_items);
+
 				if (trash_item != null) {
 					var trash_group = new Gee.ArrayList<DockElement> ();
 					trash_group.add (trash_item);
@@ -1703,10 +1968,11 @@ namespace Plank
 				return;
 			}
 
-			// Step 4b (Classic / Free Mode): Deterministic grouping of [Preferences] | Pinned | [Transient] | [Trash]
+			// Step 4b (Classic / Free Mode): Deterministic grouping of [Preferences] | Pinned | [Transient] | [Tray] | [Trash]
 			DockElement? preferences_item = null;
 			var pinned = new Gee.ArrayList<DockElement> ();
 			var transients = new Gee.ArrayList<DockElement> ();
+			var tray_items = new Gee.ArrayList<DockElement> ();
 			var orphan_transients = new Gee.ArrayList<TransientDockItem> ();
 
 			var orphan_prefs = new Gee.ArrayList<DockElement> ();
@@ -1714,7 +1980,9 @@ namespace Plank
 				var el = internal_elements.get (i);
 				if (el is SeparatorDockItem || el is TrashDockItem || el is PinnedExpanderDockItem)
 					continue;
-				if (el is TransientDockItem) {
+				if (el is TrayDockItem) {
+					tray_items.add (el);
+				} else if (el is TransientDockItem) {
 					var trans = (TransientDockItem) el;
 					var win_count = WindowManager.get_default ().window_count_for_app (trans.Launcher);
 					if ((win_count <= 0 && !trans.is_running () || is_pinned_only ()) && dragging_item == null) {
@@ -1808,8 +2076,26 @@ namespace Plank
 			foreach (var t in transients)
 				internal_elements.add (t);
 
+			// 5b. Dedicated rightmost System Tray group (before Trash)
+			if (tray_items.size > 0 && (pinned.size > 0 || transients.size > 0 || preferences_item != null)) {
+				SeparatorDockItem sep;
+				if (sep_pool_idx < existing_separators.size) {
+					sep = existing_separators.get (sep_pool_idx++);
+				} else {
+					sep = new SeparatorDockItem ();
+					sep.Container = this;
+					connect_element (sep);
+				}
+				sep.AddTime = 0;
+				sep.RemoveTime = 0;
+				sep.IsAttached = true;
+				internal_elements.add (sep);
+			}
+			foreach (var tr in tray_items)
+				internal_elements.add (tr);
+
 			// 6. Core separator before Trash
-			if (trash_item != null && (pinned.size > 0 || transients.size > 0 || preferences_item != null)) {
+			if (trash_item != null && (pinned.size > 0 || transients.size > 0 || tray_items.size > 0 || preferences_item != null)) {
 				SeparatorDockItem sep;
 				if (sep_pool_idx < existing_separators.size) {
 					sep = existing_separators.get (sep_pool_idx++);
@@ -2249,7 +2535,7 @@ namespace Plank
 			if (src_item == null || dest_dock == null || Prefs.LockItems || dest_dock.prefs == null || dest_dock.prefs.LockItems)
 				return false;
 			if (src_item is SeparatorDockItem || src_item is PinnedExpanderDockItem
-				|| src_item is TrashDockItem || src_item is PlankDockItem || src_item is PreferencesDockItem
+				|| src_item is TrashDockItem || src_item is TrayDockItem || src_item is PlankDockItem || src_item is PreferencesDockItem
 				|| (src_item.Prefs != null && src_item.Prefs.Launcher == "docklet://preferences"))
 				return false;
 

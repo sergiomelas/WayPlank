@@ -211,14 +211,18 @@ namespace Plank
 				return false;
 
 			var peer_mgr = find_peer_dock_drag ();
-			if (peer_mgr != null && peer_mgr.DragItem != null && controller.prefs.CategorizeItems) {
-				var item_cat = get_drag_category (item);
-				if (peer_mgr.DragItem is FileDockItem)
-					return (item_cat == DragCategory.FOLDER);
-				if (DefaultApplicationDockItemProvider.is_docklet_element (peer_mgr.DragItem))
-					return (item_cat == DragCategory.DOCKLET);
-				if (peer_mgr.DragItem is ApplicationDockItem)
-					return (item_cat == DragCategory.APP);
+			if (peer_mgr != null && peer_mgr.DragItem != null) {
+				if (peer_mgr.DragItem is TrayDockItem)
+					return false;
+				if (controller.prefs.CategorizeItems) {
+					var item_cat = get_drag_category (item);
+					if (peer_mgr.DragItem is FileDockItem)
+						return (item_cat == DragCategory.FOLDER);
+					if (DefaultApplicationDockItemProvider.is_docklet_element (peer_mgr.DragItem))
+						return (item_cat == DragCategory.DOCKLET);
+					if (peer_mgr.DragItem is ApplicationDockItem)
+						return (item_cat == DragCategory.APP);
+				}
 			}
 
 			if (FolderMenuWindow.has_active_folder_drag () && controller.prefs.CategorizeItems)
@@ -235,7 +239,7 @@ namespace Plank
 
 			unowned DockItem? target_anchor = null;
 			if (hovered_drop_item != null && hovered_drop_item.Container == app_prov
-				&& !(hovered_drop_item is TrashDockItem) && !(hovered_drop_item is PlaceholderDockItem))
+				&& !(hovered_drop_item is TrashDockItem) && !(hovered_drop_item is TrayDockItem) && !(hovered_drop_item is PlaceholderDockItem))
 				target_anchor = hovered_drop_item;
 			else if (controller.renderer != null)
 				target_anchor = controller.position_manager.get_nearest_item_at (controller.renderer.local_cursor.x, controller.renderer.local_cursor.y, app_prov);
@@ -310,7 +314,7 @@ namespace Plank
 						}
 					} else if (controller.prefs.DockletsOnRight) {
 						foreach (var el in app_prov.Elements) {
-							if (el is TrashDockItem) {
+							if (el is TrayDockItem || el is TrashDockItem) {
 								target_anchor = el as DockItem;
 								break;
 							}
@@ -319,7 +323,7 @@ namespace Plank
 						for (int i = 0; i < app_prov.Elements.size; i++) {
 							var el = app_prov.Elements.get (i) as DockItem;
 							if (el == null || el is SeparatorDockItem || el is PinnedExpanderDockItem
-								|| el is PreferencesDockItem || el is FileDockItem)
+								|| el is PreferencesDockItem || el is FileDockItem || el is TrayDockItem)
 								continue;
 							target_anchor = el;
 							break;
@@ -327,8 +331,9 @@ namespace Plank
 					}
 				}
 			} else {
-				bool in_non_app = (target_anchor != null && (DefaultApplicationDockItemProvider.is_docklet_element (target_anchor) || target_anchor is FileDockItem))
-					|| (controller.renderer != null && controller.window.is_hovering_docklets (controller.renderer.local_cursor.x, controller.renderer.local_cursor.y));
+				bool in_non_app = (target_anchor != null && (DefaultApplicationDockItemProvider.is_docklet_element (target_anchor) || target_anchor is FileDockItem || target_anchor is TrayDockItem))
+					|| (controller.renderer != null && (controller.window.is_hovering_docklets (controller.renderer.local_cursor.x, controller.renderer.local_cursor.y)
+						|| controller.window.is_hovering_tray (controller.renderer.local_cursor.x, controller.renderer.local_cursor.y)));
 				if (in_non_app) {
 					target_anchor = null;
 					foreach (var el in app_prov.Elements) {
@@ -339,7 +344,7 @@ namespace Plank
 					}
 					if (target_anchor == null) {
 						foreach (var el in app_prov.Elements) {
-							if (el is TransientDockItem || el is TrashDockItem) {
+							if (el is TransientDockItem || el is TrayDockItem || el is TrashDockItem) {
 								target_anchor = el as DockItem;
 								break;
 							}
@@ -562,7 +567,7 @@ namespace Plank
 			if (item == null || controller.prefs.LockItems || RepositionMode)
 				return false;
 			if (item is SeparatorDockItem || item is PinnedExpanderDockItem || item is TrashDockItem
-				|| item is PlankDockItem || item is PlaceholderDockItem || item is TrayDockItem)
+				|| item is PlankDockItem || item is PlaceholderDockItem)
 				return false;
 			if ((controller.prefs.CategorizeItems || controller.prefs.AnchorAlwaysLeft)
 				&& (item is PreferencesDockItem || (item.Prefs != null && item.Prefs.Launcher == "docklet://preferences")))
@@ -843,7 +848,7 @@ namespace Plank
 				unowned DefaultApplicationDockItemProvider? app_prov = controller.default_provider as DefaultApplicationDockItemProvider;
 				if (!controller.prefs.LockItems && app_prov != null) {
 					unowned DockItem? target_anchor = null;
-					if (item != null && item.Container == app_prov && !(item is TrashDockItem) && !(item is PlaceholderDockItem))
+					if (item != null && item.Container == app_prov && !(item is TrashDockItem) && !(item is TrayDockItem) && !(item is PlaceholderDockItem))
 						target_anchor = item;
 					else
 						target_anchor = controller.position_manager.get_nearest_item_at (controller.renderer.local_cursor.x, controller.renderer.local_cursor.y, app_prov);
@@ -867,8 +872,9 @@ namespace Plank
 					}
 
 					if (controller.prefs.CategorizeItems) {
-						bool in_non_app_zone = (target_anchor != null && (DefaultApplicationDockItemProvider.is_docklet_element (target_anchor) || target_anchor is FileDockItem))
-							|| window.is_hovering_docklets (controller.renderer.local_cursor.x, controller.renderer.local_cursor.y);
+						bool in_non_app_zone = (target_anchor != null && (DefaultApplicationDockItemProvider.is_docklet_element (target_anchor) || target_anchor is FileDockItem || target_anchor is TrayDockItem))
+							|| window.is_hovering_docklets (controller.renderer.local_cursor.x, controller.renderer.local_cursor.y)
+							|| window.is_hovering_tray (controller.renderer.local_cursor.x, controller.renderer.local_cursor.y);
 						if (in_non_app_zone) {
 							target_anchor = null;
 							foreach (var el in app_prov.Elements) {
@@ -879,7 +885,7 @@ namespace Plank
 							}
 							if (target_anchor == null) {
 								foreach (var el in app_prov.Elements) {
-									if (el is TransientDockItem || el is TrashDockItem) {
+									if (el is TransientDockItem || el is TrayDockItem || el is TrashDockItem) {
 										target_anchor = el as DockItem;
 										break;
 									}
@@ -903,9 +909,9 @@ namespace Plank
 			else if (all_desktop || all_directories) {
 				unowned DefaultApplicationDockItemProvider? app_prov = controller.default_provider as DefaultApplicationDockItemProvider;
 				if (!controller.prefs.LockItems && app_prov != null) {
-					// Use hovered item as insertion anchor if it belongs to this provider and is not Trash
+					// Use hovered item as insertion anchor if it belongs to this provider and is not Trash/Tray
 					unowned DockItem? target_anchor = null;
-					if (item != null && item.Container == app_prov && !(item is TrashDockItem) && !(item is PlaceholderDockItem))
+					if (item != null && item.Container == app_prov && !(item is TrashDockItem) && !(item is TrayDockItem) && !(item is PlaceholderDockItem))
 						target_anchor = item;
 					else
 						target_anchor = controller.position_manager.get_nearest_item_at (controller.renderer.local_cursor.x, controller.renderer.local_cursor.y, app_prov);
@@ -959,14 +965,15 @@ namespace Plank
 							}
 						} else {
 							bool in_docklets = false;
-							if (target_anchor != null && DefaultApplicationDockItemProvider.is_docklet_element (target_anchor))
+							if (target_anchor != null && (DefaultApplicationDockItemProvider.is_docklet_element (target_anchor) || target_anchor is TrayDockItem))
 								in_docklets = true;
-							else if (window.is_hovering_docklets (controller.renderer.local_cursor.x, controller.renderer.local_cursor.y))
+							else if (window.is_hovering_docklets (controller.renderer.local_cursor.x, controller.renderer.local_cursor.y)
+								|| window.is_hovering_tray (controller.renderer.local_cursor.x, controller.renderer.local_cursor.y))
 								in_docklets = true;
 
 							if (in_docklets) {
-								// Application launchers cannot live inside the docklets section.
-								// Natural anchor: the start of Pinned Apps (before first pinned app, or before transients/trash).
+								// Application launchers cannot live inside the docklets/tray section.
+								// Natural anchor: the start of Pinned Apps (before first pinned app, or before transients/tray/trash).
 								unowned DockItem? first_pinned = null;
 								foreach (var el in app_prov.Elements) {
 									if (el is ApplicationDockItem && !(el is TransientDockItem) && !DefaultApplicationDockItemProvider.is_docklet_element (el)) {
@@ -979,7 +986,7 @@ namespace Plank
 								} else {
 									unowned DockItem? fallback = null;
 									foreach (var el in app_prov.Elements) {
-										if (el is TransientDockItem || el is TrashDockItem) {
+										if (el is TransientDockItem || el is TrayDockItem || el is TrashDockItem) {
 											fallback = el as DockItem;
 											break;
 										}
@@ -1156,7 +1163,7 @@ namespace Plank
 				var moving_item = peer_mgr.DragItem;
 				unowned DefaultApplicationDockItemProvider? src_prov = moving_item.Container as DefaultApplicationDockItemProvider;
 				bool handled_peer = false;
-				if (src_prov != null && !controller.prefs.LockItems) {
+				if (src_prov != null && !controller.prefs.LockItems && !(moving_item is TrayDockItem)) {
 					if (drop_was_directly_on_item && drop_target_item is FileDockItem && ((FileDockItem) drop_target_item).is_directory ()
 						&& moving_item is ApplicationDockItem && !(moving_item is FileDockItem)) {
 						peer_mgr.mark_internal_drop_handled ();
@@ -1284,11 +1291,13 @@ namespace Plank
 						if (drag_index >= 0) {
 							int divider_idx = -1;
 							int trash_idx = -1;
+							int tray_idx = -1;
 							for (int i = 0; i < elements.size; i++) {
-								if (elements.get (i) is TrashDockItem) {
+								var el = elements.get (i);
+								if (tray_idx < 0 && el is TrayDockItem)
+									tray_idx = i;
+								if (trash_idx < 0 && el is TrashDockItem)
 									trash_idx = i;
-									break;
-								}
 							}
 
 							int sep_pref_idx = -1;
@@ -1304,9 +1313,14 @@ namespace Plank
 								sep_trash_idx = trash_idx - 1;
 							}
 
+							int sep_tray_idx = -1;
+							if (tray_idx > 0 && elements.get (tray_idx - 1) is SeparatorDockItem) {
+								sep_tray_idx = tray_idx - 1;
+							}
+
 							// Find the separator dividing pinned and transient items
 							for (int i = 0; i < elements.size; i++) {
-								if (elements.get (i) is SeparatorDockItem && i != sep_trash_idx && i != sep_pref_idx) {
+								if (elements.get (i) is SeparatorDockItem && i != sep_trash_idx && i != sep_tray_idx && i != sep_pref_idx) {
 									bool is_before_apps = false;
 									bool is_after_apps = false;
 									if (controller.prefs.CategorizeItems) {
@@ -1319,7 +1333,7 @@ namespace Plank
 										}
 										if (i + 1 < elements.size) {
 											var next_el = elements.get (i + 1);
-											if (DefaultApplicationDockItemProvider.is_docklet_element (next_el) || next_el is TrashDockItem) {
+											if (DefaultApplicationDockItemProvider.is_docklet_element (next_el) || next_el is TrayDockItem || next_el is TrashDockItem) {
 												is_after_apps = true;
 											}
 										}
@@ -1838,9 +1852,18 @@ namespace Plank
 			bool dragging_docklet = (InternalDragActive && InternalReorderIntent && DragItem != null
 					&& DefaultApplicationDockItemProvider.is_docklet_element (DragItem))
 				|| (peer_item != null && DefaultApplicationDockItemProvider.is_docklet_element (peer_item));
+			bool dragging_tray = (InternalDragActive && InternalReorderIntent && DragItem is TrayDockItem);
 			bool dragging_app = (InternalDragActive && InternalReorderIntent && DragItem is ApplicationDockItem)
 				|| (peer_item != null && peer_item is ApplicationDockItem)
 				|| folder_app_drag;
+
+			if (controller.app_provider != null && controller.app_provider.is_tray_accordion_enabled ()) {
+				if (controller.app_provider.tray_expanded) {
+					controller.app_provider.cancel_collapse_timer ();
+				} else if (dragging_tray && zone_cat == DragCategory.TRAY) {
+					controller.app_provider.expand_tray (true);
+				}
+			}
 
 			if (controller.app_provider != null && controller.app_provider.is_docklets_accordion_enabled ()) {
 				if (controller.app_provider.docklets_expanded) {
@@ -1878,6 +1901,7 @@ namespace Plank
 			FOLDER,
 			DOCKLET,
 			APP,
+			TRAY,
 			TRASH,
 			SEPARATOR
 		}
@@ -1886,6 +1910,8 @@ namespace Plank
 		{
 			if (over_trash)
 				return DragCategory.TRASH;
+			if (controller.window.is_hovering_tray (x, y))
+				return DragCategory.TRAY;
 			if (controller.window.is_hovering_docklets (x, y))
 				return DragCategory.DOCKLET;
 
@@ -1895,7 +1921,10 @@ namespace Plank
 			if (ref_item == null || ref_item is PlaceholderDockItem)
 				return DragCategory.SEPARATOR;
 			if (ref_item is PinnedExpanderDockItem) {
-				return ((PinnedExpanderDockItem) ref_item).IsDockletExpander
+				var exp = (PinnedExpanderDockItem) ref_item;
+				if (exp.IsTrayExpander)
+					return DragCategory.TRAY;
+				return exp.IsDockletExpander
 					? DragCategory.DOCKLET
 					: DragCategory.APP;
 			}
@@ -1910,6 +1939,8 @@ namespace Plank
 				return DragCategory.FOLDER;
 			if (el is TrashDockItem)
 				return DragCategory.TRASH;
+			if (el is TrayDockItem)
+				return DragCategory.TRAY;
 			if (el is SeparatorDockItem || el is PinnedExpanderDockItem)
 				return DragCategory.SEPARATOR;
 			if (el is PlankDockItem || (el is DockItem && ((DockItem) el).Prefs != null && ((DockItem) el).Prefs.Launcher != null && ((DockItem) el).Prefs.Launcher.has_prefix ("docklet://")))
@@ -1941,7 +1972,9 @@ namespace Plank
 						&& (controller.prefs.CategorizeItems ? (DragItem is ApplicationDockItem) : ap.is_accordion_candidate (DragItem));
 					bool docklets_pending = ap.is_docklets_accordion_enabled ()
 						&& !ap.docklets_expanded && DefaultApplicationDockItemProvider.is_docklet_element (DragItem);
-					if (pinned_pending || docklets_pending)
+					bool tray_pending = ap.is_tray_accordion_enabled ()
+						&& !ap.tray_expanded && (DragItem is TrayDockItem);
+					if (pinned_pending || docklets_pending || tray_pending)
 						return;
 				}
 				unowned Gee.ArrayList<DockElement> elements = DragItem.Container.Elements;
@@ -2042,6 +2075,40 @@ namespace Plank
 					return;
 				}
 				
+				// Free Mode: System Tray icons reorder strictly inside their dedicated [Tray] group
+				if (DragItem is TrayDockItem) {
+					int first_tray = -1;
+					int last_tray = -1;
+					for (int i = 0; i < elements.size; i++) {
+						if (elements.get (i) is TrayDockItem) {
+							if (first_tray < 0)
+								first_tray = i;
+							last_tray = i;
+						}
+					}
+					if (first_tray < 0 || last_tray < 0)
+						return;
+					if (hover_idx < first_tray) {
+						if (drag_idx != first_tray) {
+							var target = elements.get (first_tray);
+							if (target != DragItem && target is TrayDockItem)
+								DragItem.Container.move_to (DragItem, target);
+						}
+						return;
+					}
+					if (hover_idx > last_tray) {
+						if (drag_idx != last_tray) {
+							var target = elements.get (last_tray);
+							if (target != DragItem && target is TrayDockItem)
+								DragItem.Container.move_to (DragItem, target);
+						}
+						return;
+					}
+					if (hovered_item is TrayDockItem)
+						DragItem.Container.move_to (DragItem, hovered_item);
+					return;
+				}
+
 				// Identify Preferences anchor, separators, and Trash markers
 				int sep_pref_idx = -1;
 				if (controller.prefs.AnchorAlwaysLeft && elements.size > 1 && elements.get (1) is SeparatorDockItem) {
@@ -2051,22 +2118,25 @@ namespace Plank
 					}
 				}
 
-				int trash_idx = -1;
+				int right_anchor_idx = -1;
 				for (int i = 0; i < elements.size; i++) {
-					if (elements.get (i) is TrashDockItem) {
-						trash_idx = i;
+					var el = elements.get (i);
+					if (el is TrayDockItem || el is TrashDockItem) {
+						right_anchor_idx = i;
 						break;
 					}
 				}
 
-				int sep_trash_idx = -1;
-				if (trash_idx > 0 && elements.get (trash_idx - 1) is SeparatorDockItem) {
-					sep_trash_idx = trash_idx - 1;
+				int sep_right_idx = -1;
+				if (right_anchor_idx > 0 && elements.get (right_anchor_idx - 1) is SeparatorDockItem) {
+					sep_right_idx = right_anchor_idx - 1;
 				}
 
 				int sep_transient_idx = -1;
 				for (int i = 0; i < elements.size; i++) {
-					if (elements.get (i) is SeparatorDockItem && i != sep_pref_idx && i != sep_trash_idx) {
+					if (elements.get (i) is SeparatorDockItem && i != sep_pref_idx && i != sep_right_idx) {
+						if (right_anchor_idx >= 0 && i >= right_anchor_idx)
+							break;
 						sep_transient_idx = i;
 						break;
 					}
@@ -2076,19 +2146,19 @@ namespace Plank
 				if (sep_pref_idx >= 0 && hover_idx <= sep_pref_idx) {
 					if (sep_pref_idx + 1 < elements.size && drag_idx != sep_pref_idx + 1) {
 						var target = elements.get (sep_pref_idx + 1);
-						if (target != DragItem && !(target is SeparatorDockItem) && !(target is TrashDockItem))
+						if (target != DragItem && !(target is SeparatorDockItem) && !(target is TrashDockItem) && !(target is TrayDockItem))
 							DragItem.Container.move_to (DragItem, target);
 					}
 					return;
 				}
 
-				// Rule 1: No app (pinned or unpinned, running or not) can ever move to or beyond the separator before Trash, or onto Trash.
-				int limit_trash_idx = sep_trash_idx >= 0 ? sep_trash_idx : trash_idx;
-				if (limit_trash_idx >= 0 && hover_idx >= limit_trash_idx) {
-					// Move DragItem to immediately before limit_trash if it isn't already there
-					if (limit_trash_idx > 0 && drag_idx != limit_trash_idx - 1) {
-						var target = elements.get (limit_trash_idx - 1);
-						if (target != DragItem && !(target is SeparatorDockItem) && !(target is TrashDockItem))
+				// Rule 1: No app/docklet can ever move to or beyond the separator before System Tray or Trash.
+				int limit_right_idx = sep_right_idx >= 0 ? sep_right_idx : right_anchor_idx;
+				if (limit_right_idx >= 0 && hover_idx >= limit_right_idx) {
+					// Move DragItem to immediately before limit_right_idx if it isn't already there
+					if (limit_right_idx > 0 && drag_idx != limit_right_idx - 1) {
+						var target = elements.get (limit_right_idx - 1);
+						if (target != DragItem && !(target is SeparatorDockItem) && !(target is TrashDockItem) && !(target is TrayDockItem))
 							DragItem.Container.move_to (DragItem, target);
 					}
 					return;
@@ -2100,7 +2170,7 @@ namespace Plank
 						if (drag_idx < sep_transient_idx && sep_transient_idx + 1 < elements.size) {
 							// Moving right across separator into transient section
 							var target = elements.get (sep_transient_idx + 1);
-							if (target != DragItem && !(target is SeparatorDockItem) && !(target is TrashDockItem))
+							if (target != DragItem && !(target is SeparatorDockItem) && !(target is TrashDockItem) && !(target is TrayDockItem))
 								DragItem.Container.move_to (DragItem, target);
 						} else if (drag_idx > sep_transient_idx && sep_transient_idx > 0) {
 							// Moving left across separator into pinned section

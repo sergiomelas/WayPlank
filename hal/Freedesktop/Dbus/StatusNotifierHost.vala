@@ -72,7 +72,8 @@ namespace Plank
 		const string DEFAULT_ITEM_PATH = "/StatusNotifierItem";
 		const int CALL_TIMEOUT_MS = 2000;
 		// shortcut: menus are read synchronously on right click; switch to async popup if a client ever stalls the dock
-		const int MENU_TIMEOUT_MS = 800;
+		const int MENU_TIMEOUT_MS = 350;
+		const int MAX_PIXMAP_DIM = 512;
 
 		class Entry
 		{
@@ -95,6 +96,7 @@ namespace Plank
 		}
 
 		DBusConnection? conn = null;
+		Cancellable? cancellable = null;
 		bool started = false;
 		string host_name = "";
 		uint host_name_id = 0U;
@@ -117,6 +119,7 @@ namespace Plank
 			if (conn == null)
 				return;
 			started = true;
+			cancellable = new Cancellable ();
 
 			host_name = "org.kde.StatusNotifierHost-%d".printf (Hal.Runtime.get_current_pid ());
 			host_name_id = broker.own_session_name (host_name, BusNameOwnerFlags.NONE, null, null, null);
@@ -129,15 +132,21 @@ namespace Plank
 
 		void on_watcher_appeared (DBusConnection c, string name, string owner)
 		{
+			if (!started || conn == null)
+				return;
 			if (own_watcher != null && owner == c.get_unique_name ())
 				return;
 
-			if (watcher_signal_sub == 0U)
-				watcher_signal_sub = c.signal_subscribe (owner, WATCHER_NAME, null, WATCHER_PATH, null,
-					DBusSignalFlags.NONE, on_watcher_signal);
+			if (watcher_signal_sub != 0U) {
+				c.signal_unsubscribe (watcher_signal_sub);
+				watcher_signal_sub = 0U;
+			}
+			watcher_signal_sub = c.signal_subscribe (owner, WATCHER_NAME, null, WATCHER_PATH, null,
+				DBusSignalFlags.NONE, on_watcher_signal);
 
+			var cancel = cancellable;
 			c.call.begin (WATCHER_NAME, WATCHER_PATH, WATCHER_NAME, "RegisterStatusNotifierHost",
-				new Variant ("(s)", host_name), null, DBusCallFlags.NONE, CALL_TIMEOUT_MS, null, (obj, res) => {
+				new Variant ("(s)", host_name), null, DBusCallFlags.NO_AUTO_START, CALL_TIMEOUT_MS, cancel, (obj, res) => {
 					try {
 						c.call.end (res);
 					} catch (Error e) {
@@ -147,9 +156,11 @@ namespace Plank
 
 			c.call.begin (WATCHER_NAME, WATCHER_PATH, "org.freedesktop.DBus.Properties", "Get",
 				new Variant ("(ss)", WATCHER_NAME, "RegisteredStatusNotifierItems"),
-				new VariantType ("(v)"), DBusCallFlags.NONE, CALL_TIMEOUT_MS, null, (obj, res) => {
+				new VariantType ("(v)"), DBusCallFlags.NO_AUTO_START, CALL_TIMEOUT_MS, cancel, (obj, res) => {
 					try {
 						var reply = c.call.end (res);
+						if (!started || cancellable != cancel)
+							return;
 						var list = reply.get_child_value (0).get_variant ();
 						if (list.is_of_type (VariantType.STRING_ARRAY))
 							foreach (unowned string spec in list.get_strv ())
@@ -162,6 +173,8 @@ namespace Plank
 
 		void on_watcher_vanished (DBusConnection c, string name)
 		{
+			if (!started || conn == null)
+				return;
 			if (watcher_signal_sub != 0U && conn != null) {
 				conn.signal_unsubscribe (watcher_signal_sub);
 				watcher_signal_sub = 0U;
@@ -207,6 +220,8 @@ namespace Plank
 
 		void on_watcher_signal (DBusConnection c, string? sender, string path, string iface, string signal_name, Variant parameters)
 		{
+			if (!started || conn == null)
+				return;
 			if (!parameters.is_of_type (new VariantType ("(s)")))
 				return;
 			string spec = parameters.get_child_value (0).get_string ();
@@ -246,10 +261,14 @@ namespace Plank
 			if (entry.bus.has_prefix (":")) {
 				entry.owner = entry.bus;
 			} else {
-				conn.call.begin ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetNameOwner",
-					new Variant ("(s)", entry.bus), new VariantType ("(s)"), DBusCallFlags.NONE, CALL_TIMEOUT_MS, null, (obj, res) => {
+				var c = conn;
+				var cancel = cancellable;
+				c.call.begin ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetNameOwner",
+					new Variant ("(s)", entry.bus), new VariantType ("(s)"), DBusCallFlags.NO_AUTO_START, CALL_TIMEOUT_MS, cancel, (obj, res) => {
 						try {
-							entry.owner = conn.call.end (res).get_child_value (0).get_string ();
+							var owner_str = c.call.end (res).get_child_value (0).get_string ();
+							if (started && cancellable == cancel)
+								entry.owner = owner_str;
 						} catch (Error e) { }
 					});
 			}
@@ -275,7 +294,7 @@ namespace Plank
 
 		void on_owner_changed (string name, string old_owner, string new_owner)
 		{
-			if (new_owner != "")
+			if (!started || new_owner != "")
 				return;
 			foreach (var key in order.to_array ()) {
 				var e = entries[key];
@@ -286,6 +305,8 @@ namespace Plank
 
 		void on_item_signal (DBusConnection c, string? sender, string path, string iface, string signal_name, Variant parameters)
 		{
+			if (!started)
+				return;
 			foreach (var e in entries.values) {
 				if (e.path == path && (e.bus == sender || e.owner == sender)) {
 					schedule_refresh (e);
@@ -312,17 +333,21 @@ namespace Plank
 		void refresh (string key)
 		{
 			var e = entries[key];
-			if (e == null || conn == null)
+			if (e == null || conn == null || !started)
 				return;
-			conn.call.begin (e.bus, e.path, "org.freedesktop.DBus.Properties", "GetAll",
-				new Variant ("(s)", ITEM_IFACE), new VariantType ("(a{sv})"), DBusCallFlags.NONE, CALL_TIMEOUT_MS, null, (obj, res) => {
+			var c = conn;
+			var cancel = cancellable;
+			c.call.begin (e.bus, e.path, "org.freedesktop.DBus.Properties", "GetAll",
+				new Variant ("(s)", ITEM_IFACE), new VariantType ("(a{sv})"), DBusCallFlags.NO_AUTO_START, CALL_TIMEOUT_MS, cancel, (obj, res) => {
 					Variant reply;
 					try {
-						reply = conn.call.end (res);
+						reply = c.call.end (res);
 					} catch (Error err) {
 						debug ("StatusNotifierHost: GetAll failed for %s: %s", key, err.message);
 						return;
 					}
+					if (!started || cancellable != cancel)
+						return;
 					var cur = entries[key];
 					if (cur == null)
 						return;
@@ -387,7 +412,8 @@ namespace Plank
 				var child = v.get_child_value (i);
 				int w = child.get_child_value (0).get_int32 ();
 				int h = child.get_child_value (1).get_int32 ();
-				if (w > 0 && h > 0 && w * h > best_w * best_h) {
+				if (w > 0 && h > 0 && w <= MAX_PIXMAP_DIM && h <= MAX_PIXMAP_DIM
+					&& (int64) w * h > (int64) best_w * best_h) {
 					best = child;
 					best_w = w;
 					best_h = h;
@@ -429,12 +455,16 @@ namespace Plank
 		void call_item (string key, string method, Variant args)
 		{
 			var e = entries[key];
-			if (e == null || conn == null)
+			if (e == null || conn == null || !started)
 				return;
-			conn.call.begin (e.bus, e.path, ITEM_IFACE, method, args, null, DBusCallFlags.NONE, CALL_TIMEOUT_MS, null, (obj, res) => {
+			var c = conn;
+			var cancel = cancellable;
+			c.call.begin (e.bus, e.path, ITEM_IFACE, method, args, null, DBusCallFlags.NO_AUTO_START, CALL_TIMEOUT_MS, cancel, (obj, res) => {
 				try {
-					conn.call.end (res);
+					c.call.end (res);
 				} catch (Error err) {
+					if (!started || cancellable != cancel)
+						return;
 					debug ("StatusNotifierHost: %s failed for %s: %s", method, key, err.message);
 					// Items without Activate behave as menu-only from now on (KDE does the same)
 					var cur = entries[key];
@@ -465,16 +495,21 @@ namespace Plank
 		public TrayMenuNode? get_menu (string key)
 		{
 			var e = entries[key];
-			if (e == null || e.menu_path == "" || conn == null)
+			if (e == null || e.menu_path == "" || conn == null || !started)
 				return null;
 			try {
 				conn.call_sync (e.bus, e.menu_path, MENU_IFACE, "AboutToShow", new Variant ("(i)", 0),
-					null, DBusCallFlags.NONE, MENU_TIMEOUT_MS, null);
-			} catch (Error err) { }
+					null, DBusCallFlags.NO_AUTO_START, MENU_TIMEOUT_MS, cancellable);
+			} catch (Error err) {
+				if (err is IOError.TIMED_OUT || err is IOError.CANCELLED) {
+					debug ("StatusNotifierHost: AboutToShow timed out for %s", key);
+					return null;
+				}
+			}
 			try {
 				var reply = conn.call_sync (e.bus, e.menu_path, MENU_IFACE, "GetLayout",
 					new Variant.tuple ({ new Variant.int32 (0), new Variant.int32 (-1), new Variant.strv ({}) }),
-					new VariantType ("(u(ia{sv}av))"), DBusCallFlags.NONE, MENU_TIMEOUT_MS, null);
+					new VariantType ("(u(ia{sv}av))"), DBusCallFlags.NO_AUTO_START, MENU_TIMEOUT_MS, cancellable);
 				return parse_menu_node (reply.get_child_value (1));
 			} catch (Error err) {
 				debug ("StatusNotifierHost: GetLayout failed for %s: %s", key, err.message);
@@ -499,12 +534,18 @@ namespace Plank
 			node.toggle_state = (state == null) ? -1 : state.get_int32 ();
 			var icon_data = props.lookup_value ("icon-data", new VariantType ("ay"));
 			if (icon_data != null) {
+				var loader = new Gdk.PixbufLoader ();
+				bool closed = false;
 				try {
-					var loader = new Gdk.PixbufLoader ();
 					loader.write_bytes (icon_data.get_data_as_bytes ());
 					loader.close ();
+					closed = true;
 					node.icon_pixbuf = loader.get_pixbuf ();
-				} catch (Error err) { }
+				} catch (Error err) {
+					if (!closed) {
+						try { loader.close (); } catch (Error e2) { }
+					}
+				}
 			}
 
 			var children = v.get_child_value (2);
@@ -519,7 +560,7 @@ namespace Plank
 		public void menu_clicked (string key, int id)
 		{
 			var e = entries[key];
-			if (e == null || e.menu_path == "" || conn == null)
+			if (e == null || e.menu_path == "" || conn == null || !started)
 				return;
 			var args = new Variant.tuple ({
 				new Variant.int32 (id),
@@ -527,9 +568,11 @@ namespace Plank
 				new Variant.variant (new Variant.int32 (0)),
 				new Variant.uint32 (0)
 			});
-			conn.call.begin (e.bus, e.menu_path, MENU_IFACE, "Event", args, null, DBusCallFlags.NONE, CALL_TIMEOUT_MS, null, (obj, res) => {
+			var c = conn;
+			var cancel = cancellable;
+			c.call.begin (e.bus, e.menu_path, MENU_IFACE, "Event", args, null, DBusCallFlags.NO_AUTO_START, CALL_TIMEOUT_MS, cancel, (obj, res) => {
 				try {
-					conn.call.end (res);
+					c.call.end (res);
 				} catch (Error err) { }
 			});
 		}
@@ -539,16 +582,24 @@ namespace Plank
 			if (!started)
 				return;
 			started = false;
+			if (cancellable != null) {
+				cancellable.cancel ();
+				cancellable = null;
+			}
 			var broker = DbusBroker.get_default ();
 			if (owner_handler != 0UL) {
 				broker.disconnect (owner_handler);
 				owner_handler = 0UL;
 			}
-			broker.unwatch_name (watch_id);
-			watch_id = 0U;
+			if (watch_id != 0U) {
+				broker.unwatch_name (watch_id);
+				watch_id = 0U;
+			}
 			drop_own_watcher ();
-			broker.unown_name (host_name_id);
-			host_name_id = 0U;
+			if (host_name_id != 0U) {
+				broker.unown_name (host_name_id);
+				host_name_id = 0U;
+			}
 			if (conn != null) {
 				if (item_signal_sub != 0U)
 					conn.signal_unsubscribe (item_signal_sub);

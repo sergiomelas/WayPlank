@@ -169,6 +169,11 @@ namespace Plank
 				return;
 			is_disposed = true;
 
+			if (tray_manager != null) {
+				tray_manager.cleanup ();
+				tray_manager = null;
+			}
+
 			if (auto_delete_idle_id > 0U) {
 				Source.remove (auto_delete_idle_id);
 				auto_delete_idle_id = 0U;
@@ -230,11 +235,6 @@ namespace Plank
 				dock_itself_item = null;
 			}
 
-			if (tray_manager != null) {
-				tray_manager.cleanup ();
-				tray_manager = null;
-			}
-
 			base.cleanup ();
 			default_provider = null;
 
@@ -293,7 +293,10 @@ namespace Plank
 				window.queue_draw ();
 			}
 
-			// Geometry and theme are known now: let the Smart Pinned Accordion decide
+			// Geometry and theme are known now: initialize TrayManager and Smart Pinned Accordion
+			if (tray_manager == null)
+				tray_manager = new TrayManager (this);
+
 			if (app_provider != null)
 				app_provider.refresh_pinned_accordion ();
 		}
@@ -350,9 +353,6 @@ namespace Plank
 			}
 			if (!has_default_provider)
 				add (default_provider);
-
-			if (tray_manager == null)
-				tray_manager = new TrayManager (this);
 
 			schedule_serialize_item_positions ();
 		}
@@ -746,6 +746,9 @@ namespace Plank
 		
 		void handle_elements_changed (DockContainer container, Gee.List<DockElement> added, Gee.List<DockElement> removed)
 		{
+			if (is_disposed || !is_initialized || window == null || renderer == null || renderer.theme == null || position_manager == null)
+				return;
+
 			update_visible_elements ();
 			update_items ();
 
@@ -964,6 +967,8 @@ namespace Plank
 				return;
 			if (drag_manager != null && (drag_manager.RemovalActive || drag_manager.InternalDragActive))
 				return;
+			if (prefs != null && prefs.ShowTray && Hal.Capabilities.supports_system_tray)
+				return;
 			if (has_any_real_items ())
 				return;
 			if (auto_delete_idle_id > 0U)
@@ -978,6 +983,8 @@ namespace Plank
 				if (self.is_disposed || !self.is_initialized)
 					return GLib.Source.REMOVE;
 				if (self.drag_manager != null && (self.drag_manager.RemovalActive || self.drag_manager.InternalDragActive))
+					return GLib.Source.REMOVE;
+				if (self.prefs != null && self.prefs.ShowTray && Hal.Capabilities.supports_system_tray)
 					return GLib.Source.REMOVE;
 				if (!self.has_any_real_items ()) {
 					if (self.name == "dock1") {

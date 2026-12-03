@@ -376,6 +376,7 @@ namespace Plank
 			caps.supports_pressure_reveal = false;
 			caps.supports_hardware_brightness = telemetry.get_cached_brightness_available ();
 			caps.supports_workspace_filtering = (Win32Bridge.has_virtual_desktop_manager () != 0);
+			caps.supports_system_tray = true;
 			caps.uses_shell_anchored_surfaces = false;
 			caps.unsupported_hide_mode_suffix = "";
 			caps.workspace_filtering_unavailable_reason = caps.supports_workspace_filtering
@@ -397,6 +398,7 @@ namespace Plank
 				rt,
 				Win32AppSystem.get_default ()
 			);
+			Hal.bind_tray (new Win32TrayBus ());
 			/* Start Win32 window tracking immediately (~2 ms) so Hal.Windows.has_state()
 			 * is already true before create_docks() runs, preventing Matcher from launching
 			 * a redundant 300-process fallback scan during startup. */

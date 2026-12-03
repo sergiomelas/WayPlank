@@ -92,11 +92,6 @@ namespace Plank
 				controller_ref = GLib.WeakRef (controller);
 
 				submenu.cancel.connect (apply_and_close);
-				submenu.grab_broken_event.connect ((ev) => {
-					if (ev.grab_window == null)
-						apply_and_close ();
-					return false;
-				});
 			}
 
 			public void on_item_parent_set (Gtk.Widget item, Gtk.Widget? old_parent)
@@ -111,6 +106,8 @@ namespace Plank
 					root_menu.deactivate.connect (apply);
 					root_menu.selection_done.connect (apply);
 					root_menu.grab_broken_event.connect ((ev) => {
+						if (ev.implicit)
+							return false;
 						var submenu = menu_ref.get () as Gtk.Menu;
 						if (ev.grab_window == null && (submenu == null || !submenu.get_visible ()))
 							apply_and_close ();
@@ -168,7 +165,7 @@ namespace Plank
 		{
 			if (event.button == Gdk.BUTTON_PRIMARY || event.button == Gdk.BUTTON_SECONDARY) {
 				unowned Gtk.CheckMenuItem? check = widget as Gtk.CheckMenuItem;
-				if (check != null)
+				if (check != null && check.sensitive)
 					check.active = !check.active;
 				return Gdk.EVENT_STOP;
 			}
@@ -180,7 +177,7 @@ namespace Plank
 			if (event.keyval == Gdk.Key.space || event.keyval == Gdk.Key.Return || event.keyval == Gdk.Key.KP_Enter) {
 				unowned Gtk.Menu? m = widget as Gtk.Menu;
 				unowned Gtk.CheckMenuItem? check = (m != null) ? (m.get_selected_item () as Gtk.CheckMenuItem) : null;
-				if (check != null) {
+				if (check != null && check.sensitive) {
 					check.active = !check.active;
 					return Gdk.EVENT_STOP;
 				}
@@ -198,6 +195,14 @@ namespace Plank
 			foreach (var entry in desired.entries) {
 				string d_uri = entry.key;
 				bool want_active = entry.value;
+
+				if (d_uri == "wayplank://system-tray") {
+					if (Hal.Capabilities.supports_system_tray && controller.prefs.ShowTray != want_active) {
+						controller.prefs.ShowTray = want_active;
+						changed = true;
+					}
+					continue;
+				}
 
 				bool exists = (default_provider.item_for_uri (d_uri) != null);
 				if (want_active && !exists) {
@@ -285,6 +290,24 @@ namespace Plank
 					docklets_menu.add (sep);
 				}
 			}
+
+			var tray_sep = new Gtk.SeparatorMenuItem ();
+			var tray_sep_css = new Gtk.CssProvider ();
+			try {
+				tray_sep_css.load_from_data (
+					"separator { min-height: 3px; margin-top: 3px; margin-bottom: 3px; background-color: alpha(currentColor, 0.28); }"
+				);
+				tray_sep.get_style_context ().add_provider (tray_sep_css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+			} catch (Error e) { }
+			docklets_menu.add (tray_sep);
+
+			var tray_item = new Gtk.CheckMenuItem.with_label (_("System Tray"));
+			tray_item.active = controller.prefs.ShowTray;
+			tray_item.sensitive = Hal.Capabilities.supports_system_tray;
+			tray_item.set_data_full ("wayplank-docklet-uri", "wayplank://system-tray".dup (), GLib.g_free);
+			tray_item.button_release_event.connect (on_docklet_check_button_release);
+			docklets_menu.add (tray_item);
+
 			docklets_menu.key_press_event.connect (on_docklet_menu_key_press);
 
 			var batcher = new DockletsSubmenuBatcher (docklets_menu, controller);

@@ -96,7 +96,7 @@ namespace Plank
 		[GtkChild]
 		unowned Gtk.Switch sw_show_tray;
 		[GtkChild]
-		unowned Gtk.SpinButton sp_tray_scale;
+		unowned Gtk.Box box_tray_scale;
 		[GtkChild]
 		unowned Gtk.Adjustment adj_unhide_delay;
 		[GtkChild]
@@ -876,7 +876,7 @@ namespace Plank
 				break;
 			case "ShowTray":
 				sw_show_tray.set_active (prefs.ShowTray);
-				sp_tray_scale.sensitive = Hal.Capabilities.supports_system_tray && prefs.ShowTray;
+				box_tray_scale.sensitive = Hal.Capabilities.supports_system_tray && prefs.ShowTray;
 				break;
 			case "TrayIconScale":
 				adj_tray_scale.value = prefs.TrayIconScale;
@@ -2387,7 +2387,7 @@ namespace Plank
 			sw_docklets_on_right.set_active (prefs.DockletsOnRight);
 			sw_show_tray.set_active (prefs.ShowTray);
 			sw_show_tray.sensitive = Hal.Capabilities.supports_system_tray;
-			sp_tray_scale.sensitive = Hal.Capabilities.supports_system_tray && prefs.ShowTray;
+			box_tray_scale.sensitive = Hal.Capabilities.supports_system_tray && prefs.ShowTray;
 			adj_tray_scale.value = prefs.TrayIconScale;
 			sw_anchor_always_left.set_active (prefs.AnchorAlwaysLeft);
 			sw_accordion_click_to_expand.set_active (prefs.AccordionClickToExpand);

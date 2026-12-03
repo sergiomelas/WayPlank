@@ -720,15 +720,31 @@ namespace Plank
 			update_max_icon_size (theme);
 		}
 		
+		double get_item_slot_factor (DockItem item)
+		{
+			if (item is SeparatorDockItem || item is PinnedExpanderDockItem)
+				return 0.5;
+			if (item is TrayDockItem)
+				return ((TrayDockItem) item).IconScale.clamp (0.5, 1.0);
+			return 1.0;
+		}
+
+		double get_item_zoomed_span (DockElement item, DockItemDrawValue val)
+		{
+			if (item is SeparatorDockItem || item is PinnedExpanderDockItem)
+				return Math.round ((val.icon_size + ItemPadding) / 2.0);
+			if (item is TrayDockItem) {
+				double scale = ((TrayDockItem) item).IconScale.clamp (0.5, 1.0);
+				return Math.round (val.icon_size * scale) + ItemPadding;
+			}
+			return val.icon_size + ItemPadding;
+		}
+
 		int get_items_total_span ()
 		{
-			var sep_slot = (int) Math.round ((ItemPadding + IconSize) / 2.0);
 			var total = 0;
 			foreach (var item in controller.VisibleItems) {
-				if (item is SeparatorDockItem || item is PinnedExpanderDockItem)
-					total += sep_slot;
-				else
-					total += (ItemPadding + IconSize);
+				total += (int) Math.round (get_item_slot (item));
 			}
 			return total;
 		}
@@ -737,6 +753,10 @@ namespace Plank
 		{
 			if (item is SeparatorDockItem || item is PinnedExpanderDockItem)
 				return Math.round ((ItemPadding + IconSize) / 2.0);
+			if (item is TrayDockItem) {
+				double scale = ((TrayDockItem) item).IconScale.clamp (0.5, 1.0);
+				return Math.round (IconSize * scale) + ItemPadding;
+			}
 			return (double) (ItemPadding + IconSize);
 		}
 
@@ -795,10 +815,7 @@ namespace Plank
 			
 			double eff_count = 0.0;
 			foreach (var item in items) {
-				if (item is SeparatorDockItem || item is PinnedExpanderDockItem)
-					eff_count += 0.5;
-				else
-					eff_count += 1.0;
+				eff_count += get_item_slot_factor (item);
 			}
 			
 			if (eff_count <= 0.0)
@@ -1364,15 +1381,16 @@ namespace Plank
 				post_func (draw_values);
 			
 			if (items.size > 0) {
-				update_background_region (draw_values[items.first ()], draw_values[items.last ()],
-					(items.first () is SeparatorDockItem || items.first () is PinnedExpanderDockItem),
-					(items.last () is SeparatorDockItem || items.last () is PinnedExpanderDockItem));
+				var first_item = items.first ();
+				var last_item = items.last ();
+				update_background_region (draw_values[first_item], draw_values[last_item],
+					get_item_zoomed_span (first_item, draw_values[first_item]),
+					get_item_zoomed_span (last_item, draw_values[last_item]));
 			}
 			
 			draw_values.map_iterator ().foreach ((i, val) => {
-				bool is_half_slot = (i is SeparatorDockItem || i is PinnedExpanderDockItem);
 				val.draw_region = get_item_draw_region (val);
-				val.hover_region = get_item_hover_region (val, is_half_slot);
+				val.hover_region = get_item_hover_region (i, val);
 				val.background_region = get_item_background_region (val);
 				return true;
 			});
@@ -1417,15 +1435,14 @@ namespace Plank
 			return rect;
 		}
 		
-		Gdk.Rectangle get_item_hover_region (DockItemDrawValue val, bool is_half_slot = false)
+		Gdk.Rectangle get_item_hover_region (DockElement item, DockItemDrawValue val)
 		{
 			Gdk.Rectangle rect;
 			
-			var item_padding = ItemPadding;
 			var top_padding = (top_offset < 0 ? 0 : top_offset);
 			var bottom_padding = bottom_offset;
 			var width = val.icon_size, height = val.icon_size;
-			var along_span = is_half_slot ? Math.round ((val.icon_size + item_padding) / 2.0) : (val.icon_size + item_padding);
+			var along_span = get_item_zoomed_span (item, val);
 			
 			switch (Position) {
 			default:
@@ -1470,8 +1487,21 @@ namespace Plank
 			
 			Gdk.Rectangle background_region;
 			
-			if (rect.intersect (get_background_region (), out background_region))
-				background_region.union (val.draw_region, out rect);
+			if (rect.intersect (get_background_region (), out background_region)) {
+				if (item is TrayDockItem) {
+					double scale = ((TrayDockItem) item).IconScale.clamp (0.5, 1.0);
+					int ink = int.max (1, (int) Math.round (val.icon_size * scale));
+					Gdk.Rectangle ink_rect = {
+						(int) Math.round (val.center.x - ink / 2.0),
+						(int) Math.round (val.center.y - ink / 2.0),
+						ink,
+						ink
+					};
+					background_region.union (ink_rect, out rect);
+				} else {
+					background_region.union (val.draw_region, out rect);
+				}
+			}
 			
 			return rect;
 		}
@@ -1802,7 +1832,7 @@ namespace Plank
 		}
 		
 		void update_background_region (DockItemDrawValue val_first, DockItemDrawValue val_last,
-			bool first_is_half_slot = false, bool last_is_half_slot = false)
+			double first_span, double last_span)
 		{
 			var x = 0, y = 0, width = 0, height = 0;
 			
@@ -1844,8 +1874,6 @@ namespace Plank
 			var center_first = val_first.center;
 			var center_last = val_last.center;
 			var outer_pad = 2 * HorizPadding + 4 * LineWidth;
-			var first_span = first_is_half_slot ? Math.round ((val_first.icon_size + ItemPadding) / 2.0) : (val_first.icon_size + ItemPadding);
-			var last_span = last_is_half_slot ? Math.round ((val_last.icon_size + ItemPadding) / 2.0) : (val_last.icon_size + ItemPadding);
 			var padding_first = (first_span + outer_pad) / 2.0;
 			var padding_last = (last_span + outer_pad) / 2.0;
 			

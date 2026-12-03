@@ -13,25 +13,25 @@ WayPlank will **NEVER** be distributed as a multi-file bundle requiring external
 
 ---
 
-## 1. 🗣️ Supported Languages & Status (588 / 588 Strings Qualified — 100%)
+## 1. 🗣️ Supported Languages & Status (604 / 604 Strings Qualified — 100%)
 
 | # | Language | Locale | Contributor & Reviewer | Status |
 | :---: | :--- | :---: | :--- | :---: |
-| 1 | **简体中文** (Simplified Chinese) | `zh_CN` | 史有虎 (IFtiger-hu) `<2212363803@qq.com>` | **100% Translated** (588/588) |
-| 2 | **Italiano** (Italian) | `it` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (588/588) |
-| 3 | **Español** (Spanish) | `es` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (588/588) |
-| 4 | **Français** (French) | `fr` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (588/588) |
-| 5 | **Català** (Catalan) | `ca` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (588/588) |
-| 6 | **Deutsch** (German) | `de` | Renate Schwiedernoch `<renate.schwiedernoch@gmail.com>` | **100% Translated** (588/588) |
-| 7 | **Українська** (Ukrainian) | `uk` | Michailo Buchko `<mixabuchko@gmail.com>` | **100% Translated** (588/588) |
-| 8 | **Русский** (Russian) | `ru` | sfs `<sfslinux@gmail.com>` | **100% Translated** (588/588) |
+| 1 | **简体中文** (Simplified Chinese) | `zh_CN` | 史有虎 (IFtiger-hu) `<2212363803@qq.com>` | **100% Translated** (604/604) |
+| 2 | **Italiano** (Italian) | `it` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (604/604) |
+| 3 | **Español** (Spanish) | `es` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (604/604) |
+| 4 | **Français** (French) | `fr` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (604/604) |
+| 5 | **Català** (Catalan) | `ca` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (604/604) |
+| 6 | **Deutsch** (German) | `de` | Renate Schwiedernoch `<renate.schwiedernoch@gmail.com>` | **100% Translated** (604/604) |
+| 7 | **Українська** (Ukrainian) | `uk` | Michailo Buchko `<mixabuchko@gmail.com>` | **100% Translated** (604/604) |
+| 8 | **Русский** (Russian) | `ru` | sfs `<sfslinux@gmail.com>` | **100% Translated** (604/604) |
 | 9 | **English** | `en` | Native in-source fallback language | **100% Native** (Zero files needed) |
 
 ---
 
-## 2. 🗺️ Monolithic Integration Architecture & Step-by-Step Implementation (Final Public Beta 5 Hotfix 1 `V0.7.4.2`)
+## 2. 🗺️ Monolithic Integration Architecture & Step-by-Step Implementation (Final Public Beta 5 `V0.7.4.2+`)
 
-In **WayPlank Final Public Beta 5 Hotfix 1 (`V0.7.4.2`)**, all 8 translation catalogs (`588/588` strings — 100%, plus native English = **9 languages**) and generation tools are maintained in the `po/` directory for monolithic in-memory `GResource` integration across Linux (`build/linux/wayplank`), FreeBSD (`build/bsd/wayplank`), and Windows (`build/windows/wayplank.exe`).
+In **WayPlank Final Public Beta 5 (`V0.7.4.2+`)**, all 8 translation catalogs (`604/604` strings — 100%, plus native English = **9 languages**) and generation tools are maintained in the `po/` directory for monolithic in-memory `GResource` integration across Linux (`build/linux/wayplank`), FreeBSD (`build/bsd/wayplank`), and Windows (`build/windows/wayplank.exe`).
 
 The 100% monolithic embedded localization engine follows these exact technical steps:
 

@@ -322,6 +322,7 @@ namespace Plank
 		static int[]? slot_pinned_counts;
 		static int[]? slot_docklet_modes;
 		static int[]? slot_docklet_counts;
+		static int[]? slot_show_tray;
 		static string[]? slot1_items;
 		static string[]? slot1_free_items;
 		static string[]? slot1_cat_items;
@@ -353,6 +354,8 @@ namespace Plank
 				slot_docklet_modes = { -1, -1, -1, -1 };
 			if (slot_docklet_counts == null || slot_docklet_counts.length < MAX_DOCK_SLOTS)
 				slot_docklet_counts = { -1, -1, -1, -1 };
+			if (slot_show_tray == null || slot_show_tray.length < MAX_DOCK_SLOTS)
+				slot_show_tray = { 0, -1, -1, -1 };
 		}
 
 		public static void finish_startup_phase ()
@@ -544,7 +547,8 @@ namespace Plank
 					|| key == "Dock%dPinnedAccordionMode".printf (s)
 					|| key == "Dock%dPinnedAccordionCount".printf (s)
 					|| key == "Dock%dDockletAccordionMode".printf (s)
-					|| key == "Dock%dDockletAccordionCount".printf (s))
+					|| key == "Dock%dDockletAccordionCount".printf (s)
+					|| key == "Dock%dShowTray".printf (s))
 					return true;
 				if (s >= 2 && (key == "Dock%dItems".printf (s)
 					|| key == "Dock%dFreeItems".printf (s)
@@ -570,6 +574,7 @@ namespace Plank
 				slot_pinned_counts[0] = DEFAULT_PINNED_ACCORDION_COUNT;
 				slot_docklet_modes[0] = PINNED_ACCORDION_TOP_N;
 				slot_docklet_counts[0] = DEFAULT_DOCKLET_ACCORDION_COUNT;
+				slot_show_tray[0] = 0;
 				for (int i = 1; i < MAX_DOCK_SLOTS; i++) {
 					slot_enabled[i] = -1;
 					slot_positions[i] = -1;
@@ -578,6 +583,7 @@ namespace Plank
 					slot_pinned_counts[i] = -1;
 					slot_docklet_modes[i] = -1;
 					slot_docklet_counts[i] = -1;
+					slot_show_tray[i] = -1;
 				}
 				multidock_loaded = true;
 				return;
@@ -591,6 +597,7 @@ namespace Plank
 				int fallback_c1 = DEFAULT_PINNED_ACCORDION_COUNT;
 				int fallback_dm1 = PINNED_ACCORDION_TOP_N;
 				int fallback_dc1 = DEFAULT_DOCKLET_ACCORDION_COUNT;
+				int fallback_tray1 = 0;
 				if (kf.has_group ("DockPreferences")) {
 					try {
 						if (kf.has_key ("DockPreferences", "Position")) {
@@ -637,6 +644,10 @@ namespace Plank
 								fallback_dc1 = dc;
 						}
 					} catch { }
+					try {
+						if (kf.has_key ("DockPreferences", "ShowTray"))
+							fallback_tray1 = kf.get_boolean ("DockPreferences", "ShowTray") ? 1 : 0;
+					} catch { }
 				}
 				if (kf.has_group ("MultiDock")) {
 					for (int s = 1; s <= MAX_DOCK_SLOTS; s++) {
@@ -647,6 +658,7 @@ namespace Plank
 						string ck = "Dock%dPinnedAccordionCount".printf (s);
 						string dmk = "Dock%dDockletAccordionMode".printf (s);
 						string dck = "Dock%dDockletAccordionCount".printf (s);
+						string trk = "Dock%dShowTray".printf (s);
 						try {
 							if (kf.has_key ("MultiDock", pk)) {
 								bool ok_tok;
@@ -731,6 +743,18 @@ namespace Plank
 							} catch {
 								slot_docklet_counts[s - 1] = fallback_dc1;
 							}
+
+							try {
+								if (kf.has_key ("MultiDock", trk)) {
+									bool ok_tr;
+									int trv = parse_multidock_enabled_token (kf.get_string ("MultiDock", trk), out ok_tr);
+									slot_show_tray[s - 1] = (ok_tr && trv >= 0) ? trv : ((s == 1) ? fallback_tray1 : 0);
+								} else {
+									slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : 0;
+								}
+							} catch {
+								slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : 0;
+							}
 						} else {
 							slot_enabled[s - 1] = (s == 1) ? 1 : -1;
 							slot_screens[s - 1] = -1;
@@ -738,6 +762,7 @@ namespace Plank
 							slot_pinned_counts[s - 1] = (s == 1) ? fallback_c1 : -1;
 							slot_docklet_modes[s - 1] = (s == 1) ? fallback_dm1 : -1;
 							slot_docklet_counts[s - 1] = (s == 1) ? fallback_dc1 : -1;
+							slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : -1;
 						}
 					}
 					if (slot_positions[0] < 0) {
@@ -748,6 +773,7 @@ namespace Plank
 						slot_pinned_counts[0] = fallback_c1;
 						slot_docklet_modes[0] = fallback_dm1;
 						slot_docklet_counts[0] = fallback_dc1;
+						slot_show_tray[0] = fallback_tray1;
 					}
 				} else {
 					slot_enabled[0] = 1;
@@ -757,6 +783,7 @@ namespace Plank
 					slot_pinned_counts[0] = fallback_c1;
 					slot_docklet_modes[0] = fallback_dm1;
 					slot_docklet_counts[0] = fallback_dc1;
+					slot_show_tray[0] = fallback_tray1;
 					for (int i = 1; i < MAX_DOCK_SLOTS; i++) {
 						slot_enabled[i] = -1;
 						slot_positions[i] = -1;
@@ -765,6 +792,7 @@ namespace Plank
 						slot_pinned_counts[i] = -1;
 						slot_docklet_modes[i] = -1;
 						slot_docklet_counts[i] = -1;
+						slot_show_tray[i] = -1;
 					}
 				}
 			} catch {
@@ -776,6 +804,7 @@ namespace Plank
 				slot_pinned_counts[0] = DEFAULT_PINNED_ACCORDION_COUNT;
 				slot_docklet_modes[0] = PINNED_ACCORDION_TOP_N;
 				slot_docklet_counts[0] = DEFAULT_DOCKLET_ACCORDION_COUNT;
+				slot_show_tray[0] = 0;
 				for (int i = 1; i < MAX_DOCK_SLOTS; i++) {
 					slot_enabled[i] = -1;
 					slot_positions[i] = -1;
@@ -784,6 +813,7 @@ namespace Plank
 					slot_pinned_counts[i] = -1;
 					slot_docklet_modes[i] = -1;
 					slot_docklet_counts[i] = -1;
+					slot_show_tray[i] = -1;
 				}
 			}
 			multidock_loaded = true;
@@ -855,6 +885,8 @@ namespace Plank
 					slot_docklet_modes[slot - 1] = (slot_docklet_modes[0] >= 0) ? slot_docklet_modes[0] : PINNED_ACCORDION_TOP_N;
 				if (slot_docklet_counts[slot - 1] < MIN_DOCKLET_ACCORDION_COUNT)
 					slot_docklet_counts[slot - 1] = (slot_docklet_counts[0] >= MIN_DOCKLET_ACCORDION_COUNT) ? slot_docklet_counts[0] : DEFAULT_DOCKLET_ACCORDION_COUNT;
+				if (slot_show_tray[slot - 1] < 0)
+					slot_show_tray[slot - 1] = 0;
 			} else {
 				slot_enabled[slot - 1] = -1;
 				slot_screens[slot - 1] = -1;
@@ -862,6 +894,7 @@ namespace Plank
 				slot_pinned_counts[slot - 1] = -1;
 				slot_docklet_modes[slot - 1] = -1;
 				slot_docklet_counts[slot - 1] = -1;
+				slot_show_tray[slot - 1] = -1;
 				if (slot >= 2) {
 					set_slot_item_array (slot, "DockItems", new string[0]);
 					set_slot_item_array (slot, "FreeDockItems", new string[0]);
@@ -1072,6 +1105,7 @@ namespace Plank
 			slot_pinned_counts[0] = DEFAULT_PINNED_ACCORDION_COUNT;
 			slot_docklet_modes[0] = PINNED_ACCORDION_TOP_N;
 			slot_docklet_counts[0] = DEFAULT_DOCKLET_ACCORDION_COUNT;
+			slot_show_tray[0] = 0;
 			for (int i = 1; i < MAX_DOCK_SLOTS; i++) {
 				slot_enabled[i] = -1;
 				slot_positions[i] = -1;
@@ -1080,6 +1114,7 @@ namespace Plank
 				slot_pinned_counts[i] = -1;
 				slot_docklet_modes[i] = -1;
 				slot_docklet_counts[i] = -1;
+				slot_show_tray[i] = -1;
 			}
 			multidock_loaded = true;
 			base.reset_all ();
@@ -1355,6 +1390,7 @@ namespace Plank
 				int fallback_count1 = PinnedAccordionCount.clamp (MIN_PINNED_ACCORDION_COUNT, MAX_PINNED_ACCORDION_COUNT);
 				int fallback_dmode1 = DockletAccordionMode.clamp (PINNED_ACCORDION_OFF, PINNED_ACCORDION_TOP_N);
 				int fallback_dcount1 = DockletAccordionCount.clamp (MIN_DOCKLET_ACCORDION_COUNT, MAX_DOCKLET_ACCORDION_COUNT);
+				int fallback_tray1 = ShowTray ? 1 : 0;
 				bool synced_ad1 = (fallback_dmode1 != PINNED_ACCORDION_OFF);
 				if (AccordionDocklets != synced_ad1)
 					AccordionDocklets = synced_ad1;
@@ -1503,6 +1539,26 @@ namespace Plank
 								failed_keys.add (dcnt_k);
 								slot_docklet_counts[s - 1] = fallback_dcount1;
 							}
+
+							string tray_k = "Dock%dShowTray".printf (s);
+							try {
+								if (kf.has_key ("MultiDock", tray_k)) {
+									bool ok_tr;
+									int trv = parse_multidock_enabled_token (kf.get_string ("MultiDock", tray_k), out ok_tr);
+									if (!ok_tr || trv < 0) {
+										failed_keys.add (tray_k);
+										slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : 0;
+									} else {
+										slot_show_tray[s - 1] = trv;
+									}
+								} else {
+									// Backward-compatible migration: dock1 inherits global ShowTray, dock2..4 default false
+									slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : 0;
+								}
+							} catch {
+								failed_keys.add (tray_k);
+								slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : 0;
+							}
 						} else {
 							slot_enabled[s - 1] = (s == 1) ? 1 : -1;
 							slot_screens[s - 1] = -1;
@@ -1510,6 +1566,7 @@ namespace Plank
 							slot_pinned_counts[s - 1] = (s == 1) ? fallback_count1 : -1;
 							slot_docklet_modes[s - 1] = (s == 1) ? fallback_dmode1 : -1;
 							slot_docklet_counts[s - 1] = (s == 1) ? fallback_dcount1 : -1;
+							slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : -1;
 						}
 
 						if (s >= 2) {
@@ -1547,8 +1604,10 @@ namespace Plank
 							}
 
 							// Configuration-loader armor: if a secondary dock (dock2..dock4) was emptied
-							// after onboarding (0 .dockitem files on disk), clear it automatically to null.
+							// after onboarding (0 .dockitem files on disk), clear it automatically to null
+							// unless it is a dedicated System Tray dock.
 							if ((slot_positions[s - 1] >= 0 || slot_enabled[s - 1] >= 0)
+								&& !(slot_show_tray[s - 1] == 1 && Hal.Capabilities.supports_system_tray)
 								&& is_slot_empty_after_onboarding (s)) {
 								slot_enabled[s - 1] = -1;
 								slot_positions[s - 1] = -1;
@@ -1557,6 +1616,7 @@ namespace Plank
 								slot_pinned_counts[s - 1] = -1;
 								slot_docklet_modes[s - 1] = -1;
 								slot_docklet_counts[s - 1] = -1;
+								slot_show_tray[s - 1] = -1;
 								set_slot_item_array (s, "DockItems", new string[0]);
 								set_slot_item_array (s, "FreeDockItems", new string[0]);
 								set_slot_item_array (s, "CategorizedDockItems", new string[0]);
@@ -1574,6 +1634,7 @@ namespace Plank
 					slot_pinned_counts[0] = fallback_count1;
 					slot_docklet_modes[0] = fallback_dmode1;
 					slot_docklet_counts[0] = fallback_dcount1;
+					slot_show_tray[0] = fallback_tray1;
 					for (int s = 2; s <= MAX_DOCK_SLOTS; s++) {
 						slot_enabled[s - 1] = -1;
 						slot_positions[s - 1] = -1;
@@ -1582,6 +1643,7 @@ namespace Plank
 						slot_pinned_counts[s - 1] = -1;
 						slot_docklet_modes[s - 1] = -1;
 						slot_docklet_counts[s - 1] = -1;
+						slot_show_tray[s - 1] = -1;
 						set_slot_item_array (s, "DockItems", new string[0]);
 						set_slot_item_array (s, "FreeDockItems", new string[0]);
 						set_slot_item_array (s, "CategorizedDockItems", new string[0]);
@@ -1610,8 +1672,15 @@ namespace Plank
 					}
 					if (slot_docklet_counts[my_slot - 1] >= MIN_DOCKLET_ACCORDION_COUNT && DockletAccordionCount != slot_docklet_counts[my_slot - 1])
 						DockletAccordionCount = slot_docklet_counts[my_slot - 1];
+					if (slot_show_tray[my_slot - 1] >= 0) {
+						bool slot_tr = (slot_show_tray[my_slot - 1] == 1);
+						if (ShowTray != slot_tr)
+							ShowTray = slot_tr;
+					}
 				}
-				if (my_slot == 1 && is_slot_empty_after_onboarding (1) && SystemMenuAccess != 4) {
+				if (my_slot == 1 && is_slot_empty_after_onboarding (1)
+					&& !(slot_show_tray[0] == 1 && Hal.Capabilities.supports_system_tray)
+					&& SystemMenuAccess != 4) {
 					SystemMenuAccess = 4;
 					last_system_menu_access = 4;
 					needs_startup_sync = true;
@@ -1690,6 +1759,7 @@ namespace Plank
 				slot_pinned_counts[0] = PinnedAccordionCount.clamp (MIN_PINNED_ACCORDION_COUNT, MAX_PINNED_ACCORDION_COUNT);
 				slot_docklet_modes[0] = DockletAccordionMode.clamp (PINNED_ACCORDION_OFF, PINNED_ACCORDION_TOP_N);
 				slot_docklet_counts[0] = DockletAccordionCount.clamp (MIN_DOCKLET_ACCORDION_COUNT, MAX_DOCKLET_ACCORDION_COUNT);
+				slot_show_tray[0] = ShowTray ? 1 : 0;
 				slot1_items = get_strv_property ("DockItems");
 				slot1_free_items = get_strv_property ("FreeDockItems");
 				slot1_cat_items = get_strv_property ("CategorizedDockItems");
@@ -1700,6 +1770,7 @@ namespace Plank
 				slot_pinned_counts[my_slot - 1] = PinnedAccordionCount.clamp (MIN_PINNED_ACCORDION_COUNT, MAX_PINNED_ACCORDION_COUNT);
 				slot_docklet_modes[my_slot - 1] = DockletAccordionMode.clamp (PINNED_ACCORDION_OFF, PINNED_ACCORDION_TOP_N);
 				slot_docklet_counts[my_slot - 1] = DockletAccordionCount.clamp (MIN_DOCKLET_ACCORDION_COUNT, MAX_DOCKLET_ACCORDION_COUNT);
+				slot_show_tray[my_slot - 1] = ShowTray ? 1 : 0;
 				set_slot_item_array (my_slot, "DockItems", get_strv_property ("DockItems"));
 				set_slot_item_array (my_slot, "FreeDockItems", get_strv_property ("FreeDockItems"));
 				set_slot_item_array (my_slot, "CategorizedDockItems", get_strv_property ("CategorizedDockItems"));
@@ -1740,6 +1811,8 @@ namespace Plank
 					bool v = false;
 					if (prop_name == "AccordionDocklets") {
 						v = (d1_dmode != PINNED_ACCORDION_OFF);
+					} else if (prop_name == "ShowTray") {
+						v = (slot_show_tray[0] == 1);
 					} else {
 						@get (prop_name, out v);
 					}
@@ -1791,6 +1864,7 @@ namespace Plank
 			kf.set_integer ("MultiDock", "Dock1PinnedAccordionCount", d1_cnt);
 			kf.set_integer ("MultiDock", "Dock1DockletAccordionMode", d1_dmode);
 			kf.set_integer ("MultiDock", "Dock1DockletAccordionCount", d1_dcnt);
+			kf.set_string ("MultiDock", "Dock1ShowTray", (slot_show_tray[0] == 1) ? "true" : "false");
 			for (int s = 2; s <= MAX_DOCK_SLOTS; s++) {
 				int sp = slot_positions[s - 1];
 				int se = slot_enabled[s - 1];
@@ -1802,6 +1876,7 @@ namespace Plank
 					kf.set_integer ("MultiDock", "Dock%dPinnedAccordionCount".printf (s), (slot_pinned_counts[s - 1] >= MIN_PINNED_ACCORDION_COUNT) ? slot_pinned_counts[s - 1] : d1_cnt);
 					kf.set_integer ("MultiDock", "Dock%dDockletAccordionMode".printf (s), (slot_docklet_modes[s - 1] >= 0) ? slot_docklet_modes[s - 1] : d1_dmode);
 					kf.set_integer ("MultiDock", "Dock%dDockletAccordionCount".printf (s), (slot_docklet_counts[s - 1] >= MIN_DOCKLET_ACCORDION_COUNT) ? slot_docklet_counts[s - 1] : d1_dcnt);
+					kf.set_string ("MultiDock", "Dock%dShowTray".printf (s), (slot_show_tray[s - 1] == 1) ? "true" : "false");
 					string[] s_items = get_slot_item_array (s, "DockItems");
 					string[] s_free = get_slot_item_array (s, "FreeDockItems");
 					string[] s_cat = get_slot_item_array (s, "CategorizedDockItems");

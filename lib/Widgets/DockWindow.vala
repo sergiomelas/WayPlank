@@ -473,10 +473,19 @@ namespace Plank
 				controller.hover.hide ();
 				var button = PopupButton.from_event_button (event);
 
-				// Accordion expander (Docklets or Smart Pinned Apps): click toggles expand / collapse
+				// Accordion expander (Tray, Docklets, or Smart Pinned Apps): click toggles expand / collapse
 				if (button == PopupButton.LEFT && ClickedItem is PinnedExpanderDockItem && controller.app_provider != null) {
 					var expander = (PinnedExpanderDockItem) ClickedItem;
-					if (expander.IsDockletExpander) {
+					if (expander.IsTrayExpander) {
+						if (!controller.app_provider.tray_expanded) {
+							suppress_tray_hover_open = false;
+							controller.app_provider.expand_tray ();
+						} else {
+							if (!controller.prefs.AccordionClickToExpand)
+								suppress_tray_hover_open = true;
+							controller.app_provider.collapse_tray ();
+						}
+					} else if (expander.IsDockletExpander) {
 						if (!controller.app_provider.docklets_expanded) {
 							suppress_docklets_hover_open = false;
 							controller.app_provider.expand_docklets (true);
@@ -549,6 +558,7 @@ namespace Plank
 					&& !(HoveredItem is SeparatorDockItem)
 					&& !(HoveredItem is PinnedExpanderDockItem)
 					&& !(HoveredItem is PlaceholderDockItem)
+					&& !(HoveredItem is TrayDockItem)
 					&& HoveredItem.Launcher != null && HoveredItem.Launcher != "") {
 					AppUsageService.get_default ().note_item_launch (HoveredItem);
 				}
@@ -588,6 +598,7 @@ namespace Plank
 				ClickedItem = null;
 				suppress_docklets_hover_open = false;
 				suppress_pinned_hover_open = false;
+				suppress_tray_hover_open = false;
 				set_hovered_provider (null);
 				set_hovered (null);
 				controller.hide_manager.update_hovered_with_coords (-1, -1);
@@ -655,6 +666,7 @@ namespace Plank
 
 		bool suppress_docklets_hover_open = false;
 		bool suppress_pinned_hover_open = false;
+		bool suppress_tray_hover_open = false;
 
 		public bool is_hovering_docklets (int x, int y)
 		{
@@ -665,11 +677,67 @@ namespace Plank
 			return is_in_docklet_zone (x, y);
 		}
 
+		bool is_in_tray_zone (int x, int y)
+		{
+			if (controller.app_provider == null)
+				return false;
+
+			unowned PositionManager pm = controller.position_manager;
+			var cursor_rect = pm.get_cursor_region ();
+			if (pm.is_horizontal_dock ()) {
+				if (y < cursor_rect.y - 10 || y >= cursor_rect.y + cursor_rect.height + 10)
+					return false;
+			} else {
+				if (x < cursor_rect.x - 10 || x >= cursor_rect.x + cursor_rect.width + 10)
+					return false;
+			}
+
+			int min_coord = int.MAX;
+			int max_coord = int.MIN;
+			bool found_tray = false;
+
+			foreach (var item in controller.VisibleItems) {
+				if ((item is TrayDockItem)
+					|| (item is PinnedExpanderDockItem && ((PinnedExpanderDockItem) item).IsTrayExpander)) {
+					var rect = pm.get_hover_region_for_element (item);
+					if (pm.is_horizontal_dock ()) {
+						min_coord = int.min (min_coord, rect.x);
+						max_coord = int.max (max_coord, rect.x + rect.width);
+					} else {
+						min_coord = int.min (min_coord, rect.y);
+						max_coord = int.max (max_coord, rect.y + rect.height);
+					}
+					found_tray = true;
+				}
+			}
+
+			if (!found_tray)
+				return false;
+
+			min_coord -= 8;
+			max_coord += 8;
+
+			if (pm.is_horizontal_dock ())
+				return (x >= min_coord && x <= max_coord);
+			return (y >= min_coord && y <= max_coord);
+		}
+
+		public bool is_hovering_tray (int x, int y)
+		{
+			if (HoveredItem != null
+				&& ((HoveredItem is TrayDockItem)
+					|| (HoveredItem is PinnedExpanderDockItem && ((PinnedExpanderDockItem) HoveredItem).IsTrayExpander)))
+				return true;
+			return is_in_tray_zone (x, y);
+		}
+
 		bool is_hovering_pinned ()
 		{
 			if (HoveredItem == null || controller.app_provider == null)
 				return false;
-			if (HoveredItem is PinnedExpanderDockItem && !((PinnedExpanderDockItem) HoveredItem).IsDockletExpander)
+			if (HoveredItem is PinnedExpanderDockItem
+				&& !((PinnedExpanderDockItem) HoveredItem).IsDockletExpander
+				&& !((PinnedExpanderDockItem) HoveredItem).IsTrayExpander)
 				return true;
 			return controller.app_provider.is_accordion_candidate (HoveredItem);
 		}
@@ -717,6 +785,19 @@ namespace Plank
 							controller.app_provider.cancel_collapse_timer ();
 					} else if (!controller.prefs.AccordionClickToExpand && over_pinned && !suppress_pinned_hover_open) {
 						controller.app_provider.expand_pinned ();
+					}
+				}
+
+				// Dedicated System Tray group: hovering the visible icon or tray expander expands it (unless "Click to Expand")
+				bool over_tray = is_hovering_tray ((int) event.x, (int) event.y);
+				if (!over_tray)
+					suppress_tray_hover_open = false;
+				if (controller.app_provider != null && controller.app_provider.is_tray_accordion_enabled ()) {
+					if (controller.app_provider.tray_expanded) {
+						if (!controller.app_provider.has_drag_expansion ())
+							controller.app_provider.cancel_collapse_timer ();
+					} else if (!controller.prefs.AccordionClickToExpand && over_tray && !suppress_tray_hover_open) {
+						controller.app_provider.expand_tray ();
 					}
 				}
 			}
@@ -785,6 +866,19 @@ namespace Plank
 							controller.app_provider.cancel_collapse_timer ();
 					} else if (!controller.prefs.AccordionClickToExpand && over_pinned && !suppress_pinned_hover_open) {
 						controller.app_provider.expand_pinned ();
+					}
+				}
+
+				// Dedicated System Tray group: hovering the visible icon or tray expander expands it (unless "Click to Expand")
+				bool over_tray = is_hovering_tray ((int) event.x, (int) event.y);
+				if (!over_tray)
+					suppress_tray_hover_open = false;
+				if (controller.app_provider != null && controller.app_provider.is_tray_accordion_enabled ()) {
+					if (controller.app_provider.tray_expanded) {
+						if (!controller.app_provider.has_drag_expansion ())
+							controller.app_provider.cancel_collapse_timer ();
+					} else if (!controller.prefs.AccordionClickToExpand && over_tray && !suppress_tray_hover_open) {
+						controller.app_provider.expand_tray ();
 					}
 				}
 			}
@@ -1336,13 +1430,13 @@ namespace Plank
 					if (access == 3) {
 						PreferencesDockItem.append_full_system_menu (controller, menu_items);
 					} else if (access == 2) {
-						bool is_docklet = DefaultApplicationDockItemProvider.is_docklet_element (item) || (item is TrashDockItem);
+						bool is_docklet = DefaultApplicationDockItemProvider.is_docklet_element (item) || (item is TrashDockItem) || (item is TrayDockItem);
 						if (is_docklet) {
 							PreferencesDockItem.append_full_system_menu (controller, menu_items);
 						} else {
 							bool has_docklets = false;
 							foreach (var it in controller.Items) {
-								if (DefaultApplicationDockItemProvider.is_docklet_element (it) || (it is TrashDockItem)) {
+								if (DefaultApplicationDockItemProvider.is_docklet_element (it) || (it is TrashDockItem) || (it is TrayDockItem)) {
 									has_docklets = true;
 									break;
 								}
@@ -1352,12 +1446,12 @@ namespace Plank
 							}
 						}
 					} else if (access == 1) {
-						bool is_docklet = DefaultApplicationDockItemProvider.is_docklet_element (item) || (item is TrashDockItem);
+						bool is_docklet = DefaultApplicationDockItemProvider.is_docklet_element (item) || (item is TrashDockItem) || (item is TrayDockItem);
 						if (is_docklet) {
 							PreferencesDockItem.append_full_system_menu (controller, menu_items);
 						}
 					} else {
-						bool is_docklet = DefaultApplicationDockItemProvider.is_docklet_element (item) || (item is TrashDockItem);
+						bool is_docklet = DefaultApplicationDockItemProvider.is_docklet_element (item) || (item is TrashDockItem) || (item is TrayDockItem);
 						if (is_docklet) {
 							var docklets_item = PreferencesDockItem.create_docklets_submenu_item (controller);
 							if (docklets_item != null) {

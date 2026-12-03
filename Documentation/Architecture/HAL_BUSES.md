@@ -3,7 +3,7 @@
 > **Canonical Specification for the Agnostic IPC, Event Bus & Telemetry Boundary Translator (`hal/Interfaces/`) — `D-Bus` ➔ Translator ➔ `Windows Bus`**  
 > **Pedigree:** Scattered Per-Widget `GLib.Bus.get_sync` & `/proc` Calls (`v0.7.0`–`v0.7.1.2`) ➔ Frozen Agnostic Bus/Telemetry Translators + `hal/{Freedesktop,Linux}/` (`v0.7.2` Public Beta 3) ➔ Native `hal/Windows/{Bus,Telemetry}/` Plug-In (`v0.7.3` Public Beta 4)  
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-BUS-003` • **Revision `2.5`** (`2026-12-01` • `V0.7.4.2` Final Public Beta 5 Hotfix 1 — **`100.0%` 7-Platform Qualified `949/949`** — Native FreeBSD `hal/BSD/` Kernel Telemetry & `ConsoleKit2` Session Power, Labwc `0.20+` `ext-image-copy-capture-v1` Live Thumbnails `#43`, Multi-OS Priority Network + Live 1s RX/TX, Linux `SysFs/LinuxNetworkTelemetry.vala` & Windows 4-Tier Brightness Hardening `#38`)  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-BUS-003` • **Revision `2.6`** (`2026-12-03` • `V0.7.4.2+` Final Public Beta 5 — **`MOC-0.7.4-TRAY-002`**: Added 8th Zone 2 Boundary Translator **`ITrayBus`** [`hal/Interfaces/ITrayBus.vala`] backed by Freedesktop **`StatusNotifierHost`** [`SNI` + `DBusMenu`, bounded `350 ms` D-Bus timeout & `Cancellable` teardown] on Linux/FreeBSD and lightweight background-app bridge **`Win32TrayBus`** [`hal/Windows/Bus/Win32TrayBus.vala`] on Windows; plus `956/970` Passed + `14 [  ]` Pending Gate 2 across 7 Platforms)  
 > **Companion Architecture Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md) • [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)  
 > **Single Source of Truth:** Master System & IPC Bus HAL reference linked by [README.md](../../README.md), [CONTRIBUTING.md](../../CONTRIBUTING.md), [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md), [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md), and [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)  
 > **Staged Execution & Qualification Record (`v0.7.1.2` ➔ `v0.7.2` ➔ `v0.7.3.2` ➔ `V0.7.4.2`):**
@@ -50,6 +50,7 @@
 | **`2.1`** | `2026-11-19` | Sergio Melas | **`v0.7.3` Public Beta 4 Closure:** Completed and live-qualified `hal/Windows/{Bus,Telemetry}/` (`Win32BusBroker`, `Win32AppMenuBus`, CoreAudio, `DXVA2`, Recycle Bin, Ejector, `WinHTTP`, `AppsUseLightTheme`, `BitBlt` Screenshot, `PowrProf`) against frozen `v0.7.2` translators (`525/525` qualified). |
 | **`2.2`** | `2026-11-22` | Sergio Melas | **`v0.7.3.2` Public Beta 4 Hotfix Closure (`529/529` `100.0%` Qualified):** Added native WinRT `GSMTC` + CoreAudio/HWND Media Player bridge (`hal/Windows/Bus/win32-media-bridge.{c,h}`), WMI `ROOT\WMI` laptop backlight + async `hw-caps-cache.ini` brightness probe, USB Ejector empty-slot guard & 3 s polling, balanced per-thread `CoInitializeEx`/`RoInitialize` teardown, and bounded session caches across `AppMenuDbusService` and Win32 providers. |
 | **`2.4`** | `2026-11-25` | Sergio Melas | **`v0.7.4` Final Public Beta 5 Closure (`942/942` `100.0%` 7-Platform Qualified):** Unified `FreedesktopSessionPower.vala` (`systemd-logind` + `ConsoleKit2`/`acpiconf`/`shutdown`), plugged native FreeBSD `hal/BSD/` kernel telemetry (`libprocstat`, OpenZFS ARC, `libdevstat`, ACPI, OSS `/dev/mixer*`, `<sys/backlight.h>`, `getifaddrs`/`PF_ROUTE`), added multi-OS priority Network + live 1s RX/TX (`LinuxNetworkTelemetry.vala`, `NetworkManagerDbusService.vala`, `bsd-kernel-bridge.c`, `Win32Telemetry.vala`), and hardened Windows 4-tier brightness (`WMI Active==TRUE` ➔ `\\.\LCD` IOCTL ➔ `DXVA2` High-Level ➔ `VCP 0x10`, `G_LOCK`, async coalesced scroll writer, `ProbeVersion=2` — Issue `#38`). |
+| **`2.6`** | `2026-12-03` | Sergio Melas | **`MOC-0.7.4-TRAY-002` (`V0.7.4.2+` System Tray `ITrayBus` — `PR #47` & `Win32TrayBus`):** Added Zone 2 **`ITrayBus`** (`TrayItemInfo`, `TrayMenuNode`, `NullTrayBus`, `Hal.Tray`, `PlatformCapabilities.supports_system_tray`); implemented Zone 3A **`StatusNotifierHost`** (`org.kde.StatusNotifierWatcher` / `StatusNotifierItem` / `com.canonical.dbusmenu` with bounded `350 ms` timeout & `Cancellable` teardown for Linux & FreeBSD) and Zone 3D **`Win32TrayBus`** (lightweight Windows background-app tray bridge reusing `Win32AppSystem` + `Hal.Windows` with zero extra DLLs and zero `explorer.exe` hooks). |
 
 > [!IMPORTANT]
 > **THE SYSTEM BUS & AGNOSTIC TRANSLATOR PRIME DIRECTIVE:**  
@@ -67,14 +68,14 @@ flowchart TD
 
     subgraph ZONE2 ["🔀 ZONE 2: Agnostic Bus, Telemetry & Runtime Translators (hal/Interfaces/ — Frozen v0.7.2)"]
         direction LR
-        IBUS["IBusBackend: IDockIpcServer • IAppMenuBus • IMediaController • INotificationBus • IDesktopThemeBus • ILauncherBadgeBus"];
+        IBUS["IBusBackend • ITrayBus (TrayItemInfo • TrayMenuNode)"];
         ITELEM["ISystemTelemetry & IPlatformRuntime: IBattery • ISessionPower • IAudio • IBrightness • INetwork • ICpuMemory • ITrash • IEjector • IScreenshot • DesktopUtilityKind"];
     end
 
     subgraph ZONE3_FDO ["🐧😈 ZONE 3A: Shared Linux & BSD Freedesktop Userland (hal/Freedesktop/ — v0.7.2)"]
         direction TB
         DBROKER["DbusBroker — Single Shared Session & System DBusConnection + NameOwnerChanged / PID Cache"];
-        DSERV["DockIpcServer • AppMenu id=61 • Mpris • Notification • DesktopTheme • LauncherEntry • FreedesktopTrash • FreedesktopEjector"];
+        DSERV["DockIpcServer • AppMenu id=61 • Mpris • Notification • DesktopTheme • LauncherEntry • StatusNotifierHost • FreedesktopTrash • FreedesktopEjector"];
         DBROKER --> DSERV;
     end
 
@@ -87,7 +88,7 @@ flowchart TD
     subgraph ZONE3_WIN ["🪟 ZONE 3D: Native Windows Bus & Telemetry Drivers (hal/Windows/ — v0.7.3+)"]
         direction TB
         WBROKER["Win32BusBroker — Named Pipes • COM Apartment • Win32/GetProcAddress Event Dispatcher"];
-        WSERV["NamedPipe DockIpc • UIAutomation Profile • VK_MEDIA_*/GSMTC • FocusAssist • AppsUseLightTheme • ITaskbarList3 • CoreAudio • DXVA2 • SHQueryRecycleBinW • CM_Request_Device_EjectW"];
+        WSERV["NamedPipe DockIpc • UIAutomation Profile • VK_MEDIA_*/GSMTC • FocusAssist • AppsUseLightTheme • ITaskbarList3 • Win32TrayBus • CoreAudio • DXVA2 • SHQueryRecycleBinW • CM_Request_Device_EjectW"];
         WBROKER --> WSERV;
     end
 
@@ -156,6 +157,10 @@ The Zone 1 Core hooks into Zone 2 exclusively through pure, OS-blind Vala transl
    - `http_get_sync (url, timeout_sec)`, `open_uri (uri)`, `extract_archive (archive_path, dest_dir)` *(used by `Weather*` & `ThemeManager`)*.
    - `validate_keyfile_isolated (path)` *(isolates `fork()`/`waitpid()` on Linux vs `CreateProcessW("--validate-latch")` on Windows)*.
    - `get/set_autostart_enabled (bool)`, `replace_running_instances ()`, `get_current_pid ()`, `set_process_title (title)`, `termination_requested ()`, `system_resumed ()`.
+9. **`ITrayBus` (System Tray Translator — `hal/Interfaces/ITrayBus.vala`, `MOC-0.7.4-TRAY-002`):**
+   - Pure DTOs: `TrayItemInfo` (`id`, `title`, `tooltip`, `status`, `icon_name`, `icon_theme_path`, `icon_pixbuf`, `has_menu`, `item_is_menu`, `attention_icon_name`, `attention_pixbuf`, `overlay_icon_name`, `overlay_pixbuf`) and `TrayMenuNode` (hierarchical menu items, separators, checkboxes, radios, icons, disabled/hidden state).
+   - Signals & Lifecycle: `start ()` / `stop ()` (lazy activation — `0%` CPU when `ShowTray == false`), `item_added`, `item_updated`, `item_removed`, `activate`, `secondary_activate`, `scroll`, `fetch_menu_async`, `activate_menu_item`, `menu_about_to_show`.
+   - Backed by **`StatusNotifierHost`** (`hal/Freedesktop/Dbus/StatusNotifierHost.vala` — `org.kde.StatusNotifierWatcher` / `StatusNotifierItem` / `com.canonical.dbusmenu`, bounded `350 ms` timeout & `Cancellable` teardown) on Linux & FreeBSD, and **`Win32TrayBus`** (`hal/Windows/Bus/Win32TrayBus.vala` — lightweight background-app tray bridge reusing `Win32AppSystem` + `Hal.Windows`) on Windows.
 
 ### 2.1 Normative Wire-to-Domain Payload Translation Matrix
 
@@ -167,6 +172,7 @@ The Zone 1 Core hooks into Zone 2 exclusively through pure, OS-blind Vala transl
 | D-Bus `com.canonical.dbusmenu.GetLayout(61)` `(u(ia{sv}av))` + `Local State` JSON | `AppMenuDbusService` / `Win32AppMenuBus` | `IAppMenuBus.menu_profile_discovered (int pid, string token, string profile_name)` |
 | GVFS `File.new_for_uri("trash:///")`, `~/.local/share/Trash/info/*.trashinfo`, `file.trash()` | `FreedesktopTrashProvider` / `Win32RecycleBinProvider` | `ITrashProvider` + `struct TrashItemInfo` |
 | GIO `VolumeMonitor.get()`, `GMount`, `/media` / `/run/media` / `/mnt` filter | `FreedesktopEjectorProvider` / `Win32RemovableDriveProvider` | `IEjectorProvider` + `struct RemovableDriveInfo` |
+| D-Bus `org.kde.StatusNotifierWatcher` / `StatusNotifierItem` / `com.canonical.dbusmenu` | `StatusNotifierHost` / `Win32TrayBus` | `ITrayBus` (`TrayItemInfo`, `TrayMenuNode`) |
 | CLI spawns `kcmshell6 kcm_pulseaudio`, `gnome-control-center sound`, `plasma-systemmonitor`, etc. | `LinuxPlatformRuntime` / `Win32PlatformRuntime` | `IPlatformRuntime.open_system_utility (DesktopUtilityKind)` |
 
 ---
@@ -400,6 +406,7 @@ flowchart TD
 | **`TrashDockItem` (`docklet://trash`)** | **`ITrashProvider`** (`TrashItemInfo`) | GVFS `trash:///`, `~/.local/share/Trash/{files,info}`, `file.trash()`, `KWinTrashBridge` | `SHQueryRecycleBinW`, `SHEmptyRecycleBinW`, `SHFileOperationW(FO_DELETE \| FOF_ALLOWUNDO)` |
 | **`EjectorDockItem` (`docklet://ejector`)** | **`IEjectorProvider`** (`RemovableDriveInfo`) | GIO `VolumeMonitor` + `/media` / `/run/media` / `/mnt` filter | `GetLogicalDrives` (`DRIVE_REMOVABLE`) + `CM_Request_Device_EjectW` + `WM_DEVICECHANGE` |
 | **`Session`, `Battery`, `Volume`, `Brightness`, `Network`, `Cpu`, `Screenshot` Docklets** | `ISystemTelemetry` + `DesktopUtilityKind` | `FreedesktopSessionPower`, `LinuxBatteryProvider`/`BsdBatteryProvider`, `LinuxAudioTelemetry`/`BsdAudioTelemetry`, `BrightnessControl`, `NetworkManagerDbusService`, `LinuxCpuMemDiskTelemetry`/`BsdCpuMemDiskTelemetry`, `FreedesktopScreenshotProvider`, `LinuxPlatformRuntime`/`BsdPlatformRuntime` | `ExitWindowsEx`/`PowrProf`, `GetSystemPowerStatus`, CoreAudio, `dxva2.dll`, `iphlpapi`, `GetSystemTimes`, `BitBlt`, `ms-settings:*` |
+| **`TrayManager` & `TrayDockItem`** | **`ITrayBus`** (`TrayItemInfo`, `TrayMenuNode`) | `StatusNotifierHost` (`org.kde.StatusNotifierWatcher` / `StatusNotifierItem` / `com.canonical.dbusmenu`) | `Win32TrayBus` (lightweight background-app tray bridge reusing `Win32AppSystem` + `Hal.Windows`, zero `explorer.exe` hooks) |
 | **`Weather*` & `ThemeManager`** | `IPlatformRuntime` (`http_get_sync`, `open_uri`, `extract_archive`) | `curl` / `/usr/bin/fetch` / `Gtk.show_uri_on_window` / `unzip` & `tar` | Stock `WinHTTP.dll` / `ShellExecuteW` / native static `libz` ZIP & TAR |
 
 ---

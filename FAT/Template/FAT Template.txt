@@ -392,6 +392,21 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
+   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+        - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
+          wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
+          verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
+        - Verify dedicated rightmost [Tray] zone before Trash in Categorized
+          and Free Mode; mixed docks with >1 icon collapse to 1 visible icon
+          (NeedsAttention promoted) + dedicated '>|' / '<|' expander; dedicated
+          Tray-only secondary dock survives restart and expands side-by-side.
+        - Scale Tray Icon Size (50-100%): verify compact slot spacing and
+          non-overlapping hitboxes under Zoom; grab-to-reorder inside [Tray]
+          auto-expands tray and never unpins or moves across docks.
+        - Verify native SNI+DBusMenu (left/middle/scroll/right-click menu,
+          e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
+          tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
+          and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -632,6 +647,14 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
+   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+        Cross-OS Deadlock Hardening:
+        - With many PWAs, folder drawers, and multi-dock active, drag icons
+          across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
+          responsiveness (WindowEvalCache) and clean empty-drop / pipe-EOF
+          handling without stuck drag state or orphaned grabs.
+        - Verify GRAB/UNGRAB hover recovery after context menus/popups and
+          non-blocking async dialogs/overlays across all compositors and OSes.
 12. MULTI-WINDOW PREVIEW CARDS, RECENT FILES JUMP LIST & STOCK THEMES (v0.6.2.3)
    [  ] 12.1 Monolithic Embedded Stock Theme Suite Integration (Dark & Light Variants):
         - Bundled classic 'Dark', 'Light', and 'Transparent' stock themes load
@@ -1168,6 +1191,21 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
+   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+        - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
+          wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
+          verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
+        - Verify dedicated rightmost [Tray] zone before Trash in Categorized
+          and Free Mode; mixed docks with >1 icon collapse to 1 visible icon
+          (NeedsAttention promoted) + dedicated '>|' / '<|' expander; dedicated
+          Tray-only secondary dock survives restart and expands side-by-side.
+        - Scale Tray Icon Size (50-100%): verify compact slot spacing and
+          non-overlapping hitboxes under Zoom; grab-to-reorder inside [Tray]
+          auto-expands tray and never unpins or moves across docks.
+        - Verify native SNI+DBusMenu (left/middle/scroll/right-click menu,
+          e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
+          tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
+          and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -1408,6 +1446,14 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
+   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+        Cross-OS Deadlock Hardening:
+        - With many PWAs, folder drawers, and multi-dock active, drag icons
+          across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
+          responsiveness (WindowEvalCache) and clean empty-drop / pipe-EOF
+          handling without stuck drag state or orphaned grabs.
+        - Verify GRAB/UNGRAB hover recovery after context menus/popups and
+          non-blocking async dialogs/overlays across all compositors and OSes.
 12. MULTI-WINDOW PREVIEW CARDS, RECENT FILES JUMP LIST & STOCK THEMES (v0.6.2.3)
    [  ] 12.1 Monolithic Embedded Stock Theme Suite Integration (Dark & Light Variants):
         - Bundled classic 'Dark', 'Light', and 'Transparent' stock themes load
@@ -1944,6 +1990,21 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
+   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+        - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
+          wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
+          verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
+        - Verify dedicated rightmost [Tray] zone before Trash in Categorized
+          and Free Mode; mixed docks with >1 icon collapse to 1 visible icon
+          (NeedsAttention promoted) + dedicated '>|' / '<|' expander; dedicated
+          Tray-only secondary dock survives restart and expands side-by-side.
+        - Scale Tray Icon Size (50-100%): verify compact slot spacing and
+          non-overlapping hitboxes under Zoom; grab-to-reorder inside [Tray]
+          auto-expands tray and never unpins or moves across docks.
+        - Verify native SNI+DBusMenu (left/middle/scroll/right-click menu,
+          e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
+          tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
+          and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -2184,6 +2245,14 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
+   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+        Cross-OS Deadlock Hardening:
+        - With many PWAs, folder drawers, and multi-dock active, drag icons
+          across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
+          responsiveness (WindowEvalCache) and clean empty-drop / pipe-EOF
+          handling without stuck drag state or orphaned grabs.
+        - Verify GRAB/UNGRAB hover recovery after context menus/popups and
+          non-blocking async dialogs/overlays across all compositors and OSes.
 12. MULTI-WINDOW PREVIEW CARDS, RECENT FILES JUMP LIST & STOCK THEMES (v0.6.2.3)
    [  ] 12.1 Monolithic Embedded Stock Theme Suite Integration (Dark & Light Variants):
         - Bundled classic 'Dark', 'Light', and 'Transparent' stock themes load
@@ -2730,6 +2799,21 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
+   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+        - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
+          wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
+          verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
+        - Verify dedicated rightmost [Tray] zone before Trash in Categorized
+          and Free Mode; mixed docks with >1 icon collapse to 1 visible icon
+          (NeedsAttention promoted) + dedicated '>|' / '<|' expander; dedicated
+          Tray-only secondary dock survives restart and expands side-by-side.
+        - Scale Tray Icon Size (50-100%): verify compact slot spacing and
+          non-overlapping hitboxes under Zoom; grab-to-reorder inside [Tray]
+          auto-expands tray and never unpins or moves across docks.
+        - Verify native SNI+DBusMenu (left/middle/scroll/right-click menu,
+          e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
+          tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
+          and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -2975,6 +3059,14 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
+   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+        Cross-OS Deadlock Hardening:
+        - With many PWAs, folder drawers, and multi-dock active, drag icons
+          across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
+          responsiveness (WindowEvalCache) and clean empty-drop / pipe-EOF
+          handling without stuck drag state or orphaned grabs.
+        - Verify GRAB/UNGRAB hover recovery after context menus/popups and
+          non-blocking async dialogs/overlays across all compositors and OSes.
 12. MULTI-WINDOW PREVIEW CARDS, RECENT FILES JUMP LIST & STOCK THEMES (v0.6.2.3)
    [  ] 12.1 Monolithic Embedded Stock Theme Suite Integration (Dark & Light Variants):
         - Bundled classic 'Dark', 'Light', and 'Transparent' stock themes load
@@ -3510,6 +3602,21 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
+   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+        - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
+          wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
+          verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
+        - Verify dedicated rightmost [Tray] zone before Trash in Categorized
+          and Free Mode; mixed docks with >1 icon collapse to 1 visible icon
+          (NeedsAttention promoted) + dedicated '>|' / '<|' expander; dedicated
+          Tray-only secondary dock survives restart and expands side-by-side.
+        - Scale Tray Icon Size (50-100%): verify compact slot spacing and
+          non-overlapping hitboxes under Zoom; grab-to-reorder inside [Tray]
+          auto-expands tray and never unpins or moves across docks.
+        - Verify native SNI+DBusMenu (left/middle/scroll/right-click menu,
+          e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
+          tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
+          and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -3755,6 +3862,14 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
+   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+        Cross-OS Deadlock Hardening:
+        - With many PWAs, folder drawers, and multi-dock active, drag icons
+          across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
+          responsiveness (WindowEvalCache) and clean empty-drop / pipe-EOF
+          handling without stuck drag state or orphaned grabs.
+        - Verify GRAB/UNGRAB hover recovery after context menus/popups and
+          non-blocking async dialogs/overlays across all compositors and OSes.
 12. MULTI-WINDOW PREVIEW CARDS, RECENT FILES JUMP LIST & STOCK THEMES (v0.6.2.3)
    [  ] 12.1 Monolithic Embedded Stock Theme Suite Integration (Dark & Light Variants):
         - Bundled classic 'Dark', 'Light', and 'Transparent' stock themes load
@@ -4261,6 +4376,21 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
+   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+        - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
+          wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
+          verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
+        - Verify dedicated rightmost [Tray] zone before Trash in Categorized
+          and Free Mode; mixed docks with >1 icon collapse to 1 visible icon
+          (NeedsAttention promoted) + dedicated '>|' / '<|' expander; dedicated
+          Tray-only secondary dock survives restart and expands side-by-side.
+        - Scale Tray Icon Size (50-100%): verify compact slot spacing and
+          non-overlapping hitboxes under Zoom; grab-to-reorder inside [Tray]
+          auto-expands tray and never unpins or moves across docks.
+        - Verify native SNI+DBusMenu (left/middle/scroll/right-click menu,
+          e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
+          tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
+          and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -4513,6 +4643,14 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
+   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+        Cross-OS Deadlock Hardening:
+        - With many PWAs, folder drawers, and multi-dock active, drag icons
+          across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
+          responsiveness (WindowEvalCache) and clean empty-drop / pipe-EOF
+          handling without stuck drag state or orphaned grabs.
+        - Verify GRAB/UNGRAB hover recovery after context menus/popups and
+          non-blocking async dialogs/overlays across all compositors and OSes.
 12. MULTI-WINDOW PREVIEW CARDS, RECENT FILES JUMP LIST & STOCK THEMES (v0.6.2.3)
    [  ] 12.1 Monolithic Embedded Stock Theme Suite Integration (Dark & Light Variants):
         - Bundled classic 'Dark', 'Light', and 'Transparent' stock themes load
@@ -5026,6 +5164,21 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
+   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+        - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
+          wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
+          verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
+        - Verify dedicated rightmost [Tray] zone before Trash in Categorized
+          and Free Mode; mixed docks with >1 icon collapse to 1 visible icon
+          (NeedsAttention promoted) + dedicated '>|' / '<|' expander; dedicated
+          Tray-only secondary dock survives restart and expands side-by-side.
+        - Scale Tray Icon Size (50-100%): verify compact slot spacing and
+          non-overlapping hitboxes under Zoom; grab-to-reorder inside [Tray]
+          auto-expands tray and never unpins or moves across docks.
+        - Verify native SNI+DBusMenu (left/middle/scroll/right-click menu,
+          e.g. VLC/Telegram) on Linux & FreeBSD, lightweight background-app
+          tray bridge (Win32TrayBus: 0-window installed apps, Open) on Windows,
+          and 0 [CRITICAL] messages on startup / 'wayplank --replace' shutdown.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -5268,6 +5421,14 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
+   [  ] 11.9 High-Density Desktop DnD, Focus Performance (WindowEvalCache) &
+        Cross-OS Deadlock Hardening:
+        - With many PWAs, folder drawers, and multi-dock active, drag icons
+          across Desktop/dock and switch focus rapidly: verify smooth 0-freeze
+          responsiveness (WindowEvalCache) and clean empty-drop / pipe-EOF
+          handling without stuck drag state or orphaned grabs.
+        - Verify GRAB/UNGRAB hover recovery after context menus/popups and
+          non-blocking async dialogs/overlays across all compositors and OSes.
 12. MULTI-WINDOW PREVIEW CARDS, RECENT FILES JUMP LIST & STOCK THEMES (v0.6.2.3)
    [  ] 12.1 Monolithic Embedded Stock Theme Suite Integration (Dark & Light Variants):
         - Bundled classic 'Dark', 'Light', and 'Transparent' stock themes load

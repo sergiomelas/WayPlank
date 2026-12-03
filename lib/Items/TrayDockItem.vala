@@ -34,6 +34,9 @@ namespace Plank
 		/** Fraction of the dock icon size used for the tray icon (0.5 - 1.0). */
 		public double IconScale { get; set; default = 1.0; }
 
+		/** True while the owning tray application reports Status == "NeedsAttention". */
+		public bool NeedsAttention { get; private set; default = false; }
+
 		bool opens_menu = false;
 		// Bitmap icons (SNI pixmaps, PNG files) are drawn pixel-exact instead of being stretched
 		Gdk.Pixbuf? raster = null;
@@ -57,6 +60,17 @@ namespace Plank
 			return true;
 		}
 
+		public override bool can_be_removed ()
+		{
+			return false;
+		}
+
+		public override void cleanup ()
+		{
+			raster = null;
+			base.cleanup ();
+		}
+
 		/** Whether a primary click should open the menu instead of activating the item. */
 		public bool opens_menu_on_click ()
 		{
@@ -77,6 +91,7 @@ namespace Plank
 			}
 
 			bool attention = (info.status == "NeedsAttention");
+			NeedsAttention = attention;
 			string name = (attention && info.attention_icon_name != "") ? info.attention_icon_name : info.icon_name;
 			Gdk.Pixbuf? pixmap = (attention && info.attention_pixbuf != null) ? info.attention_pixbuf : info.icon_pixbuf;
 
@@ -162,8 +177,10 @@ namespace Plank
 			w = int.max (1, (int) (w * fit));
 			h = int.max (1, (int) (h * fit));
 
-			Gdk.Pixbuf pb = (w == pixbuf.width && h == pixbuf.height)
+			Gdk.Pixbuf? pb = (w == pixbuf.width && h == pixbuf.height)
 				? pixbuf : pixbuf.scale_simple (w, h, Gdk.InterpType.BILINEAR);
+			if (pb == null)
+				return;
 
 			unowned Cairo.Context cr = surface.Context;
 			cr.save ();
@@ -261,9 +278,12 @@ namespace Plank
 	 */
 	public class TrayManager : GLib.Object
 	{
+		static int active_tray_docks = 0;
+
 		unowned DockController controller;
 		Gee.HashMap<string, TrayDockItem> items = new Gee.HashMap<string, TrayDockItem> ();
 		bool connected = false;
+		bool is_cleaning_up = false;
 
 		public TrayManager (DockController controller)
 		{
@@ -275,10 +295,15 @@ namespace Plank
 
 		public void cleanup ()
 		{
+			if (is_cleaning_up)
+				return;
+			is_cleaning_up = true;
 			controller.prefs.notify["ShowTray"].disconnect (sync);
 			controller.prefs.notify["TrayIconScale"].disconnect (apply_scale);
 			disconnect_tray ();
-			remove_all ();
+			foreach (var item in items.values)
+				item.cleanup ();
+			items.clear ();
 		}
 
 		void disconnect_tray ()
@@ -289,13 +314,19 @@ namespace Plank
 			Hal.Tray.item_removed.disconnect (remove_key);
 			Hal.Tray.item_changed.disconnect (change_key);
 			connected = false;
+			active_tray_docks = int.max (0, active_tray_docks - 1);
+			if (active_tray_docks == 0)
+				Hal.Tray.cleanup ();
 		}
 
 		void sync ()
 		{
+			if (is_cleaning_up)
+				return;
 			if (!controller.prefs.ShowTray) {
 				disconnect_tray ();
 				remove_all ();
+				controller.schedule_auto_delete_if_empty ();
 				return;
 			}
 			if (!connected) {
@@ -303,6 +334,7 @@ namespace Plank
 				Hal.Tray.item_removed.connect (remove_key);
 				Hal.Tray.item_changed.connect (change_key);
 				connected = true;
+				active_tray_docks++;
 			}
 			Hal.Tray.start ();
 			foreach (var key in Hal.Tray.list_items ())
@@ -316,8 +348,26 @@ namespace Plank
 
 		void apply_scale ()
 		{
+			if (is_cleaning_up)
+				return;
+			double s = scale ();
 			foreach (var item in items.values)
-				item.IconScale = scale ();
+				item.IconScale = s;
+			if (items.size == 0)
+				return;
+			unowned DefaultApplicationDockItemProvider? prov = provider ();
+			if (prov != null) {
+				prov.refresh_pinned_accordion ();
+				prov.refresh_docklets_accordion ();
+			}
+			if (controller.renderer != null && controller.renderer.theme != null) {
+				controller.position_manager.update (controller.renderer.theme);
+				controller.renderer.animated_draw ();
+				if (controller.window != null) {
+					controller.window.update_icon_regions ();
+					controller.window.set_input_mask ();
+				}
+			}
 		}
 
 		unowned DefaultApplicationDockItemProvider? provider ()
@@ -327,6 +377,8 @@ namespace Plank
 
 		void add_key (string key)
 		{
+			if (is_cleaning_up)
+				return;
 			unowned DefaultApplicationDockItemProvider? prov = provider ();
 			if (prov == null || items.has_key (key))
 				return;
@@ -334,23 +386,15 @@ namespace Plank
 			item.IconScale = scale ();
 			items[key] = item;
 
-			// Same slot the dock uses for a new docklet: right after the existing docklets
-			DockElement? target = null;
-			bool in_docklets = false;
-			foreach (var el in prov.Elements) {
-				if (DefaultApplicationDockItemProvider.is_docklet_element (el)) {
-					in_docklets = true;
-				} else if (in_docklets) {
-					target = el;
-					break;
-				}
-			}
-			prov.add (item, target);
+			// maintain_separator () always anchors TrayDockItem in its own rightmost group before Trash
+			prov.add (item);
 			refresh ();
 		}
 
 		void remove_key (string key)
 		{
+			if (is_cleaning_up)
+				return;
 			var item = items[key];
 			if (item == null)
 				return;
@@ -364,9 +408,18 @@ namespace Plank
 
 		void change_key (string key)
 		{
+			if (is_cleaning_up)
+				return;
 			var item = items[key];
-			if (item != null)
+			if (item != null) {
+				bool was_attention = item.NeedsAttention;
 				item.update_from_tray ();
+				if (item.NeedsAttention != was_attention) {
+					unowned DefaultApplicationDockItemProvider? prov = provider ();
+					if (prov != null)
+						prov.refresh_tray_accordion ();
+				}
+			}
 		}
 
 		void remove_all ()
@@ -377,9 +430,12 @@ namespace Plank
 
 		void refresh ()
 		{
+			if (is_cleaning_up || controller.window == null)
+				return;
 			unowned DefaultApplicationDockItemProvider? prov = provider ();
 			if (prov == null)
 				return;
+			prov.refresh_tray_accordion ();
 			prov.refresh_separators ();
 			if (controller.renderer != null && controller.renderer.theme != null) {
 				controller.update_items ();

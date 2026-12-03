@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.4.2\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-03 05:24+0100\n"
-"PO-Revision-Date: 2026-12-03 05:24+0100\n"
+"POT-Creation-Date: 2026-12-03 13:04+0100\n"
+"PO-Revision-Date: 2026-12-03 13:04+0100\n"
 "Last-Translator: Sergio Melas <sergiomelas@gmail.com>\n"
 "Language-Team: Italian <it@li.org>\n"
 "Language: it\n"
@@ -23,17 +23,17 @@ msgstr ""
 msgid "Wired Connection"
 msgstr "Connessione via cavo"
 
-#: hal/Freedesktop/FreedesktopHalBootstrap.vala:397
+#: hal/Freedesktop/FreedesktopHalBootstrap.vala:398
 msgid " (Requires KWin)"
 msgstr " (Richiede KWin)"
 
-#: hal/Freedesktop/FreedesktopHalBootstrap.vala:401
+#: hal/Freedesktop/FreedesktopHalBootstrap.vala:402
 msgid ""
 "Not supported by Labwc/wlroots (the zwlr_foreign_toplevel_management_v1 "
 "protocol does not expose virtual workspaces)"
 msgstr "Non supportato da Labwc/wlroots (il protocollo zwlr_foreign_toplevel_management_v1 non espone i workspace virtuali)"
 
-#: hal/Freedesktop/FreedesktopHalBootstrap.vala:402
+#: hal/Freedesktop/FreedesktopHalBootstrap.vala:403
 msgid ""
 "Not supported by this compositor (virtual workspace membership is not "
 "exposed)"
@@ -48,7 +48,7 @@ msgid "WayPlank is designed exclusively for Wayland sessions."
 msgstr "WayPlank è progettato esclusivamente per sessioni Wayland."
 
 #: hal/Freedesktop/Xdg/FreedesktopScreenshotProvider.vala:88
-#: lib/Items/ScreenshotDockItem.vala:38 data/ui/preferences.ui:2356
+#: lib/Items/ScreenshotDockItem.vala:38 data/ui/preferences.ui:2363
 msgid "Screenshot"
 msgstr "Schermata"
 
@@ -58,56 +58,62 @@ msgstr "Schermata"
 msgid "Drive not available"
 msgstr "Unità non disponibile"
 
-#: hal/Windows/WindowsHalBootstrap.vala:383
+#: hal/Windows/Bus/Win32TrayBus.vala:148 lib/Items/FileDockItem.vala:940
+#: lib/Widgets/FolderMenuWindow.vala:1353
+#: lib/Widgets/PreferencesWindow.vala:1049
+msgid "_Open"
+msgstr "_Apri"
+
+#: hal/Windows/WindowsHalBootstrap.vala:384
 msgid ""
 "Not supported on Windows 7/8 (Virtual Desktops require Windows 10 or newer)"
 msgstr "Non supportato su Windows 7/8 (i desktop virtuali richiedono Windows 10 o successivo)"
 
-#: lib/DockPreferences.vala:1096 lib/DockPreferences.vala:1107
-#: lib/Factories/AbstractMain.vala:2241
+#: lib/DockPreferences.vala:1139 lib/DockPreferences.vala:1150
+#: lib/Factories/AbstractMain.vala:2242
 msgid "All settings (corrupted latch-state.ini)"
 msgstr "Tutte le impostazioni (latch-state.ini corrotto)"
 
-#: lib/Factories/AbstractMain.vala:1134 lib/Factories/AbstractMain.vala:1449
+#: lib/Factories/AbstractMain.vala:1135 lib/Factories/AbstractMain.vala:1450
 msgid "About WayPlank"
 msgstr "Informazioni su WayPlank"
 
-#: lib/Factories/AbstractMain.vala:1163
+#: lib/Factories/AbstractMain.vala:1164
 msgid "Fully supported compositors: none"
 msgstr "Compositori pienamente supportati: nessuno"
 
-#: lib/Factories/AbstractMain.vala:1164
+#: lib/Factories/AbstractMain.vala:1165
 #, c-format
 msgid "Fully supported compositors: %s"
 msgstr "Compositori pienamente supportati: %s"
 
-#: lib/Factories/AbstractMain.vala:1169
+#: lib/Factories/AbstractMain.vala:1170
 msgid "Partially supported compositors: none"
 msgstr "Compositori parzialmente supportati: nessuno"
 
-#: lib/Factories/AbstractMain.vala:1170
+#: lib/Factories/AbstractMain.vala:1171
 #, c-format
 msgid "Partially supported compositors: %s"
 msgstr "Compositori parzialmente supportati: %s"
 
-#: lib/Factories/AbstractMain.vala:1174
+#: lib/Factories/AbstractMain.vala:1175
 #, c-format
 msgid "Supported operating systems: %s"
 msgstr "Sistemi operativi supportati: %s"
 
-#: lib/Factories/AbstractMain.vala:1229
+#: lib/Factories/AbstractMain.vala:1230
 msgid "Website"
 msgstr "Sito web"
 
-#: lib/Factories/AbstractMain.vala:2232 lib/Factories/AbstractMain.vala:2242
+#: lib/Factories/AbstractMain.vala:2233 lib/Factories/AbstractMain.vala:2243
 msgid "Defaulting partially to default config for:"
 msgstr "Ripristino parziale alla configurazione predefinita per:"
 
-#: lib/Factories/AbstractMain.vala:2234 lib/Factories/AbstractMain.vala:2238
+#: lib/Factories/AbstractMain.vala:2235 lib/Factories/AbstractMain.vala:2239
 msgid "Discarded corrupted or invalid dockitem:"
 msgstr "Elemento dockitem corrotto o non valido scartato:"
 
-#: lib/Factories/AbstractMain.vala:2261 lib/Factories/AbstractMain.vala:2264
+#: lib/Factories/AbstractMain.vala:2262 lib/Factories/AbstractMain.vala:2265
 msgid "Load environment failed"
 msgstr "Caricamento dell'ambiente non riuscito"
 
@@ -126,7 +132,7 @@ msgstr "_Chiudi"
 msgid "_Keep in Dock"
 msgstr "_Mantieni nel dock"
 
-#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1317
+#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1412
 msgid "Keep Always _Visible"
 msgstr "Mantieni sempre _visibile"
 
@@ -135,7 +141,7 @@ msgid "Move to _Folder"
 msgstr "Sposta nella _cartella"
 
 #: lib/Items/ApplicationDockItem.vala:393 lib/Widgets/DockFolderDialogs.vala:65
-#: lib/Widgets/DockWindow.vala:1002
+#: lib/Widgets/DockWindow.vala:1097
 msgid "Folder"
 msgstr "Cartella"
 
@@ -256,7 +262,7 @@ msgstr "Batteria: %d%% (%s)"
 msgid "_Power Settings..."
 msgstr "Impostazioni _alimentazione..."
 
-#: lib/Items/BrightnessDockItem.vala:85 data/ui/preferences.ui:2458
+#: lib/Items/BrightnessDockItem.vala:85 data/ui/preferences.ui:2465
 msgid "Screen Brightness"
 msgstr "Luminosità schermo"
 
@@ -303,44 +309,51 @@ msgstr "Sistema: %d%% | CPU: %d%% | RAM: %d%% (%.1f / %.1f GB) | Disco: %d%%"
 msgid "_System Monitor..."
 msgstr "_Monitor di sistema..."
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:901
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1088
 msgid "Collapse pinned apps"
 msgstr "Comprimi app fissate"
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:902
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1089
 msgid "Collapse hidden items"
 msgstr "Comprimi elementi nascosti"
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:905
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1092
 #, c-format
 msgid "Hidden pinned apps: %d"
 msgstr "App fissate nascoste: %d"
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:906
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1093
 #, c-format
 msgid "Hidden items: %d"
 msgstr "Elementi nascosti: %d"
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:908
-#: lib/Items/DefaultApplicationDockItemProvider.vala:921
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1095
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1108
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1121
 msgid "Click to expand"
 msgstr "Fai clic per espandere"
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:917
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1104
 msgid "Collapse docklets"
 msgstr "Comprimi docklet"
 
-#: lib/Items/DefaultApplicationDockItemProvider.vala:919
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1106
 #, c-format
 msgid "Hidden docklets: %d"
 msgstr "Docklet nascosti: %d"
 
-#: lib/Items/DigitalClockDockItem.vala:39 data/ui/preferences.ui:2150
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1117
+#: lib/Items/DefaultApplicationDockItemProvider.vala:1119
+#: lib/Items/PreferencesDockItem.vala:304 data/ui/preferences.ui:2737
+msgid "System Tray"
+msgstr "Vassoio di sistema"
+
+#: lib/Items/DigitalClockDockItem.vala:39 data/ui/preferences.ui:2157
 msgid "Digital Clock"
 msgstr "Orologio digitale"
 
 #: lib/Items/DoNotDisturbDockItem.vala:46
-#: lib/Items/DoNotDisturbDockItem.vala:216 data/ui/preferences.ui:1993
+#: lib/Items/DoNotDisturbDockItem.vala:216 data/ui/preferences.ui:2000
 msgid "Do Not Disturb"
 msgstr "Non disturbare"
 
@@ -364,7 +377,7 @@ msgstr "Silenzia notifiche"
 msgid "_Notification Settings..."
 msgstr "Impostazioni _notifiche..."
 
-#: lib/Items/EjectorDockItem.vala:41 data/ui/preferences.ui:2509
+#: lib/Items/EjectorDockItem.vala:41 data/ui/preferences.ui:2516
 msgid "Removable Drives"
 msgstr "Unità rimovibili"
 
@@ -421,11 +434,6 @@ msgstr "_Apri nel gestore file"
 msgid "Empty"
 msgstr "Vuoto"
 
-#: lib/Items/FileDockItem.vala:940 lib/Widgets/FolderMenuWindow.vala:1353
-#: lib/Widgets/PreferencesWindow.vala:1036
-msgid "_Open"
-msgstr "_Apri"
-
 #: lib/Items/FileDockItem.vala:944
 msgid "Open Containing _Folder"
 msgstr "Apri _cartella contenitrice"
@@ -439,7 +447,7 @@ msgid "Utilities"
 msgstr "Utilità"
 
 #: lib/Items/MprisDockItem.vala:49 lib/Items/MprisDockItem.vala:265
-#: lib/Services/ApplicationIdentity.vala:3546 data/ui/preferences.ui:2201
+#: lib/Services/ApplicationIdentity.vala:3557 data/ui/preferences.ui:2208
 msgid "Media Player"
 msgstr "Lettore multimediale"
 
@@ -558,20 +566,20 @@ msgstr "Rilascia qui applicazioni o file"
 msgid "Drop to add to dock"
 msgstr "Rilascia per aggiungere al dock"
 
-#: lib/Items/PlankDockItem.vala:74 lib/Items/PreferencesDockItem.vala:390
+#: lib/Items/PlankDockItem.vala:74 lib/Items/PreferencesDockItem.vala:413
 msgid "Report a _Bug Online..."
 msgstr "Segnala un _bug online..."
 
-#: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:382
-#: lib/Widgets/DockWindow.vala:1450
+#: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:405
+#: lib/Widgets/DockWindow.vala:1545
 msgid "_Shortcuts & Gestures..."
 msgstr "_Scorciatoie e gesti..."
 
-#: lib/Items/PlankDockItem.vala:89 lib/Items/PreferencesDockItem.vala:321
+#: lib/Items/PlankDockItem.vala:89 lib/Items/PreferencesDockItem.vala:344
 msgid "Add _Folder..."
 msgstr "Aggiungi _cartella..."
 
-#: lib/Items/PlankDockItem.vala:96 lib/Items/PreferencesDockItem.vala:328
+#: lib/Items/PlankDockItem.vala:96 lib/Items/PreferencesDockItem.vala:351
 msgid "Open _Dock..."
 msgstr "Apri _dock..."
 
@@ -579,21 +587,21 @@ msgstr "Apri _dock..."
 msgid "_Preferences"
 msgstr "_Preferenze"
 
-#: lib/Items/PlankDockItem.vala:114 lib/Items/PreferencesDockItem.vala:386
+#: lib/Items/PlankDockItem.vala:114 lib/Items/PreferencesDockItem.vala:409
 msgid "User Guide..."
 msgstr "Guida utente..."
 
-#: lib/Items/PlankDockItem.vala:118 lib/Items/PreferencesDockItem.vala:394
+#: lib/Items/PlankDockItem.vala:118 lib/Items/PreferencesDockItem.vala:417
 msgid "_About"
 msgstr "Inform_azioni"
 
-#: lib/Items/PlankDockItem.vala:124 lib/Items/PreferencesDockItem.vala:400
-#: lib/Widgets/PreferencesWindow.vala:536
+#: lib/Items/PlankDockItem.vala:124 lib/Items/PreferencesDockItem.vala:423
+#: lib/Widgets/PreferencesWindow.vala:542
 msgid "_Close This Dock"
 msgstr "_Chiudi questo dock"
 
-#: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:412
-#: lib/Widgets/DockWindow.vala:1466
+#: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:435
+#: lib/Widgets/DockWindow.vala:1561
 msgid "_Quit"
 msgstr "_Esci"
 
@@ -601,95 +609,95 @@ msgstr "_Esci"
 msgid "Preferences"
 msgstr "Preferenze"
 
-#: lib/Items/PreferencesDockItem.vala:250
+#: lib/Items/PreferencesDockItem.vala:255
 msgid "_Docklets"
 msgstr "_Docklet"
 
-#: lib/Items/PreferencesDockItem.vala:253
+#: lib/Items/PreferencesDockItem.vala:258
 msgid "_Trash"
 msgstr "_Cestino"
 
-#: lib/Items/PreferencesDockItem.vala:254
+#: lib/Items/PreferencesDockItem.vala:259
 msgid "A_pplications Menu"
 msgstr "Menu a_pplicazioni"
 
-#: lib/Items/PreferencesDockItem.vala:255
+#: lib/Items/PreferencesDockItem.vala:260
 msgid "_Analog Clock"
 msgstr "Orologio _analogico"
 
-#: lib/Items/PreferencesDockItem.vala:256
+#: lib/Items/PreferencesDockItem.vala:261
 msgid "_Digital Clock"
 msgstr "Orologio _digitale"
 
-#: lib/Items/PreferencesDockItem.vala:257
+#: lib/Items/PreferencesDockItem.vala:262
 msgid "_Battery"
 msgstr "_Batteria"
 
-#: lib/Items/PreferencesDockItem.vala:258
+#: lib/Items/PreferencesDockItem.vala:263
 msgid "_CPU / RAM Monitor"
 msgstr "Monitor _CPU / RAM"
 
-#: lib/Items/PreferencesDockItem.vala:259
+#: lib/Items/PreferencesDockItem.vala:264
 msgid "_Show Desktop"
 msgstr "_Mostra scrivania"
 
-#: lib/Items/PreferencesDockItem.vala:260
+#: lib/Items/PreferencesDockItem.vala:265
 msgid "_Media Player"
 msgstr "Lettore _multimediale"
 
-#: lib/Items/PreferencesDockItem.vala:261
+#: lib/Items/PreferencesDockItem.vala:266
 msgid "_Volume Control"
 msgstr "Controllo _volume"
 
-#: lib/Items/PreferencesDockItem.vala:262
+#: lib/Items/PreferencesDockItem.vala:267
 msgid "_Screenshot"
 msgstr "_Schermata"
 
-#: lib/Items/PreferencesDockItem.vala:263
+#: lib/Items/PreferencesDockItem.vala:268
 msgid "_Session / Power"
 msgstr "_Sessione / Alimentazione"
 
-#: lib/Items/PreferencesDockItem.vala:264
+#: lib/Items/PreferencesDockItem.vala:269
 msgid "_Screen Brightness"
 msgstr "Luminosità _schermo"
 
-#: lib/Items/PreferencesDockItem.vala:265
+#: lib/Items/PreferencesDockItem.vala:270
 msgid "_Removable Drives"
 msgstr "Unità _rimovibili"
 
-#: lib/Items/PreferencesDockItem.vala:266
+#: lib/Items/PreferencesDockItem.vala:271
 msgid "_Weather Forecast"
 msgstr "Previsioni _meteo"
 
-#: lib/Items/PreferencesDockItem.vala:267
+#: lib/Items/PreferencesDockItem.vala:272
 msgid "_Network / Wi-Fi"
 msgstr "_Rete / Wi-Fi"
 
-#: lib/Items/PreferencesDockItem.vala:268
+#: lib/Items/PreferencesDockItem.vala:273
 msgid "_Do Not Disturb"
 msgstr "Non _disturbare"
 
-#: lib/Items/PreferencesDockItem.vala:295
+#: lib/Items/PreferencesDockItem.vala:318
 msgid "_Apply"
 msgstr "_Applica"
 
-#: lib/Items/PreferencesDockItem.vala:337 lib/Widgets/DockWindow.vala:1456
+#: lib/Items/PreferencesDockItem.vala:360 lib/Widgets/DockWindow.vala:1551
 msgid "_Preferences..."
 msgstr "_Preferenze..."
 
-#: lib/Items/PreferencesDockItem.vala:346
+#: lib/Items/PreferencesDockItem.vala:369
 msgid "_Appearance..."
 msgstr "_Aspetto..."
 
-#: lib/Items/PreferencesDockItem.vala:355
+#: lib/Items/PreferencesDockItem.vala:378
 msgid "_Behaviour..."
 msgstr "_Comportamento..."
 
-#: lib/Items/PreferencesDockItem.vala:364
+#: lib/Items/PreferencesDockItem.vala:387
 msgid "A_pplications..."
 msgstr "A_pplicazioni..."
 
-#: lib/Items/PreferencesDockItem.vala:373
+#: lib/Items/PreferencesDockItem.vala:396
 msgid "_Docklets..."
 msgstr "_Docklet..."
 
@@ -709,7 +717,7 @@ msgstr "Cattura finestra attiva"
 msgid "Open Screenshots Folder"
 msgstr "Apri cartella schermate"
 
-#: lib/Items/SessionDockItem.vala:38 data/ui/preferences.ui:2407
+#: lib/Items/SessionDockItem.vala:38 data/ui/preferences.ui:2414
 msgid "Session / Power"
 msgstr "Sessione / Alimentazione"
 
@@ -809,7 +817,7 @@ msgstr "Arresta sistema"
 msgid "Cancel"
 msgstr "Annulla"
 
-#: lib/Items/ShowDesktopDockItem.vala:38 data/ui/preferences.ui:2098
+#: lib/Items/ShowDesktopDockItem.vala:38 data/ui/preferences.ui:2105
 msgid "Show Desktop"
 msgstr "Mostra scrivania"
 
@@ -841,6 +849,10 @@ msgstr "_Apri cestino"
 #: lib/Items/TrashDockItem.vala:146
 msgid "_Empty Trash"
 msgstr "_Svuota cestino"
+
+#: lib/Items/TrayDockItem.vala:113
+msgid "Tray Icon"
+msgstr "Icona del vassoio"
 
 #: lib/Items/VolumeDockItem.vala:45
 msgid "Volume"
@@ -1019,8 +1031,8 @@ msgstr "Aggiungi cartella"
 #: lib/Widgets/DockFolderDialogs.vala:343
 #: lib/Widgets/DockFolderDialogs.vala:593
 #: lib/Widgets/DockFolderDialogs.vala:660
-#: lib/Widgets/PreferencesWindow.vala:1035
-#: lib/Widgets/PreferencesWindow.vala:1235
+#: lib/Widgets/PreferencesWindow.vala:1048
+#: lib/Widgets/PreferencesWindow.vala:1248
 msgid "_Cancel"
 msgstr "_Annulla"
 
@@ -1103,22 +1115,22 @@ msgid "_Position:"
 msgstr "_Posizione:"
 
 #: lib/Widgets/DockFolderDialogs.vala:400
-#: lib/Widgets/PreferencesWindow.vala:298 data/ui/preferences.ui:222
+#: lib/Widgets/PreferencesWindow.vala:304 data/ui/preferences.ui:229
 msgid "Bottom"
 msgstr "In basso"
 
 #: lib/Widgets/DockFolderDialogs.vala:401
-#: lib/Widgets/PreferencesWindow.vala:291 data/ui/preferences.ui:221
+#: lib/Widgets/PreferencesWindow.vala:297 data/ui/preferences.ui:228
 msgid "Top"
 msgstr "In alto"
 
 #: lib/Widgets/DockFolderDialogs.vala:402
-#: lib/Widgets/PreferencesWindow.vala:293 data/ui/preferences.ui:219
+#: lib/Widgets/PreferencesWindow.vala:299 data/ui/preferences.ui:226
 msgid "Left"
 msgstr "Sinistra"
 
 #: lib/Widgets/DockFolderDialogs.vala:403
-#: lib/Widgets/PreferencesWindow.vala:295 data/ui/preferences.ui:220
+#: lib/Widgets/PreferencesWindow.vala:301 data/ui/preferences.ui:227
 msgid "Right"
 msgstr "Destra"
 
@@ -1183,43 +1195,43 @@ msgstr "Ripristina _predefinito"
 msgid "_Rename"
 msgstr "_Rinomina"
 
-#: lib/Widgets/DockWindow.vala:1004
+#: lib/Widgets/DockWindow.vala:1099
 msgid "Running"
 msgstr "In esecuzione"
 
-#: lib/Widgets/DockWindow.vala:1006
+#: lib/Widgets/DockWindow.vala:1101
 msgid "Docklet"
 msgstr "Docklet"
 
-#: lib/Widgets/DockWindow.vala:1496 lib/Widgets/DockWindow.vala:1538
+#: lib/Widgets/DockWindow.vala:1591 lib/Widgets/DockWindow.vala:1633
 msgid "Developer _Tools"
 msgstr "Strumenti di _sviluppo"
 
-#: lib/Widgets/DockWindow.vala:1503
+#: lib/Widgets/DockWindow.vala:1598
 msgid "Open config folder"
 msgstr "Apri cartella di configurazione"
 
-#: lib/Widgets/DockWindow.vala:1512
+#: lib/Widgets/DockWindow.vala:1607
 msgid "Open current theme file"
 msgstr "Apri file del tema corrente"
 
-#: lib/Widgets/DockWindow.vala:1519
+#: lib/Widgets/DockWindow.vala:1614
 msgid "Print app usage ranking"
 msgstr "Stampa classifica di utilizzo app"
 
-#: lib/Widgets/DockWindow.vala:1545
+#: lib/Widgets/DockWindow.vala:1640
 msgid "Print info to stdout"
 msgstr "Stampa info su stdout"
 
-#: lib/Widgets/DockWindow.vala:1555
+#: lib/Widgets/DockWindow.vala:1650
 msgid "Open dockitem file"
 msgstr "Apri file dockitem"
 
-#: lib/Widgets/DockWindow.vala:1564
+#: lib/Widgets/DockWindow.vala:1659
 msgid "Open launcher file"
 msgstr "Apri file del lanciatore"
 
-#: lib/Widgets/DockWindow.vala:1571
+#: lib/Widgets/DockWindow.vala:1666
 msgid "Print usage score"
 msgstr "Stampa punteggio di utilizzo"
 
@@ -1608,7 +1620,7 @@ msgstr "Scorciatoie e strumenti"
 msgid "WayPlank Shortcuts & Gestures"
 msgstr "Scorciatoie e gesti di WayPlank"
 
-#: lib/Widgets/HelpWindow.vala:175 lib/Widgets/PreferencesWindow.vala:556
+#: lib/Widgets/HelpWindow.vala:175 lib/Widgets/PreferencesWindow.vala:562
 msgid "OK"
 msgstr "OK"
 
@@ -1658,130 +1670,130 @@ msgid "Image Files (*.png, *.svg, *.ico, *.jpg)"
 msgstr "File immagine (*.png, *.svg, *.ico, *.jpg)"
 
 #: lib/Widgets/IconChooserDialog.vala:458
-#: lib/Widgets/PreferencesWindow.vala:1053
+#: lib/Widgets/PreferencesWindow.vala:1066
 msgid "All Files"
 msgstr "Tutti i file"
 
-#: lib/Widgets/PreferencesWindow.vala:318
+#: lib/Widgets/PreferencesWindow.vala:324
 #, c-format
 msgid "Screen %d"
 msgstr "Schermo %d"
 
-#: lib/Widgets/PreferencesWindow.vala:349
-#: lib/Widgets/PreferencesWindow.vala:350
+#: lib/Widgets/PreferencesWindow.vala:355
+#: lib/Widgets/PreferencesWindow.vala:356
 msgid "WayPlank Preferences"
 msgstr "Preferenze di WayPlank"
 
-#: lib/Widgets/PreferencesWindow.vala:539
+#: lib/Widgets/PreferencesWindow.vala:545
 msgid ""
 "Hide and close this dock while keeping all of its pinned items and screen "
 "settings for later"
 msgstr "Nasconde e chiude questo dock mantenendo tutti gli elementi fissati e le impostazioni schermo per dopo"
 
-#: lib/Widgets/PreferencesWindow.vala:546
+#: lib/Widgets/PreferencesWindow.vala:552
 msgid "_Delete This Dock..."
 msgstr "_Elimina questo dock..."
 
-#: lib/Widgets/PreferencesWindow.vala:549
+#: lib/Widgets/PreferencesWindow.vala:555
 msgid "Permanently remove this dock and delete its pinned item configuration"
 msgstr "Rimuove permanentemente questo dock ed elimina la configurazione dei suoi elementi fissati"
 
-#: lib/Widgets/PreferencesWindow.vala:984
+#: lib/Widgets/PreferencesWindow.vala:997
 #, c-format
 msgid "Delete user theme '%s'"
 msgstr "Elimina tema utente '%s'"
 
-#: lib/Widgets/PreferencesWindow.vala:986
+#: lib/Widgets/PreferencesWindow.vala:999
 msgid "System themes cannot be deleted"
 msgstr "I temi di sistema non possono essere eliminati"
 
-#: lib/Widgets/PreferencesWindow.vala:1032
+#: lib/Widgets/PreferencesWindow.vala:1045
 msgid "Install WayPlank Theme"
 msgstr "Installa tema WayPlank"
 
-#: lib/Widgets/PreferencesWindow.vala:1040
+#: lib/Widgets/PreferencesWindow.vala:1053
 msgid "Theme Archives (*.zip, *.tar.gz, *.tar.xz, *.theme)"
 msgstr "Archivi di temi (*.zip, *.tar.gz, *.tar.xz, *.theme)"
 
-#: lib/Widgets/PreferencesWindow.vala:1124
+#: lib/Widgets/PreferencesWindow.vala:1137
 msgid ""
 "No valid WayPlank/Plank theme found in the selected file.\n"
 "A valid theme must contain a 'dock.theme' configuration file."
 msgstr "Nessun tema WayPlank/Plank valido trovato nel file selezionato.\nUn tema valido deve contenere un file di configurazione 'dock.theme'."
 
-#: lib/Widgets/PreferencesWindow.vala:1174
+#: lib/Widgets/PreferencesWindow.vala:1187
 #, c-format
 msgid ""
 "A theme named '%s' already exists.\n"
 "Do you want to replace it?"
 msgstr "Un tema chiamato '%s' esiste già.\nVuoi sostituirlo?"
 
-#: lib/Widgets/PreferencesWindow.vala:1232
+#: lib/Widgets/PreferencesWindow.vala:1245
 msgid "Install Themes"
 msgstr "Installa temi"
 
-#: lib/Widgets/PreferencesWindow.vala:1236
+#: lib/Widgets/PreferencesWindow.vala:1249
 msgid "_Install"
 msgstr "_Installa"
 
-#: lib/Widgets/PreferencesWindow.vala:1243
+#: lib/Widgets/PreferencesWindow.vala:1256
 msgid "The archive contains multiple themes. Select which ones to install:"
 msgstr "L'archivio contiene più temi. Seleziona quali installare:"
 
-#: lib/Widgets/PreferencesWindow.vala:1335
+#: lib/Widgets/PreferencesWindow.vala:1348
 #, c-format
 msgid ""
 "Are you sure you want to delete the theme '%s'?\n"
 "This will remove it from ~/.local/share/wayplank/themes/."
 msgstr "Sei sicuro di voler eliminare il tema '%s'?\nVerrà rimosso da ~/.local/share/wayplank/themes/."
 
-#: lib/Widgets/PreferencesWindow.vala:1596 data/ui/preferences.ui:1455
-#: data/ui/preferences.ui:1469
+#: lib/Widgets/PreferencesWindow.vala:1609 data/ui/preferences.ui:1462
+#: data/ui/preferences.ui:1476
 msgid "Show only windows and running indicators from the current workspace"
 msgstr "Mostra solo le finestre e gli indicatori di esecuzione del workspace corrente"
 
-#: lib/Widgets/PreferencesWindow.vala:1601
+#: lib/Widgets/PreferencesWindow.vala:1614
 msgid "Workspace filtering is not supported by this compositor"
 msgstr "Il filtro per workspace non è supportato da questo compositore"
 
-#: lib/Widgets/PreferencesWindow.vala:1767 data/ui/preferences.ui:561
+#: lib/Widgets/PreferencesWindow.vala:1790 data/ui/preferences.ui:568
 msgid "Docklets Only"
 msgstr "Solo Docklet"
 
-#: lib/Widgets/PreferencesWindow.vala:1768 data/ui/preferences.ui:562
+#: lib/Widgets/PreferencesWindow.vala:1791 data/ui/preferences.ui:569
 msgid "Docklets Only (with fallback)"
 msgstr "Solo Docklet (con fallback)"
 
-#: lib/Widgets/PreferencesWindow.vala:1769 data/ui/preferences.ui:563
+#: lib/Widgets/PreferencesWindow.vala:1792 data/ui/preferences.ui:570
 msgid "All Icons (integrated)"
 msgstr "Tutte le Icone (integrato)"
 
-#: lib/Widgets/PreferencesWindow.vala:1770 data/ui/preferences.ui:564
+#: lib/Widgets/PreferencesWindow.vala:1793 data/ui/preferences.ui:571
 msgid "Dedicated Icon (on dock)"
 msgstr "Icona Dedicata (sulla dock)"
 
-#: lib/Widgets/PreferencesWindow.vala:1787 data/ui/preferences.ui:1639
+#: lib/Widgets/PreferencesWindow.vala:1810 data/ui/preferences.ui:1646
 msgid "Accordion (Pinned):"
 msgstr "Fisarmonica (Fissate):"
 
-#: lib/Widgets/PreferencesWindow.vala:1787
+#: lib/Widgets/PreferencesWindow.vala:1810
 msgid "Accordion (All):"
 msgstr "Fisarmonica (Tutti):"
 
-#: lib/Widgets/PreferencesWindow.vala:1794 data/ui/preferences.ui:1705
+#: lib/Widgets/PreferencesWindow.vala:1817 data/ui/preferences.ui:1712
 msgid "Accordion (Docklets):"
 msgstr "Fisarmonica (Docklet):"
 
-#: lib/Widgets/PreferencesWindow.vala:1794
+#: lib/Widgets/PreferencesWindow.vala:1817
 msgid "Accordion (N/A):"
 msgstr "Fisarmonica (N/D):"
 
-#: lib/Widgets/PreferencesWindow.vala:1981
+#: lib/Widgets/PreferencesWindow.vala:2004
 #, c-format
 msgid "Scroll on Overflow active: %dpx preserved"
 msgstr "Scorrimento per overflow attivo: %dpx preservati"
 
-#: lib/Widgets/PreferencesWindow.vala:1984
+#: lib/Widgets/PreferencesWindow.vala:2007
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
@@ -1789,12 +1801,12 @@ msgid ""
 "the dock smoothly scrolls with mouse wheel when items exceed screen space."
 msgstr "Dimensione icone: %dpx.\n'Scorrimento per overflow' è abilitato in Comportamento: le icone non si rimpiccioliranno mai e il dock scorre fluidamente con la rotellina quando gli elementi superano lo spazio."
 
-#: lib/Widgets/PreferencesWindow.vala:1995
+#: lib/Widgets/PreferencesWindow.vala:2018
 #, c-format
 msgid "⚠️ Limited to %dpx by screen space (auto-shrunk)"
 msgstr "⚠️ Limitato a %dpx dallo spazio sullo schermo (rimpicciolito)"
 
-#: lib/Widgets/PreferencesWindow.vala:1997
+#: lib/Widgets/PreferencesWindow.vala:2020
 #, c-format
 msgid ""
 "⚠️ Icon size set to %dpx, but clamped to %dpx by screen space.\n"
@@ -1803,12 +1815,12 @@ msgid ""
 "Behaviour."
 msgstr "⚠️ Dimensione icone impostata a %dpx, ma limitata a %dpx dallo spazio.\nLe icone si rimpiccioliscono automaticamente per entrare nello schermo.\nPer sbloccare dimensioni maggiori, abilita 'Scorrimento per overflow' in Comportamento."
 
-#: lib/Widgets/PreferencesWindow.vala:2005
+#: lib/Widgets/PreferencesWindow.vala:2028
 #, c-format
 msgid "Fits on screen without shrinking (limit: %dpx)"
 msgstr "Entra nello schermo senza rimpicciolirsi (limite: %dpx)"
 
-#: lib/Widgets/PreferencesWindow.vala:2007
+#: lib/Widgets/PreferencesWindow.vala:2030
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
@@ -1816,31 +1828,31 @@ msgid ""
 "shrinking activates)."
 msgstr "Dimensione icone: %dpx.\nEntra perfettamente nello schermo (limite capienza: %dpx prima che si attivi il rimpicciolimento automatico)."
 
-#: lib/Widgets/PreferencesWindow.vala:2262
+#: lib/Widgets/PreferencesWindow.vala:2289
 #, c-format
 msgid "Screen %d (Disconnected)"
 msgstr "Schermo %d (Disconnesso)"
 
-#: lib/Widgets/PreferencesWindow.vala:2268
+#: lib/Widgets/PreferencesWindow.vala:2295
 msgid ""
 "Automatically display the dock on the primary monitor; disable to choose a "
 "logical multi-seat screen index"
 msgstr "Mostra automaticamente il dock sul monitor principale; disattiva per scegliere un indice schermo logico multi-seat"
 
-#: lib/Widgets/PreferencesWindow.vala:2269
+#: lib/Widgets/PreferencesWindow.vala:2296
 msgid "Not supported by this compositor"
 msgstr "Non supportato da questo compositor"
 
-#: lib/Widgets/PreferencesWindow.vala:2349 data/ui/preferences.ui:856
-#: data/ui/preferences.ui:869
+#: lib/Widgets/PreferencesWindow.vala:2376 data/ui/preferences.ui:863
+#: data/ui/preferences.ui:876
 msgid ""
 "Requires touching the physical screen edge (1px) to reveal the dock, "
 "preventing accidental triggers; when disabled, reveals 10px before the edge "
 "for fluid unhiding"
 msgstr "Richiede di toccare il bordo fisico dello schermo (1px) per mostrare il dock, evitando aperture accidentali; se disabilitato, mostra 10px prima per una comparsa fluida"
 
-#: lib/Widgets/PreferencesWindow.vala:2353 data/ui/preferences.ui:883
-#: data/ui/preferences.ui:896
+#: lib/Widgets/PreferencesWindow.vala:2380 data/ui/preferences.ui:890
+#: data/ui/preferences.ui:903
 msgid ""
 "Reserve screen space matching the dock thickness (Panel Mode) so maximized "
 "windows tile without overlapping the dock; enabling this automatically turns "
@@ -1848,8 +1860,8 @@ msgid ""
 "Reserve Screen Space"
 msgstr "Riserva spazio sullo schermo pari allo spessore del dock (Modalità Pannello) affinché le finestre massimizzate non si sovrappongano; attivandolo si disattivano automaticamente Nascondi dock e Ingrandimento icone, mentre attivando uno dei due si disattiva automaticamente Riserva spazio schermo"
 
-#: lib/Widgets/PreferencesWindow.vala:2356 data/ui/preferences.ui:1015
-#: data/ui/preferences.ui:1029
+#: lib/Widgets/PreferencesWindow.vala:2383 data/ui/preferences.ui:1022
+#: data/ui/preferences.ui:1036
 msgid ""
 "Begins icon magnification as the cursor approaches the dock for a fluid, "
 "magnetic feel; disable to strictly pass mouse clicks through to windows "
@@ -2021,7 +2033,7 @@ msgstr "Salva e applica"
 msgid "Location not found. Please choose from suggestions or leave blank."
 msgstr "Posizione non trovata. Scegli dai suggerimenti o lascia vuoto."
 
-#: lib/Widgets/WeatherWindow.vala:125 data/ui/preferences.ui:2560
+#: lib/Widgets/WeatherWindow.vala:125 data/ui/preferences.ui:2567
 msgid "Weather Forecast"
 msgstr "Previsioni meteo"
 
@@ -2078,567 +2090,575 @@ msgstr "WayPlank - Sessione non supportata"
 msgid "translator-credits"
 msgstr "Sergio Melas <sergiomelas@gmail.com>"
 
-#: data/ui/preferences.ui:121
+#: data/ui/preferences.ui:128
 msgid "Theme:"
 msgstr "Tema:"
 
-#: data/ui/preferences.ui:155
+#: data/ui/preferences.ui:162
 msgid "Install Theme from Archive (.zip, .tar.gz, .theme)..."
 msgstr "Installa tema da archivio (.zip, .tar.gz, .theme)..."
 
-#: data/ui/preferences.ui:176
+#: data/ui/preferences.ui:183
 msgid "Delete Selected User Theme"
 msgstr "Elimina il tema utente selezionato"
 
-#: data/ui/preferences.ui:204
+#: data/ui/preferences.ui:211
 msgid "Position:"
 msgstr "Posizione:"
 
-#: data/ui/preferences.ui:237
+#: data/ui/preferences.ui:244
 msgid "On Primary Display:"
 msgstr "Sullo schermo principale:"
 
-#: data/ui/preferences.ui:239 data/ui/preferences.ui:252
+#: data/ui/preferences.ui:246 data/ui/preferences.ui:259
 msgid ""
 "Automatically display the dock on the primary monitor; disable to choose a "
 "specific display"
 msgstr "Mostra automaticamente il dock sul monitor principale; disattiva per scegliere uno schermo specifico"
 
-#: data/ui/preferences.ui:277
+#: data/ui/preferences.ui:284
 msgid "Alignment:"
 msgstr "Allineamento:"
 
-#: data/ui/preferences.ui:299
+#: data/ui/preferences.ui:306
 msgid "Fill"
 msgstr "Riempi"
 
-#: data/ui/preferences.ui:300 data/ui/preferences.ui:375
+#: data/ui/preferences.ui:307 data/ui/preferences.ui:382
 msgid "Start"
 msgstr "Inizio"
 
-#: data/ui/preferences.ui:301 data/ui/preferences.ui:376
+#: data/ui/preferences.ui:308 data/ui/preferences.ui:383
 msgid "End"
 msgstr "Fine"
 
-#: data/ui/preferences.ui:302 data/ui/preferences.ui:377
+#: data/ui/preferences.ui:309 data/ui/preferences.ui:384
 msgid "Center"
 msgstr "Centro"
 
-#: data/ui/preferences.ui:322 data/ui/preferences.ui:336
+#: data/ui/preferences.ui:329 data/ui/preferences.ui:343
 msgid "Offset in percent from the center of the screen-edge"
 msgstr "Scostamento percentuale rispetto al centro del bordo dello schermo"
 
-#: data/ui/preferences.ui:361
+#: data/ui/preferences.ui:368
 msgid "Icon Alignment:"
 msgstr "Allineamento icone:"
 
-#: data/ui/preferences.ui:394
+#: data/ui/preferences.ui:401
 msgid "Icon Size:"
 msgstr "Dimensione icone:"
 
-#: data/ui/preferences.ui:396
+#: data/ui/preferences.ui:403
 msgid ""
 "Preferred dock item size in pixels (24px to 128px); when screen space is "
 "full, items auto-shrink unless Scroll on Overflow is enabled"
 msgstr "Dimensione preferita delle icone in pixel (da 24px a 128px); a schermo pieno le icone si rimpiccioliscono automaticamente a meno che 'Scorrimento per overflow' non sia attivo"
 
-#: data/ui/preferences.ui:427
+#: data/ui/preferences.ui:434
 msgid "Adjust dock item size in pixels (24px to 128px)"
 msgstr "Regola la dimensione delle icone del dock in pixel (da 24px a 128px)"
 
-#: data/ui/preferences.ui:445
+#: data/ui/preferences.ui:452
 msgid ""
 "Adjust dock item size in pixels; turning red indicates the screen capacity "
 "is exceeded and icons are auto-shrunk"
 msgstr "Regola la dimensione delle icone in pixel; il colore rosso indica che la capienza dello schermo è superata e le icone sono rimpicciolite automaticamente"
 
-#: data/ui/preferences.ui:467
+#: data/ui/preferences.ui:474
 msgid "Dynamic indicator of screen space capacity and auto-shrink status"
 msgstr "Indicatore dinamico della capienza dello schermo e dello stato di rimpicciolimento automatico"
 
-#: data/ui/preferences.ui:488
+#: data/ui/preferences.ui:495
 msgid "Scroll on Overflow:"
 msgstr "Scorrimento per overflow:"
 
-#: data/ui/preferences.ui:490 data/ui/preferences.ui:503
+#: data/ui/preferences.ui:497 data/ui/preferences.ui:510
 msgid ""
 "Smoothly scroll items with mouse wheel when dock exceeds screen space, "
 "preserving full icon size instead of auto-shrinking icons"
 msgstr "Scorri fluidamente gli elementi con la rotellina del mouse quando il dock supera lo spazio dello schermo, mantenendo la dimensione intera delle icone invece di rimpicciolirle"
 
-#: data/ui/preferences.ui:517
+#: data/ui/preferences.ui:524
 msgid "Icon Tooltips:"
 msgstr "Suggerimenti icone:"
 
-#: data/ui/preferences.ui:519 data/ui/preferences.ui:532
+#: data/ui/preferences.ui:526 data/ui/preferences.ui:539
 msgid "Show a name tooltip when hovering dock icons"
 msgstr "Mostra il nome dell'icona quando passi il mouse sulle icone del dock"
 
-#: data/ui/preferences.ui:545
+#: data/ui/preferences.ui:552
 msgid "Preferences & System Menu:"
 msgstr "Preferenze e Menu di Sistema:"
 
-#: data/ui/preferences.ui:547 data/ui/preferences.ui:559
+#: data/ui/preferences.ui:554 data/ui/preferences.ui:566
 msgid ""
 "Controls where the Preferences icon and system control menu appear on the "
 "dock"
 msgstr "Controlla dove compaiono l'icona delle Preferenze e il menu di controllo di sistema sulla dock"
 
-#: data/ui/preferences.ui:579
+#: data/ui/preferences.ui:586
 msgid "WayPlank Always Left:"
 msgstr "WayPlank sempre a sinistra:"
 
-#: data/ui/preferences.ui:581 data/ui/preferences.ui:594
+#: data/ui/preferences.ui:588 data/ui/preferences.ui:601
 msgid ""
 "Always anchor the WayPlank icon at the far left of the dock with its own "
 "vertical separator"
 msgstr "Ancora sempre l'icona di WayPlank all'estrema sinistra del dock con il proprio separatore verticale"
 
-#: data/ui/preferences.ui:608
+#: data/ui/preferences.ui:615
 msgid "Show Trash:"
 msgstr "Mostra Cestino:"
 
-#: data/ui/preferences.ui:610 data/ui/preferences.ui:623
+#: data/ui/preferences.ui:617 data/ui/preferences.ui:630
 msgid "Show the Trash Bin icon on the dock"
 msgstr "Mostra l'icona del Cestino sul dock"
 
-#: data/ui/preferences.ui:633
+#: data/ui/preferences.ui:640
 msgid "Appearance"
 msgstr "Aspetto"
 
-#: data/ui/preferences.ui:654
+#: data/ui/preferences.ui:661
 msgid "Hide Dock"
 msgstr "Nascondi dock"
 
-#: data/ui/preferences.ui:670
+#: data/ui/preferences.ui:677
 msgid "Hide Dock:"
 msgstr "Nascondi dock:"
 
-#: data/ui/preferences.ui:671 data/ui/preferences.ui:684
+#: data/ui/preferences.ui:678 data/ui/preferences.ui:691
 msgid ""
 "Enable automatic dock hiding according to the selected Hide Mode; when "
 "disabled, the dock remains permanently visible"
 msgstr "Abilita la scomparsa automatica del dock secondo la modalità selezionata; se disattivato, il dock rimane sempre visibile"
 
-#: data/ui/preferences.ui:697
+#: data/ui/preferences.ui:704
 msgid "Hide Mode:"
 msgstr "Modalità di scomparsa:"
 
-#: data/ui/preferences.ui:710
+#: data/ui/preferences.ui:717
 msgid "Intellihide"
 msgstr "Scomparsa intelligente (Intellihide)"
 
-#: data/ui/preferences.ui:711
+#: data/ui/preferences.ui:718
 msgid "Autohide"
 msgstr "Scomparsa automatica (Autohide)"
 
-#: data/ui/preferences.ui:712
+#: data/ui/preferences.ui:719
 msgid "Dodge maximized window"
 msgstr "Schiva finestra massimizzata"
 
-#: data/ui/preferences.ui:713
+#: data/ui/preferences.ui:720
 msgid "Window Dodge"
 msgstr "Schiva finestre"
 
-#: data/ui/preferences.ui:714
+#: data/ui/preferences.ui:721
 msgid "Dodge active window"
 msgstr "Schiva finestra attiva"
 
-#: data/ui/preferences.ui:727
+#: data/ui/preferences.ui:734
 msgid "Hide Delay (ms):"
 msgstr "Ritardo scomparsa (ms):"
 
-#: data/ui/preferences.ui:728 data/ui/preferences.ui:746
-#: data/ui/preferences.ui:771
+#: data/ui/preferences.ui:735 data/ui/preferences.ui:753
+#: data/ui/preferences.ui:778
 msgid "Delay in ms before hiding the dock"
 msgstr "Ritardo in millisecondi prima di nascondere il dock"
 
-#: data/ui/preferences.ui:791
+#: data/ui/preferences.ui:798
 msgid "Unhide Delay (ms):"
 msgstr "Ritardo comparsa (ms):"
 
-#: data/ui/preferences.ui:792 data/ui/preferences.ui:810
-#: data/ui/preferences.ui:835
+#: data/ui/preferences.ui:799 data/ui/preferences.ui:817
+#: data/ui/preferences.ui:842
 msgid "Delay in ms before showing the dock"
 msgstr "Ritardo in millisecondi prima di mostrare il dock"
 
-#: data/ui/preferences.ui:855
+#: data/ui/preferences.ui:862
 msgid "Pressure Reveal:"
 msgstr "Comparsa a pressione:"
 
-#: data/ui/preferences.ui:882
+#: data/ui/preferences.ui:889
 msgid "Reserve Screen Space:"
 msgstr "Riserva spazio su schermo:"
 
-#: data/ui/preferences.ui:911
+#: data/ui/preferences.ui:918
 msgid "Item Management"
 msgstr "Gestione elementi"
 
-#: data/ui/preferences.ui:927
+#: data/ui/preferences.ui:934
 msgid "Icon Zoom:"
 msgstr "Ingrandimento icone:"
 
-#: data/ui/preferences.ui:929 data/ui/preferences.ui:949
-#: data/ui/preferences.ui:968 data/ui/preferences.ui:986
+#: data/ui/preferences.ui:936 data/ui/preferences.ui:956
+#: data/ui/preferences.ui:975 data/ui/preferences.ui:993
 msgid "Smoothly magnify icons under the mouse cursor"
 msgstr "Ingrandisce fluidamente le icone sotto il cursore del mouse"
 
-#: data/ui/preferences.ui:1014
+#: data/ui/preferences.ui:1021
 msgid "Anticipate Icon Zoom:"
 msgstr "Anticipa zoom icone:"
 
-#: data/ui/preferences.ui:1043
+#: data/ui/preferences.ui:1050
 msgid "Lock Icons:"
 msgstr "Blocca icone:"
 
-#: data/ui/preferences.ui:1044 data/ui/preferences.ui:1058
+#: data/ui/preferences.ui:1051 data/ui/preferences.ui:1065
 msgid ""
 "Lock dock icons in place to prevent accidental dragging, reordering, or "
 "removal"
 msgstr "Blocca le icone del dock in posizione per evitare trascinamenti, riordini o rimozioni accidentali"
 
-#: data/ui/preferences.ui:1072
+#: data/ui/preferences.ui:1079
 msgid "Start on Login:"
 msgstr "Avvia all'accesso:"
 
-#: data/ui/preferences.ui:1073 data/ui/preferences.ui:1086
+#: data/ui/preferences.ui:1080 data/ui/preferences.ui:1093
 msgid "Automatically launch WayPlank when logging into your desktop session"
 msgstr "Avvia automaticamente WayPlank all'accesso nella sessione desktop"
 
-#: data/ui/preferences.ui:1108
+#: data/ui/preferences.ui:1115
 msgid "Icons Visual Effects"
 msgstr "Effetti visivi icone"
 
-#: data/ui/preferences.ui:1139
+#: data/ui/preferences.ui:1146
 msgid "Launch Effect:"
 msgstr "Effetto avvio:"
 
-#: data/ui/preferences.ui:1140 data/ui/preferences.ui:1148
+#: data/ui/preferences.ui:1147 data/ui/preferences.ui:1155
 msgid "Animation played when launching or clicking an application icon"
 msgstr "Animazione riprodotta all'avvio o al clic sull'icona di un'applicazione"
 
-#: data/ui/preferences.ui:1150
+#: data/ui/preferences.ui:1157
 msgid "Bounce"
 msgstr "Rimbalzo"
 
-#: data/ui/preferences.ui:1151
+#: data/ui/preferences.ui:1158
 msgid "Elastic"
 msgstr "Elastico"
 
-#: data/ui/preferences.ui:1152
+#: data/ui/preferences.ui:1159
 msgid "Pulse"
 msgstr "Impulso"
 
-#: data/ui/preferences.ui:1153
+#: data/ui/preferences.ui:1160
 msgid "Spring"
 msgstr "Molla"
 
-#: data/ui/preferences.ui:1154
+#: data/ui/preferences.ui:1161
 msgid "Ripple"
 msgstr "Onda d'urto"
 
-#: data/ui/preferences.ui:1155
+#: data/ui/preferences.ui:1162
 msgid "Flip"
 msgstr "Rotazione"
 
-#: data/ui/preferences.ui:1156
+#: data/ui/preferences.ui:1163
 msgid "Swing"
 msgstr "Oscillazione"
 
-#: data/ui/preferences.ui:1157
+#: data/ui/preferences.ui:1164
 msgid "Flash"
 msgstr "Lampo"
 
-#: data/ui/preferences.ui:1158 data/ui/preferences.ui:1194
-#: data/ui/preferences.ui:1231
+#: data/ui/preferences.ui:1165 data/ui/preferences.ui:1201
+#: data/ui/preferences.ui:1238
 msgid "None"
 msgstr "Nessuno"
 
-#: data/ui/preferences.ui:1176
+#: data/ui/preferences.ui:1183
 msgid "Focused App:"
 msgstr "App attiva:"
 
-#: data/ui/preferences.ui:1177 data/ui/preferences.ui:1185
+#: data/ui/preferences.ui:1184 data/ui/preferences.ui:1192
 msgid "Highlight style for the currently focused application on the dock"
 msgstr "Stile di evidenziazione per l'applicazione attualmente attiva sul dock"
 
-#: data/ui/preferences.ui:1187
+#: data/ui/preferences.ui:1194
 msgid "Classic Box"
 msgstr "Riquadro classico"
 
-#: data/ui/preferences.ui:1188
+#: data/ui/preferences.ui:1195
 msgid "Icon Glow"
 msgstr "Alone icona"
 
-#: data/ui/preferences.ui:1189
+#: data/ui/preferences.ui:1196
 msgid "Spotlight"
 msgstr "Riflettore"
 
-#: data/ui/preferences.ui:1190
+#: data/ui/preferences.ui:1197
 msgid "Rounded Card"
 msgstr "Scheda arrotondata"
 
-#: data/ui/preferences.ui:1191
+#: data/ui/preferences.ui:1198
 msgid "Accent Bar"
 msgstr "Barra d'accento"
 
-#: data/ui/preferences.ui:1192
+#: data/ui/preferences.ui:1199
 msgid "Rim Halo"
 msgstr "Alone perimetrale"
 
-#: data/ui/preferences.ui:1193
+#: data/ui/preferences.ui:1200
 msgid "Floor Reflection"
 msgstr "Riflesso sul piano"
 
-#: data/ui/preferences.ui:1212
+#: data/ui/preferences.ui:1219
 msgid "Unpin Effect:"
 msgstr "Effetto rimozione:"
 
-#: data/ui/preferences.ui:1213 data/ui/preferences.ui:1221
+#: data/ui/preferences.ui:1220 data/ui/preferences.ui:1228
 msgid "Animation played when removing or unpinning an icon from the dock"
 msgstr "Animazione riprodotta quando si rimuove o si sblocca un'icona dal dock"
 
-#: data/ui/preferences.ui:1223
+#: data/ui/preferences.ui:1230
 msgid "Poof Cloud"
 msgstr "Nuvola di fumo"
 
-#: data/ui/preferences.ui:1224
+#: data/ui/preferences.ui:1231
 msgid "Shrink & Fade"
 msgstr "Riduci e dissolvi"
 
-#: data/ui/preferences.ui:1225
+#: data/ui/preferences.ui:1232
 msgid "Implode Spin"
 msgstr "Vortice implosivo"
 
-#: data/ui/preferences.ui:1226
+#: data/ui/preferences.ui:1233
 msgid "Shatter Burst"
 msgstr "Frammenti esplosivi"
 
-#: data/ui/preferences.ui:1227
+#: data/ui/preferences.ui:1234
 msgid "Vaporize"
 msgstr "Vaporizzazione"
 
-#: data/ui/preferences.ui:1228
+#: data/ui/preferences.ui:1235
 msgid "3D Tumble"
 msgstr "Capriola 3D"
 
-#: data/ui/preferences.ui:1229
+#: data/ui/preferences.ui:1236
 msgid "Shockwave"
 msgstr "Onda d'urto concentrica"
 
-#: data/ui/preferences.ui:1230
+#: data/ui/preferences.ui:1237
 msgid "Pixel Dissolve"
 msgstr "Dissolvenza pixel"
 
-#: data/ui/preferences.ui:1250
+#: data/ui/preferences.ui:1257
 msgid "Effect Duration:"
 msgstr "Durata effetti:"
 
-#: data/ui/preferences.ui:1251 data/ui/preferences.ui:1276
-#: data/ui/preferences.ui:1294
+#: data/ui/preferences.ui:1258 data/ui/preferences.ui:1283
+#: data/ui/preferences.ui:1301
 msgid "Duration in milliseconds (300 ms to 1500 ms) for icon visual animations"
 msgstr "Durata in millisecondi (da 300 ms a 1500 ms) delle animazioni visive delle icone"
 
-#: data/ui/preferences.ui:1312
+#: data/ui/preferences.ui:1319
 msgid "Behaviour"
 msgstr "Comportamento"
 
-#: data/ui/preferences.ui:1333
+#: data/ui/preferences.ui:1340
 msgid "Window Management"
 msgstr "Gestione finestre"
 
-#: data/ui/preferences.ui:1346
+#: data/ui/preferences.ui:1353
 msgid "Click Behavior:"
 msgstr "Comportamento al clic:"
 
-#: data/ui/preferences.ui:1347 data/ui/preferences.ui:1359
+#: data/ui/preferences.ui:1354 data/ui/preferences.ui:1366
 msgid "How clicking a running application icon interacts with its windows"
 msgstr "Come il clic sull'icona di un'applicazione in esecuzione interagisce con le sue finestre"
 
-#: data/ui/preferences.ui:1361
+#: data/ui/preferences.ui:1368
 msgid "Smart: Focus, toggle or cycle windows"
 msgstr "Intelligente: attiva, minimizza o scorri le finestre"
 
-#: data/ui/preferences.ui:1362
+#: data/ui/preferences.ui:1369
 msgid "Focus: Raise active window to front"
 msgstr "Primo piano: porta la finestra attiva in primo piano"
 
-#: data/ui/preferences.ui:1363
+#: data/ui/preferences.ui:1370
 msgid "Cycle: Step through open windows"
 msgstr "Ciclico: passa in rassegna le finestre aperte"
 
-#: data/ui/preferences.ui:1376
+#: data/ui/preferences.ui:1383
 msgid "Window Preview Cards:"
 msgstr "Schede anteprima finestre:"
 
-#: data/ui/preferences.ui:1377 data/ui/preferences.ui:1389
+#: data/ui/preferences.ui:1384 data/ui/preferences.ui:1396
 msgid ""
 "Display floating visual preview cards when interacting with applications "
 "that have multiple open windows"
 msgstr "Mostra schede di anteprima visiva fluttuanti quando interagisci con applicazioni che hanno più finestre aperte"
 
-#: data/ui/preferences.ui:1401
+#: data/ui/preferences.ui:1408
 msgid "Restore Minimized:"
 msgstr "Ripristina minimizzate:"
 
-#: data/ui/preferences.ui:1402 data/ui/preferences.ui:1414
+#: data/ui/preferences.ui:1409 data/ui/preferences.ui:1421
 msgid "Restore and unminimize windows when clicking their dock icon"
 msgstr "Ripristina e de-minimizza le finestre facendo clic sulla relativa icona nel dock"
 
-#: data/ui/preferences.ui:1426
+#: data/ui/preferences.ui:1433
 msgid "Show Unpinned:"
 msgstr "Mostra non fissate:"
 
-#: data/ui/preferences.ui:1427 data/ui/preferences.ui:1440
+#: data/ui/preferences.ui:1434 data/ui/preferences.ui:1447
 msgid "Display running applications on the dock even if they are not pinned"
 msgstr "Mostra sul dock le applicazioni in esecuzione anche se non sono fissate"
 
-#: data/ui/preferences.ui:1453
+#: data/ui/preferences.ui:1460
 msgid "Workspace Only:"
 msgstr "Solo spazio di lavoro:"
 
-#: data/ui/preferences.ui:1483
+#: data/ui/preferences.ui:1490
 msgid "Indicators"
 msgstr "Indicatori"
 
-#: data/ui/preferences.ui:1496
+#: data/ui/preferences.ui:1503
 msgid "Show Running:"
 msgstr "Mostra in esecuzione:"
 
-#: data/ui/preferences.ui:1497 data/ui/preferences.ui:1509
+#: data/ui/preferences.ui:1504 data/ui/preferences.ui:1516
 msgid "Display indicator dots beneath icons for actively running applications"
 msgstr "Mostra i pallini indicatori sotto le icone delle applicazioni attive in esecuzione"
 
-#: data/ui/preferences.ui:1521
+#: data/ui/preferences.ui:1528
 msgid "Show Attention:"
 msgstr "Mostra richieste di attenzione:"
 
-#: data/ui/preferences.ui:1522 data/ui/preferences.ui:1534
+#: data/ui/preferences.ui:1529 data/ui/preferences.ui:1541
 msgid ""
 "Highlight or animate indicator dots when an application requests user "
 "attention"
 msgstr "Evidenzia o anima i pallini indicatori quando un'applicazione richiede l'attenzione dell'utente"
 
-#: data/ui/preferences.ui:1549
+#: data/ui/preferences.ui:1556
 msgid "Categories & Layout"
 msgstr "Categorie e Layout"
 
-#: data/ui/preferences.ui:1563
+#: data/ui/preferences.ui:1570
 msgid "Categorize Items:"
 msgstr "Categorizza elementi:"
 
-#: data/ui/preferences.ui:1565 data/ui/preferences.ui:1584
+#: data/ui/preferences.ui:1572 data/ui/preferences.ui:1591
 msgid ""
 "Group dock items into Folders, Pinned Apps, Docklets, and Running Apps with "
 "dynamic separators"
 msgstr "Raggruppa gli elementi del dock in Cartelle, App fissate, Docklet e App in esecuzione con separatori dinamici"
 
-#: data/ui/preferences.ui:1597
+#: data/ui/preferences.ui:1604
 msgid ""
 "One-shot reorder: arrange dock items by Folders, Docklets, and Applications "
 "without enabling rigid categories or extra separators"
 msgstr "Riordino istantaneo: disponi gli elementi del dock per Cartelle, Docklet e Applicazioni senza attivare categorie rigide o separatori extra"
 
-#: data/ui/preferences.ui:1615
+#: data/ui/preferences.ui:1622
 msgid "Align by Type"
 msgstr "Allinea per tipo"
 
-#: data/ui/preferences.ui:1641 data/ui/preferences.ui:1660
+#: data/ui/preferences.ui:1648 data/ui/preferences.ui:1667
 msgid ""
 "Hide the least used items behind an expander. Auto-Fit keeps as many as fit "
 "on screen, Top Most Used keeps the N most used. Running apps, folders with "
 "running apps, urgent apps and items marked Keep Always Visible always stay"
 msgstr "Nasconde gli elementi meno usati dietro un pulsante di espansione. Auto-Fit mantiene quanti ne entrano sullo schermo, Top Most Used mantiene gli N più usati. App in esecuzione, cartelle con app attive, app urgenti ed elementi segnati Mantieni sempre visibile restano sempre"
 
-#: data/ui/preferences.ui:1662 data/ui/preferences.ui:1728
+#: data/ui/preferences.ui:1669 data/ui/preferences.ui:1735
 msgid "Off"
 msgstr "Disattivato"
 
-#: data/ui/preferences.ui:1663 data/ui/preferences.ui:1729
+#: data/ui/preferences.ui:1670 data/ui/preferences.ui:1736
 msgid "Auto-Fit Capacity"
 msgstr "Adatta alla capacità"
 
-#: data/ui/preferences.ui:1664 data/ui/preferences.ui:1730
+#: data/ui/preferences.ui:1671 data/ui/preferences.ui:1737
 msgid "Top Most Used"
 msgstr "Più usate (Top N)"
 
-#: data/ui/preferences.ui:1685
+#: data/ui/preferences.ui:1692
 msgid "Number of most used items kept visible"
 msgstr "Numero di elementi più usati mantenuti visibili"
 
-#: data/ui/preferences.ui:1707 data/ui/preferences.ui:1726
+#: data/ui/preferences.ui:1714 data/ui/preferences.ui:1733
 msgid ""
 "Hide the least used docklets behind an expander in Categorized mode. Auto-"
 "Fit keeps as many as fit on screen, Top Most Used keeps the N most used. "
 "Docklets marked Keep Always Visible always stay"
 msgstr "Nasconde i docklet meno usati dietro un pulsante di espansione in modalità categorizzata. Auto-Fit mantiene quanti ne entrano sullo schermo, Top Most Used mantiene gli N più usati. I docklet segnati Mantieni sempre visibile restano sempre"
 
-#: data/ui/preferences.ui:1751
+#: data/ui/preferences.ui:1758
 msgid "Number of most used docklets kept visible"
 msgstr "Numero di docklet più usati mantenuti visibili"
 
-#: data/ui/preferences.ui:1771
+#: data/ui/preferences.ui:1778
 msgid "Collapse Delay:"
 msgstr "Ritardo chiusura:"
 
-#: data/ui/preferences.ui:1798 data/ui/preferences.ui:1816
+#: data/ui/preferences.ui:1805 data/ui/preferences.ui:1823
 msgid "Delay before collapsing accordions"
 msgstr "Ritardo prima di richiudere le fisarmoniche"
 
-#: data/ui/preferences.ui:1836
+#: data/ui/preferences.ui:1843
 msgid "Click to Expand/Compress:"
 msgstr "Clic per espandere/comprimere:"
 
-#: data/ui/preferences.ui:1837 data/ui/preferences.ui:1850
+#: data/ui/preferences.ui:1844 data/ui/preferences.ui:1857
 msgid "Expand accordions only when clicking the expander instead of on hover"
 msgstr "Espandi le fisarmoniche solo cliccando sul pulsante di espansione anziché al passaggio del mouse"
 
-#: data/ui/preferences.ui:1863
+#: data/ui/preferences.ui:1870
 msgid "Docklets on Right:"
 msgstr "Docklet a destra:"
 
-#: data/ui/preferences.ui:1864 data/ui/preferences.ui:1877
+#: data/ui/preferences.ui:1871 data/ui/preferences.ui:1884
 msgid ""
 "Place the Docklets group on the right near the Trash (System Tray style) "
 "instead of on the left before applications"
 msgstr "Posiziona il gruppo dei Docklet a destra vicino al Cestino (stile Vassoio di sistema) invece che a sinistra prima delle applicazioni"
 
-#: data/ui/preferences.ui:1887
+#: data/ui/preferences.ui:1894
 msgid "Apps & Layout"
 msgstr "App e Layout"
 
-#: data/ui/preferences.ui:1908
+#: data/ui/preferences.ui:1915
 msgid "Built-in Docklets"
 msgstr "Docklet integrati"
 
-#: data/ui/preferences.ui:1942
+#: data/ui/preferences.ui:1949
 msgid "CPU & RAM Monitor"
 msgstr "Monitor CPU e RAM"
 
-#: data/ui/preferences.ui:1994 data/ui/preferences.ui:2008
+#: data/ui/preferences.ui:2001 data/ui/preferences.ui:2015
 msgid "Toggle desktop notifications and Do Not Disturb mode"
 msgstr "Attiva o disattiva le notifiche desktop e la modalità Non disturbare"
 
-#: data/ui/preferences.ui:2047
+#: data/ui/preferences.ui:2054
 msgid "Analog Clock"
 msgstr "Orologio analogico"
 
-#: data/ui/preferences.ui:2253
+#: data/ui/preferences.ui:2260
 msgid "Battery Monitor"
 msgstr "Monitor batteria"
 
-#: data/ui/preferences.ui:2304
+#: data/ui/preferences.ui:2311
 msgid "Volume Control"
 msgstr "Controllo volume"
 
-#: data/ui/preferences.ui:2611
+#: data/ui/preferences.ui:2618
 msgid "Network / Wi-Fi"
 msgstr "Rete / Wi-Fi"
 
-#: data/ui/preferences.ui:2663
+#: data/ui/preferences.ui:2670
 msgid "Applications Menu"
 msgstr "Menu applicazioni"
 
-#: data/ui/preferences.ui:2693
+#: data/ui/preferences.ui:2738
+msgid "Show tray icons of applications (StatusNotifierItem) as docklets"
+msgstr "Mostra le icone delle applicazioni nel vassoio (StatusNotifierItem) come docklet"
+
+#: data/ui/preferences.ui:2771
+msgid "Tray Icon Size (%):"
+msgstr "Dimensione icone vassoio (%):"
+
+#: data/ui/preferences.ui:2829
 msgid "Docklets"
 msgstr "Docklet"

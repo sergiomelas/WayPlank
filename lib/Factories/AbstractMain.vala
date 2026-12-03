@@ -527,7 +527,8 @@ namespace Plank
 				|| prop_name == "PinnedAccordionCount"
 				|| prop_name == "DockletAccordionMode"
 				|| prop_name == "DockletAccordionCount"
-				|| prop_name == "AccordionDocklets");
+				|| prop_name == "AccordionDocklets"
+				|| prop_name == "ShowTray");
 		}
 
 		void copy_global_prefs_between (DockPreferences src, DockPreferences dst)

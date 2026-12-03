@@ -10,8 +10,8 @@
 
 WayPlank enforces a strict **3-Zone Dichotomic Architecture** verified at every build by the pre-compile **8-Gate Dual-Zone HAL Purity Firewall** ([`builders/linux/BuildBin.sh`](../builders/linux/BuildBin.sh), [`builders/bsd/BuildBsd.sh`](../builders/bsd/BuildBsd.sh), and [`builders/windows/BuildWin.sh`](../builders/windows/BuildWin.sh)):
 
-- **Zone 1 — Agnostic Core (`src/`, `lib/`, `vapi/core/`):** Pure dock rendering, animations, layout geometry, preferences, 16 docklets, and 6-layer identity math. Zero OS, compositor, D-Bus, POSIX, `/proc`, `/sys`, or `.desktop` symbols allowed.
-- **Zone 2 — Pure Vala Boundary Translators (`hal/Interfaces/`):** The 7 OS-agnostic contracts and POD structs through which Zone 1 speaks to the outside world. Also guarded by the Purity Firewall (`0` OS or wire-bus leaks).
+- **Zone 1 — Agnostic Core (`src/`, `lib/`, `vapi/core/`):** Pure dock rendering, animations, layout geometry, preferences, 17 docklets, opt-in System Tray UI (`TrayManager` / `TrayDockItem`), and 6-layer identity math. Zero OS, compositor, D-Bus, POSIX, `/proc`, `/sys`, or `.desktop` symbols allowed.
+- **Zone 2 — Pure Vala Boundary Translators (`hal/Interfaces/`):** The **8** OS-agnostic contracts and POD structs through which Zone 1 speaks to the outside world. Also guarded by the Purity Firewall (`0` OS or wire-bus leaks).
 - **Zone 3 — Concrete Southbound Drivers (`hal/Freedesktop/`, `hal/Linux/`, `hal/BSD/`, and `hal/Windows/`):** The only place in the repository permitted to touch Wayland protocols, compositor bridges, D-Bus, POSIX/BSD/Linux kernel APIs, or Win32/DWM/COM APIs.
 
 ### Why Separate `Freedesktop/` from `Linux/` and `BSD/`?
@@ -40,6 +40,7 @@ hal/
 │   ├── IWindowBackend.vala  # Toplevel enumeration, focus/minimize/close, dodge/fullscreen queries
 │   ├── IThumbnailProvider.vala # Live RGBA window preview capture contract
 │   ├── IBusBackend.vala     # Single-instance IPC, MPRIS, DND notifications, Unity badges, portals
+│   ├── ITrayBus.vala        # System Tray contract (TrayItemInfo, TrayMenuNode, NullTrayBus)
 │   ├── ISystemTelemetry.vala# CPU/RAM/Disk, Battery, Brightness, Audio, Network, Trash, Ejector
 │   ├── IPlatformRuntime.vala# Process lifecycle, signals, resume hooks, HTTP, archive & keyfile probes
 │   ├── IAppSystem.vala      # Launcher catalog, PID/FD inspection, inotify browser session watch
@@ -54,7 +55,7 @@ hal/
 │   ├── Wlroots/             # zwlr_foreign_toplevel_management_v1 C bridge, LabwcBackend,
 │   │                        # WlrootsThumbnailService & ext-capture-bridge.c (ext-image-copy-capture-v1)
 │   ├── Dbus/                # Shared DbusBroker + MPRIS, Unity LauncherEntry, Portals, NetworkManager,
-│   │                        # FreedesktopSessionPower (systemd-logind + ConsoleKit2/acpiconf/shutdown)
+│   │                        # StatusNotifierHost (SNI + DBusMenu), FreedesktopSessionPower (logind + ConsoleKit2)
 │   └── Xdg/                 # XdgAppSystem (.desktop/PWA/Chrome sessions), GVFS Trash, Ejector, Autostart
 │
 ├── Linux/                   # ZONE 3b (Linux Kernel Only): /proc, /sys, DDC/CI & PipeWire/ALSA
@@ -81,6 +82,6 @@ hal/
     ├── wayplank.ico / wayplank.rc / wayplank.manifest # 7-res icon, Per-Monitor V2 HiDPI manifest & PE metadata
     ├── Compositor/               # win32-bridge.{c,h} (GA_ROOTOWNER, IVirtualDesktopManager), Win32Backend, Win32Shell, Win32ThumbnailProvider
     ├── AppSystem/                # win32-app-bridge.{c,h}, Win32AppSystem (.lnk cache, AUMID/UWP, winico:, Explorer icons)
-    ├── Bus/                      # win32-media-bridge.{c,h} (WinRT GSMTC), Win32BusBroker, Win32AppMenuBus
+    ├── Bus/                      # win32-media-bridge.{c,h} (WinRT GSMTC), Win32BusBroker, Win32AppMenuBus, Win32TrayBus (lightweight background-app tray bridge)
     └── Telemetry/                # win32-sys-bridge.{c,h}, Win32Telemetry (CoreAudio, WMI/DXVA2, Network, Recycle Bin, Ejector, WinHTTP)
 ```

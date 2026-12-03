@@ -42,9 +42,14 @@ namespace Plank
 
 		/**
 		 * True when this expander controls the Docklets Accordion, false when it controls
-		 * the Smart Pinned Apps Accordion.
+		 * the Smart Pinned Apps Accordion (unless IsTrayExpander is true).
 		 */
 		public bool IsDockletExpander { get; set; default = false; }
+
+		/**
+		 * True when this expander controls the dedicated System Tray group.
+		 */
+		public bool IsTrayExpander { get; set; default = false; }
 
 		bool horizontal = true;
 

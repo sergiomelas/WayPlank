@@ -227,7 +227,19 @@ namespace Plank
 				}
 			}
 			if (sent_term) {
-				Thread.usleep (200000);
+				for (int attempt = 0; attempt < 16; attempt++) {
+					Thread.usleep (50000);
+					bool any_alive = false;
+					int[] check = BsdKernelBridge.list_user_pids ();
+					foreach (int p in check) {
+						if (p > 0 && p != self_pid && pid_matches_replace_target (p, target_dock_name)) {
+							any_alive = true;
+							break;
+						}
+					}
+					if (!any_alive)
+						return;
+				}
 				int[] remaining = BsdKernelBridge.list_user_pids ();
 				foreach (int p in remaining) {
 					if (p > 0 && p != self_pid && pid_matches_replace_target (p, target_dock_name))

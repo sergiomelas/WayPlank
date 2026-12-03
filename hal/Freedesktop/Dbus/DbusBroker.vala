@@ -32,6 +32,7 @@ namespace Plank
 		DBusConnection? system_conn = null;
 		uint name_owner_sub_id = 0U;
 		GLib.Mutex cache_mutex;
+		GLib.Mutex bus_mutex;
 		Gee.HashMap<string, uint> sender_pid_cache;
 
 		public static DbusBroker get_default ()
@@ -53,6 +54,7 @@ namespace Plank
 
 		public DBusConnection? get_session_bus ()
 		{
+			bus_mutex.lock ();
 			if (session_conn == null) {
 				try {
 					session_conn = Bus.get_sync (BusType.SESSION, null);
@@ -71,11 +73,14 @@ namespace Plank
 					debug ("DbusBroker: session bus unavailable: %s", e.message);
 				}
 			}
-			return session_conn;
+			var res = session_conn;
+			bus_mutex.unlock ();
+			return res;
 		}
 
 		public DBusConnection? get_system_bus ()
 		{
+			bus_mutex.lock ();
 			if (system_conn == null) {
 				try {
 					system_conn = Bus.get_sync (BusType.SYSTEM, null);
@@ -83,7 +88,9 @@ namespace Plank
 					debug ("DbusBroker: system bus unavailable: %s", e.message);
 				}
 			}
-			return system_conn;
+			var res = system_conn;
+			bus_mutex.unlock ();
+			return res;
 		}
 
 		public uint own_session_name (string name, BusNameOwnerFlags flags,

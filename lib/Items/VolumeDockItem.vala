@@ -26,6 +26,7 @@ namespace Plank
 		uint init_timer_2 = 0;
 		int volume = 70;
 		bool is_muted = false;
+		bool has_initial_poll = false;
 		bool is_disposed = false;
 		bool poll_in_flight = false;
 
@@ -45,7 +46,7 @@ namespace Plank
 			Icon = "audio-volume-medium";
 			Button = PopupButton.RIGHT;
 
-			refresh_volume_status (true);
+			schedule_volume_poll ();
 			notify["IsAttached"].connect (on_attached_changed);
 			init_timer_1 = Timeout.add (800, () => {
 				init_timer_1 = 0;
@@ -125,20 +126,6 @@ namespace Plank
 			base.@delete ();
 		}
 
-		void refresh_volume_status (bool is_initial = false)
-		{
-			var st = Hal.Telemetry.Audio.probe_state_sync ();
-			if (st.ok) {
-				if (is_initial && (st.is_muted || st.volume_percent == 0))
-					return;
-				is_muted = st.is_muted;
-				volume = st.volume_percent;
-				update_display ();
-			} else if (!is_initial) {
-				update_display ();
-			}
-		}
-
 		private static void spawn_volume_poll_worker (VolumeDockItem target)
 		{
 			GLib.WeakRef self_ref = GLib.WeakRef (target);
@@ -152,7 +139,8 @@ namespace Plank
 					self.poll_in_flight = false;
 					if (self.is_disposed)
 						return false;
-					if (st.ok && (self.volume != st.volume_percent || self.is_muted != st.is_muted)) {
+					if (st.ok && (!self.has_initial_poll || self.volume != st.volume_percent || self.is_muted != st.is_muted)) {
+						self.has_initial_poll = true;
 						self.volume = st.volume_percent;
 						self.is_muted = st.is_muted;
 						self.update_display ();

@@ -78,6 +78,10 @@ namespace Plank
 		public void cleanup ()
 		{
 			shutting_down = true;
+			if (theme_debounce_id > 0U) {
+				GLib.Source.remove (theme_debounce_id);
+				theme_debounce_id = 0U;
+			}
 			if (gnome_settings != null) {
 				if (color_scheme_handler_id > 0UL) {
 					SignalHandler.disconnect (gnome_settings, color_scheme_handler_id);
@@ -233,6 +237,22 @@ namespace Plank
 			return detected;
 		}
 
+		uint theme_debounce_id = 0U;
+
+		void schedule_theme_changed ()
+		{
+			if (shutting_down)
+				return;
+			if (theme_debounce_id > 0U)
+				GLib.Source.remove (theme_debounce_id);
+			theme_debounce_id = GLib.Timeout.add (150, () => {
+				theme_debounce_id = 0U;
+				if (!shutting_down)
+					color_scheme_changed ();
+				return GLib.Source.REMOVE;
+			});
+		}
+
 		void init_dbus_listener ()
 		{
 			bus = DbusBroker.get_default ().get_session_bus ();
@@ -253,12 +273,11 @@ namespace Plank
 				null,
 				"org.kde.kconfig.notify",
 				"ConfigChanged",
-				null,
+				"/kdeglobals",
 				null,
 				DBusSignalFlags.NONE,
 				() => {
-					if (!shutting_down)
-						color_scheme_changed ();
+					schedule_theme_changed ();
 				}
 			);
 		}
@@ -271,8 +290,7 @@ namespace Plank
 				try {
 					kdeglobals_monitor = kdeglobals_file.monitor_file (FileMonitorFlags.NONE, null);
 					kdeglobals_monitor.changed.connect ((f, other_f, ev) => {
-						if (!shutting_down)
-							color_scheme_changed ();
+						schedule_theme_changed ();
 					});
 				} catch (Error e) { }
 			}
@@ -288,7 +306,7 @@ namespace Plank
 			Variant val_outer;
 			parameters.get ("(ssv)", out ns, out key, out val_outer);
 			if (key == "color-scheme")
-				color_scheme_changed ();
+				schedule_theme_changed ();
 		}
 	}
 }

@@ -107,6 +107,25 @@ win32_attach_parent_console (void)
 #define WAYPLANK_PROP_STATE L"WayPlankWin32ShellState"
 #define WAYPLANK_MAX_CACHED_MONITORS 16
 
+static UINT g_msg_taskbar_created = 0;
+static UINT g_msg_ipc_action = 0;
+
+static UINT
+get_taskbar_created_msg (void)
+{
+	if (g_msg_taskbar_created == 0)
+		g_msg_taskbar_created = RegisterWindowMessageW (L"TaskbarCreated");
+	return g_msg_taskbar_created;
+}
+
+static UINT
+get_ipc_action_msg (void)
+{
+	if (g_msg_ipc_action == 0)
+		g_msg_ipc_action = RegisterWindowMessageW (L"WayPlank_IPC_Action_v1");
+	return g_msg_ipc_action;
+}
+
 typedef HRESULT (WINAPI *PFN_DwmGetWindowAttribute) (HWND, DWORD, PVOID, DWORD);
 typedef UINT    (WINAPI *PFN_GetDpiForWindow) (HWND);
 typedef HRESULT (WINAPI *PFN_GetDpiForMonitor) (HMONITOR, int, UINT *, UINT *);
@@ -355,14 +374,17 @@ static HWINEVENTHOOK g_hook_cloak = NULL;
 static Win32WindowEventCallback g_event_cb = NULL;
 static void *g_event_user_data = NULL;
 static volatile gint g_event_pending = 0;
+static guint g_event_idle_id = 0;
 
 static Win32WindowEventCallback g_resume_cb = NULL;
 static void *g_resume_user_data = NULL;
 static volatile gint g_resume_pending = 0;
+static guint g_resume_idle_id = 0;
 
 static Win32WindowEventCallback g_deactivate_cb = NULL;
 static void *g_deactivate_user_data = NULL;
 static volatile gint g_deactivate_pending = 0;
+static guint g_deactivate_idle_id = 0;
 static HWND g_last_foreign_fg_hwnd = NULL;
 
 static Win32IpcActionCallback g_ipc_cb = NULL;
@@ -372,6 +394,7 @@ static gboolean
 dispatch_deactivate_idle (gpointer user_data)
 {
 	(void) user_data;
+	g_deactivate_idle_id = 0;
 	g_atomic_int_set (&g_deactivate_pending, 0);
 	if (g_deactivate_cb != NULL)
 		g_deactivate_cb (g_deactivate_user_data);
@@ -384,7 +407,7 @@ notify_deactivate_async (void)
 	if (g_deactivate_cb == NULL)
 		return;
 	if (g_atomic_int_compare_and_exchange (&g_deactivate_pending, 0, 1))
-		g_idle_add (dispatch_deactivate_idle, NULL);
+		g_deactivate_idle_id = g_idle_add (dispatch_deactivate_idle, NULL);
 }
 
 static gboolean
@@ -407,11 +430,13 @@ notify_ipc_async (int action_code)
 static Win32WindowEventCallback g_theme_cb = NULL;
 static void *g_theme_user_data = NULL;
 static volatile gint g_theme_pending = 0;
+static guint g_theme_idle_id = 0;
 
 static gboolean
 dispatch_theme_idle (gpointer user_data)
 {
 	(void) user_data;
+	g_theme_idle_id = 0;
 	g_atomic_int_set (&g_theme_pending, 0);
 	if (g_theme_cb != NULL)
 		g_theme_cb (g_theme_user_data);
@@ -424,13 +449,14 @@ notify_theme_async (void)
 	if (g_theme_cb == NULL)
 		return;
 	if (g_atomic_int_compare_and_exchange (&g_theme_pending, 0, 1))
-		g_idle_add (dispatch_theme_idle, NULL);
+		g_theme_idle_id = g_idle_add (dispatch_theme_idle, NULL);
 }
 
 static gboolean
 dispatch_resume_idle (gpointer user_data)
 {
 	(void) user_data;
+	g_resume_idle_id = 0;
 	g_atomic_int_set (&g_resume_pending, 0);
 	if (g_resume_cb != NULL)
 		g_resume_cb (g_resume_user_data);
@@ -443,13 +469,14 @@ notify_resume_async (void)
 	if (g_resume_cb == NULL)
 		return;
 	if (g_atomic_int_compare_and_exchange (&g_resume_pending, 0, 1))
-		g_idle_add (dispatch_resume_idle, NULL);
+		g_resume_idle_id = g_idle_add (dispatch_resume_idle, NULL);
 }
 
 static gboolean
 dispatch_window_event_idle (gpointer user_data)
 {
 	(void) user_data;
+	g_event_idle_id = 0;
 	g_atomic_int_set (&g_event_pending, 0);
 	if (g_event_cb != NULL)
 		g_event_cb (g_event_user_data);
@@ -462,7 +489,7 @@ notify_window_event_async (void)
 	if (g_event_cb == NULL)
 		return;
 	if (g_atomic_int_compare_and_exchange (&g_event_pending, 0, 1))
-		g_idle_add (dispatch_window_event_idle, NULL);
+		g_event_idle_id = g_idle_add (dispatch_window_event_idle, NULL);
 }
 
 static void CALLBACK
@@ -477,14 +504,29 @@ win_event_proc (
 )
 {
 	(void) hook;
-	(void) idChild;
 	(void) dwEventThread;
 	(void) dwmsEventTime;
 
 	if (hwnd == NULL)
 		return;
+	if (idChild != CHILDID_SELF)
+		return;
 	if (idObject != OBJID_WINDOW && event != EVENT_SYSTEM_FOREGROUND)
 		return;
+	/* Ignore noisy system sub-events inside FOREGROUND..MINIMIZEEND range
+	 * (menu popups, pointer capture, scrollbar drags, live resize ticks). */
+	if (event >= EVENT_SYSTEM_FOREGROUND && event <= EVENT_SYSTEM_MINIMIZEEND) {
+		if (event != EVENT_SYSTEM_FOREGROUND
+			&& event != EVENT_SYSTEM_MOVESIZEEND
+			&& event != EVENT_SYSTEM_MINIMIZESTART
+			&& event != EVENT_SYSTEM_MINIMIZEEND
+			&& event != EVENT_SYSTEM_SWITCHSTART
+			&& event != EVENT_SYSTEM_SWITCHEND
+			&& event != EVENT_SYSTEM_DESKTOPSWITCH
+			&& event != EVENT_SYSTEM_DIALOGSTART
+			&& event != EVENT_SYSTEM_DIALOGEND)
+			return;
+	}
 	if (GetAncestor (hwnd, GA_ROOT) != hwnd)
 		return;
 
@@ -605,6 +647,11 @@ win32_bridge_stop_window_hooks (void)
 		UnhookWinEvent (g_hook_cloak);
 		g_hook_cloak = NULL;
 	}
+	if (g_event_idle_id != 0) {
+		g_source_remove (g_event_idle_id);
+		g_event_idle_id = 0;
+	}
+	g_atomic_int_set (&g_event_pending, 0);
 	g_event_cb = NULL;
 	g_event_user_data = NULL;
 #endif
@@ -614,6 +661,10 @@ void
 win32_bridge_set_resume_callback (Win32WindowEventCallback cb, void *user_data)
 {
 #ifdef _WIN32
+	if (cb == NULL && g_resume_idle_id != 0) {
+		g_source_remove (g_resume_idle_id);
+		g_resume_idle_id = 0;
+	}
 	g_resume_cb = cb;
 	g_resume_user_data = user_data;
 	g_atomic_int_set (&g_resume_pending, 0);
@@ -627,6 +678,10 @@ void
 win32_bridge_set_theme_callback (Win32WindowEventCallback cb, void *user_data)
 {
 #ifdef _WIN32
+	if (cb == NULL && g_theme_idle_id != 0) {
+		g_source_remove (g_theme_idle_id);
+		g_theme_idle_id = 0;
+	}
 	g_theme_cb = cb;
 	g_theme_user_data = user_data;
 	g_atomic_int_set (&g_theme_pending, 0);
@@ -640,6 +695,10 @@ void
 win32_bridge_set_deactivate_callback (Win32WindowEventCallback cb, void *user_data)
 {
 #ifdef _WIN32
+	if (cb == NULL && g_deactivate_idle_id != 0) {
+		g_source_remove (g_deactivate_idle_id);
+		g_deactivate_idle_id = 0;
+	}
 	g_deactivate_cb = cb;
 	g_deactivate_user_data = user_data;
 	g_atomic_int_set (&g_deactivate_pending, 0);
@@ -664,8 +723,29 @@ win32_bridge_set_ipc_callback (Win32IpcActionCallback cb, void *user_data)
 #ifdef _WIN32
 typedef struct {
 	DWORD self_pid;
+	DWORD self_session;
+	int has_session;
 	HWND found;
 } FindDockCtx;
+
+static int
+is_pid_wayplank_exe (DWORD pid)
+{
+	HANDLE hProc = OpenProcess (PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+	if (hProc == NULL)
+		return 0;
+	WCHAR buf[MAX_PATH * 4];
+	DWORD sz = (DWORD) (sizeof (buf) / sizeof (buf[0]));
+	int match = 0;
+	if (QueryFullProcessImageNameW (hProc, 0, buf, &sz) && sz > 0) {
+		const WCHAR *slash = wcsrchr (buf, L'\\');
+		const WCHAR *base = (slash != NULL) ? (slash + 1) : buf;
+		if (_wcsicmp (base, L"wayplank.exe") == 0)
+			match = 1;
+	}
+	CloseHandle (hProc);
+	return match;
+}
 
 static BOOL CALLBACK
 find_running_dock_proc (HWND hwnd, LPARAM lParam)
@@ -675,10 +755,15 @@ find_running_dock_proc (HWND hwnd, LPARAM lParam)
 	GetWindowThreadProcessId (hwnd, &pid);
 	if (pid == 0 || pid == ctx->self_pid)
 		return TRUE;
+	if (ctx->has_session) {
+		DWORD sess = 0;
+		if (!ProcessIdToSessionId (pid, &sess) || sess != ctx->self_session)
+			return TRUE;
+	}
 	WCHAR title[32];
 	title[0] = L'\0';
 	GetWindowTextW (hwnd, title, 32);
-	if (wcscmp (title, L"wayplank") == 0) {
+	if (wcscmp (title, L"wayplank") == 0 && is_pid_wayplank_exe (pid)) {
 		ctx->found = hwnd;
 		return FALSE;
 	}
@@ -690,10 +775,14 @@ int
 win32_bridge_post_ipc_action (int action_code)
 {
 #ifdef _WIN32
-	FindDockCtx ctx = { GetCurrentProcessId (), NULL };
+	DWORD self_pid = GetCurrentProcessId ();
+	DWORD self_sess = 0;
+	int has_sess = ProcessIdToSessionId (self_pid, &self_sess) ? 1 : 0;
+	FindDockCtx ctx = { self_pid, self_sess, has_sess, NULL };
 	EnumWindows (find_running_dock_proc, (LPARAM) &ctx);
 	if (ctx.found != NULL) {
-		PostMessageW (ctx.found, WAYPLANK_IPC_MSG, (WPARAM) action_code, 0);
+		UINT ipc_msg = get_ipc_action_msg ();
+		PostMessageW (ctx.found, (ipc_msg != 0) ? ipc_msg : WAYPLANK_IPC_MSG, (WPARAM) action_code, 0);
 		return 1;
 	}
 	return 0;
@@ -748,8 +837,7 @@ query_window_aumid_utf8 (HWND hwnd)
 			g_free (out);
 			out = wide_to_utf8 (pv.pwszVal);
 		}
-		if (pv.vt == VT_LPWSTR && pv.pwszVal != NULL)
-			CoTaskMemFree (pv.pwszVal);
+		PropVariantClear (&pv);
 	}
 	IPropertyStore_Release (ps);
 	return out;
@@ -1054,31 +1142,55 @@ win32_bridge_perform_window_action (uint64_t hwnd_val, int action)
 		/* Fall through to ACTIVATE */
 	}
 
-	/* ACTIVATE: restore if minimized, then attach foreground thread to focus reliably */
+	/* ACTIVATE: restore if minimized, then raise/focus safely without deadlocking on hung threads */
 	if (IsIconic (hwnd))
 		ShowWindowAsync (hwnd, SW_RESTORE);
 
-	HWND fg = GetForegroundWindow ();
-	DWORD cur_tid = GetCurrentThreadId ();
-	DWORD fg_tid = (fg != NULL) ? GetWindowThreadProcessId (fg, NULL) : 0;
-	DWORD target_tid = GetWindowThreadProcessId (hwnd, NULL);
+	DWORD target_pid = 0;
+	DWORD target_tid = GetWindowThreadProcessId (hwnd, &target_pid);
 
-	BOOL attached_fg = FALSE;
-	BOOL attached_target = FALSE;
-	if (fg_tid != 0 && fg_tid != cur_tid)
-		attached_fg = AttachThreadInput (cur_tid, fg_tid, TRUE);
-	if (target_tid != 0 && target_tid != cur_tid && target_tid != fg_tid)
-		attached_target = AttachThreadInput (cur_tid, target_tid, TRUE);
+	/* Never attach our input queue to a hung foreign process (would freeze the dock
+	 * and cause systemic input deadlocks across the desktop). */
+	if (IsHungAppWindow (hwnd)) {
+		SetWindowPos (hwnd, HWND_TOP, 0, 0, 0, 0,
+			SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
+		return 1;
+	}
 
-	BringWindowToTop (hwnd);
+	if (target_pid != 0)
+		AllowSetForegroundWindow (target_pid);
+	SetWindowPos (hwnd, HWND_TOP, 0, 0, 0, 0,
+		SWP_NOMOVE | SWP_NOSIZE | SWP_ASYNCWINDOWPOS);
 	SetForegroundWindow (hwnd);
+
+	if (GetForegroundWindow () != hwnd) {
+		DWORD_PTR probe_res = 0;
+		HWND fg = GetForegroundWindow ();
+		int fg_ok = (fg == NULL || !IsHungAppWindow (fg));
+		int target_ok = (!IsHungAppWindow (hwnd)
+			&& SendMessageTimeoutW (hwnd, WM_NULL, 0, 0, SMTO_ABORTIFHUNG | SMTO_BLOCK, 50, &probe_res) != 0);
+		if (fg_ok && target_ok) {
+			DWORD cur_tid = GetCurrentThreadId ();
+			DWORD fg_tid = (fg != NULL) ? GetWindowThreadProcessId (fg, NULL) : 0;
+			BOOL attached_fg = FALSE;
+			BOOL attached_target = FALSE;
+			if (fg_tid != 0 && fg_tid != cur_tid)
+				attached_fg = AttachThreadInput (cur_tid, fg_tid, TRUE);
+			if (target_tid != 0 && target_tid != cur_tid && target_tid != fg_tid)
+				attached_target = AttachThreadInput (cur_tid, target_tid, TRUE);
+
+			SetWindowPos (hwnd, HWND_TOP, 0, 0, 0, 0,
+				SWP_NOMOVE | SWP_NOSIZE | SWP_ASYNCWINDOWPOS);
+			SetForegroundWindow (hwnd);
+
+			if (attached_target)
+				AttachThreadInput (cur_tid, target_tid, FALSE);
+			if (attached_fg)
+				AttachThreadInput (cur_tid, fg_tid, FALSE);
+		}
+	}
+
 	g_last_foreign_fg_hwnd = hwnd;
-
-	if (attached_target)
-		AttachThreadInput (cur_tid, target_tid, FALSE);
-	if (attached_fg)
-		AttachThreadInput (cur_tid, fg_tid, FALSE);
-
 	return 1;
 #else
 	(void) hwnd_val;
@@ -1122,7 +1234,16 @@ win32_bridge_capture_window_rgba (
 
 #ifdef _WIN32
 	HWND hwnd = (HWND) (uintptr_t) hwnd_val;
-	if (hwnd == NULL || !IsWindow (hwnd) || IsIconic (hwnd))
+	if (hwnd == NULL || !IsWindow (hwnd) || IsIconic (hwnd) || IsHungAppWindow (hwnd))
+		return 0;
+
+	/* Fast liveness probe: PrintWindow sends synchronous WM_PRINT/WM_PAINT to the target
+	 * thread, which can hang forever if the target app is stalled or mid-GPU-reset.
+	 * Allow ERROR_ACCESS_DENIED (UIPI on elevated Admin windows) since PrintWindow with
+	 * PW_RENDERFULLCONTENT still captures DWM redirection surfaces across ILs. */
+	DWORD_PTR probe_res = 0;
+	if (!SendMessageTimeoutW (hwnd, WM_NULL, 0, 0, SMTO_ABORTIFHUNG | SMTO_BLOCK, 80, &probe_res)
+		&& GetLastError () != ERROR_ACCESS_DENIED)
 		return 0;
 
 	RECT rc;
@@ -1131,7 +1252,7 @@ win32_bridge_capture_window_rgba (
 
 	int src_w = rc.right - rc.left;
 	int src_h = rc.bottom - rc.top;
-	if (src_w <= 1 || src_h <= 1)
+	if (src_w <= 1 || src_h <= 1 || src_w > 8192 || src_h > 8192)
 		return 0;
 
 	int dst_w = src_w;
@@ -1260,10 +1381,12 @@ typedef struct {
 	int n_rects;
 	int no_activate;
 	int taskbar_hidden;
+	guint taskbar_hide_idle_id;
 	int pointer_inside;
 	int leave_timer_active;
 	int reveal_timer_active;
 	int appbar_registered;
+	int appbar_updating;
 	int last_edge;
 	int last_thickness;
 	int last_vx;
@@ -1378,6 +1501,9 @@ hide_from_windows_taskbar (HWND hwnd)
 {
 	if (hwnd == NULL || !IsWindow (hwnd))
 		return;
+	HWND tray = FindWindowW (L"Shell_TrayWnd", NULL);
+	if (tray == NULL || IsHungAppWindow (tray))
+		return;
 	HRESULT hr_com = CoInitializeEx (NULL, COINIT_APARTMENTTHREADED);
 	int did_init = SUCCEEDED (hr_com) ? 1 : 0;
 	ITaskbarList *tbl = NULL;
@@ -1390,15 +1516,68 @@ hide_from_windows_taskbar (HWND hwnd)
 		CoUninitialize ();
 }
 
+static gboolean
+hide_from_windows_taskbar_idle (gpointer user_data)
+{
+	HWND hwnd = (HWND) user_data;
+	if (hwnd != NULL && IsWindow (hwnd)) {
+		Win32ShellState *st = (Win32ShellState *) GetPropW (hwnd, WAYPLANK_PROP_STATE);
+		if (st != NULL) {
+			st->taskbar_hide_idle_id = 0;
+			st->taskbar_hidden = 1;
+		}
+		hide_from_windows_taskbar (hwnd);
+	}
+	return G_SOURCE_REMOVE;
+}
+
+static void
+schedule_hide_from_windows_taskbar (HWND hwnd, Win32ShellState *st)
+{
+	if (hwnd == NULL || st == NULL)
+		return;
+	if (st->taskbar_hide_idle_id != 0)
+		return;
+	st->taskbar_hide_idle_id = g_idle_add (hide_from_windows_taskbar_idle, (gpointer) hwnd);
+}
+
 static LRESULT CALLBACK
 wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	Win32ShellState *st = (Win32ShellState *) GetPropW (hwnd, WAYPLANK_PROP_STATE);
 	WNDPROC orig = (st != NULL && st->orig_proc != NULL) ? st->orig_proc : DefWindowProcW;
 
-	if (msg == WAYPLANK_IPC_MSG) {
+	UINT ipc_msg = get_ipc_action_msg ();
+	if (msg == WAYPLANK_IPC_MSG || (ipc_msg != 0 && msg == ipc_msg)) {
 		notify_ipc_async ((int) wParam);
 		return 0;
+	}
+
+	UINT tb_created = get_taskbar_created_msg ();
+	if (tb_created != 0 && msg == tb_created) {
+		invalidate_monitor_cache ();
+		if (st != NULL) {
+			/* Explorer restarted: previous AppBar registration and taskbar-tab state are gone. */
+			st->appbar_registered = 0;
+			st->taskbar_hidden = 0;
+			st->last_thickness = -1;
+			schedule_hide_from_windows_taskbar (hwnd, st);
+		}
+		notify_window_event_async ();
+		notify_resume_async ();
+		return 0;
+	}
+
+	if (msg == WM_ENDSESSION && wParam == TRUE && st != NULL && st->appbar_registered) {
+		HWND tray = FindWindowW (L"Shell_TrayWnd", NULL);
+		if (tray != NULL && !IsHungAppWindow (tray)) {
+			APPBARDATA abd;
+			memset (&abd, 0, sizeof (abd));
+			abd.cbSize = sizeof (abd);
+			abd.hWnd = hwnd;
+			SHAppBarMessage (ABM_REMOVE, &abd);
+		}
+		st->appbar_registered = 0;
 	}
 
 	if (msg == WM_MOUSEACTIVATE && st != NULL && st->no_activate) {
@@ -1508,7 +1687,7 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	if (msg == WM_DPICHANGED || (msg == WM_SETTINGCHANGE && wParam == SPI_SETWORKAREA)) {
 		invalidate_monitor_cache ();
 	}
-	if (msg == WM_SETTINGCHANGE && lParam != 0) {
+	if (msg == WM_SETTINGCHANGE && wParam == 0 && lParam != 0) {
 		const WCHAR *param_name = (const WCHAR *) lParam;
 		if (_wcsicmp (param_name, L"ImmersiveColorSet") == 0)
 			notify_theme_async ();
@@ -1536,12 +1715,17 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 		if (target_ex != ex)
 			SetWindowLongPtrW (hwnd, GWL_EXSTYLE, target_ex);
 		if (!st->taskbar_hidden || target_ex != ex) {
-			hide_from_windows_taskbar (hwnd);
-			st->taskbar_hidden = 1;
+			/* Never invoke synchronous out-of-proc COM ITaskbarList::DeleteTab inside
+			 * WM_SHOWWINDOW (can re-enter WndProc or block if Explorer is busy). */
+			schedule_hide_from_windows_taskbar (hwnd, st);
 		}
 	}
 
 	if (msg == WM_NCDESTROY && st != NULL) {
+		if (st->taskbar_hide_idle_id != 0) {
+			g_source_remove (st->taskbar_hide_idle_id);
+			st->taskbar_hide_idle_id = 0;
+		}
 		if (st->leave_timer_active) {
 			KillTimer (hwnd, WAYPLANK_LEAVE_TIMER_ID);
 			st->leave_timer_active = 0;
@@ -1552,11 +1736,14 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 		}
 		st->gdk_window = NULL;
 		if (st->appbar_registered) {
-			APPBARDATA abd;
-			memset (&abd, 0, sizeof (abd));
-			abd.cbSize = sizeof (abd);
-			abd.hWnd = hwnd;
-			SHAppBarMessage (ABM_REMOVE, &abd);
+			HWND tray = FindWindowW (L"Shell_TrayWnd", NULL);
+			if (tray != NULL && !IsHungAppWindow (tray)) {
+				APPBARDATA abd;
+				memset (&abd, 0, sizeof (abd));
+				abd.cbSize = sizeof (abd);
+				abd.hWnd = hwnd;
+				SHAppBarMessage (ABM_REMOVE, &abd);
+			}
 			st->appbar_registered = 0;
 		}
 		SetWindowLongPtrW (hwnd, GWLP_WNDPROC, (LONG_PTR) orig);
@@ -1603,7 +1790,7 @@ win32_bridge_configure_window (GdkWindow *gdk_window, int is_popup, int no_activ
 	if (is_popup)
 		swp_flags |= SWP_NOOWNERZORDER;
 	SetWindowPos (hwnd, HWND_TOPMOST, 0, 0, 0, 0, swp_flags);
-	hide_from_windows_taskbar (hwnd);
+	schedule_hide_from_windows_taskbar (hwnd, st);
 #else
 	(void) gdk_window;
 	(void) is_popup;
@@ -1647,6 +1834,7 @@ win32_bridge_set_input_rects (GdkWindow *gdk_window, int mask_active, const int 
 	if (st->mask_active && st->n_rects == 1 && st->rects != NULL) {
 		int sf = gdk_window_get_scale_factor (gdk_window);
 		if (sf < 1) sf = 1;
+		/* PositionManager scales edge_size = 10 * sf and Win32Shell packs * sf -> 10 * sf * sf px. */
 		int edge_thresh = 10 * sf * sf + 2;
 		int rw = st->rects[2];
 		int rh = st->rects[3];
@@ -1698,6 +1886,13 @@ win32_bridge_set_appbar_strut (
 		return;
 
 	Win32ShellState *st = get_or_create_shell_state (hwnd);
+	if (st->appbar_updating)
+		return;
+
+	HWND tray = FindWindowW (L"Shell_TrayWnd", NULL);
+	if (tray == NULL || IsHungAppWindow (tray))
+		return;
+
 	APPBARDATA abd;
 	memset (&abd, 0, sizeof (abd));
 	abd.cbSize = sizeof (abd);
@@ -1706,10 +1901,12 @@ win32_bridge_set_appbar_strut (
 
 	if (!enabled || thickness_px <= 0) {
 		if (st->appbar_registered) {
-			SHAppBarMessage (ABM_REMOVE, &abd);
+			st->appbar_updating = 1;
 			st->appbar_registered = 0;
 			st->last_edge = -1;
 			st->last_thickness = 0;
+			SHAppBarMessage (ABM_REMOVE, &abd);
+			st->appbar_updating = 0;
 		}
 		return;
 	}
@@ -1723,9 +1920,24 @@ win32_bridge_set_appbar_strut (
 		&& st->last_vx == vx && st->last_vy == vy && st->last_vw == mon_w && st->last_vh == mon_h)
 		return;
 
+	st->appbar_updating = 1;
+	/* Record desired cached geometry BEFORE SHAppBarMessage so any nested
+	 * WM_SETTINGCHANGE/SPI_SETWORKAREA callback sees the target state immediately. */
+	st->last_edge = edge;
+	st->last_thickness = thickness_px;
+	st->last_vx = vx;
+	st->last_vy = vy;
+	st->last_vw = mon_w;
+	st->last_vh = mon_h;
+
 	if (!st->appbar_registered) {
-		SHAppBarMessage (ABM_NEW, &abd);
-		st->appbar_registered = 1;
+		if (SHAppBarMessage (ABM_NEW, &abd))
+			st->appbar_registered = 1;
+		else {
+			st->last_thickness = -1;
+			st->appbar_updating = 0;
+			return;
+		}
 	}
 
 	switch (edge) {
@@ -1768,13 +1980,7 @@ win32_bridge_set_appbar_strut (
 	case ABE_BOTTOM: abd.rc.top = abd.rc.bottom - thickness_px; break;
 	}
 	SHAppBarMessage (ABM_SETPOS, &abd);
-
-	st->last_edge = edge;
-	st->last_thickness = thickness_px;
-	st->last_vx = vx;
-	st->last_vy = vy;
-	st->last_vw = mon_w;
-	st->last_vh = mon_h;
+	st->appbar_updating = 0;
 #else
 	(void) gdk_window;
 	(void) enabled;

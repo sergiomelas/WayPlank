@@ -130,6 +130,8 @@ namespace Plank
 		bool has_pending_set = false;
 		int pending_set_percent = 100;
 		int64 last_set_us = 0LL;
+		bool refresh_in_flight = false;
+		int64 last_refresh_us = 0LL;
 
 		static string get_caps_cache_path ()
 		{
@@ -209,6 +211,41 @@ namespace Plank
 			return available;
 		}
 
+		void schedule_async_refresh ()
+		{
+			if (is_cleaned_up || !probed || !available || refresh_in_flight)
+				return;
+			int64 now = GLib.get_monotonic_time ();
+			if (last_refresh_us > 0LL && (now - last_refresh_us) < 500000LL)
+				return;
+			refresh_in_flight = true;
+			last_refresh_us = now;
+			GLib.WeakRef weak_self = GLib.WeakRef (this);
+			new Thread<void*> ("wayplank-bright-get", () => {
+				Win32AppBridge.set_thread_low_priority ();
+				int pct = Win32SysBridge.brightness_get_percent ();
+				GLib.Idle.add (() => {
+					var self = (Win32BrightnessProvider?) weak_self.get ();
+					if (self == null || self.is_cleaned_up)
+						return Source.REMOVE;
+					self.refresh_in_flight = false;
+					bool worker_busy;
+					self.set_mutex.lock ();
+					worker_busy = self.set_worker_running || self.has_pending_set;
+					self.set_mutex.unlock ();
+					if (!worker_busy && (self.last_set_us == 0LL || GLib.get_monotonic_time () - self.last_set_us >= SET_CACHE_WINDOW_US)) {
+						int clamped = int.max (0, int.min (100, pct));
+						if (clamped != self.cached_percent) {
+							self.cached_percent = clamped;
+							self.brightness_changed (clamped);
+						}
+					}
+					return Source.REMOVE;
+				});
+				return null;
+			});
+		}
+
 		public int get_percent ()
 		{
 			if (!probed) {
@@ -223,7 +260,10 @@ namespace Plank
 			set_mutex.unlock ();
 			if (worker_busy || (last_set_us > 0LL && GLib.get_monotonic_time () - last_set_us < SET_CACHE_WINDOW_US))
 				return cached_percent;
-			cached_percent = Win32SysBridge.brightness_get_percent ();
+			/* Never call WMI/DDC-CI synchronously on the GTK STA thread (causes COM STA
+			 * modal-loop re-entrancy and multi-second UI freezes); return cached value
+			 * immediately and refresh asynchronously on an MTA worker thread. */
+			schedule_async_refresh ();
 			return cached_percent;
 		}
 
@@ -409,23 +449,32 @@ namespace Plank
 
 	class Win32EjectorProvider : GLib.Object, IEjectorProvider
 	{
+		class EjectCallbackHolder
+		{
+			public DriveEjectCallback cb;
+			public EjectCallbackHolder (owned DriveEjectCallback c)
+			{
+				cb = (owned) c;
+			}
+		}
+
 		string last_signature = "";
 		uint poll_timer_id = 0U;
 		uint init_idle_id = 0U;
+		bool poll_in_flight = false;
+		bool is_cleaned_up = false;
+		uint next_eject_req_id = 1U;
+		Gee.HashMap<uint, EjectCallbackHolder> pending_eject_cbs = new Gee.HashMap<uint, EjectCallbackHolder> ();
 
 		construct
 		{
 			GLib.WeakRef weak_self = GLib.WeakRef (this);
 			init_idle_id = GLib.Idle.add (() => {
 				var self = (Win32EjectorProvider?) weak_self.get ();
-				if (self == null)
+				if (self == null || self.is_cleaned_up)
 					return Source.REMOVE;
 				self.init_idle_id = 0U;
-				string cur = self.build_signature ();
-				if (cur != self.last_signature) {
-					self.last_signature = cur;
-					self.drives_changed ();
-				}
+				self.trigger_async_poll ();
 				return Source.REMOVE;
 			});
 			poll_timer_id = GLib.Timeout.add_seconds (3, on_poll_tick);
@@ -436,7 +485,7 @@ namespace Plank
 			cleanup ();
 		}
 
-		string build_signature ()
+		static string build_signature_sync ()
 		{
 			var sb = new StringBuilder ();
 			Win32SysBridge.enum_removable_drives ((root, label) => {
@@ -448,13 +497,33 @@ namespace Plank
 			return sb.str;
 		}
 
+		void trigger_async_poll ()
+		{
+			if (is_cleaned_up || poll_in_flight)
+				return;
+			poll_in_flight = true;
+			GLib.WeakRef weak_self = GLib.WeakRef (this);
+			new Thread<void*> ("wayplank-eject-poll", () => {
+				Win32AppBridge.set_thread_low_priority ();
+				string cur = build_signature_sync ();
+				GLib.Idle.add (() => {
+					var self = (Win32EjectorProvider?) weak_self.get ();
+					if (self == null || self.is_cleaned_up)
+						return Source.REMOVE;
+					self.poll_in_flight = false;
+					if (cur != self.last_signature) {
+						self.last_signature = cur;
+						self.drives_changed ();
+					}
+					return Source.REMOVE;
+				});
+				return null;
+			});
+		}
+
 		bool on_poll_tick ()
 		{
-			string cur = build_signature ();
-			if (cur != last_signature) {
-				last_signature = cur;
-				drives_changed ();
-			}
+			trigger_async_poll ();
 			return Source.CONTINUE;
 		}
 
@@ -473,28 +542,87 @@ namespace Plank
 
 		public void eject_drive (string id, owned DriveEjectCallback? callback = null)
 		{
-			bool ok = Win32SysBridge.eject_drive (id) != 0;
-			last_signature = build_signature ();
-			if (callback != null)
-				callback (ok, id, ok ? "" : _("Drive not available"));
-			if (ok)
-				drives_changed ();
+			if (is_cleaned_up)
+				return;
+			string target_id = id;
+			uint req_id = 0U;
+			if (callback != null) {
+				req_id = next_eject_req_id++;
+				pending_eject_cbs.set (req_id, new EjectCallbackHolder ((owned) callback));
+			}
+			GLib.WeakRef weak_self = GLib.WeakRef (this);
+			new Thread<void*> ("wayplank-eject-one", () => {
+				bool ok = Win32SysBridge.eject_drive (target_id) != 0;
+				string sig = build_signature_sync ();
+				GLib.Idle.add (() => {
+					var self = (Win32EjectorProvider?) weak_self.get ();
+					if (self == null || self.is_cleaned_up)
+						return Source.REMOVE;
+					self.last_signature = sig;
+					EjectCallbackHolder? holder = null;
+					if (req_id != 0U && self.pending_eject_cbs.has_key (req_id)) {
+						holder = self.pending_eject_cbs.get (req_id);
+						self.pending_eject_cbs.unset (req_id);
+					}
+					if (holder != null)
+						holder.cb (ok, target_id, ok ? "" : _("Drive not available"));
+					if (ok)
+						self.drives_changed ();
+					return Source.REMOVE;
+				});
+				return null;
+			});
 		}
 
 		public void eject_all (owned DriveEjectCallback? per_drive_callback = null)
 		{
-			var drives = get_removable_drives ();
-			foreach (var d in drives) {
-				bool ok = Win32SysBridge.eject_drive (d.id) != 0;
-				if (per_drive_callback != null)
-					per_drive_callback (ok, d.display_name, ok ? "" : _("Drive not available"));
+			if (is_cleaned_up)
+				return;
+			uint req_id = 0U;
+			if (per_drive_callback != null) {
+				req_id = next_eject_req_id++;
+				pending_eject_cbs.set (req_id, new EjectCallbackHolder ((owned) per_drive_callback));
 			}
-			last_signature = build_signature ();
-			drives_changed ();
+			GLib.WeakRef weak_self = GLib.WeakRef (this);
+			new Thread<void*> ("wayplank-eject-all", () => {
+				var results_ok = new Gee.ArrayList<bool> ();
+				var results_name = new Gee.ArrayList<string> ();
+				var ids = new Gee.ArrayList<string> ();
+				Win32SysBridge.enum_removable_drives ((root, label) => {
+					ids.add (root);
+					results_name.add ("%s (%s)".printf (label, root.substring (0, int.min (2, root.length))));
+				});
+				for (int i = 0; i < ids.size; i++) {
+					results_ok.add (Win32SysBridge.eject_drive (ids.get (i)) != 0);
+				}
+				string sig = build_signature_sync ();
+				GLib.Idle.add (() => {
+					var self = (Win32EjectorProvider?) weak_self.get ();
+					if (self == null || self.is_cleaned_up)
+						return Source.REMOVE;
+					self.last_signature = sig;
+					EjectCallbackHolder? holder = null;
+					if (req_id != 0U && self.pending_eject_cbs.has_key (req_id)) {
+						holder = self.pending_eject_cbs.get (req_id);
+						self.pending_eject_cbs.unset (req_id);
+					}
+					if (holder != null) {
+						for (int i = 0; i < results_ok.size; i++) {
+							bool ok = results_ok.get (i);
+							holder.cb (ok, results_name.get (i), ok ? "" : _("Drive not available"));
+						}
+					}
+					self.drives_changed ();
+					return Source.REMOVE;
+				});
+				return null;
+			});
 		}
 
 		public void cleanup ()
 		{
+			is_cleaned_up = true;
+			pending_eject_cbs.clear ();
 			if (init_idle_id != 0U) {
 				Source.remove (init_idle_id);
 				init_idle_id = 0U;
@@ -522,14 +650,8 @@ namespace Plank
 			Win32AppBridge.shell_execute ("ms-screenclip:", null, null);
 		}
 
-		public void capture_full_screen ()
+		static void save_rgba_png (uint8* rgba, int w, int h, string prefix)
 		{
-			uint8* rgba = null;
-			int w = 0, h = 0;
-			if (Win32SysBridge.capture_screen_rgba (out rgba, out w, out h) == 0 || rgba == null || w <= 0 || h <= 0) {
-				if (rgba != null) Win32Bridge.free_buffer (rgba);
-				return;
-			}
 			int rowstride = w * 4;
 			int total = rowstride * h;
 			uint8[] pixels = new uint8[total];
@@ -538,13 +660,32 @@ namespace Plank
 
 			var pixbuf = new Gdk.Pixbuf.from_data ((owned) pixels, Gdk.Colorspace.RGB, true, 8, w, h, rowstride);
 			var now = new DateTime.now_local ();
-			string fname = "WayPlank_%s.png".printf (now.format ("%Y%m%d_%H%M%S"));
+			string fname = "%s_%s.png".printf (prefix, now.format ("%Y%m%d_%H%M%S"));
 			string out_path = Path.build_filename (ensure_dir (), fname);
 			try {
 				pixbuf.save (out_path, "png");
 			} catch (Error e) {
 				warning ("Win32ScreenshotProvider: failed to save screenshot: %s", e.message);
 			}
+		}
+
+		static void capture_full_screen_worker ()
+		{
+			uint8* rgba = null;
+			int w = 0, h = 0;
+			if (Win32SysBridge.capture_screen_rgba (out rgba, out w, out h) == 0 || rgba == null || w <= 0 || h <= 0) {
+				if (rgba != null) Win32Bridge.free_buffer (rgba);
+				return;
+			}
+			save_rgba_png (rgba, w, h, "WayPlank");
+		}
+
+		public void capture_full_screen ()
+		{
+			new Thread<void*> ("wayplank-shot-full", () => {
+				capture_full_screen_worker ();
+				return null;
+			});
 		}
 
 		public void capture_active_window ()
@@ -559,30 +700,18 @@ namespace Plank
 				return;
 			}
 
-			uint8* rgba = null;
-			int w = 0, h = 0;
-			if (Win32Bridge.capture_window_rgba (target_hwnd, 0, 0, out rgba, out w, out h) == 0
-				|| rgba == null || w <= 0 || h <= 0) {
-				if (rgba != null) Win32Bridge.free_buffer (rgba);
-				capture_full_screen ();
-				return;
-			}
-
-			int rowstride = w * 4;
-			int total = rowstride * h;
-			uint8[] pixels = new uint8[total];
-			Memory.copy (pixels, rgba, total);
-			Win32Bridge.free_buffer (rgba);
-
-			var pixbuf = new Gdk.Pixbuf.from_data ((owned) pixels, Gdk.Colorspace.RGB, true, 8, w, h, rowstride);
-			var now = new DateTime.now_local ();
-			string fname = "WayPlank_Window_%s.png".printf (now.format ("%Y%m%d_%H%M%S"));
-			string out_path = Path.build_filename (ensure_dir (), fname);
-			try {
-				pixbuf.save (out_path, "png");
-			} catch (Error e) {
-				warning ("Win32ScreenshotProvider: failed to save window screenshot: %s", e.message);
-			}
+			new Thread<void*> ("wayplank-shot-win", () => {
+				uint8* rgba = null;
+				int w = 0, h = 0;
+				if (Win32Bridge.capture_window_rgba (target_hwnd, 0, 0, out rgba, out w, out h) == 0
+					|| rgba == null || w <= 0 || h <= 0) {
+					if (rgba != null) Win32Bridge.free_buffer (rgba);
+					capture_full_screen_worker ();
+					return null;
+				}
+				save_rgba_png (rgba, w, h, "WayPlank_Window");
+				return null;
+			});
 		}
 
 		public void open_screenshots_folder ()
@@ -596,20 +725,18 @@ namespace Plank
 		uint last_count = 0;
 		uint poll_timer_id = 0U;
 		uint init_idle_id = 0U;
+		bool poll_in_flight = false;
+		bool is_cleaned_up = false;
 
 		construct
 		{
 			GLib.WeakRef weak_self = GLib.WeakRef (this);
 			init_idle_id = GLib.Idle.add (() => {
 				var self = (Win32TrashProvider?) weak_self.get ();
-				if (self == null)
+				if (self == null || self.is_cleaned_up)
 					return Source.REMOVE;
 				self.init_idle_id = 0U;
-				uint cur = Win32SysBridge.trash_get_count ();
-				if (cur != self.last_count) {
-					self.last_count = cur;
-					self.trash_changed ();
-				}
+				self.trigger_async_poll ();
 				return Source.REMOVE;
 			});
 			poll_timer_id = GLib.Timeout.add_seconds (3, on_poll_tick);
@@ -620,19 +747,39 @@ namespace Plank
 			cleanup ();
 		}
 
+		void trigger_async_poll ()
+		{
+			if (is_cleaned_up || poll_in_flight)
+				return;
+			poll_in_flight = true;
+			GLib.WeakRef weak_self = GLib.WeakRef (this);
+			new Thread<void*> ("wayplank-trash-poll", () => {
+				Win32AppBridge.set_thread_low_priority ();
+				uint cur = Win32SysBridge.trash_get_count ();
+				GLib.Idle.add (() => {
+					var self = (Win32TrashProvider?) weak_self.get ();
+					if (self == null || self.is_cleaned_up)
+						return Source.REMOVE;
+					self.poll_in_flight = false;
+					if (cur != self.last_count) {
+						self.last_count = cur;
+						self.trash_changed ();
+					}
+					return Source.REMOVE;
+				});
+				return null;
+			});
+		}
+
 		bool on_poll_tick ()
 		{
-			uint cur = Win32SysBridge.trash_get_count ();
-			if (cur != last_count) {
-				last_count = cur;
-				trash_changed ();
-			}
+			trigger_async_poll ();
 			return Source.CONTINUE;
 		}
 
 		public uint get_item_count ()
 		{
-			last_count = Win32SysBridge.trash_get_count ();
+			trigger_async_poll ();
 			return last_count;
 		}
 
@@ -700,6 +847,7 @@ namespace Plank
 
 		public void cleanup ()
 		{
+			is_cleaned_up = true;
 			if (init_idle_id != 0U) {
 				Source.remove (init_idle_id);
 				init_idle_id = 0U;

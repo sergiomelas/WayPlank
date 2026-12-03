@@ -339,7 +339,7 @@ namespace Plank
 							self.completion_store.append (out iter);
 							self.completion_store.set (iter, 0, s, 1, s);
 						}
-						if (suggestions.size > 0) {
+						if (suggestions.size > 0 && self.get_mapped () && self.city_entry.has_focus) {
 							self.completion.complete ();
 						}
 					}

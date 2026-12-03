@@ -82,7 +82,7 @@ namespace Plank
 			GLib.WeakRef menu_ref;
 			GLib.WeakRef root_menu_ref;
 			GLib.WeakRef controller_ref;
-			bool applying = false;
+			bool applied = false;
 			bool root_hooked = false;
 
 			public DockletsSubmenuBatcher (Gtk.Menu submenu, DockController controller)
@@ -121,9 +121,9 @@ namespace Plank
 
 			public void apply ()
 			{
-				if (applying)
+				if (applied)
 					return;
-				applying = true;
+				applied = true;
 				var submenu = menu_ref.get () as Gtk.Menu;
 				var controller = controller_ref.get () as DockController;
 				if (submenu != null && controller != null) {
@@ -146,7 +146,6 @@ namespace Plank
 						});
 					}
 				}
-				applying = false;
 			}
 
 			public void apply_and_close ()

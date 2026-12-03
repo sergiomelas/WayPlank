@@ -38,10 +38,15 @@
 #include <cairo.h>
 #include <wayland-client.h>
 #include <sys/mman.h>
+#include <poll.h>
+#include <errno.h>
 #include <unistd.h>
 #include <string.h>
+#include <limits.h>
 
 #define CAPTURE_TIMEOUT_SECONDS 3
+#define MAX_CONCURRENT_CAPTURES 2
+#define MAX_CAPTURE_DIM 16384U
 
 typedef struct {
     struct ext_foreign_toplevel_handle_v1 *handle;
@@ -61,6 +66,11 @@ typedef struct {
     size_t size;
     uint32_t width;
     uint32_t height;
+    /* Frozen dimensions/format of the currently allocated SHM buffer (immutable while frame != NULL) */
+    uint32_t buf_width;
+    uint32_t buf_height;
+    int buf_stride;
+    uint32_t buf_format;
     gboolean have_argb;
     gboolean have_xrgb;
     gboolean have_abgr;
@@ -75,6 +85,10 @@ static struct ext_foreign_toplevel_list_v1 *toplevel_list = NULL;
 static struct ext_image_copy_capture_manager_v1 *copy_manager = NULL;
 static struct ext_foreign_toplevel_image_capture_source_manager_v1 *source_manager = NULL;
 static struct wl_shm *shm = NULL;
+static uint32_t toplevel_list_name = 0;
+static uint32_t copy_manager_name = 0;
+static uint32_t source_manager_name = 0;
+static uint32_t shm_name = 0;
 static GList *toplevels = NULL; /* ExtToplevel, in creation order */
 static GList *requests = NULL;  /* CaptureRequest */
 static ExtCaptureReadyCallback ready_cb = NULL;
@@ -197,28 +211,36 @@ request_timeout (gpointer data)
 static GdkPixbuf *
 pixbuf_from_buffer (CaptureRequest *req)
 {
-    int stride = (int) req->width * 4;
+    if (!req->data || req->buf_width == 0 || req->buf_height == 0 || req->buf_stride <= 0)
+        return NULL;
+    if ((size_t) req->buf_stride * (size_t) req->buf_height > req->size)
+        return NULL;
+
+    uint32_t bw = req->buf_width;
+    uint32_t bh = req->buf_height;
+    int stride = req->buf_stride;
+    uint32_t bfmt = req->buf_format;
     GdkPixbuf *full = NULL;
-    if (req->format == WL_SHM_FORMAT_ARGB8888 || req->format == WL_SHM_FORMAT_XRGB8888) {
+    if (bfmt == WL_SHM_FORMAT_ARGB8888 || bfmt == WL_SHM_FORMAT_XRGB8888) {
         /* little-endian ARGB/XRGB is exactly cairo's ARGB32/RGB24 */
-        cairo_format_t fmt = (req->format == WL_SHM_FORMAT_ARGB8888) ? CAIRO_FORMAT_ARGB32 : CAIRO_FORMAT_RGB24;
+        cairo_format_t fmt = (bfmt == WL_SHM_FORMAT_ARGB8888) ? CAIRO_FORMAT_ARGB32 : CAIRO_FORMAT_RGB24;
         cairo_surface_t *surface = cairo_image_surface_create_for_data (req->data, fmt,
-            (int) req->width, (int) req->height, stride);
-        full = gdk_pixbuf_get_from_surface (surface, 0, 0, (int) req->width, (int) req->height);
+            (int) bw, (int) bh, stride);
+        full = gdk_pixbuf_get_from_surface (surface, 0, 0, (int) bw, (int) bh);
         cairo_surface_destroy (surface);
     } else {
         /* little-endian ABGR/XBGR is R,G,B,A in memory, i.e. the pixbuf byte order */
-        full = gdk_pixbuf_new (GDK_COLORSPACE_RGB, TRUE, 8, (int) req->width, (int) req->height);
+        full = gdk_pixbuf_new (GDK_COLORSPACE_RGB, TRUE, 8, (int) bw, (int) bh);
         if (full) {
             guchar *dst = gdk_pixbuf_get_pixels (full);
             int dst_stride = gdk_pixbuf_get_rowstride (full);
-            gboolean opaque = (req->format == WL_SHM_FORMAT_XBGR8888);
-            for (uint32_t y = 0; y < req->height; y++) {
-                const guchar *s = (const guchar *) req->data + (size_t) y * stride;
-                guchar *d = dst + (size_t) y * dst_stride;
-                memcpy (d, s, (size_t) req->width * 4);
+            gboolean opaque = (bfmt == WL_SHM_FORMAT_XBGR8888);
+            for (uint32_t y = 0; y < bh; y++) {
+                const guchar *s = (const guchar *) req->data + (size_t) y * (size_t) stride;
+                guchar *d = dst + (size_t) y * (size_t) dst_stride;
+                memcpy (d, s, (size_t) bw * 4);
                 if (opaque)
-                    for (uint32_t x = 0; x < req->width; x++)
+                    for (uint32_t x = 0; x < bw; x++)
                         d[x * 4 + 3] = 0xff;
             }
         }
@@ -226,11 +248,11 @@ pixbuf_from_buffer (CaptureRequest *req)
     if (!full)
         return NULL;
 
-    double scale = MIN ((double) req->max_w / req->width, (double) req->max_h / req->height);
+    double scale = MIN ((double) req->max_w / bw, (double) req->max_h / bh);
     if (scale >= 1.0 || req->max_w <= 0 || req->max_h <= 0)
         return full;
-    int w = MAX (1, (int) (req->width * scale));
-    int h = MAX (1, (int) (req->height * scale));
+    int w = MAX (1, (int) (bw * scale));
+    int h = MAX (1, (int) (bh * scale));
     GdkPixbuf *scaled = gdk_pixbuf_scale_simple (full, w, h, GDK_INTERP_BILINEAR);
     g_object_unref (full);
     return scaled;
@@ -286,7 +308,9 @@ static const struct ext_image_copy_capture_frame_v1_listener frame_listener = {
 static gboolean
 start_frame (CaptureRequest *req)
 {
-    if (req->width == 0 || req->height == 0)
+    if (!shm || !req->session)
+        return FALSE;
+    if (req->width == 0 || req->height == 0 || req->width > MAX_CAPTURE_DIM || req->height > MAX_CAPTURE_DIM)
         return FALSE;
     if (req->have_xrgb)
         req->format = WL_SHM_FORMAT_XRGB8888;
@@ -298,8 +322,14 @@ start_frame (CaptureRequest *req)
         req->format = WL_SHM_FORMAT_ABGR8888;
     else
         return FALSE;
-    int stride = (int) req->width * 4;
-    req->size = (size_t) stride * req->height;
+
+    uint64_t stride64 = (uint64_t) req->width * 4ULL;
+    uint64_t size64 = stride64 * (uint64_t) req->height;
+    if (stride64 > (uint64_t) INT32_MAX || size64 == 0 || size64 > (uint64_t) INT32_MAX)
+        return FALSE;
+
+    int stride = (int) stride64;
+    req->size = (size_t) size64;
 
     int fd = memfd_create ("wayplank-window-capture", MFD_CLOEXEC);
     if (fd < 0)
@@ -315,15 +345,28 @@ start_frame (CaptureRequest *req)
         return FALSE;
     }
     struct wl_shm_pool *pool = wl_shm_create_pool (shm, fd, (int32_t) req->size);
+    close (fd);
+    if (!pool)
+        return FALSE;
+
     req->buffer = wl_shm_pool_create_buffer (pool, 0, (int32_t) req->width, (int32_t) req->height,
         stride, req->format);
     wl_shm_pool_destroy (pool);
-    close (fd);
+    if (!req->buffer)
+        return FALSE;
+
+    /* Freeze buffer geometry before submitting capture so mid-flight session_buffer_size cannot cause OOB reads. */
+    req->buf_width = req->width;
+    req->buf_height = req->height;
+    req->buf_stride = stride;
+    req->buf_format = req->format;
 
     req->frame = ext_image_copy_capture_session_v1_create_frame (req->session);
+    if (!req->frame)
+        return FALSE;
     ext_image_copy_capture_frame_v1_add_listener (req->frame, &frame_listener, req);
     ext_image_copy_capture_frame_v1_attach_buffer (req->frame, req->buffer);
-    ext_image_copy_capture_frame_v1_damage_buffer (req->frame, 0, 0, (int32_t) req->width, (int32_t) req->height);
+    ext_image_copy_capture_frame_v1_damage_buffer (req->frame, 0, 0, (int32_t) req->buf_width, (int32_t) req->buf_height);
     ext_image_copy_capture_frame_v1_capture (req->frame);
     wl_display_flush (display);
     return TRUE;
@@ -334,6 +377,8 @@ session_buffer_size (void *data, struct ext_image_copy_capture_session_v1 *sessi
 {
     (void)session;
     CaptureRequest *req = data;
+    if (req->frame != NULL)
+        return;
     req->width = width;
     req->height = height;
 }
@@ -343,6 +388,8 @@ session_shm_format (void *data, struct ext_image_copy_capture_session_v1 *sessio
 {
     (void)session;
     CaptureRequest *req = data;
+    if (req->frame != NULL)
+        return;
     if (format == WL_SHM_FORMAT_ARGB8888)
         req->have_argb = TRUE;
     else if (format == WL_SHM_FORMAT_XRGB8888)
@@ -423,20 +470,47 @@ registry_global (void *data, struct wl_registry *reg, uint32_t name, const char 
     (void)data; (void)version;
     if (strcmp (interface, ext_foreign_toplevel_list_v1_interface.name) == 0 && !toplevel_list) {
         toplevel_list = wl_registry_bind (reg, name, &ext_foreign_toplevel_list_v1_interface, 1);
+        toplevel_list_name = name;
         ext_foreign_toplevel_list_v1_add_listener (toplevel_list, &toplevel_list_listener, NULL);
     } else if (strcmp (interface, ext_image_copy_capture_manager_v1_interface.name) == 0 && !copy_manager) {
         copy_manager = wl_registry_bind (reg, name, &ext_image_copy_capture_manager_v1_interface, 1);
+        copy_manager_name = name;
     } else if (strcmp (interface, ext_foreign_toplevel_image_capture_source_manager_v1_interface.name) == 0 && !source_manager) {
         source_manager = wl_registry_bind (reg, name, &ext_foreign_toplevel_image_capture_source_manager_v1_interface, 1);
+        source_manager_name = name;
     } else if (strcmp (interface, wl_shm_interface.name) == 0 && !shm) {
         shm = wl_registry_bind (reg, name, &wl_shm_interface, 1);
+        shm_name = name;
     }
 }
 
 static void
 registry_global_remove (void *data, struct wl_registry *reg, uint32_t name)
 {
-    (void)data; (void)reg; (void)name;
+    (void)data; (void)reg;
+    if (toplevel_list && name == toplevel_list_name) {
+        ext_foreign_toplevel_list_v1_destroy (toplevel_list);
+        toplevel_list = NULL;
+        toplevel_list_name = 0;
+    } else if (copy_manager && name == copy_manager_name) {
+        while (requests)
+            finish_request (requests->data, NULL);
+        ext_image_copy_capture_manager_v1_destroy (copy_manager);
+        copy_manager = NULL;
+        copy_manager_name = 0;
+    } else if (source_manager && name == source_manager_name) {
+        while (requests)
+            finish_request (requests->data, NULL);
+        ext_foreign_toplevel_image_capture_source_manager_v1_destroy (source_manager);
+        source_manager = NULL;
+        source_manager_name = 0;
+    } else if (shm && name == shm_name) {
+        while (requests)
+            finish_request (requests->data, NULL);
+        wl_shm_destroy (shm);
+        shm = NULL;
+        shm_name = 0;
+    }
 }
 
 static const struct wl_registry_listener registry_listener = {
@@ -462,10 +536,21 @@ ext_capture_bridge_init (ExtCaptureReadyCallback callback)
     if (!display)
         return FALSE;
     registry = wl_display_get_registry (display);
+    if (!registry)
+        return FALSE;
     wl_registry_add_listener (registry, &registry_listener, NULL);
-    /* First roundtrip binds the globals, the second delivers the initial toplevels */
-    wl_display_roundtrip (display);
-    wl_display_roundtrip (display);
+    /* First roundtrip binds the globals; if capture protocols are absent, tear down proxies immediately. */
+    if (wl_display_roundtrip (display) < 0 || !ext_capture_bridge_is_available ()) {
+        ext_capture_bridge_cleanup ();
+        initialized = TRUE;
+        return FALSE;
+    }
+    /* Second roundtrip delivers the initial toplevels */
+    if (wl_display_roundtrip (display) < 0) {
+        ext_capture_bridge_cleanup ();
+        initialized = TRUE;
+        return FALSE;
+    }
     return ext_capture_bridge_is_available ();
 #else
     return FALSE;
@@ -482,6 +567,8 @@ guint
 ext_capture_bridge_request (const gchar *uuid, gint max_w, gint max_h)
 {
     if (!ext_capture_bridge_is_available () || !uuid)
+        return 0;
+    if (g_list_length (requests) >= MAX_CONCURRENT_CAPTURES)
         return 0;
 
     gchar *app_id = NULL;
@@ -502,7 +589,16 @@ ext_capture_bridge_request (const gchar *uuid, gint max_w, gint max_h)
     req->max_w = max_w;
     req->max_h = max_h;
     req->source = ext_foreign_toplevel_image_capture_source_manager_v1_create_source (source_manager, t->handle);
+    if (!req->source) {
+        g_free (req);
+        return 0;
+    }
     req->session = ext_image_copy_capture_manager_v1_create_session (copy_manager, req->source, 0);
+    if (!req->session) {
+        ext_image_capture_source_v1_destroy (req->source);
+        g_free (req);
+        return 0;
+    }
     ext_image_copy_capture_session_v1_add_listener (req->session, &session_listener, req);
     req->timeout_id = g_timeout_add_seconds (CAPTURE_TIMEOUT_SECONDS, request_timeout, req);
     requests = g_list_append (requests, req);
@@ -529,22 +625,29 @@ ext_capture_bridge_cleanup (void)
         ext_foreign_toplevel_list_v1_destroy (toplevel_list);
         toplevel_list = NULL;
     }
+    toplevel_list_name = 0;
     if (copy_manager) {
         ext_image_copy_capture_manager_v1_destroy (copy_manager);
         copy_manager = NULL;
     }
+    copy_manager_name = 0;
     if (source_manager) {
         ext_foreign_toplevel_image_capture_source_manager_v1_destroy (source_manager);
         source_manager = NULL;
     }
+    source_manager_name = 0;
     if (shm) {
         wl_shm_destroy (shm);
         shm = NULL;
     }
+    shm_name = 0;
     if (registry) {
         wl_registry_destroy (registry);
         registry = NULL;
     }
-    display = NULL;
+    if (display) {
+        wl_display_flush (display);
+        display = NULL;
+    }
     initialized = FALSE;
 }

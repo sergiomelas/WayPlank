@@ -37,11 +37,14 @@ namespace Plank
 			public int bottom_margin = -1;
 			public int left_margin = -1;
 			public int right_margin = -1;
+			public bool excl_initialized = false;
 			public bool excl_enabled = false;
 			public int excl_thickness = 0;
+			public Gtk.PositionType excl_pos = Gtk.PositionType.BOTTOM;
 			public bool pending_post_map_excl = false;
 			public bool map_hooked = false;
 			public ulong after_paint_id = 0UL;
+			public uint post_map_idle_id = 0U;
 
 			public DockAnchorCache (Gtk.Window window)
 			{
@@ -51,6 +54,10 @@ namespace Plank
 
 			public void disconnect_frame_clock ()
 			{
+				if (post_map_idle_id > 0U) {
+					GLib.Source.remove (post_map_idle_id);
+					post_map_idle_id = 0U;
+				}
 				if (after_paint_id != 0UL) {
 					var clk = clock_ref.get () as Gdk.FrameClock;
 					if (clk != null)
@@ -83,15 +90,23 @@ namespace Plank
 			void on_after_first_paint (Gdk.FrameClock clk)
 			{
 				disconnect_frame_clock ();
-				var win = win_ref.get () as Gtk.Window;
-				if (win == null || !pending_post_map_excl)
+				if (!pending_post_map_excl)
 					return;
-				pending_post_map_excl = false;
-				if (excl_enabled && excl_thickness > 0) {
-					GtkLayerShell.set_layer (win, GtkLayerShell.Layer.TOP);
-					GtkLayerShell.set_exclusive_zone (win, excl_thickness);
-					win.queue_draw ();
-				}
+				// Defer layer-shell mutation out of GdkFrameClock.after_paint to prevent remap assertions.
+				post_map_idle_id = GLib.Idle.add (() => {
+					post_map_idle_id = 0U;
+					var win = win_ref.get () as Gtk.Window;
+					if (win == null || !pending_post_map_excl || !win.get_mapped ())
+						return GLib.Source.REMOVE;
+					pending_post_map_excl = false;
+					if (excl_enabled && excl_thickness > 0) {
+						if (GtkLayerShell.get_layer (win) != GtkLayerShell.Layer.TOP)
+							GtkLayerShell.set_layer (win, GtkLayerShell.Layer.TOP);
+						GtkLayerShell.set_exclusive_zone (win, excl_thickness);
+						win.queue_draw ();
+					}
+					return GLib.Source.REMOVE;
+				});
 			}
 		}
 
@@ -99,7 +114,7 @@ namespace Plank
 		{
 			public GLib.WeakRef win_ref;
 			public GLib.WeakRef mon_ref;
-			public unowned LayerShellDockShell shell;
+			public GLib.WeakRef shell_ref;
 			public PopupSurfaceKind kind = PopupSurfaceKind.TOOLTIP;
 			public Gtk.PositionType dock_edge = Gtk.PositionType.BOTTOM;
 			public int center_x = 0;
@@ -111,7 +126,7 @@ namespace Plank
 
 			public PopupSyncState (LayerShellDockShell owner, Gtk.Window window)
 			{
-				shell = owner;
+				shell_ref = GLib.WeakRef (owner);
 				win_ref = GLib.WeakRef (window);
 				mon_ref = GLib.WeakRef (null);
 			}
@@ -128,7 +143,8 @@ namespace Plank
 			{
 				timer_id = 0U;
 				var win = win_ref.get () as Gtk.Window;
-				if (win == null || !win.get_visible ())
+				var shell = shell_ref.get () as LayerShellDockShell;
+				if (win == null || shell == null || !win.get_visible ())
 					return false;
 
 				Gtk.Requisition req;
@@ -185,11 +201,17 @@ namespace Plank
 			return key;
 		}
 
+		// GTK+ 3.24 gdkwayland emits GDK_DRAG_ENTER on wl_data_device.enter without
+		// firing GtkWidget::drag-motion / Gdk.drag_status() until a motion event arrives.
+		// Protocol DRAG_ENTER events carry send_event == TRUE on gdkwayland, so NEVER
+		// filter on !send_event (DRAG_ENTER -> DRAG_MOTION cannot loop). Guard only on
+		// !is_destroyed () so KWin/Mutter/Labwc accept external & internal drops (Pitfall #17).
 		static void on_gdk_event (Gdk.Event event)
 		{
 			Gtk.main_do_event (event);
 			if (event.type == Gdk.EventType.DRAG_ENTER
 				&& event.dnd.window != null
+				&& !event.dnd.window.is_destroyed ()
 				&& event.dnd.context != null) {
 				var motion = event.copy ();
 				motion.type = Gdk.EventType.DRAG_MOTION;
@@ -276,7 +298,7 @@ namespace Plank
 				GtkLayerShell.set_keyboard_mode (window, GtkLayerShell.KeyboardMode.NONE);
 				GtkLayerShell.set_namespace (window, ns);
 			} else {
-				window.set_type_hint (Gdk.WindowTypeHint.UTILITY);
+				window.set_type_hint (Gdk.WindowTypeHint.POPUP_MENU);
 				window.set_skip_taskbar_hint (true);
 				window.set_skip_pager_hint (true);
 				window.set_keep_above (true);
@@ -311,6 +333,15 @@ namespace Plank
 			if (!GtkLayerShell.is_supported ())
 				return false;
 
+			var cache = window.get_data<DockAnchorCache> ("wayplank-anchor-cache");
+			if (cache == null) {
+				cache = new DockAnchorCache (window);
+				window.set_data<DockAnchorCache> ("wayplank-anchor-cache", cache);
+			}
+
+			// Subtract WayPlank's own exclusive zone on this edge to prevent positive workarea <-> margin feedback loop.
+			int own_reserve = (cache.excl_enabled && !cache.pending_post_map_excl && cache.excl_thickness > 0 && cache.excl_pos == pos) ? cache.excl_thickness : 0;
+
 			int top_margin = 0;
 			int bottom_margin = 0;
 			int left_margin = 0;
@@ -318,10 +349,10 @@ namespace Plank
 			if (monitor != null) {
 				var geom = monitor.get_geometry ();
 				var work = monitor.get_workarea ();
-				int top_panel = int.max (0, work.y - geom.y);
-				int bottom_panel = int.max (0, (geom.y + geom.height) - (work.y + work.height));
-				int left_panel = int.max (0, work.x - geom.x);
-				int right_panel = int.max (0, (geom.x + geom.width) - (work.x + work.width));
+				int top_panel = int.max (0, (work.y - geom.y) - (pos == Gtk.PositionType.TOP ? own_reserve : 0));
+				int bottom_panel = int.max (0, ((geom.y + geom.height) - (work.y + work.height)) - (pos == Gtk.PositionType.BOTTOM ? own_reserve : 0));
+				int left_panel = int.max (0, (work.x - geom.x) - (pos == Gtk.PositionType.LEFT ? own_reserve : 0));
+				int right_panel = int.max (0, ((geom.x + geom.width) - (work.x + work.width)) - (pos == Gtk.PositionType.RIGHT ? own_reserve : 0));
 				if (pos == Gtk.PositionType.TOP && top_panel > 0)
 					top_margin = top_panel + 2;
 				else if (pos == Gtk.PositionType.BOTTOM && bottom_panel > 0)
@@ -334,12 +365,6 @@ namespace Plank
 			if (pos == Gtk.PositionType.TOP) {
 				Gdk.Rectangle mon_geom = (monitor != null) ? monitor.get_geometry () : Gdk.Rectangle ();
 				top_margin += WindowControl.get_top_panel_floating_offset (mon_geom);
-			}
-
-			var cache = window.get_data<DockAnchorCache> ("wayplank-anchor-cache");
-			if (cache == null) {
-				cache = new DockAnchorCache (window);
-				window.set_data<DockAnchorCache> ("wayplank-anchor-cache", cache);
 			}
 
 			if (cache.initialized
@@ -393,15 +418,27 @@ namespace Plank
 				if (!cache.map_hooked) {
 					cache.map_hooked = true;
 					window.map_event.connect (cache.on_mapped);
+					window.unmap.connect (cache.disconnect_frame_clock);
 					window.destroy.connect (cache.disconnect_frame_clock);
 				}
 
+				// 3-way idempotence guard (Pitfall #10): skip redundant layer-shell & IPC mutations.
+				if (cache.excl_initialized
+					&& cache.excl_enabled == enabled
+					&& cache.excl_thickness == thickness
+					&& cache.excl_pos == position
+					&& !cache.pending_post_map_excl) {
+					return;
+				}
+				cache.excl_initialized = true;
 				cache.excl_enabled = enabled;
 				cache.excl_thickness = thickness;
+				cache.excl_pos = position;
 
 				// Keep WayPlank on Layer.TOP (standard Wayland panel layer: above normal/maximized
 				// windows and below fullscreen windows) so floating windows never paint over the dock.
-				GtkLayerShell.set_layer (window, GtkLayerShell.Layer.TOP);
+				if (GtkLayerShell.get_layer (window) != GtkLayerShell.Layer.TOP)
+					GtkLayerShell.set_layer (window, GtkLayerShell.Layer.TOP);
 				if (enabled && thickness > 0) {
 					if (!window.get_mapped ()) {
 						cache.pending_post_map_excl = true;
@@ -654,15 +691,22 @@ namespace Plank
 		public void begin_drag_pointer_grab (Gtk.Window window, Gdk.DragContext context)
 		{
 			if (!GtkLayerShell.is_supported () && Environment.get_variable ("WAYLAND_DISPLAY") == null) {
-				context.get_device ().get_seat ().grab (window.get_window (), Gdk.SeatCapabilities.POINTER, true,
-					null, null, null);
+				var gdk_win = window.get_window ();
+				var dev = context.get_device ();
+				var seat = (dev != null) ? dev.get_seat () : null;
+				if (gdk_win != null && seat != null)
+					seat.grab (gdk_win, Gdk.SeatCapabilities.POINTER, true, null, null, null);
 			}
 		}
 
 		public void end_drag_pointer_grab (Gdk.DragContext context)
 		{
-			if (!GtkLayerShell.is_supported () && Environment.get_variable ("WAYLAND_DISPLAY") == null)
-				context.get_device ().get_seat ().ungrab ();
+			if (!GtkLayerShell.is_supported () && Environment.get_variable ("WAYLAND_DISPLAY") == null) {
+				var dev = context.get_device ();
+				var seat = (dev != null) ? dev.get_seat () : null;
+				if (seat != null)
+					seat.ungrab ();
+			}
 		}
 
 		public void place_transient_overlay (Gtk.Window window, Gdk.Monitor? monitor,

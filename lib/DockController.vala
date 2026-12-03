@@ -70,10 +70,12 @@ namespace Plank
 			suspended_by_arbitration = suspended;
 
 			if (suspended) {
+				if (drag_manager != null)
+					drag_manager.flush_active_removal ();
 				if (folder_menu != null && folder_menu.get_visible ())
 					folder_menu.close_menu (true);
 				if (window_cards != null && window_cards.get_visible ())
-					window_cards.hide ();
+					window_cards.close_cards ();
 				if (hover != null && hover.get_visible ())
 					hover.hide ();
 				if (window != null) {

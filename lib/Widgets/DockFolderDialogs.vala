@@ -231,7 +231,26 @@ namespace Plank
 					: _("Enter a folder name (or select a folder path)."));
 			});
 
+			Gtk.FileChooserDialog? active_chooser = null;
+			var dlg_ref = GLib.WeakRef (dlg);
+			var entry_path_ref = GLib.WeakRef (entry_path);
+			var entry_name_ref = GLib.WeakRef (entry_name);
+			var browse_btn_ref = GLib.WeakRef (browse_btn);
+
+			dlg.destroy.connect (() => {
+				if (active_chooser != null) {
+					var c = active_chooser;
+					active_chooser = null;
+					c.destroy ();
+				}
+			});
+
 			browse_btn.clicked.connect (() => {
+				if (active_chooser != null) {
+					active_chooser.present ();
+					return;
+				}
+				browse_btn.sensitive = false;
 				var chooser = new Gtk.FileChooserDialog (
 					_("Select Folder Location"),
 					null,
@@ -239,18 +258,42 @@ namespace Plank
 					_("_Cancel"), Gtk.ResponseType.CANCEL,
 					_("_Select"), Gtk.ResponseType.ACCEPT
 				);
-				if (chooser.run () == Gtk.ResponseType.ACCEPT) {
-					var picked = chooser.get_file ();
+				active_chooser = chooser;
+				chooser.response.connect ((resp) => {
+					GLib.File? picked = (resp == Gtk.ResponseType.ACCEPT) ? chooser.get_file () : null;
+					if (active_chooser == chooser)
+						active_chooser = null;
+					chooser.destroy ();
+
+					var parent_dlg = dlg_ref.get () as Gtk.Dialog;
+					var btn = browse_btn_ref.get () as Gtk.Button;
+					if (btn != null)
+						btn.sensitive = true;
+					if (parent_dlg == null)
+						return;
+
 					if (picked != null) {
-						entry_path.text = picked.get_path () ?? picked.get_uri ();
-						if (entry_name.text.strip () == "") {
+						var ep = entry_path_ref.get () as Gtk.Entry;
+						var en = entry_name_ref.get () as Gtk.Entry;
+						if (ep != null)
+							ep.text = picked.get_path () ?? picked.get_uri ();
+						if (en != null && en.text.strip () == "") {
 							string? bn = picked.get_basename ();
 							if (bn != null && bn != "")
-								entry_name.text = bn;
+								en.text = bn;
 						}
 					}
-				}
-				chooser.destroy ();
+					parent_dlg.present ();
+				});
+				chooser.destroy.connect (() => {
+					if (active_chooser == chooser)
+						active_chooser = null;
+					var btn = browse_btn_ref.get () as Gtk.Button;
+					if (btn != null)
+						btn.sensitive = true;
+				});
+				chooser.show_all ();
+				chooser.present ();
 			});
 
 			if (add_btn != null)

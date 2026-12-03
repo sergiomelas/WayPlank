@@ -234,7 +234,24 @@ namespace Plank
 				}
 			} catch (Error e) { }
 			if (sent_term) {
-				Thread.usleep (200000);
+				// Allow up to 800 ms for clean SIGTERM teardown (surface & bridge cleanup) before SIGKILL.
+				for (int attempt = 0; attempt < 16; attempt++) {
+					Thread.usleep (50000);
+					bool any_alive = false;
+					try {
+						string out_pids = "";
+						Process.spawn_command_line_sync ("pidof wayplank plank", out out_pids);
+						foreach (unowned string tok in out_pids.strip ().split (" ")) {
+							int p = int.parse (tok);
+							if (p > 0 && p != self_pid && pid_matches_replace_target (p, self_uid, target_dock_name)) {
+								any_alive = true;
+								break;
+							}
+						}
+					} catch (Error e) { }
+					if (!any_alive)
+						return;
+				}
 				try {
 					string out_pids = "";
 					Process.spawn_command_line_sync ("pidof wayplank plank", out out_pids);

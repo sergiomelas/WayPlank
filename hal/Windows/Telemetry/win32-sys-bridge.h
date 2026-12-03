@@ -94,6 +94,7 @@ int win32_sys_query_prefer_dark (int *out_prefer_dark);
 double win32_sys_query_font_scale_factor (void);
 int win32_sys_query_dnd_inhibited (void);
 void win32_sys_send_toast (const char *summary, const char *body);
+void win32_sys_toast_cleanup (void);
 
 /* Media Keys (VK_MEDIA_*) */
 void win32_sys_send_media_key (int kind); /* 0=play/pause, 1=next, 2=prev, 3=stop */

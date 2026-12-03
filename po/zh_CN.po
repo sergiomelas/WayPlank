@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.4.2\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-02 03:39+0100\n"
-"PO-Revision-Date: 2026-12-02 03:39+0100\n"
+"POT-Creation-Date: 2026-12-03 05:24+0100\n"
+"PO-Revision-Date: 2026-12-03 05:24+0100\n"
 "Last-Translator: 史有虎 (IFtiger-hu) <2212363803@qq.com>\n"
 "Language-Team: Chinese (Simplified) <zh_CN@li.org>\n"
 "Language: zh_CN\n"
@@ -38,7 +38,7 @@ msgid ""
 "exposed)"
 msgstr "此混成器不支持 (未暴露虚拟工作区归属信息)"
 
-#: hal/Freedesktop/Xdg/FreedesktopEjectorProvider.vala:167
+#: hal/Freedesktop/Xdg/FreedesktopEjectorProvider.vala:166
 msgid "Drive is no longer mounted"
 msgstr "驱动器已不再挂载"
 
@@ -46,14 +46,14 @@ msgstr "驱动器已不再挂载"
 msgid "WayPlank is designed exclusively for Wayland sessions."
 msgstr "WayPlank 专为 Wayland 桌面会话设计。"
 
-#: hal/Freedesktop/Xdg/FreedesktopScreenshotProvider.vala:78
+#: hal/Freedesktop/Xdg/FreedesktopScreenshotProvider.vala:88
 #: lib/Items/ScreenshotDockItem.vala:38 data/ui/preferences.ui:2356
 msgid "Screenshot"
 msgstr "截屏"
 
 #: hal/Interfaces/ISystemTelemetry.vala:316
-#: hal/Windows/Telemetry/Win32Telemetry.vala:479
-#: hal/Windows/Telemetry/Win32Telemetry.vala:490
+#: hal/Windows/Telemetry/Win32Telemetry.vala:568
+#: hal/Windows/Telemetry/Win32Telemetry.vala:612
 msgid "Drive not available"
 msgstr "驱动器不可用"
 
@@ -111,12 +111,12 @@ msgid "Load environment failed"
 msgstr "加载环境配置失败"
 
 #: lib/Items/ApplicationDockItem.vala:306
-#: lib/Widgets/FolderMenuWindow.vala:1300
+#: lib/Widgets/FolderMenuWindow.vala:1296
 msgid "Close _All"
 msgstr "全部关闭(_A)"
 
 #: lib/Items/ApplicationDockItem.vala:315
-#: lib/Widgets/FolderMenuWindow.vala:1310
+#: lib/Widgets/FolderMenuWindow.vala:1306
 msgid "_Close"
 msgstr "关闭(_C)"
 
@@ -125,7 +125,7 @@ msgstr "关闭(_C)"
 msgid "_Keep in Dock"
 msgstr "固定到 Dock(_K)"
 
-#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1297
+#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1317
 msgid "Keep Always _Visible"
 msgstr "始终保持可见(_V)"
 
@@ -134,17 +134,17 @@ msgid "Move to _Folder"
 msgstr "移动到文件夹(_F)"
 
 #: lib/Items/ApplicationDockItem.vala:393 lib/Widgets/DockFolderDialogs.vala:65
-#: lib/Widgets/DockWindow.vala:990
+#: lib/Widgets/DockWindow.vala:1002
 msgid "Folder"
 msgstr "文件夹"
 
 #: lib/Items/ApplicationDockItem.vala:412 lib/Items/FileDockItem.vala:794
-#: lib/Items/FileDockItem.vala:952 lib/Widgets/FolderMenuWindow.vala:1393
+#: lib/Items/FileDockItem.vala:952 lib/Widgets/FolderMenuWindow.vala:1389
 msgid "Change _Icon..."
 msgstr "更改图标(_I)..."
 
 #: lib/Items/ApplicationDockItem.vala:419
-#: lib/Widgets/FolderMenuWindow.vala:1401
+#: lib/Widgets/FolderMenuWindow.vala:1397
 msgid "Rename _Shortcut..."
 msgstr "重命名快捷方式(_S)..."
 
@@ -212,7 +212,7 @@ msgstr "没有可用的应用程序"
 #: lib/Items/MprisDockItem.vala:498 lib/Items/NetworkDockItem.vala:618
 #: lib/Items/ScreenshotDockItem.vala:103 lib/Items/SessionDockItem.vala:121
 #: lib/Items/ShowDesktopDockItem.vala:75 lib/Items/TrashDockItem.vala:154
-#: lib/Items/VolumeDockItem.vala:282 lib/Items/WeatherDockItem.vala:591
+#: lib/Items/VolumeDockItem.vala:270 lib/Items/WeatherDockItem.vala:591
 msgid "_Remove from Dock"
 msgstr "从 Dock 移除(_R)"
 
@@ -407,8 +407,8 @@ msgstr "无移动存储设备"
 msgid "Drop to copy into %s"
 msgstr "松手复制到 %s"
 
-#: lib/Items/FileDockItem.vala:761 lib/Widgets/FolderMenuWindow.vala:807
-#: lib/Widgets/FolderMenuWindow.vala:1097
+#: lib/Items/FileDockItem.vala:761 lib/Widgets/FolderMenuWindow.vala:803
+#: lib/Widgets/FolderMenuWindow.vala:1093
 msgid "Empty Folder"
 msgstr "空文件夹"
 
@@ -420,8 +420,8 @@ msgstr "在文件管理器中打开(_O)"
 msgid "Empty"
 msgstr "空"
 
-#: lib/Items/FileDockItem.vala:940 lib/Widgets/FolderMenuWindow.vala:1357
-#: lib/Widgets/PreferencesWindow.vala:994
+#: lib/Items/FileDockItem.vala:940 lib/Widgets/FolderMenuWindow.vala:1353
+#: lib/Widgets/PreferencesWindow.vala:1036
 msgid "_Open"
 msgstr "打开(_O)"
 
@@ -557,20 +557,20 @@ msgstr "拖放应用或文件至此"
 msgid "Drop to add to dock"
 msgstr "松手固定至 Dock"
 
-#: lib/Items/PlankDockItem.vala:74 lib/Items/PreferencesDockItem.vala:391
+#: lib/Items/PlankDockItem.vala:74 lib/Items/PreferencesDockItem.vala:390
 msgid "Report a _Bug Online..."
 msgstr "在线报告问题(_B)..."
 
-#: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:383
-#: lib/Widgets/DockWindow.vala:1430
+#: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:382
+#: lib/Widgets/DockWindow.vala:1450
 msgid "_Shortcuts & Gestures..."
 msgstr "快捷键与手势(_S)..."
 
-#: lib/Items/PlankDockItem.vala:89 lib/Items/PreferencesDockItem.vala:322
+#: lib/Items/PlankDockItem.vala:89 lib/Items/PreferencesDockItem.vala:321
 msgid "Add _Folder..."
 msgstr "添加文件夹(_F)..."
 
-#: lib/Items/PlankDockItem.vala:96 lib/Items/PreferencesDockItem.vala:329
+#: lib/Items/PlankDockItem.vala:96 lib/Items/PreferencesDockItem.vala:328
 msgid "Open _Dock..."
 msgstr "打开程序坞(_D)..."
 
@@ -578,21 +578,21 @@ msgstr "打开程序坞(_D)..."
 msgid "_Preferences"
 msgstr "首选项(_P)"
 
-#: lib/Items/PlankDockItem.vala:114 lib/Items/PreferencesDockItem.vala:387
+#: lib/Items/PlankDockItem.vala:114 lib/Items/PreferencesDockItem.vala:386
 msgid "User Guide..."
 msgstr "用户指南..."
 
-#: lib/Items/PlankDockItem.vala:118 lib/Items/PreferencesDockItem.vala:395
+#: lib/Items/PlankDockItem.vala:118 lib/Items/PreferencesDockItem.vala:394
 msgid "_About"
 msgstr "关于(_A)"
 
-#: lib/Items/PlankDockItem.vala:124 lib/Items/PreferencesDockItem.vala:401
+#: lib/Items/PlankDockItem.vala:124 lib/Items/PreferencesDockItem.vala:400
 #: lib/Widgets/PreferencesWindow.vala:536
 msgid "_Close This Dock"
 msgstr "关闭此程序坞(_C)"
 
-#: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:413
-#: lib/Widgets/DockWindow.vala:1446
+#: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:412
+#: lib/Widgets/DockWindow.vala:1466
 msgid "_Quit"
 msgstr "退出(_Q)"
 
@@ -600,95 +600,95 @@ msgstr "退出(_Q)"
 msgid "Preferences"
 msgstr "首选项"
 
-#: lib/Items/PreferencesDockItem.vala:251
+#: lib/Items/PreferencesDockItem.vala:250
 msgid "_Docklets"
 msgstr "插件(_D)"
 
-#: lib/Items/PreferencesDockItem.vala:254
+#: lib/Items/PreferencesDockItem.vala:253
 msgid "_Trash"
 msgstr "回收站(_T)"
 
-#: lib/Items/PreferencesDockItem.vala:255
+#: lib/Items/PreferencesDockItem.vala:254
 msgid "A_pplications Menu"
 msgstr "应用程序菜单(_P)"
 
-#: lib/Items/PreferencesDockItem.vala:256
+#: lib/Items/PreferencesDockItem.vala:255
 msgid "_Analog Clock"
 msgstr "模拟时钟(_A)"
 
-#: lib/Items/PreferencesDockItem.vala:257
+#: lib/Items/PreferencesDockItem.vala:256
 msgid "_Digital Clock"
 msgstr "数字时钟(_D)"
 
-#: lib/Items/PreferencesDockItem.vala:258
+#: lib/Items/PreferencesDockItem.vala:257
 msgid "_Battery"
 msgstr "电池(_B)"
 
-#: lib/Items/PreferencesDockItem.vala:259
+#: lib/Items/PreferencesDockItem.vala:258
 msgid "_CPU / RAM Monitor"
 msgstr "CPU / 内存监控(_C)"
 
-#: lib/Items/PreferencesDockItem.vala:260
+#: lib/Items/PreferencesDockItem.vala:259
 msgid "_Show Desktop"
 msgstr "显示桌面(_S)"
 
-#: lib/Items/PreferencesDockItem.vala:261
+#: lib/Items/PreferencesDockItem.vala:260
 msgid "_Media Player"
 msgstr "媒体播放器(_M)"
 
-#: lib/Items/PreferencesDockItem.vala:262
+#: lib/Items/PreferencesDockItem.vala:261
 msgid "_Volume Control"
 msgstr "音量控制(_V)"
 
-#: lib/Items/PreferencesDockItem.vala:263
+#: lib/Items/PreferencesDockItem.vala:262
 msgid "_Screenshot"
 msgstr "截屏(_S)"
 
-#: lib/Items/PreferencesDockItem.vala:264
+#: lib/Items/PreferencesDockItem.vala:263
 msgid "_Session / Power"
 msgstr "电源与会话(_S)"
 
-#: lib/Items/PreferencesDockItem.vala:265
+#: lib/Items/PreferencesDockItem.vala:264
 msgid "_Screen Brightness"
 msgstr "屏幕亮度(_S)"
 
-#: lib/Items/PreferencesDockItem.vala:266
+#: lib/Items/PreferencesDockItem.vala:265
 msgid "_Removable Drives"
 msgstr "可移动驱动器(_R)"
 
-#: lib/Items/PreferencesDockItem.vala:267
+#: lib/Items/PreferencesDockItem.vala:266
 msgid "_Weather Forecast"
 msgstr "天气预报(_W)"
 
-#: lib/Items/PreferencesDockItem.vala:268
+#: lib/Items/PreferencesDockItem.vala:267
 msgid "_Network / Wi-Fi"
 msgstr "网络 / Wi-Fi(_N)"
 
-#: lib/Items/PreferencesDockItem.vala:269
+#: lib/Items/PreferencesDockItem.vala:268
 msgid "_Do Not Disturb"
 msgstr "请勿打扰(_D)"
 
-#: lib/Items/PreferencesDockItem.vala:296
+#: lib/Items/PreferencesDockItem.vala:295
 msgid "_Apply"
 msgstr "应用(_A)"
 
-#: lib/Items/PreferencesDockItem.vala:338 lib/Widgets/DockWindow.vala:1436
+#: lib/Items/PreferencesDockItem.vala:337 lib/Widgets/DockWindow.vala:1456
 msgid "_Preferences..."
 msgstr "首选项(_P)..."
 
-#: lib/Items/PreferencesDockItem.vala:347
+#: lib/Items/PreferencesDockItem.vala:346
 msgid "_Appearance..."
 msgstr "外观(_A)..."
 
-#: lib/Items/PreferencesDockItem.vala:356
+#: lib/Items/PreferencesDockItem.vala:355
 msgid "_Behaviour..."
 msgstr "行为(_B)..."
 
-#: lib/Items/PreferencesDockItem.vala:365
+#: lib/Items/PreferencesDockItem.vala:364
 msgid "A_pplications..."
 msgstr "窗口与应用(_P)..."
 
-#: lib/Items/PreferencesDockItem.vala:374
+#: lib/Items/PreferencesDockItem.vala:373
 msgid "_Docklets..."
 msgstr "插件(_D)..."
 
@@ -752,58 +752,58 @@ msgstr "关机(_S)..."
 msgid "Session _Dialog..."
 msgstr "会话管理窗口(_D)..."
 
-#: lib/Items/SessionDockItem.vala:173
+#: lib/Items/SessionDockItem.vala:179
 msgid "Reboot to UEFI / BIOS"
 msgstr "重启进入 UEFI / BIOS"
 
-#: lib/Items/SessionDockItem.vala:173
+#: lib/Items/SessionDockItem.vala:180
 msgid ""
 "Are you sure you want to restart your computer and enter the UEFI / BIOS "
 "firmware settings?"
 msgstr "您确定要重启计算机并进入 UEFI / BIOS 固件设置吗？"
 
-#: lib/Items/SessionDockItem.vala:173 lib/Widgets/SessionWindow.vala:237
+#: lib/Items/SessionDockItem.vala:181 lib/Widgets/SessionWindow.vala:237
 #: lib/Widgets/SessionWindow.vala:406
 msgid "UEFI / BIOS"
 msgstr "UEFI / BIOS"
 
-#: lib/Items/SessionDockItem.vala:181 lib/Widgets/SessionWindow.vala:184
-#: lib/Widgets/SessionWindow.vala:390
+#: lib/Items/SessionDockItem.vala:194 lib/Items/SessionDockItem.vala:196
+#: lib/Widgets/SessionWindow.vala:184 lib/Widgets/SessionWindow.vala:390
 msgid "Log Out"
 msgstr "注销"
 
-#: lib/Items/SessionDockItem.vala:181
+#: lib/Items/SessionDockItem.vala:195
 msgid "Are you sure you want to log out of this session?"
 msgstr "确定要退出此会话吗？"
 
-#: lib/Items/SessionDockItem.vala:189
+#: lib/Items/SessionDockItem.vala:209
 msgid "Restart System"
 msgstr "重启系统"
 
-#: lib/Items/SessionDockItem.vala:189
+#: lib/Items/SessionDockItem.vala:210
 msgid "Are you sure you want to restart your computer?"
 msgstr "确定要重启计算机吗？"
 
-#: lib/Items/SessionDockItem.vala:189 lib/Widgets/SessionWindow.vala:229
+#: lib/Items/SessionDockItem.vala:211 lib/Widgets/SessionWindow.vala:229
 #: lib/Widgets/SessionWindow.vala:398
 msgid "Restart"
 msgstr "重启"
 
-#: lib/Items/SessionDockItem.vala:197
+#: lib/Items/SessionDockItem.vala:224
 msgid "Shut Down System"
 msgstr "关闭计算机"
 
-#: lib/Items/SessionDockItem.vala:197
+#: lib/Items/SessionDockItem.vala:225
 msgid "Are you sure you want to shut down your computer?"
 msgstr "确定要关闭计算机吗？"
 
-#: lib/Items/SessionDockItem.vala:197 lib/Widgets/SessionWindow.vala:250
+#: lib/Items/SessionDockItem.vala:226 lib/Widgets/SessionWindow.vala:250
 #: lib/Widgets/SessionWindow.vala:414
 msgid "Shut Down"
 msgstr "关机"
 
-#: lib/Items/SessionDockItem.vala:220 lib/Widgets/IconChooserDialog.vala:219
-#: lib/Widgets/IconChooserDialog.vala:426 lib/Widgets/SessionWindow.vala:261
+#: lib/Items/SessionDockItem.vala:261 lib/Widgets/IconChooserDialog.vala:224
+#: lib/Widgets/IconChooserDialog.vala:433 lib/Widgets/SessionWindow.vala:261
 #: lib/Widgets/SessionWindow.vala:306 lib/Widgets/WeatherCityDialog.vala:161
 msgid "Cancel"
 msgstr "取消"
@@ -841,29 +841,29 @@ msgstr "打开回收站(_O)"
 msgid "_Empty Trash"
 msgstr "清空回收站(_E)"
 
-#: lib/Items/VolumeDockItem.vala:44
+#: lib/Items/VolumeDockItem.vala:45
 msgid "Volume"
 msgstr "音量"
 
-#: lib/Items/VolumeDockItem.vala:178
+#: lib/Items/VolumeDockItem.vala:166
 #, c-format
 msgid "Volume: %d%% (Muted)"
 msgstr "音量: %d%% (静音)"
 
-#: lib/Items/VolumeDockItem.vala:183
+#: lib/Items/VolumeDockItem.vala:171
 #, c-format
 msgid "Volume: %d%%"
 msgstr "音量: %d%%"
 
-#: lib/Items/VolumeDockItem.vala:269
+#: lib/Items/VolumeDockItem.vala:257
 msgid "Un_mute"
 msgstr "取消静音(_M)"
 
-#: lib/Items/VolumeDockItem.vala:269
+#: lib/Items/VolumeDockItem.vala:257
 msgid "_Mute"
 msgstr "静音(_M)"
 
-#: lib/Items/VolumeDockItem.vala:273
+#: lib/Items/VolumeDockItem.vala:261
 msgid "_Audio Settings..."
 msgstr "声音设置(_A)..."
 
@@ -1014,12 +1014,12 @@ msgid "Add Folder"
 msgstr "添加文件夹"
 
 #: lib/Widgets/DockFolderDialogs.vala:162
-#: lib/Widgets/DockFolderDialogs.vala:239
-#: lib/Widgets/DockFolderDialogs.vala:300
-#: lib/Widgets/DockFolderDialogs.vala:550
-#: lib/Widgets/DockFolderDialogs.vala:617
-#: lib/Widgets/PreferencesWindow.vala:993
-#: lib/Widgets/PreferencesWindow.vala:1090
+#: lib/Widgets/DockFolderDialogs.vala:258
+#: lib/Widgets/DockFolderDialogs.vala:343
+#: lib/Widgets/DockFolderDialogs.vala:593
+#: lib/Widgets/DockFolderDialogs.vala:660
+#: lib/Widgets/PreferencesWindow.vala:1035
+#: lib/Widgets/PreferencesWindow.vala:1235
 msgid "_Cancel"
 msgstr "取消(_C)"
 
@@ -1054,171 +1054,171 @@ msgstr "目标:"
 
 #: lib/Widgets/DockFolderDialogs.vala:222
 #: lib/Widgets/DockFolderDialogs.vala:231
-#: lib/Widgets/DockFolderDialogs.vala:258
+#: lib/Widgets/DockFolderDialogs.vala:301
 msgid "Enter a folder name (or select a folder path)."
 msgstr "请输入文件夹名称（或选择文件夹路径）。"
 
-#: lib/Widgets/DockFolderDialogs.vala:236
+#: lib/Widgets/DockFolderDialogs.vala:255
 msgid "Select Folder Location"
 msgstr "选择文件夹位置"
 
-#: lib/Widgets/DockFolderDialogs.vala:240
+#: lib/Widgets/DockFolderDialogs.vala:259
 msgid "_Select"
 msgstr "选择(_S)"
 
-#: lib/Widgets/DockFolderDialogs.vala:297
+#: lib/Widgets/DockFolderDialogs.vala:340
 msgid "Open Dock"
 msgstr "打开程序坞"
 
-#: lib/Widgets/DockFolderDialogs.vala:301
+#: lib/Widgets/DockFolderDialogs.vala:344
 msgid "_Open Dock"
 msgstr "打开程序坞(_O)"
 
-#: lib/Widgets/DockFolderDialogs.vala:319
+#: lib/Widgets/DockFolderDialogs.vala:362
 msgid "_Dock Slot:"
 msgstr "程序坞槽位(_D):"
 
-#: lib/Widgets/DockFolderDialogs.vala:330
+#: lib/Widgets/DockFolderDialogs.vala:373
 #, c-format
 msgid "Dock %d (%s — saved config)"
 msgstr "程序坞 %d（%s — 已保存配置）"
 
-#: lib/Widgets/DockFolderDialogs.vala:331
+#: lib/Widgets/DockFolderDialogs.vala:374
 #, c-format
 msgid "Dock %d (%s)"
 msgstr "程序坞 %d（%s）"
 
-#: lib/Widgets/DockFolderDialogs.vala:339
+#: lib/Widgets/DockFolderDialogs.vala:382
 msgid "_Screen:"
 msgstr "屏幕(_S):"
 
-#: lib/Widgets/DockFolderDialogs.vala:348
+#: lib/Widgets/DockFolderDialogs.vala:391
 #, c-format
 msgid "Screen %d (Multi-seat / Offline)"
 msgstr "屏幕 %d（多席位 / 离线）"
 
-#: lib/Widgets/DockFolderDialogs.vala:353
+#: lib/Widgets/DockFolderDialogs.vala:396
 msgid "_Position:"
 msgstr "位置(_P):"
 
-#: lib/Widgets/DockFolderDialogs.vala:357
+#: lib/Widgets/DockFolderDialogs.vala:400
 #: lib/Widgets/PreferencesWindow.vala:298 data/ui/preferences.ui:222
 msgid "Bottom"
 msgstr "底部"
 
-#: lib/Widgets/DockFolderDialogs.vala:358
+#: lib/Widgets/DockFolderDialogs.vala:401
 #: lib/Widgets/PreferencesWindow.vala:291 data/ui/preferences.ui:221
 msgid "Top"
 msgstr "顶部"
 
-#: lib/Widgets/DockFolderDialogs.vala:359
+#: lib/Widgets/DockFolderDialogs.vala:402
 #: lib/Widgets/PreferencesWindow.vala:293 data/ui/preferences.ui:219
 msgid "Left"
 msgstr "左侧"
 
-#: lib/Widgets/DockFolderDialogs.vala:360
+#: lib/Widgets/DockFolderDialogs.vala:403
 #: lib/Widgets/PreferencesWindow.vala:295 data/ui/preferences.ui:220
 msgid "Right"
 msgstr "右侧"
 
-#: lib/Widgets/DockFolderDialogs.vala:502
+#: lib/Widgets/DockFolderDialogs.vala:545
 msgid "Maximum number of docks (4) already active."
 msgstr "已达到最大活动程序坞数量（4）。"
 
-#: lib/Widgets/DockFolderDialogs.vala:511
+#: lib/Widgets/DockFolderDialogs.vala:554
 msgid "Another active dock already uses this Screen and Position."
 msgstr "另一个活动程序坞已占用了此屏幕和位置。"
 
-#: lib/Widgets/DockFolderDialogs.vala:520
+#: lib/Widgets/DockFolderDialogs.vala:563
 #, c-format
 msgid ""
 "Saved configuration found for '%s' — will re-open with all pinned items "
 "intact."
 msgstr "找到“%s”的已保存配置 — 将保留所有固定项目重新打开。"
 
-#: lib/Widgets/DockFolderDialogs.vala:522
+#: lib/Widgets/DockFolderDialogs.vala:565
 #, c-format
 msgid "Will launch '%s' immediately without repeating onboarding."
 msgstr "将立即启动“%s”，无需重复首次引导。"
 
-#: lib/Widgets/DockFolderDialogs.vala:543
+#: lib/Widgets/DockFolderDialogs.vala:586
 #, c-format
 msgid "Delete dock '%s'?"
 msgstr "确定删除程序坞“%s”吗？"
 
-#: lib/Widgets/DockFolderDialogs.vala:547
+#: lib/Widgets/DockFolderDialogs.vala:590
 msgid "Delete Dock"
 msgstr "删除程序坞"
 
-#: lib/Widgets/DockFolderDialogs.vala:548
+#: lib/Widgets/DockFolderDialogs.vala:591
 #, c-format
 msgid ""
 "This will close '%s' and permanently remove its configuration and pinned "
 "item list."
 msgstr "这将关闭“%s”并永久删除其配置和固定项目列表。"
 
-#: lib/Widgets/DockFolderDialogs.vala:551
+#: lib/Widgets/DockFolderDialogs.vala:594
 msgid "_Delete Dock"
 msgstr "删除程序坞(_D)"
 
-#: lib/Widgets/DockFolderDialogs.vala:588
+#: lib/Widgets/DockFolderDialogs.vala:631
 msgid "Rename Shortcut"
 msgstr "重命名快捷方式"
 
-#: lib/Widgets/DockFolderDialogs.vala:595
+#: lib/Widgets/DockFolderDialogs.vala:638
 msgid "Custom display name:"
 msgstr "自定义显示名称："
 
-#: lib/Widgets/DockFolderDialogs.vala:608
+#: lib/Widgets/DockFolderDialogs.vala:651
 #, c-format
 msgid "Default: %s"
 msgstr "默认：%s"
 
-#: lib/Widgets/DockFolderDialogs.vala:616
+#: lib/Widgets/DockFolderDialogs.vala:659
 msgid "Reset _Default"
 msgstr "恢复默认(_D)"
 
-#: lib/Widgets/DockFolderDialogs.vala:618
+#: lib/Widgets/DockFolderDialogs.vala:661
 msgid "_Rename"
 msgstr "重命名(_R)"
 
-#: lib/Widgets/DockWindow.vala:992
+#: lib/Widgets/DockWindow.vala:1004
 msgid "Running"
 msgstr "运行中"
 
-#: lib/Widgets/DockWindow.vala:994
+#: lib/Widgets/DockWindow.vala:1006
 msgid "Docklet"
 msgstr "Docklet 插件"
 
-#: lib/Widgets/DockWindow.vala:1476 lib/Widgets/DockWindow.vala:1518
+#: lib/Widgets/DockWindow.vala:1496 lib/Widgets/DockWindow.vala:1538
 msgid "Developer _Tools"
 msgstr "开发者工具(_T)"
 
-#: lib/Widgets/DockWindow.vala:1483
+#: lib/Widgets/DockWindow.vala:1503
 msgid "Open config folder"
 msgstr "打开配置目录"
 
-#: lib/Widgets/DockWindow.vala:1492
+#: lib/Widgets/DockWindow.vala:1512
 msgid "Open current theme file"
 msgstr "打开当前主题文件"
 
-#: lib/Widgets/DockWindow.vala:1499
+#: lib/Widgets/DockWindow.vala:1519
 msgid "Print app usage ranking"
 msgstr "打印应用使用排名"
 
-#: lib/Widgets/DockWindow.vala:1525
+#: lib/Widgets/DockWindow.vala:1545
 msgid "Print info to stdout"
 msgstr "打印信息至控制台"
 
-#: lib/Widgets/DockWindow.vala:1535
+#: lib/Widgets/DockWindow.vala:1555
 msgid "Open dockitem file"
 msgstr "打开 dockitem 文件"
 
-#: lib/Widgets/DockWindow.vala:1544
+#: lib/Widgets/DockWindow.vala:1564
 msgid "Open launcher file"
 msgstr "打开启动器 .desktop 文件"
 
-#: lib/Widgets/DockWindow.vala:1551
+#: lib/Widgets/DockWindow.vala:1571
 msgid "Print usage score"
 msgstr "打印使用得分"
 
@@ -1295,20 +1295,20 @@ msgid ""
 "You can switch or customize any feature at any time in WayPlank Preferences."
 msgstr "您可以随时在 WayPlank 首选项中切换或自定义任何功能。"
 
-#: lib/Widgets/FolderMenuWindow.vala:842
+#: lib/Widgets/FolderMenuWindow.vala:838
 msgid "Back"
 msgstr "返回"
 
-#: lib/Widgets/FolderMenuWindow.vala:1256
+#: lib/Widgets/FolderMenuWindow.vala:1252
 #, c-format
 msgid "Application is running (%d windows)"
 msgstr "应用程序正在运行 (%d 个窗口)"
 
-#: lib/Widgets/FolderMenuWindow.vala:1350
+#: lib/Widgets/FolderMenuWindow.vala:1346
 msgid "_New Window"
 msgstr "新建窗口(_N)"
 
-#: lib/Widgets/FolderMenuWindow.vala:1378
+#: lib/Widgets/FolderMenuWindow.vala:1374
 msgid "Move to _Dock"
 msgstr "移动到程序坞(_D)"
 
@@ -1616,48 +1616,48 @@ msgstr "确定"
 msgid "Change Icon - %s"
 msgstr "更改图标 - %s"
 
-#: lib/Widgets/IconChooserDialog.vala:166
+#: lib/Widgets/IconChooserDialog.vala:171
 msgid "Select icon for: "
 msgstr "选择图标: "
 
-#: lib/Widgets/IconChooserDialog.vala:182
+#: lib/Widgets/IconChooserDialog.vala:187
 msgid "Search theme icons (e.g. browser, folder, games, edit)..."
 msgstr "搜索主题图标库 (例如: browser, folder, games, edit)..."
 
-#: lib/Widgets/IconChooserDialog.vala:186
+#: lib/Widgets/IconChooserDialog.vala:191
 msgid "_Browse File..."
 msgstr "浏览文件(_B)..."
 
-#: lib/Widgets/IconChooserDialog.vala:189
+#: lib/Widgets/IconChooserDialog.vala:194
 msgid "Choose a custom image file (PNG, SVG, ICO) from disk"
 msgstr "从磁盘选择自定义图像文件 (PNG, SVG, ICO)"
 
-#: lib/Widgets/IconChooserDialog.vala:215
+#: lib/Widgets/IconChooserDialog.vala:220
 msgid "Restore Default"
 msgstr "恢复默认"
 
-#: lib/Widgets/IconChooserDialog.vala:216
+#: lib/Widgets/IconChooserDialog.vala:221
 msgid "Revert to the original default icon"
 msgstr "恢复原始默认图标"
 
-#: lib/Widgets/IconChooserDialog.vala:221
+#: lib/Widgets/IconChooserDialog.vala:226
 msgid "Apply"
 msgstr "应用"
 
-#: lib/Widgets/IconChooserDialog.vala:423
+#: lib/Widgets/IconChooserDialog.vala:430
 msgid "Select Icon File"
 msgstr "选择图标文件"
 
-#: lib/Widgets/IconChooserDialog.vala:427
+#: lib/Widgets/IconChooserDialog.vala:434
 msgid "Select"
 msgstr "选择"
 
-#: lib/Widgets/IconChooserDialog.vala:431
+#: lib/Widgets/IconChooserDialog.vala:438
 msgid "Image Files (*.png, *.svg, *.ico, *.jpg)"
 msgstr "图像文件 (*.png, *.svg, *.ico, *.jpg)"
 
-#: lib/Widgets/IconChooserDialog.vala:451
-#: lib/Widgets/PreferencesWindow.vala:1011
+#: lib/Widgets/IconChooserDialog.vala:458
+#: lib/Widgets/PreferencesWindow.vala:1053
 msgid "All Files"
 msgstr "所有文件"
 
@@ -1685,102 +1685,102 @@ msgstr "删除此程序坞(_D)..."
 msgid "Permanently remove this dock and delete its pinned item configuration"
 msgstr "永久移除此程序坞并删除其固定项目配置"
 
-#: lib/Widgets/PreferencesWindow.vala:976
+#: lib/Widgets/PreferencesWindow.vala:984
 #, c-format
 msgid "Delete user theme '%s'"
 msgstr "删除用户主题 '%s'"
 
-#: lib/Widgets/PreferencesWindow.vala:978
+#: lib/Widgets/PreferencesWindow.vala:986
 msgid "System themes cannot be deleted"
 msgstr "系统预置核心主题无法删除"
 
-#: lib/Widgets/PreferencesWindow.vala:990
+#: lib/Widgets/PreferencesWindow.vala:1032
 msgid "Install WayPlank Theme"
 msgstr "安装 WayPlank 主题"
 
-#: lib/Widgets/PreferencesWindow.vala:998
+#: lib/Widgets/PreferencesWindow.vala:1040
 msgid "Theme Archives (*.zip, *.tar.gz, *.tar.xz, *.theme)"
 msgstr "主题压缩包 (*.zip, *.tar.gz, *.tar.xz, *.theme)"
 
-#: lib/Widgets/PreferencesWindow.vala:1040
+#: lib/Widgets/PreferencesWindow.vala:1124
 msgid ""
 "No valid WayPlank/Plank theme found in the selected file.\n"
 "A valid theme must contain a 'dock.theme' configuration file."
 msgstr "选定的文件中未找到有效的 WayPlank/Plank 主题。\n有效主题必须包含 'dock.theme' 配置文件。"
 
-#: lib/Widgets/PreferencesWindow.vala:1065
+#: lib/Widgets/PreferencesWindow.vala:1174
 #, c-format
 msgid ""
 "A theme named '%s' already exists.\n"
 "Do you want to replace it?"
 msgstr "已存在名为 '%s' 的主题。\n是否替换？"
 
-#: lib/Widgets/PreferencesWindow.vala:1087
+#: lib/Widgets/PreferencesWindow.vala:1232
 msgid "Install Themes"
 msgstr "安装主题"
 
-#: lib/Widgets/PreferencesWindow.vala:1091
+#: lib/Widgets/PreferencesWindow.vala:1236
 msgid "_Install"
 msgstr "安装(_I)"
 
-#: lib/Widgets/PreferencesWindow.vala:1099
+#: lib/Widgets/PreferencesWindow.vala:1243
 msgid "The archive contains multiple themes. Select which ones to install:"
 msgstr "该压缩包包含多个主题。请选择要安装的主题:"
 
-#: lib/Widgets/PreferencesWindow.vala:1165
+#: lib/Widgets/PreferencesWindow.vala:1335
 #, c-format
 msgid ""
 "Are you sure you want to delete the theme '%s'?\n"
 "This will remove it from ~/.local/share/wayplank/themes/."
 msgstr "确定要删除主题 '%s' 吗？\n此操作将从 ~/.local/share/wayplank/themes/ 中移除该主题。"
 
-#: lib/Widgets/PreferencesWindow.vala:1387 data/ui/preferences.ui:1455
+#: lib/Widgets/PreferencesWindow.vala:1596 data/ui/preferences.ui:1455
 #: data/ui/preferences.ui:1469
 msgid "Show only windows and running indicators from the current workspace"
 msgstr "仅显示当前工作区的窗口和运行指示点"
 
-#: lib/Widgets/PreferencesWindow.vala:1392
+#: lib/Widgets/PreferencesWindow.vala:1601
 msgid "Workspace filtering is not supported by this compositor"
 msgstr "此混成器不支持工作区过滤"
 
-#: lib/Widgets/PreferencesWindow.vala:1558 data/ui/preferences.ui:561
+#: lib/Widgets/PreferencesWindow.vala:1767 data/ui/preferences.ui:561
 msgid "Docklets Only"
 msgstr "仅小部件"
 
-#: lib/Widgets/PreferencesWindow.vala:1559 data/ui/preferences.ui:562
+#: lib/Widgets/PreferencesWindow.vala:1768 data/ui/preferences.ui:562
 msgid "Docklets Only (with fallback)"
 msgstr "仅小部件 (带回退)"
 
-#: lib/Widgets/PreferencesWindow.vala:1560 data/ui/preferences.ui:563
+#: lib/Widgets/PreferencesWindow.vala:1769 data/ui/preferences.ui:563
 msgid "All Icons (integrated)"
 msgstr "所有图标 (全局集成)"
 
-#: lib/Widgets/PreferencesWindow.vala:1561 data/ui/preferences.ui:564
+#: lib/Widgets/PreferencesWindow.vala:1770 data/ui/preferences.ui:564
 msgid "Dedicated Icon (on dock)"
 msgstr "专属图标 (停靠栏常驻)"
 
-#: lib/Widgets/PreferencesWindow.vala:1578 data/ui/preferences.ui:1639
+#: lib/Widgets/PreferencesWindow.vala:1787 data/ui/preferences.ui:1639
 msgid "Accordion (Pinned):"
 msgstr "手风琴 (固定):"
 
-#: lib/Widgets/PreferencesWindow.vala:1578
+#: lib/Widgets/PreferencesWindow.vala:1787
 msgid "Accordion (All):"
 msgstr "手风琴 (全部):"
 
-#: lib/Widgets/PreferencesWindow.vala:1585 data/ui/preferences.ui:1705
+#: lib/Widgets/PreferencesWindow.vala:1794 data/ui/preferences.ui:1705
 msgid "Accordion (Docklets):"
 msgstr "手风琴 (插件):"
 
-#: lib/Widgets/PreferencesWindow.vala:1585
+#: lib/Widgets/PreferencesWindow.vala:1794
 msgid "Accordion (N/A):"
 msgstr "手风琴 (不适用):"
 
-#: lib/Widgets/PreferencesWindow.vala:1772
+#: lib/Widgets/PreferencesWindow.vala:1981
 #, c-format
 msgid "Scroll on Overflow active: %dpx preserved"
 msgstr "超限平滑翻页已激活: 保留图标大小 %dpx"
 
-#: lib/Widgets/PreferencesWindow.vala:1775
+#: lib/Widgets/PreferencesWindow.vala:1984
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
@@ -1788,12 +1788,12 @@ msgid ""
 "the dock smoothly scrolls with mouse wheel when items exceed screen space."
 msgstr "目标图标大小: %dpx。\n行为设置中已启用 '超限平滑翻页'：图标绝不会被动缩小，当项目超出屏幕空间时可通过滚轮平滑浏览。"
 
-#: lib/Widgets/PreferencesWindow.vala:1786
+#: lib/Widgets/PreferencesWindow.vala:1995
 #, c-format
 msgid "⚠️ Limited to %dpx by screen space (auto-shrunk)"
 msgstr "⚠️ 受限于屏幕物理空间强制限制为 %dpx (自动缩小)"
 
-#: lib/Widgets/PreferencesWindow.vala:1788
+#: lib/Widgets/PreferencesWindow.vala:1997
 #, c-format
 msgid ""
 "⚠️ Icon size set to %dpx, but clamped to %dpx by screen space.\n"
@@ -1802,12 +1802,12 @@ msgid ""
 "Behaviour."
 msgstr "⚠️ 图标大小设定为 %dpx，但因屏幕空间不足被强制约束在 %dpx。\n图标会自动缩小以容纳在屏幕内。\n若要无视屏幕限制解锁更大图标尺寸，请在 '行为' 中启用 '超限平滑翻页'。"
 
-#: lib/Widgets/PreferencesWindow.vala:1796
+#: lib/Widgets/PreferencesWindow.vala:2005
 #, c-format
 msgid "Fits on screen without shrinking (limit: %dpx)"
 msgstr "在不缩小的情况下完全适应屏幕 (容纳上限: %dpx)"
 
-#: lib/Widgets/PreferencesWindow.vala:1798
+#: lib/Widgets/PreferencesWindow.vala:2007
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
@@ -1815,22 +1815,22 @@ msgid ""
 "shrinking activates)."
 msgstr "目标图标大小: %dpx。\n完全舒适适应屏幕 (触发自动缩小的临界上限为 %dpx)。"
 
-#: lib/Widgets/PreferencesWindow.vala:2053
+#: lib/Widgets/PreferencesWindow.vala:2262
 #, c-format
 msgid "Screen %d (Disconnected)"
 msgstr "屏幕 %d（已断开）"
 
-#: lib/Widgets/PreferencesWindow.vala:2059
+#: lib/Widgets/PreferencesWindow.vala:2268
 msgid ""
 "Automatically display the dock on the primary monitor; disable to choose a "
 "logical multi-seat screen index"
 msgstr "自动在主显示器上显示程序坞；禁用以选择逻辑多席位屏幕索引"
 
-#: lib/Widgets/PreferencesWindow.vala:2060
+#: lib/Widgets/PreferencesWindow.vala:2269
 msgid "Not supported by this compositor"
 msgstr "当前合成器不支持"
 
-#: lib/Widgets/PreferencesWindow.vala:2140 data/ui/preferences.ui:856
+#: lib/Widgets/PreferencesWindow.vala:2349 data/ui/preferences.ui:856
 #: data/ui/preferences.ui:869
 msgid ""
 "Requires touching the physical screen edge (1px) to reveal the dock, "
@@ -1838,7 +1838,7 @@ msgid ""
 "for fluid unhiding"
 msgstr "需触及屏幕物理最边缘 (1px) 方可呼出停靠栏以防误触；关闭后则在边缘 10px 范围内平滑灵敏呼出"
 
-#: lib/Widgets/PreferencesWindow.vala:2144 data/ui/preferences.ui:883
+#: lib/Widgets/PreferencesWindow.vala:2353 data/ui/preferences.ui:883
 #: data/ui/preferences.ui:896
 msgid ""
 "Reserve screen space matching the dock thickness (Panel Mode) so maximized "
@@ -1847,7 +1847,7 @@ msgid ""
 "Reserve Screen Space"
 msgstr "按停靠栏厚度预留屏幕边缘空间（面板模式），使最大化窗口自动平铺而不重叠；开启此项将自动关闭“隐藏停靠栏”与“图标缩放”，而开启这两项中的任意一项将自动关闭“预留屏幕空间”"
 
-#: lib/Widgets/PreferencesWindow.vala:2147 data/ui/preferences.ui:1015
+#: lib/Widgets/PreferencesWindow.vala:2356 data/ui/preferences.ui:1015
 #: data/ui/preferences.ui:1029
 msgid ""
 "Begins icon magnification as the cursor approaches the dock for a fluid, "
@@ -2061,11 +2061,11 @@ msgstr "体感温度 %d%s"
 msgid "No forecast data available"
 msgstr "暂无天气预报数据"
 
-#: lib/Widgets/WindowCardsWindow.vala:518
+#: lib/Widgets/WindowCardsWindow.vala:522
 msgid "Application"
 msgstr "应用程序"
 
-#: lib/Widgets/WindowCardsWindow.vala:676
+#: lib/Widgets/WindowCardsWindow.vala:683
 msgid "Minimized"
 msgstr "已最小化"
 

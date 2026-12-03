@@ -168,9 +168,20 @@ namespace Plank
 			Hal.Telemetry.SessionPower.hybrid_sleep ();
 		}
 
+		public delegate void SessionConfirmFunc ();
+
+		static Gtk.MessageDialog? active_confirm_dialog = null;
+
 		public static void reboot_to_firmware (bool prompt_if_needed)
 		{
-			if (prompt_if_needed && !confirm_dialog (_("Reboot to UEFI / BIOS"), _("Are you sure you want to restart your computer and enter the UEFI / BIOS firmware settings?"), _("UEFI / BIOS"))) {
+			if (prompt_if_needed) {
+				show_confirm_dialog (
+					_("Reboot to UEFI / BIOS"),
+					_("Are you sure you want to restart your computer and enter the UEFI / BIOS firmware settings?"),
+					_("UEFI / BIOS"),
+					false,
+					() => { Hal.Telemetry.SessionPower.reboot_to_firmware (); }
+				);
 				return;
 			}
 			Hal.Telemetry.SessionPower.reboot_to_firmware ();
@@ -178,7 +189,14 @@ namespace Plank
 
 		public static void logout (bool prompt_if_needed)
 		{
-			if (prompt_if_needed && !confirm_dialog (_("Log Out"), _("Are you sure you want to log out of this session?"), _("Log Out"))) {
+			if (prompt_if_needed) {
+				show_confirm_dialog (
+					_("Log Out"),
+					_("Are you sure you want to log out of this session?"),
+					_("Log Out"),
+					false,
+					() => { Hal.Telemetry.SessionPower.logout (); }
+				);
 				return;
 			}
 			Hal.Telemetry.SessionPower.logout ();
@@ -186,7 +204,14 @@ namespace Plank
 
 		public static void restart (bool prompt_if_needed)
 		{
-			if (prompt_if_needed && !confirm_dialog (_("Restart System"), _("Are you sure you want to restart your computer?"), _("Restart"))) {
+			if (prompt_if_needed) {
+				show_confirm_dialog (
+					_("Restart System"),
+					_("Are you sure you want to restart your computer?"),
+					_("Restart"),
+					false,
+					() => { Hal.Telemetry.SessionPower.restart (); }
+				);
 				return;
 			}
 			Hal.Telemetry.SessionPower.restart ();
@@ -194,43 +219,77 @@ namespace Plank
 
 		public static void shutdown (bool prompt_if_needed)
 		{
-			if (prompt_if_needed && !confirm_dialog (_("Shut Down System"), _("Are you sure you want to shut down your computer?"), _("Shut Down"), true)) {
+			if (prompt_if_needed) {
+				show_confirm_dialog (
+					_("Shut Down System"),
+					_("Are you sure you want to shut down your computer?"),
+					_("Shut Down"),
+					true,
+					() => { Hal.Telemetry.SessionPower.shutdown (); }
+				);
 				return;
 			}
 			Hal.Telemetry.SessionPower.shutdown ();
 		}
 
-		public static bool confirm_dialog (string title, string message, string action_label, bool is_destructive = false)
+		public static void show_confirm_dialog (string title, string message, string action_label, bool is_destructive, owned SessionConfirmFunc on_confirm)
 		{
-			var dialog = new Gtk.MessageDialog (
-				null,
-				Gtk.DialogFlags.MODAL,
-				Gtk.MessageType.QUESTION,
-				Gtk.ButtonsType.NONE,
-				"%s", message
-			);
-			dialog.title = title;
-			dialog.set_role ("help");
-			dialog.window_position = Gtk.WindowPosition.CENTER;
-			dialog.gravity = Gdk.Gravity.CENTER;
-			dialog.set_type_hint (Gdk.WindowTypeHint.DIALOG);
-			dialog.skip_taskbar_hint = true;
-			dialog.set_keep_above (true);
+			// Defer onto idle so any triggering Gtk.Menu releases its Wayland xdg_popup grab first,
+			// and use a non-modal async response handler (zero nested dialog.run() main loop or gtk_grab_add).
+			GLib.Idle.add (() => {
+				if (active_confirm_dialog != null) {
+					var prev = active_confirm_dialog;
+					active_confirm_dialog = null;
+					prev.destroy ();
+				}
 
-			var cancel_btn = dialog.add_button (_("Cancel"), Gtk.ResponseType.CANCEL);
-			cancel_btn.set_can_default (true);
+				var dialog = new Gtk.MessageDialog (
+					null,
+					0,
+					Gtk.MessageType.QUESTION,
+					Gtk.ButtonsType.NONE,
+					"%s", message
+				);
+				dialog.title = title;
+				dialog.set_role ("help");
+				dialog.window_position = Gtk.WindowPosition.CENTER;
+				dialog.gravity = Gdk.Gravity.CENTER;
+				dialog.set_type_hint (Gdk.WindowTypeHint.DIALOG);
+				dialog.skip_taskbar_hint = true;
+				dialog.set_keep_above (true);
 
-			var act_btn = dialog.add_button (action_label, Gtk.ResponseType.ACCEPT);
-			act_btn.set_can_default (true);
-			if (is_destructive) {
-				act_btn.get_style_context ().add_class ("destructive-action");
-			}
+				var cancel_btn = dialog.add_button (_("Cancel"), Gtk.ResponseType.CANCEL);
+				cancel_btn.set_can_default (true);
 
-			dialog.set_default_response (Gtk.ResponseType.CANCEL);
+				var act_btn = dialog.add_button (action_label, Gtk.ResponseType.ACCEPT);
+				act_btn.set_can_default (true);
+				if (is_destructive) {
+					act_btn.get_style_context ().add_class ("destructive-action");
+				}
 
-			int response = dialog.run ();
-			dialog.destroy ();
-			return response == Gtk.ResponseType.ACCEPT;
+				dialog.set_default_response (Gtk.ResponseType.CANCEL);
+
+				active_confirm_dialog = dialog;
+				bool handled = false;
+				dialog.response.connect ((resp) => {
+					if (handled)
+						return;
+					handled = true;
+					if (active_confirm_dialog == dialog)
+						active_confirm_dialog = null;
+					dialog.destroy ();
+					if (resp == Gtk.ResponseType.ACCEPT)
+						on_confirm ();
+				});
+				dialog.destroy.connect (() => {
+					if (active_confirm_dialog == dialog)
+						active_confirm_dialog = null;
+				});
+
+				dialog.show_all ();
+				dialog.present ();
+				return GLib.Source.REMOVE;
+			});
 		}
 	}
 }

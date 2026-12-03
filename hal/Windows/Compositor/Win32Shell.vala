@@ -283,18 +283,9 @@ namespace Plank
 
 		public void update_exclusive_zone (Gtk.Window window, bool enabled, int thickness, Gtk.PositionType position)
 		{
-			/* Per-window 3-way idempotence guard (Pitfall #10 + Multi-Dock dock1..dock4 isolation) */
-			bool inited = window.get_data<bool> ("wp-win32-strut-init");
-			bool last_en = window.get_data<bool> ("wp-win32-strut-en");
-			int last_th = window.get_data<int> ("wp-win32-strut-th");
-			int last_pos = window.get_data<int> ("wp-win32-strut-pos");
-			if (inited
-				&& enabled == last_en
-				&& thickness == last_th
-				&& (int) position == last_pos) {
-				return;
-			}
-
+			/* Defer 3-way idempotence caching solely to Win32Bridge.set_appbar_strut()
+			 * (single source of truth in Win32ShellState) so TaskbarCreated resets and
+			 * hung-Explorer retries always re-register the AppBar automatically. */
 			var gdk_win = window.get_window ();
 			if (gdk_win == null)
 				return;
@@ -317,10 +308,6 @@ namespace Plank
 				geo.height * sf
 			);
 
-			window.set_data<bool> ("wp-win32-strut-init", true);
-			window.set_data<bool> ("wp-win32-strut-en", enabled);
-			window.set_data<int> ("wp-win32-strut-th", thickness);
-			window.set_data<int> ("wp-win32-strut-pos", (int) position);
 			if (enabled)
 				tracked_appbar_windows.add (gdk_win);
 			else

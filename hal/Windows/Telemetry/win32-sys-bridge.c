@@ -126,15 +126,22 @@ uint32_t
 win32_sys_trash_get_count (void)
 {
 #ifdef _WIN32
+	/* SHQueryRecycleBinW uses COM internally; initialize STA when called from worker threads. */
+	HRESULT hr_com = CoInitializeEx (NULL, COINIT_APARTMENTTHREADED);
+	int did_init = (hr_com == S_OK || hr_com == S_FALSE) ? 1 : 0;
+	uint32_t count = 0;
 	SHQUERYRBINFO info;
 	memset (&info, 0, sizeof (info));
 	info.cbSize = sizeof (info);
 	if (SUCCEEDED (SHQueryRecycleBinW (NULL, &info))) {
-		if (info.i64NumItems < 0) return 0;
-		if (info.i64NumItems > 0xFFFFFFFFLL) return 0xFFFFFFFFU;
-		return (uint32_t) info.i64NumItems;
+		if (info.i64NumItems > 0xFFFFFFFFLL)
+			count = 0xFFFFFFFFU;
+		else if (info.i64NumItems > 0)
+			count = (uint32_t) info.i64NumItems;
 	}
-	return 0;
+	if (did_init)
+		CoUninitialize ();
+	return count;
 #else
 	return 0;
 #endif
@@ -436,7 +443,12 @@ win32_sys_eject_drive (const char *drive_root)
 		return 0;
 
 	DWORD bytes = 0;
-	DeviceIoControl (hVol, FSCTL_LOCK_VOLUME, NULL, 0, NULL, 0, &bytes, NULL);
+	/* Never force-dismount an actively used volume if FSCTL_LOCK_VOLUME fails
+	 * (prevents filesystem corruption and open-handle crashes). */
+	if (!DeviceIoControl (hVol, FSCTL_LOCK_VOLUME, NULL, 0, NULL, 0, &bytes, NULL)) {
+		CloseHandle (hVol);
+		return 0;
+	}
 	DeviceIoControl (hVol, FSCTL_DISMOUNT_VOLUME, NULL, 0, NULL, 0, &bytes, NULL);
 	BOOL ok = DeviceIoControl (hVol, IOCTL_STORAGE_EJECT_MEDIA, NULL, 0, NULL, 0, &bytes, NULL);
 	CloseHandle (hVol);
@@ -1805,12 +1817,15 @@ toast_cleanup_cb (gpointer user_data)
 	(void) user_data;
 	g_toast_cleanup_id = 0;
 	if (g_toast_hwnd != NULL) {
-		NOTIFYICONDATAW nid;
-		memset (&nid, 0, sizeof (nid));
-		nid.cbSize = sizeof (nid);
-		nid.hWnd = g_toast_hwnd;
-		nid.uID = 0x5750;
-		Shell_NotifyIconW (NIM_DELETE, &nid);
+		HWND tray = FindWindowW (L"Shell_TrayWnd", NULL);
+		if (tray != NULL && !IsHungAppWindow (tray)) {
+			NOTIFYICONDATAW nid;
+			memset (&nid, 0, sizeof (nid));
+			nid.cbSize = sizeof (nid);
+			nid.hWnd = g_toast_hwnd;
+			nid.uID = 0x5750;
+			Shell_NotifyIconW (NIM_DELETE, &nid);
+		}
 		DestroyWindow (g_toast_hwnd);
 		g_toast_hwnd = NULL;
 	}
@@ -1819,10 +1834,27 @@ toast_cleanup_cb (gpointer user_data)
 #endif
 
 void
+win32_sys_toast_cleanup (void)
+{
+#ifdef _WIN32
+	if (g_toast_cleanup_id != 0) {
+		g_source_remove (g_toast_cleanup_id);
+		g_toast_cleanup_id = 0;
+	}
+	toast_cleanup_cb (NULL);
+#endif
+}
+
+void
 win32_sys_send_toast (const char *summary, const char *body)
 {
 #ifdef _WIN32
 	if ((summary == NULL || summary[0] == '\0') && (body == NULL || body[0] == '\0'))
+		return;
+
+	/* Never block GTK main thread inside Shell_NotifyIconW if Explorer is hung/restarting */
+	HWND tray = FindWindowW (L"Shell_TrayWnd", NULL);
+	if (tray == NULL || IsHungAppWindow (tray))
 		return;
 
 	if (g_toast_cleanup_id != 0) {
@@ -2021,24 +2053,39 @@ win32_sys_http_get_sync (const char *url, int timeout_sec, char **out_body)
 
 	int ok = 0;
 	if (pSend (hReq, NULL, 0, NULL, 0, 0, 0) && pRecv (hReq, NULL)) {
+		const gsize max_body_bytes = 8U * 1024U * 1024U;
+		ULONGLONG deadline = GetTickCount64 () + (ULONGLONG) ms + 5000ULL;
 		GString *buf = g_string_new ("");
 		DWORD avail = 0;
+		int capped = 0;
 		while (pAvail (hReq, &avail) && avail > 0) {
-			char *chunk = (char *) g_malloc (avail + 1);
+			if (GetTickCount64 () > deadline) {
+				capped = 1;
+				break;
+			}
+			gsize remaining = (buf->len < max_body_bytes) ? (max_body_bytes - buf->len) : 0;
+			if (remaining == 0) {
+				capped = 1;
+				break;
+			}
+			DWORD to_read = (avail > (DWORD) remaining) ? (DWORD) remaining : avail;
+			if (to_read > 65536U)
+				to_read = 65536U;
+			char *chunk = (char *) g_malloc (to_read + 1);
 			DWORD got = 0;
-			if (pRead (hReq, chunk, avail, &got) && got > 0)
+			if (pRead (hReq, chunk, to_read, &got) && got > 0)
 				g_string_append_len (buf, chunk, (gssize) got);
 			g_free (chunk);
 			if (got == 0)
 				break;
 		}
-		if (out_body) {
+		if (!capped && out_body) {
 			g_free (*out_body);
 			*out_body = g_string_free (buf, FALSE);
+			ok = 1;
 		} else {
 			g_string_free (buf, TRUE);
 		}
-		ok = 1;
 	}
 
 	pClose (hReq);
@@ -2241,11 +2288,27 @@ win32_sys_acquire_single_instance (const char *dock_name)
 #endif
 }
 
+#ifdef _WIN32
+static BOOL CALLBACK
+close_target_pid_windows_proc (HWND hwnd, LPARAM lParam)
+{
+	DWORD target_pid = (DWORD) lParam;
+	DWORD pid = 0;
+	GetWindowThreadProcessId (hwnd, &pid);
+	if (pid == target_pid)
+		PostMessageW (hwnd, WM_CLOSE, 0, 0);
+	return TRUE;
+}
+#endif
+
 void
 win32_sys_replace_running_instances (void)
 {
 #ifdef _WIN32
 	DWORD self_pid = GetCurrentProcessId ();
+	DWORD self_session = 0;
+	int has_session = ProcessIdToSessionId (self_pid, &self_session) ? 1 : 0;
+
 	HANDLE snap = CreateToolhelp32Snapshot (TH32CS_SNAPPROCESS, 0);
 	if (snap == INVALID_HANDLE_VALUE)
 		return;
@@ -2258,13 +2321,23 @@ win32_sys_replace_running_instances (void)
 		do {
 			if (pe.th32ProcessID == 0 || pe.th32ProcessID == self_pid)
 				continue;
-			if (_wcsicmp (pe.szExeFile, L"wayplank.exe") == 0) {
-				HANDLE hp = OpenProcess (PROCESS_TERMINATE | SYNCHRONIZE, FALSE, pe.th32ProcessID);
-				if (hp != NULL) {
+			if (_wcsicmp (pe.szExeFile, L"wayplank.exe") != 0)
+				continue;
+			if (has_session) {
+				DWORD target_sess = 0;
+				if (!ProcessIdToSessionId (pe.th32ProcessID, &target_sess) || target_sess != self_session)
+					continue;
+			}
+			HANDLE hp = OpenProcess (PROCESS_TERMINATE | SYNCHRONIZE, FALSE, pe.th32ProcessID);
+			if (hp != NULL) {
+				/* Ask gracefully first so WM_NCDESTROY executes SHAppBarMessage(ABM_REMOVE)
+				 * and releases the work-area strut cleanly before hard termination. */
+				EnumWindows (close_target_pid_windows_proc, (LPARAM) pe.th32ProcessID);
+				if (WaitForSingleObject (hp, 2000) == WAIT_TIMEOUT) {
 					TerminateProcess (hp, 0);
 					WaitForSingleObject (hp, 1500);
-					CloseHandle (hp);
 				}
+				CloseHandle (hp);
 			}
 		} while (Process32NextW (snap, &pe));
 	}

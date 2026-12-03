@@ -64,6 +64,7 @@ namespace Plank
 
 		uint hover_reposition_timer_id = 0U;
 		uint popup_reposition_idle_id = 0U;
+		uint icon_size_excl_timer_id = 0U;
 
 		uint long_press_timer_id = 0U;
 		bool long_press_active = false;
@@ -112,19 +113,13 @@ namespace Plank
 					popup_reposition_idle_id = 0U;
 				}
 			});
-			grab_broken_event.connect ((ev) => {
-				cancel_long_press ();
-				if (ev.grab_window == null)
-					disarm_drag_candidate ();
-				return false;
-			});
 
 			// Track position setting changes
 			controller.prefs.notify["Position"].connect (on_position_changed);
 			controller.prefs.notify["HideMode"].connect (on_reserve_space_changed);
 			controller.prefs.notify["ReserveSpace"].connect (on_reserve_space_changed);
 			controller.prefs.notify["ZoomEnabled"].connect (on_reserve_space_changed);
-			controller.prefs.notify["IconSize"].connect (update_exclusive_zone);
+			controller.prefs.notify["IconSize"].connect (on_icon_size_changed);
 
 			// Native RGBA visual setup for Wayland transparency
 			var visual = get_screen ().get_rgba_visual ();
@@ -159,6 +154,20 @@ namespace Plank
 			Hal.Shell.handle_compositor_state_changed (this, monitor, controller.prefs.Position, out needs_refresh);
 			if (needs_refresh)
 				update_size_and_position ();
+		}
+
+		void on_icon_size_changed ()
+		{
+			if (is_window_cleaned_up || controller == null || controller.prefs == null)
+				return;
+			if (icon_size_excl_timer_id > 0U)
+				GLib.Source.remove (icon_size_excl_timer_id);
+			icon_size_excl_timer_id = GLib.Timeout.add (150, () => {
+				icon_size_excl_timer_id = 0U;
+				if (!is_window_cleaned_up)
+					update_exclusive_zone ();
+				return GLib.Source.REMOVE;
+			});
 		}
 
 		void on_reserve_space_changed ()
@@ -248,8 +257,12 @@ namespace Plank
 				controller.prefs.notify["HideMode"].disconnect (on_reserve_space_changed);
 				controller.prefs.notify["ReserveSpace"].disconnect (on_reserve_space_changed);
 				controller.prefs.notify["ZoomEnabled"].disconnect (on_reserve_space_changed);
-				controller.prefs.notify["IconSize"].disconnect (update_exclusive_zone);
+				controller.prefs.notify["IconSize"].disconnect (on_icon_size_changed);
 				Hal.Shell.update_exclusive_zone (this, false, 0, controller.prefs.Position);
+			}
+			if (icon_size_excl_timer_id > 0U) {
+				GLib.Source.remove (icon_size_excl_timer_id);
+				icon_size_excl_timer_id = 0U;
 			}
 
 			dismiss_menu (true);
@@ -557,12 +570,12 @@ namespace Plank
 			if (controller.drag_manager.InternalDragActive || controller.drag_manager.ExternalDragActive)
 				return Gdk.EVENT_PROPAGATE;
 
+			if (event.detail == Gdk.NotifyType.INFERIOR || event.mode != Gdk.CrossingMode.NORMAL)
+				return Gdk.EVENT_PROPAGATE;
+
 			cancel_long_press ();
 			if ((event.state & Gdk.ModifierType.BUTTON1_MASK) == 0)
 				disarm_drag_candidate ();
-
-			if (event.detail == Gdk.NotifyType.INFERIOR || event.mode != Gdk.CrossingMode.NORMAL)
-				return Gdk.EVENT_PROPAGATE;
 
 			if (controller.folder_menu.get_visible ())
 				controller.folder_menu.on_dock_leave ();
@@ -662,8 +675,7 @@ namespace Plank
 
 		public override bool enter_notify_event (Gdk.EventCrossing event)
 		{
-			if (event.detail == Gdk.NotifyType.INFERIOR
-				|| (event.mode != Gdk.CrossingMode.NORMAL && event.mode != Gdk.CrossingMode.UNGRAB))
+			if (event.detail == Gdk.NotifyType.INFERIOR || event.mode != Gdk.CrossingMode.NORMAL)
 				return Gdk.EVENT_PROPAGATE;
 
 			if (drag_button_pressed && (event.state & Gdk.ModifierType.BUTTON1_MASK) == 0)
@@ -999,6 +1011,14 @@ namespace Plank
 
 		void present_hovered_tooltip ()
 		{
+			if (is_window_cleaned_up || controller == null || !get_mapped ()
+				|| controller.hide_manager.Hidden
+				|| controller.hide_manager.FullscreenInhibit) {
+				if (controller != null && controller.hover != null)
+					controller.hover.hide ();
+				return;
+			}
+
 			if (HoveredItem == null
 				|| HoveredItem is SeparatorDockItem
 				|| !controller.prefs.TooltipsEnabled
@@ -1585,6 +1605,20 @@ namespace Plank
 			}
 		}
 
+		void finalize_menu_dismiss ()
+		{
+			if (is_window_cleaned_up || controller == null)
+				return;
+			update_icon_regions ();
+			unowned HideManager hide_manager = controller.hide_manager;
+			hide_manager.schedule_interaction_sync ();
+
+			controller.check_collapse_after_interaction ();
+
+			ClickedItem = null;
+			menu_items = null;
+		}
+
 		void dismiss_menu (bool immediate = false)
 		{
 			if (menu == null)
@@ -1605,6 +1639,7 @@ namespace Plank
 
 			if (immediate) {
 				destroy_menu_widget (old_menu);
+				finalize_menu_dismiss ();
 				return;
 			}
 
@@ -1617,6 +1652,8 @@ namespace Plank
 					return GLib.Source.REMOVE;
 				});
 			}
+
+			finalize_menu_dismiss ();
 		}
 
 		void on_menu_cancel ()
@@ -1631,6 +1668,18 @@ namespace Plank
 
 		bool on_menu_grab_broken (Gdk.EventGrabBroken event)
 		{
+			if (event.implicit)
+				return false;
+			if (menu != null) {
+				foreach (var w in menu.get_children ()) {
+					var mi = w as Gtk.MenuItem;
+					if (mi != null) {
+						var sub = mi.get_submenu () as Gtk.Menu;
+						if (sub != null && sub.get_visible ())
+							return false;
+					}
+				}
+			}
 			if (event.grab_window == null)
 				dismiss_menu (false);
 			return false;
@@ -1639,16 +1688,6 @@ namespace Plank
 		void on_menu_hide ()
 		{
 			dismiss_menu (false);
-			if (is_window_cleaned_up || controller == null)
-				return;
-			update_icon_regions ();
-			unowned HideManager hide_manager = controller.hide_manager;
-			hide_manager.schedule_interaction_sync ();
-
-			controller.check_collapse_after_interaction ();
-
-			ClickedItem = null;
-			menu_items = null;
 		}
 
 		void on_menu_show ()

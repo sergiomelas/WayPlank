@@ -47,68 +47,77 @@ namespace Plank
 			+ "    return workspace.activeScreen || null;\n"
 			+ "}\n"
 			+ "\n"
-			+ "function clampWindowToReserve (client) {\n"
+			+ "function clampWindowToReserve (client, cachedDockOut, cachedArea) {\n"
 			+ "    if (!wayplankReserveEnabled || wayplankReserveThickness <= 0) return;\n"
 			+ "    if (!client || client.deleted === true || isWayplankOrIgnoredClient(client)) return;\n"
 			+ "    if (client.specialWindow === true || client.popupWindow === true || client.skipTaskbar === true) return;\n"
 			+ "    if (typeof client.normalWindow !== \"undefined\" && client.normalWindow === false && client.dialog !== true) return;\n"
-			+ "    if (client.minimized === true || client.fullScreen === true || Number(client.maximizeMode || 0) !== 0) return;\n"
-			+ "    var dockOut = findWayplankDockOutput();\n"
-			+ "    if (!dockOut || !dockOut.geometry || !client.output) return;\n"
-			+ "    if (client.output !== dockOut && (!dockOut.name || client.output.name !== dockOut.name)) return;\n"
-			+ "    var og = dockOut.geometry;\n"
-			+ "    var minX = og.x, minY = og.y, maxRight = og.x + og.width, maxBottom = og.y + og.height;\n"
+			+ "    if (client.minimized === true || client.fullScreen === true) return;\n"
+			+ "    if (typeof client.maximizeMode === \"number\" && client.maximizeMode !== 0) return;\n"
+			+ "    if (client.tile) return;\n"
 			+ "    try {\n"
-			+ "        var pa = workspace.clientArea(0, dockOut, workspace.currentDesktop);\n"
+			+ "        var dockOut = cachedDockOut || findWayplankDockOutput();\n"
+			+ "        if (!dockOut || !dockOut.geometry || !client.output) return;\n"
+			+ "        if (client.output !== dockOut && (!dockOut.name || client.output.name !== dockOut.name)) return;\n"
+			+ "        var og = dockOut.geometry;\n"
+			+ "        var minX = og.x, minY = og.y, maxRight = og.x + og.width, maxBottom = og.y + og.height;\n"
+			+ "        var pa = cachedArea;\n"
+			+ "        if (!pa) {\n"
+			+ "            try { pa = workspace.clientArea(0, dockOut, workspace.currentDesktop); } catch (e) { pa = null; }\n"
+			+ "        }\n"
 			+ "        if (pa && pa.width > 0 && pa.height > 0) {\n"
 			+ "            if (pa.x > minX) minX = pa.x;\n"
 			+ "            if (pa.y > minY) minY = pa.y;\n"
 			+ "            if (pa.x + pa.width < maxRight) maxRight = pa.x + pa.width;\n"
 			+ "            if (pa.y + pa.height < maxBottom) maxBottom = pa.y + pa.height;\n"
 			+ "        }\n"
+			+ "        if (wayplankReservePos === 3)\n"
+			+ "            maxBottom = Math.min(maxBottom, og.y + og.height - wayplankReserveThickness);\n"
+			+ "        else if (wayplankReservePos === 2)\n"
+			+ "            minY = Math.max(minY, og.y + wayplankReserveThickness);\n"
+			+ "        else if (wayplankReservePos === 0)\n"
+			+ "            minX = Math.max(minX, og.x + wayplankReserveThickness);\n"
+			+ "        else if (wayplankReservePos === 1)\n"
+			+ "            maxRight = Math.min(maxRight, og.x + og.width - wayplankReserveThickness);\n"
+			+ "        var g = client.frameGeometry;\n"
+			+ "        if (!g || g.width <= 0 || g.height <= 0) return;\n"
+			+ "        var nx = g.x, ny = g.y, nw = g.width, nh = g.height;\n"
+			+ "        if (wayplankReservePos === 3 || wayplankReservePos === 2) {\n"
+			+ "            if (wayplankReservePos === 3 && ny + nh > maxBottom) {\n"
+			+ "                if (client.moveable !== false) ny = Math.max(minY, maxBottom - nh);\n"
+			+ "                if (ny + nh > maxBottom && client.resizable !== false) nh = Math.max(120, maxBottom - ny);\n"
+			+ "            } else if (wayplankReservePos === 2 && ny < minY) {\n"
+			+ "                if (client.moveable !== false) ny = minY;\n"
+			+ "                if (ny + nh > maxBottom && client.resizable !== false) nh = Math.max(120, maxBottom - ny);\n"
+			+ "            }\n"
+			+ "        } else if (wayplankReservePos === 0 || wayplankReservePos === 1) {\n"
+			+ "            if (wayplankReservePos === 1 && nx + nw > maxRight) {\n"
+			+ "                if (client.moveable !== false) nx = Math.max(minX, maxRight - nw);\n"
+			+ "                if (nx + nw > maxRight && client.resizable !== false) nw = Math.max(160, maxRight - nx);\n"
+			+ "            } else if (wayplankReservePos === 0 && nx < minX) {\n"
+			+ "                if (client.moveable !== false) nx = minX;\n"
+			+ "                if (nx + nw > maxRight && client.resizable !== false) nw = Math.max(160, maxRight - nx);\n"
+			+ "            }\n"
+			+ "        }\n"
+			+ "        if (Math.abs(nx - g.x) >= 1 || Math.abs(ny - g.y) >= 1 || Math.abs(nw - g.width) >= 1 || Math.abs(nh - g.height) >= 1) {\n"
+			+ "            g.x = Math.round(nx);\n"
+			+ "            g.y = Math.round(ny);\n"
+			+ "            g.width = Math.round(nw);\n"
+			+ "            g.height = Math.round(nh);\n"
+			+ "            client.frameGeometry = g;\n"
+			+ "        }\n"
 			+ "    } catch (e) { }\n"
-			+ "    if (wayplankReservePos === 3)\n"
-			+ "        maxBottom = Math.min(maxBottom, og.y + og.height - wayplankReserveThickness);\n"
-			+ "    else if (wayplankReservePos === 2)\n"
-			+ "        minY = Math.max(minY, og.y + wayplankReserveThickness);\n"
-			+ "    else if (wayplankReservePos === 0)\n"
-			+ "        minX = Math.max(minX, og.x + wayplankReserveThickness);\n"
-			+ "    else if (wayplankReservePos === 1)\n"
-			+ "        maxRight = Math.min(maxRight, og.x + og.width - wayplankReserveThickness);\n"
-			+ "    var g = client.frameGeometry;\n"
-			+ "    if (!g || g.width <= 0 || g.height <= 0) return;\n"
-			+ "    var nx = g.x, ny = g.y, nw = g.width, nh = g.height;\n"
-			+ "    if (wayplankReservePos === 3 || wayplankReservePos === 2) {\n"
-			+ "        if (wayplankReservePos === 3 && ny + nh > maxBottom) {\n"
-			+ "            if (client.moveable !== false) ny = Math.max(minY, maxBottom - nh);\n"
-			+ "            if (ny + nh > maxBottom && client.resizable !== false) nh = Math.max(120, maxBottom - ny);\n"
-			+ "        } else if (wayplankReservePos === 2 && ny < minY) {\n"
-			+ "            if (client.moveable !== false) ny = minY;\n"
-			+ "            if (ny + nh > maxBottom && client.resizable !== false) nh = Math.max(120, maxBottom - ny);\n"
-			+ "        }\n"
-			+ "    } else if (wayplankReservePos === 0 || wayplankReservePos === 1) {\n"
-			+ "        if (wayplankReservePos === 1 && nx + nw > maxRight) {\n"
-			+ "            if (client.moveable !== false) nx = Math.max(minX, maxRight - nw);\n"
-			+ "            if (nx + nw > maxRight && client.resizable !== false) nw = Math.max(160, maxRight - nx);\n"
-			+ "        } else if (wayplankReservePos === 0 && nx < minX) {\n"
-			+ "            if (client.moveable !== false) nx = minX;\n"
-			+ "            if (nx + nw > maxRight && client.resizable !== false) nw = Math.max(160, maxRight - nx);\n"
-			+ "        }\n"
-			+ "    }\n"
-			+ "    if (Math.abs(nx - g.x) >= 1 || Math.abs(ny - g.y) >= 1 || Math.abs(nw - g.width) >= 1 || Math.abs(nh - g.height) >= 1) {\n"
-			+ "        g.x = Math.round(nx);\n"
-			+ "        g.y = Math.round(ny);\n"
-			+ "        g.width = Math.round(nw);\n"
-			+ "        g.height = Math.round(nh);\n"
-			+ "        client.frameGeometry = g;\n"
-			+ "    }\n"
 			+ "}\n"
 			+ "\n"
 			+ "function clampAllWindowsToReserve () {\n"
 			+ "    if (!wayplankReserveEnabled || wayplankReserveThickness <= 0) return;\n"
+			+ "    var dockOut = findWayplankDockOutput();\n"
+			+ "    if (!dockOut || !dockOut.geometry) return;\n"
+			+ "    var cachedArea = null;\n"
+			+ "    try { cachedArea = workspace.clientArea(0, dockOut, workspace.currentDesktop); } catch (e) { }\n"
 			+ "    var allClients = getAllWindows();\n"
 			+ "    for (var i = 0; i < allClients.length; i++) {\n"
-			+ "        clampWindowToReserve(allClients[i]);\n"
+			+ "        clampWindowToReserve(allClients[i], dockOut, cachedArea);\n"
 			+ "    }\n"
 			+ "}\n"
 			+ "\n"
@@ -223,6 +232,9 @@ namespace Plank
 			+ "            onCurr = true;\n"
 			+ "        }\n"
 			+ "\n"
+			+ "        var fg = client.frameGeometry;\n"
+			+ "        if (!fg)\n"
+			+ "            return;\n"
 			+ "        windows.push({\n"
 			+ "            uuid: uuid,\n"
 			+ "            caption: client.caption || \"\",\n"
@@ -230,10 +242,10 @@ namespace Plank
 			+ "            resourceName: client.resourceName || \"\",\n"
 			+ "            desktopFileName: client.desktopFileName || \"\",\n"
 			+ "            pid: client.pid,\n"
-			+ "            x: client.frameGeometry.x,\n"
-			+ "            y: client.frameGeometry.y,\n"
-			+ "            width: client.frameGeometry.width,\n"
-			+ "            height: client.frameGeometry.height,\n"
+			+ "            x: fg.x,\n"
+			+ "            y: fg.y,\n"
+			+ "            width: fg.width,\n"
+			+ "            height: fg.height,\n"
 			+ "            minimized: client.minimized === true,\n"
 			+ "            minimizedSequence: wayplankMinimizedWindows[uuid] || 0,\n"
 			+ "            demandsAttention: (client.demandsAttention === true && client !== workspace.activeWindow),\n"
@@ -298,11 +310,14 @@ namespace Plank
 			+ "    }\n"
 			+ "    if (isWayplankOrIgnoredClient(window)) {\n"
 			+ "        try {\n"
+			+ "            var wCap = (window.caption ? String(window.caption).toLowerCase() : \"\");\n"
+			+ "            var isOverlay = (wCap === \"wayplank-hover\" || wCap === \"wayplank-folder-menu\" ||\n"
+			+ "                wCap === \"wayplank-hover-cards\" || wCap === \"wayplank-poof\");\n"
 			+ "            if ((resClass.indexOf(\"wayplank\") !== -1 || resClass.indexOf(\"plank\") !== -1) && window.popupWindow !== true) {\n"
 			+ "                if (window.onAllDesktops !== true) window.onAllDesktops = true;\n"
 			+ "                if (window.skipTaskbar !== true) window.skipTaskbar = true;\n"
 			+ "                if (window.skipPager !== true) window.skipPager = true;\n"
-			+ "                if (wayplankReserveEnabled && window.dialog !== true)\n"
+			+ "                if (wayplankReserveEnabled && !isOverlay && window.dialog !== true)\n"
 			+ "                    clampAllWindowsToReserve();\n"
 			+ "            }\n"
 			+ "        } catch (e) { }\n"
@@ -426,8 +441,14 @@ namespace Plank
 			+ "        allClients.forEach(function (client) {\n"
 			+ "            if (!client || client.deleted === true)\n"
 			+ "                return;\n"
+			+ "            if (client.specialWindow === true || client.popupWindow === true || client.skipTaskbar === true)\n"
+			+ "                return;\n"
+			+ "            if (typeof client.normalWindow !== \"undefined\" && client.normalWindow === false)\n"
+			+ "                return;\n"
+			+ "            if (isWayplankOrIgnoredClient(client))\n"
+			+ "                return;\n"
 			+ "            var uuid = String(client.internalId);\n"
-			+ "            if (toRestore.length === 0 || toRestore.indexOf(uuid) !== -1) {\n"
+			+ "            if (toRestore.length > 0 ? (toRestore.indexOf(uuid) !== -1) : (client.minimized === true)) {\n"
 			+ "                client.minimized = false;\n"
 			+ "                lastClient = client;\n"
 			+ "            }\n"
@@ -722,8 +743,29 @@ namespace Plank
 			invoke_apply_shortcut ();
 		}
 
+		static bool is_shutting_down = false;
+		static uint reload_retry_timer_id = 0U;
+		static int reload_retry_attempts = 0;
+		static int64 last_script_start_us = 0;
+
+		static string get_kwin_plugin_name ()
+		{
+			return "wayplank-bridge-%s".printf (active_shortcut_name);
+		}
+
+		static bool last_reserve_set = false;
+		static bool last_reserve_enabled = false;
+		static int last_reserve_thickness = 0;
+		static Gtk.PositionType last_reserve_position = Gtk.PositionType.BOTTOM;
+
 		public static void set_reserve_space (bool enabled, int thickness, Gtk.PositionType position)
 		{
+			last_reserve_set = true;
+			last_reserve_enabled = enabled;
+			last_reserve_thickness = thickness;
+			last_reserve_position = position;
+			if (is_shutting_down)
+				return;
 			for (int i = pending_commands.size - 1; i >= 0; i--) {
 				if (pending_commands.get (i).uuid == "__reserve__")
 					pending_commands.remove_at (i);
@@ -736,23 +778,23 @@ namespace Plank
 		
 		/**
 		 * Triggers the KWin script's registered global shortcut via KGlobalAccel's
-		 * D-Bus interface, which runs its callback immediately without requiring
-		 * an actual key combination to be pressed.
+		 * D-Bus interface asynchronously (NO_AUTO_START), avoiding main-thread stalls.
 		 */
 		static void invoke_apply_shortcut ()
 		{
-			try {
-				var connection = DbusBroker.get_default ().get_session_bus ();
-				if (connection == null)
-					return;
-				connection.call_sync ("org.kde.kglobalaccel", "/component/kwin",
-					"org.kde.kglobalaccel.Component", "invokeShortcut",
-					new Variant ("(s)", active_shortcut_name),
-					null, DBusCallFlags.NONE, 250, null);
-				debug ("Wayplank: invoked KWin shortcut to apply pending command");
-			} catch (Error e) {
-				warning ("Wayplank: unable to invoke KWin shortcut (%s)", e.message);
-			}
+			var connection = DbusBroker.get_default ().get_session_bus ();
+			if (connection == null)
+				return;
+			connection.call.begin ("org.kde.kglobalaccel", "/component/kwin",
+				"org.kde.kglobalaccel.Component", "invokeShortcut",
+				new Variant ("(s)", active_shortcut_name),
+				null, DBusCallFlags.NO_AUTO_START, 250, null, (obj, res) => {
+					try {
+						connection.call.end (res);
+					} catch (Error e) {
+						debug ("Wayplank: unable to invoke KWin shortcut (%s)", e.message);
+					}
+				});
 		}
 
 		/**
@@ -791,8 +833,51 @@ namespace Plank
 			return normalized;
 		}
 
+		static void cancel_reload_retry ()
+		{
+			if (reload_retry_timer_id > 0U) {
+				GLib.Source.remove (reload_retry_timer_id);
+				reload_retry_timer_id = 0U;
+			}
+			reload_retry_attempts = 0;
+		}
+
+		static void unload_existing_script (DBusConnection? connection)
+		{
+			if (connection == null)
+				return;
+			if (script_id >= 0) {
+				try {
+					connection.call_sync ("org.kde.KWin", "/Scripting/Script%d".printf (script_id),
+						"org.kde.kwin.Script", "stop", null, null,
+						DBusCallFlags.NO_AUTO_START, 300, null);
+				} catch (Error e) {
+					debug ("Unable to stop KWin script %d: %s", script_id, e.message);
+				}
+			}
+			// Always unload independently of stop() result (by pluginName and by script_path).
+			try {
+				connection.call_sync ("org.kde.KWin", "/Scripting",
+					"org.kde.kwin.Scripting", "unloadScript",
+					new Variant ("(s)", get_kwin_plugin_name ()), null,
+					DBusCallFlags.NO_AUTO_START, 300, null);
+			} catch (Error e) { }
+			if (script_path != null) {
+				try {
+					connection.call_sync ("org.kde.KWin", "/Scripting",
+						"org.kde.kwin.Scripting", "unloadScript",
+						new Variant ("(s)", script_path), null,
+						DBusCallFlags.NO_AUTO_START, 300, null);
+				} catch (Error e) { }
+			}
+			script_id = -1;
+		}
+
 		public static void cleanup ()
 		{
+			is_shutting_down = true;
+			last_script_start_us = 0;
+			cancel_reload_retry ();
 			window_state = null;
 			window_state_array = null;
 			if (showing_desktop_signal_id > 0U || plasma_edit_mode_signal_id > 0U) {
@@ -820,23 +905,7 @@ namespace Plank
 			}
 			dbus_connection = null;
 
-			if (script_id >= 0) {
-				try {
-					var connection = DbusBroker.get_default ().get_session_bus ();
-					if (connection != null) {
-						connection.call_sync ("org.kde.KWin", "/Scripting/Script%d".printf (script_id),
-							"org.kde.kwin.Script", "stop", null, null,
-							DBusCallFlags.NONE, 500, null);
-						connection.call_sync ("org.kde.KWin", "/Scripting",
-							"org.kde.kwin.Scripting", "unloadScript",
-							new Variant ("(s)", script_path), null,
-							DBusCallFlags.NONE, 500, null);
-					}
-				} catch (Error e) {
-					debug ("Unable to stop KWin script: %s", e.message);
-				}
-				script_id = -1;
-			}
+			unload_existing_script (DbusBroker.get_default ().get_session_bus ());
 
 			if (script_path == null)
 				return;
@@ -848,23 +917,10 @@ namespace Plank
 
 		public static void reload_script ()
 		{
-			if (script_id >= 0) {
-				try {
-					var connection = DbusBroker.get_default ().get_session_bus ();
-					if (connection != null) {
-						connection.call_sync ("org.kde.KWin", "/Scripting/Script%d".printf (script_id),
-							"org.kde.kwin.Script", "stop", null, null,
-							DBusCallFlags.NONE, 500, null);
-						connection.call_sync ("org.kde.KWin", "/Scripting",
-							"org.kde.kwin.Scripting", "unloadScript",
-							new Variant ("(s)", script_path), null,
-							DBusCallFlags.NONE, 500, null);
-					}
-				} catch (Error e) {
-					debug ("Unable to stop KWin script: %s", e.message);
-				}
-				script_id = -1;
-			}
+			if (is_shutting_down)
+				return;
+			cancel_reload_retry ();
+			unload_existing_script (DbusBroker.get_default ().get_session_bus ());
 
 			if (script_path != null) {
 				if (FileUtils.remove (script_path) != 0)
@@ -873,19 +929,57 @@ namespace Plank
 			}
 
 			start ();
-			get_default ().bridge_reconnected ();
+			if (script_id >= 0) {
+				if (last_reserve_set && last_reserve_enabled && last_reserve_thickness > 0)
+					set_reserve_space (last_reserve_enabled, last_reserve_thickness, last_reserve_position);
+				get_default ().bridge_reconnected ();
+			} else {
+				schedule_reload_retry ();
+			}
+		}
+
+		static void schedule_reload_retry ()
+		{
+			if (is_shutting_down || reload_retry_timer_id > 0U || reload_retry_attempts >= 5)
+				return;
+			reload_retry_attempts++;
+			uint delay_ms = (reload_retry_attempts == 1) ? 350U : (reload_retry_attempts == 2 ? 1000U : 2000U);
+			reload_retry_timer_id = GLib.Timeout.add (delay_ms, () => {
+				reload_retry_timer_id = 0U;
+				if (is_shutting_down)
+					return GLib.Source.REMOVE;
+				start ();
+				if (script_id >= 0) {
+					reload_retry_attempts = 0;
+					if (last_reserve_set && last_reserve_enabled && last_reserve_thickness > 0)
+						set_reserve_space (last_reserve_enabled, last_reserve_thickness, last_reserve_position);
+					get_default ().bridge_reconnected ();
+				} else {
+					schedule_reload_retry ();
+				}
+				return GLib.Source.REMOVE;
+			});
 		}
 
 		public static void handle_system_resume ()
 		{
+			if (is_shutting_down)
+				return;
+
+			// Guard against re-entrant reload triggered by bridge_reconnected() -> refresh_docks()
+			if (script_id >= 0 && last_script_start_us > 0
+				&& (GLib.get_monotonic_time () - last_script_start_us) < 2000000) {
+				return;
+			}
+
 			if (script_id >= 0 && script_path != null) {
 				try {
 					var connection = DbusBroker.get_default ().get_session_bus ();
 					if (connection != null) {
 						var result = connection.call_sync ("org.kde.KWin", "/Scripting",
 							"org.kde.kwin.Scripting", "isScriptLoaded",
-							new Variant ("(s)", script_path),
-							new VariantType ("(b)"), DBusCallFlags.NONE, 250, null);
+							new Variant ("(s)", get_kwin_plugin_name ()),
+							new VariantType ("(b)"), DBusCallFlags.NO_AUTO_START, 250, null);
 						bool is_loaded = false;
 						result.get ("(b)", out is_loaded);
 						if (is_loaded) {
@@ -1354,19 +1448,34 @@ namespace Plank
 				var connection = DbusBroker.get_default ().get_session_bus ();
 				if (connection == null)
 					return;
+				is_shutting_down = false;
+				unload_existing_script (connection);
 				int self_pid = Hal.Runtime.get_current_pid ();
 				script_path = Path.build_filename (get_kwin_script_dir (), "wayplank-kwin-%i.js".printf (self_pid));
 				FileUtils.set_contents (script_path, build_kwin_script (connection));
+				string plugin_name = get_kwin_plugin_name ();
 				var result = connection.call_sync ("org.kde.KWin", "/Scripting",
 					"org.kde.kwin.Scripting", "loadScript",
-					new Variant ("(s)", script_path),
-					new VariantType ("(i)"), DBusCallFlags.NONE, 2000, null);
-				connection.call_sync ("org.kde.KWin", "/Scripting",
-					"org.kde.kwin.Scripting", "start", null, null,
-					DBusCallFlags.NONE, 2000, null);
-				debug ("KWin bridge script loaded (id %d)", result.get_child_value (0).get_int32 ());
-				script_id = result.get_child_value (0).get_int32 ();
-				debug ("KWin bridge script loaded (id %d)", script_id);
+					new Variant ("(ss)", script_path, plugin_name),
+					new VariantType ("(i)"), DBusCallFlags.NO_AUTO_START, 1500, null);
+				int loaded_id = result.get_child_value (0).get_int32 ();
+				if (loaded_id < 0) {
+					warning ("KWin Scripting.loadScript returned %d for %s", loaded_id, script_path);
+					script_id = -1;
+					return;
+				}
+				script_id = loaded_id;
+				last_script_start_us = GLib.get_monotonic_time ();
+				try {
+					connection.call_sync ("org.kde.KWin", "/Scripting/Script%d".printf (script_id),
+						"org.kde.kwin.Script", "run", null, null,
+						DBusCallFlags.NO_AUTO_START, 1000, null);
+				} catch (Error run_err) {
+					connection.call_sync ("org.kde.KWin", "/Scripting",
+						"org.kde.kwin.Scripting", "start", null, null,
+						DBusCallFlags.NO_AUTO_START, 1500, null);
+				}
+				debug ("KWin bridge script loaded (id %d, plugin %s)", script_id, plugin_name);
 			} catch (Error e) {
 				warning ("Unable to start KWin bridge: %s", e.message);
 			}

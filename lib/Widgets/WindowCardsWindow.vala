@@ -399,7 +399,11 @@ namespace Plank
 			hide ();
 			clear_cards ();
 			TargetItem = null;
-			controller.check_collapse_after_interaction (this);
+			if (controller != null) {
+				controller.check_collapse_after_interaction (this);
+				if (controller.hide_manager != null)
+					controller.hide_manager.schedule_interaction_sync ();
+			}
 		}
 
 		static string clean_window_caption (string caption, string app_text)
@@ -568,12 +572,15 @@ namespace Plank
 
 				bool is_win_active = false;
 				bool demands_attn = false;
+				string draw_caption = cleaned_caption;
 				if (TargetItem != null) {
 					var cur_windows = WindowManager.get_default ().matching_windows (TargetItem.Launcher);
 					foreach (var win_item in cur_windows) {
 						if (win_item.Id == win.Id) {
 							is_win_active = win_item.Active;
 							demands_attn = win_item.DemandsAttention;
+							if (win_item.Caption != null && win_item.Caption.length > 0)
+								draw_caption = clean_window_caption (win_item.Caption, app_text);
 							break;
 						}
 					}
@@ -714,7 +721,7 @@ namespace Plank
 
 					var layout_sub = Pango.cairo_create_layout (cr);
 					layout_sub.set_font_description (cached_font_sub);
-					layout_sub.set_text (cleaned_caption, -1);
+					layout_sub.set_text (draw_caption, -1);
 					layout_sub.set_width ((int) (text_w * Pango.SCALE));
 					layout_sub.set_ellipsize (Pango.EllipsizeMode.END);
 

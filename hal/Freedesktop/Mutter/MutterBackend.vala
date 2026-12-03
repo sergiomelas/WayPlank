@@ -88,7 +88,7 @@ namespace Plank
 		bool reload_attempted = false;
 
 		const string EXTENSION_UUID = "wayplank-bridge@wayplank.org";
-		const string BRIDGE_GEN = "v074_bridge_8";
+		const string BRIDGE_GEN = "v074_bridge_9";
 
 		const string EXTENSION_METADATA = """{
   "name": "WayPlank Bridge",
@@ -307,7 +307,7 @@ const IFACE_XML = `
 
 export default class WayplankBridgeImpl {
     enable() {
-        this._bridgeGen = 'v074_bridge_8';
+        this._bridgeGen = 'v074_bridge_9';
         this._docks = new Map();
         this._hoverByPid = new Map();
         this._poofByPid = new Map();
@@ -366,7 +366,10 @@ export default class WayplankBridgeImpl {
         this._signals.push(display.connect('window-created', (d, win) => {
             this._connectWindow(win);
             if (this._classifyWindow(win) === 'other') {
-                this._clampWindowToReserve(win);
+                this._onFirstFrame(win, () => {
+                    if (this._isWindowAlive(win) && this._classifyWindow(win) === 'other')
+                        this._clampWindowToReserve(win);
+                });
                 this._notifyWindowsChanged();
             }
         }));
@@ -403,11 +406,20 @@ export default class WayplankBridgeImpl {
                     const inOverview = !!(Main.overview && Main.overview.visible);
                     if (showing && !inOverview && typeof global.workspace_manager.unshow_desktop === 'function') {
                         this._handlingShowDesktop = true;
-                        try {
-                            global.workspace_manager.unshow_desktop();
-                            this.ToggleDesktop();
-                        } catch (e) { }
-                        this._handlingShowDesktop = false;
+                        const laters = global.compositor && global.compositor.get_laters ? global.compositor.get_laters() : null;
+                        const runDeferred = () => {
+                            try {
+                                global.workspace_manager.unshow_desktop();
+                                this.ToggleDesktop();
+                            } catch (e) { }
+                            this._handlingShowDesktop = false;
+                            return GLib.SOURCE_REMOVE;
+                        };
+                        if (laters && typeof laters.add === 'function') {
+                            laters.add(Meta.LaterType.BEFORE_REDRAW, runDeferred);
+                        } else {
+                            runDeferred();
+                        }
                         return;
                     }
                 }
@@ -417,7 +429,9 @@ export default class WayplankBridgeImpl {
         this._signals.push(display.connect('workareas-changed', () => {
             const nMonitors = global.display.get_n_monitors ? global.display.get_n_monitors() : 0;
             for (const entry of this._docks.values()) {
-                if (entry.reserveEnabled && entry.reserveThickness > 0 && entry.strutActor && entry.strutRect) {
+                if (entry.reserveEnabled && entry.reserveThickness > 0 && entry.strutActor && entry.strutRect
+                    && !(entry.strutActor.is_destroyed && entry.strutActor.is_destroyed())
+                    && entry.strutActor.get_parent && entry.strutActor.get_parent()) {
                     try {
                         const sr = entry.strutRect;
                         if (sr.mon >= 0 && sr.mon < nMonitors && global.workspace_manager) {
@@ -513,21 +527,20 @@ export default class WayplankBridgeImpl {
                             this._syncReserveStrutForEntry(entry, true, entry.reserveThickness, entry.reservePosition);
                         }
                     }
+                } else {
+                    for (const entry of this._docks.values()) {
+                        this._destroyEntryStrut(entry);
+                    }
                 }
                 this._notifyWindowsChanged();
             }));
         }
 
-        // Connect existing windows and restore any normal windows that may have been stuck/above/hidden
+        // Connect existing windows without altering user-chosen Always-on-Top / Sticky flags
         for (const actor of global.get_window_actors()) {
             const win = actor.meta_window;
             if (win) {
                 if (this._classifyWindow(win) === 'other') {
-                    if (win.get_window_type && win.get_window_type() === Meta.WindowType.NORMAL) {
-                        try { if (win.show_in_window_list) win.show_in_window_list(); } catch (e) { }
-                        try { if (win.is_above && win.is_above()) win.unmake_above(); } catch (e) { }
-                        try { if (win.is_on_all_workspaces && win.is_on_all_workspaces()) win.unstick(); } catch (e) { }
-                    }
                     if (win.minimized) {
                         const initId = win.get_stable_sequence ? win.get_stable_sequence().toString() : (win.get_id ? win.get_id().toString() : '');
                         if (initId)
@@ -731,9 +744,23 @@ export default class WayplankBridgeImpl {
 
         const type = win.get_window_type ? win.get_window_type() : -1;
 
-        // 0. Poof Window: match exact title, role, or active poof placement request for this PID
-        if (lowerTitle === 'wayplank-poof' || role === 'poof' ||
-            (this._hasActivePoofForWindow(win) && !isExactInternalTitle && !lowerTitle.includes('prefer') && !lowerTitle.includes('help')))
+        // Native Wayland xdg_popup / override-redirect / untitled transient menus (Gtk.Menu, Gtk.ComboBox):
+        // MUST run BEFORE 'poof'/'hover'/'dialog' checks so a Gtk.Menu opened within 3s of unpin is NEVER
+        // misclassified as 'poof' and mutated via move_resize_frame/make_above (prevents MetaStack SIGSEGV).
+        if ((win.is_override_redirect && win.is_override_redirect()) ||
+            type === Meta.WindowType.POPUP_MENU ||
+            type === Meta.WindowType.DROPDOWN_MENU ||
+            type === Meta.WindowType.MENU ||
+            type === Meta.WindowType.TOOLTIP ||
+            type === Meta.WindowType.COMBO) {
+            if (!isExactInternalTitle && role !== 'poof')
+                return 'unknown';
+        }
+        if (lowerTitle === '' && role === '' && type !== Meta.WindowType.DOCK)
+            return 'unknown';
+
+        // 0. Poof Window: match exact title or role ONLY (Pitfall #11: never heuristic-match untitled popups)
+        if (lowerTitle === 'wayplank-poof' || role === 'poof')
             return 'poof';
 
         // 1. Tooltip / Hover / Folder / Cards Window (exact internal titles or popup roles on WayPlank surfaces)
@@ -744,19 +771,6 @@ export default class WayplankBridgeImpl {
         // 2. Dock Window: ONLY if title is exact dock title ('wayplank' / 'wayplank-2'..'wayplank-8') or role is 'dock' or type is DOCK
         if (exactDockTitle || role === 'dock' || type === Meta.WindowType.DOCK)
             return 'dock';
-
-        // Native Wayland xdg_popup / override-redirect / untitled transient menus (Gtk.Menu, Gtk.ComboBox):
-        // NEVER classify as 'dialog' or call activate() / move_frame() / _centerWindow() on them,
-        // which corrupts Mutter 47 MetaStack (warn_on_incorrectly_unmanaged_window -> SIGSEGV).
-        if (lowerTitle === '' && role === '')
-            return 'unknown';
-        if ((win.is_override_redirect && win.is_override_redirect()) ||
-            type === Meta.WindowType.POPUP_MENU ||
-            type === Meta.WindowType.DROPDOWN_MENU ||
-            type === Meta.WindowType.MENU ||
-            type === Meta.WindowType.TOOLTIP ||
-            type === Meta.WindowType.COMBO)
-            return 'unknown';
 
         // 3. Dialog Windows: Any remaining WayPlank-owned window (Preferences, FirstRunWindow,
         //    About WayPlank, Shortcuts/Help, Weather, Calendar, Session, Icon Chooser, Confirmations)
@@ -992,10 +1006,17 @@ export default class WayplankBridgeImpl {
                     if (win.hide_from_window_list)
                         win.hide_from_window_list();
                     const frameRect = win.get_frame_rect ? win.get_frame_rect() : null;
-                    if (frameRect && frameRect.x === targetX && frameRect.y === targetY &&
-                        frameRect.width === width && frameRect.height === height) {
+                    if (frameRect &&
+                        Math.abs(frameRect.x - targetX) <= 2 && Math.abs(frameRect.y - targetY) <= 2 &&
+                        Math.abs(frameRect.width - width) <= 2 && Math.abs(frameRect.height - height) <= 2) {
+                        win._wpDockRepeatKey = '';
                         return;
                     }
+                    const clampKey = `${targetX},${targetY},${width},${height}|${frameRect ? frameRect.x : 0},${frameRect ? frameRect.y : 0},${frameRect ? frameRect.width : 0},${frameRect ? frameRect.height : 0}`;
+                    if (win._wpDockRepeatKey === clampKey) {
+                        return;
+                    }
+                    win._wpDockRepeatKey = clampKey;
                     win._wpApplyingGeometry = true;
                     try {
                         if (win.move_resize_frame) {
@@ -1086,8 +1107,14 @@ export default class WayplankBridgeImpl {
                     if (win.demands_attention)
                         win.demands_attention = false;
                     const frameRect = win.get_frame_rect ? win.get_frame_rect() : null;
-                    if (frameRect && frameRect.x === targetX && frameRect.y === targetY)
+                    if (frameRect && Math.abs(frameRect.x - targetX) <= 2 && Math.abs(frameRect.y - targetY) <= 2) {
+                        win._wpHoverRepeatKey = '';
                         return;
+                    }
+                    const hoverKey = `${targetX},${targetY}|${frameRect ? frameRect.x : 0},${frameRect ? frameRect.y : 0}`;
+                    if (win._wpHoverRepeatKey === hoverKey)
+                        return;
+                    win._wpHoverRepeatKey = hoverKey;
                     win._wpApplyingGeometry = true;
                     try {
                         if (win.move_frame) {
@@ -1116,7 +1143,7 @@ export default class WayplankBridgeImpl {
     }
 
     _applyPoofPosition(win, pid, x, y, width, height) {
-        if (!win || win._wpUnmanaging)
+        if (!win || win._wpUnmanaging || this._classifyWindow(win) !== 'poof')
             return false;
         try {
             if (win.hide_from_window_list)
@@ -1161,7 +1188,7 @@ export default class WayplankBridgeImpl {
             // a non-user move would be shoved out of the strut by constrain_fully_onscreen.
             const move = () => {
                 try {
-                    if (!this._isWindowAlive(win))
+                    if (!this._isWindowAlive(win) || this._classifyWindow(win) !== 'poof')
                         return;
                     this._ensureWindowStickyAbove(win);
                     if (win.hide_from_window_list)
@@ -1200,15 +1227,9 @@ export default class WayplankBridgeImpl {
             return;
 
         const applyRole = (targetWin) => {
-            let kind = this._classifyWindow(targetWin);
-            const activePoof = this._hasActivePoofForWindow(targetWin);
-            if (kind === 'unknown' && activePoof) {
-                const title = (targetWin.get_title ? targetWin.get_title() : '') || '';
-                const lowerTitle = title.toLowerCase();
-                if (!this._isExactDockTitle(lowerTitle) && !lowerTitle.includes('hover') && !lowerTitle.includes('prefer') && !lowerTitle.includes('help')) {
-                    kind = 'poof';
-                }
-            }
+            if (!targetWin || targetWin._wpUnmanaging)
+                return;
+            const kind = this._classifyWindow(targetWin);
             if (kind === 'dock') {
                 try {
                     if (targetWin.hide_from_window_list)
@@ -1283,7 +1304,13 @@ export default class WayplankBridgeImpl {
                 this._minMap.delete(winId);
             if (this._desktopRestoredWindows && winId)
                 this._desktopRestoredWindows = this._desktopRestoredWindows.filter(id => id !== winId);
+            const attached = this._windowSignals.get(win);
             this._windowSignals.delete(win);
+            if (attached) {
+                for (const sid of attached) {
+                    try { win.disconnect(sid); } catch (e) { }
+                }
+            }
             if (entry && !this._findDockWindowForEntry(entry)) {
                 this.ReleaseDock(entry.key);
             }
@@ -1362,6 +1389,8 @@ export default class WayplankBridgeImpl {
             }
         }));
         sigs.push(win.connect('notify::title', () => {
+            if (win._wpUnmanaging)
+                return;
             const titleKind = this._classifyWindow(win);
             if (titleKind === 'other') {
                 this._notifyTitleChanged();
@@ -1370,6 +1399,8 @@ export default class WayplankBridgeImpl {
             }
         }));
         sigs.push(win.connect('notify::wm-class', () => {
+            if (win._wpUnmanaging)
+                return;
             applyRole(win);
             if (this._classifyWindow(win) === 'other')
                 this._notifyWindowsChanged();
@@ -1794,11 +1825,18 @@ export default class WayplankBridgeImpl {
     // D-Bus Method: CaptureWindow (GNOME 45-47 get_image + GNOME 48-51 paint_to_content)
     async CaptureWindow(uuid, filename) {
         try {
+            if (!filename || typeof filename !== 'string' || filename.includes('..'))
+                return false;
+            const runtimeDir = (GLib.get_user_runtime_dir ? GLib.get_user_runtime_dir() : '').replace(/\/+$/, '');
+            const base = GLib.path_get_basename(filename);
+            const allowedDir = (runtimeDir && filename.startsWith(runtimeDir + '/')) || filename.startsWith('/tmp/');
+            if (!allowedDir || !base.startsWith('wayplank_thumb_') || !base.endsWith('.png'))
+                return false;
             const win = this._findWindowByUuid(uuid);
-            if (!win)
+            if (!win || !this._isWindowAlive(win) || win.minimized)
                 return false;
             const actor = win.get_compositor_private ? win.get_compositor_private() : null;
-            if (!actor)
+            if (!actor || (actor.is_destroyed && actor.is_destroyed()) || actor.width <= 0 || actor.height <= 0)
                 return false;
             if (typeof actor.get_image === 'function') {
                 const surface = actor.get_image(null);

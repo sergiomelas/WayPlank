@@ -609,6 +609,12 @@ namespace Plank
 				flush_all_settings_to_disk ();
 				is_destroyed = true;
 				is_open = false;
+				if (active_theme_dialog != null) {
+					var d = active_theme_dialog;
+					active_theme_dialog = null;
+					d.destroy ();
+				}
+				theme_op_in_progress = false;
 				if (active_instance == this)
 					active_instance = null;
 				disconnect_signals ();
@@ -624,6 +630,8 @@ namespace Plank
 		}
 
 		bool is_destroyed = false;
+		bool theme_op_in_progress = false;
+		Gtk.Dialog? active_theme_dialog = null;
 
 		void flush_all_settings_to_disk ()
 		{
@@ -979,8 +987,42 @@ namespace Plank
 			}
 		}
 
+		void install_selected_themes_async (Gee.ArrayList<ThemePackageInfo> to_install, string tmp_dir)
+		{
+			var self_ref = GLib.WeakRef (this);
+			new GLib.Thread<void*> ("wayplank-theme-install", () => {
+				string? last_installed = null;
+				foreach (var t in to_install) {
+					if (ThemeManager.install_theme (t, true)) {
+						if (last_installed == null)
+							last_installed = t.name;
+					}
+				}
+				ThemeManager.cleanup_tmp (tmp_dir);
+				GLib.Idle.add (() => {
+					var self = self_ref.get () as PreferencesWindow;
+					if (self != null) {
+						self.theme_op_in_progress = false;
+						if (!self.is_destroyed && last_installed != null) {
+							self.prefs.Theme = last_installed;
+							self.rebuild_theme_list ();
+						}
+					}
+					return GLib.Source.REMOVE;
+				});
+				return null;
+			});
+		}
+
 		void on_add_theme_clicked ()
 		{
+			if (theme_op_in_progress || is_destroyed) {
+				if (active_theme_dialog != null)
+					active_theme_dialog.present ();
+				return;
+			}
+			theme_op_in_progress = true;
+
 			// Temporarily hide PreferencesWindow while choosing theme archive
 			suppress_destroy_on_hide = true;
 			this.hide ();
@@ -1012,24 +1054,66 @@ namespace Plank
 			filter_all.add_pattern ("*");
 			chooser.add_filter (filter_all);
 
-			string? selected_file = null;
-			if (chooser.run () == Gtk.ResponseType.ACCEPT) {
-				selected_file = chooser.get_filename ();
-			}
-			chooser.destroy ();
+			active_theme_dialog = chooser;
+			var self_ref = GLib.WeakRef (this);
+			chooser.response.connect ((resp) => {
+				string? selected_file = (resp == Gtk.ResponseType.ACCEPT) ? chooser.get_filename () : null;
+				var self = self_ref.get () as PreferencesWindow;
+				if (self != null && self.active_theme_dialog == chooser)
+					self.active_theme_dialog = null;
+				chooser.destroy ();
 
-			if (is_destroyed)
-				return;
+				if (self == null)
+					return;
+				if (self.is_destroyed) {
+					self.theme_op_in_progress = false;
+					return;
+				}
 
-			// Restore PreferencesWindow
-			this.show ();
-			this.present ();
+				self.show ();
+				self.present ();
 
-			if (selected_file == null || selected_file == "")
-				return;
+				if (selected_file == null || selected_file == "") {
+					self.theme_op_in_progress = false;
+					return;
+				}
 
-			string tmp_dir;
-			var themes = ThemeManager.scan_archive (selected_file, out tmp_dir);
+				string file_copy = selected_file;
+				new GLib.Thread<void*> ("wayplank-theme-scan", () => {
+					string tmp_dir;
+					var themes = ThemeManager.scan_archive (file_copy, out tmp_dir);
+					GLib.Idle.add (() => {
+						var s = self_ref.get () as PreferencesWindow;
+						if (s == null || s.is_destroyed) {
+							ThemeManager.cleanup_tmp (tmp_dir);
+							if (s != null)
+								s.theme_op_in_progress = false;
+							return GLib.Source.REMOVE;
+						}
+						s.handle_scanned_themes (themes, tmp_dir);
+						return GLib.Source.REMOVE;
+					});
+					return null;
+				});
+			});
+			chooser.destroy.connect (() => {
+				var self = self_ref.get () as PreferencesWindow;
+				if (self != null && self.active_theme_dialog == chooser) {
+					self.active_theme_dialog = null;
+					self.theme_op_in_progress = false;
+					if (!self.is_destroyed) {
+						self.show ();
+						self.present ();
+					}
+				}
+			});
+			chooser.show_all ();
+			chooser.present ();
+		}
+
+		void handle_scanned_themes (Gee.ArrayList<ThemePackageInfo> themes, string tmp_dir)
+		{
+			var self_ref = GLib.WeakRef (this);
 
 			if (themes.size == 0) {
 				var msg = new Gtk.MessageDialog (
@@ -1039,19 +1123,44 @@ namespace Plank
 					Gtk.ButtonsType.OK,
 					_("No valid WayPlank/Plank theme found in the selected file.\nA valid theme must contain a 'dock.theme' configuration file.")
 				);
-				msg.set_modal (true);
 				msg.set_keep_above (true);
 				msg.set_position (Gtk.WindowPosition.CENTER);
 				this.set_keep_above (false);
-				msg.run ();
-				msg.destroy ();
-				if (!is_destroyed)
-					this.set_keep_above (true);
-				ThemeManager.cleanup_tmp (tmp_dir);
+				active_theme_dialog = msg;
+				bool handled = false;
+				msg.response.connect ((resp) => {
+					if (handled)
+						return;
+					handled = true;
+					var self = self_ref.get () as PreferencesWindow;
+					if (self != null && self.active_theme_dialog == msg)
+						self.active_theme_dialog = null;
+					msg.destroy ();
+					ThemeManager.cleanup_tmp (tmp_dir);
+					if (self != null) {
+						self.theme_op_in_progress = false;
+						if (!self.is_destroyed)
+							self.set_keep_above (true);
+					}
+				});
+				msg.destroy.connect (() => {
+					if (handled)
+						return;
+					handled = true;
+					ThemeManager.cleanup_tmp (tmp_dir);
+					var self = self_ref.get () as PreferencesWindow;
+					if (self != null) {
+						if (self.active_theme_dialog == msg)
+							self.active_theme_dialog = null;
+						self.theme_op_in_progress = false;
+						if (!self.is_destroyed)
+							self.set_keep_above (true);
+					}
+				});
+				msg.show_all ();
+				msg.present ();
 				return;
 			}
-
-			string? last_installed = null;
 
 			if (themes.size == 1) {
 				var t = themes.get (0);
@@ -1064,126 +1173,226 @@ namespace Plank
 						Gtk.ButtonsType.YES_NO,
 						_("A theme named '%s' already exists.\nDo you want to replace it?").printf (t.name)
 					);
-					confirm.set_modal (true);
 					confirm.set_keep_above (true);
 					confirm.set_position (Gtk.WindowPosition.CENTER);
 					this.set_keep_above (false);
-					int res = confirm.run ();
-					confirm.destroy ();
-					if (!is_destroyed)
-						this.set_keep_above (true);
-					if (is_destroyed || res != Gtk.ResponseType.YES) {
-						ThemeManager.cleanup_tmp (tmp_dir);
-						return;
-					}
-				}
-
-				if (ThemeManager.install_theme (t, true)) {
-					last_installed = t.name;
-				}
-			} else {
-				// Multiple themes found in archive: show selection dialog
-				var select_dialog = new Gtk.Dialog.with_buttons (
-					_("Install Themes"),
-					null,
-					0,
-					_("_Cancel"), Gtk.ResponseType.CANCEL,
-					_("_Install"), Gtk.ResponseType.ACCEPT
-				);
-				select_dialog.set_modal (true);
-				select_dialog.set_keep_above (true);
-				select_dialog.set_position (Gtk.WindowPosition.CENTER);
-				select_dialog.set_default_size (360, 260);
-
-				var content_area = select_dialog.get_content_area ();
-				var label = new Gtk.Label (_("The archive contains multiple themes. Select which ones to install:"));
-				label.set_halign (Gtk.Align.START);
-				label.margin = 12;
-				content_area.pack_start (label, false, false, 0);
-
-				var scrolled = new Gtk.ScrolledWindow (null, null);
-				scrolled.set_policy (Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC);
-				scrolled.margin_start = 12;
-				scrolled.margin_end = 12;
-				scrolled.margin_bottom = 12;
-
-				var box_checks = new Gtk.Box (Gtk.Orientation.VERTICAL, 6);
-				var check_buttons = new Gee.ArrayList<Gtk.CheckButton> ();
-
-				foreach (var t in themes) {
-					var chk = new Gtk.CheckButton.with_label (t.name);
-					chk.active = true;
-					box_checks.pack_start (chk, false, false, 0);
-					check_buttons.add (chk);
-				}
-
-				scrolled.add (box_checks);
-				content_area.pack_start (scrolled, true, true, 0);
-				select_dialog.show_all ();
-
-				this.set_keep_above (false);
-				int sel_res = select_dialog.run ();
-				if (!is_destroyed && sel_res == Gtk.ResponseType.ACCEPT) {
-					for (int i = 0; i < themes.size; i++) {
-						if (check_buttons.get (i).active) {
-							var t = themes.get (i);
-							if (ThemeManager.install_theme (t, true)) {
-								if (last_installed == null)
-									last_installed = t.name;
-							}
+					active_theme_dialog = confirm;
+					bool handled = false;
+					confirm.response.connect ((res) => {
+						if (handled)
+							return;
+						handled = true;
+						var self = self_ref.get () as PreferencesWindow;
+						if (self != null && self.active_theme_dialog == confirm)
+							self.active_theme_dialog = null;
+						confirm.destroy ();
+						if (self == null || self.is_destroyed) {
+							ThemeManager.cleanup_tmp (tmp_dir);
+							if (self != null)
+								self.theme_op_in_progress = false;
+							return;
 						}
-					}
-				}
-				select_dialog.destroy ();
-				if (!is_destroyed)
-					this.set_keep_above (true);
-				if (is_destroyed) {
-					ThemeManager.cleanup_tmp (tmp_dir);
+						self.set_keep_above (true);
+						if (res != Gtk.ResponseType.YES) {
+							ThemeManager.cleanup_tmp (tmp_dir);
+							self.theme_op_in_progress = false;
+							return;
+						}
+						var one = new Gee.ArrayList<ThemePackageInfo> ();
+						one.add (t);
+						self.install_selected_themes_async (one, tmp_dir);
+					});
+					confirm.destroy.connect (() => {
+						if (handled)
+							return;
+						handled = true;
+						ThemeManager.cleanup_tmp (tmp_dir);
+						var self = self_ref.get () as PreferencesWindow;
+						if (self != null) {
+							if (self.active_theme_dialog == confirm)
+								self.active_theme_dialog = null;
+							self.theme_op_in_progress = false;
+							if (!self.is_destroyed)
+								self.set_keep_above (true);
+						}
+					});
+					confirm.show_all ();
+					confirm.present ();
 					return;
 				}
+
+				var one = new Gee.ArrayList<ThemePackageInfo> ();
+				one.add (t);
+				install_selected_themes_async (one, tmp_dir);
+				return;
 			}
 
-			ThemeManager.cleanup_tmp (tmp_dir);
+			// Multiple themes found in archive: show non-modal selection dialog
+			var select_dialog = new Gtk.Dialog.with_buttons (
+				_("Install Themes"),
+				null,
+				0,
+				_("_Cancel"), Gtk.ResponseType.CANCEL,
+				_("_Install"), Gtk.ResponseType.ACCEPT
+			);
+			select_dialog.set_keep_above (true);
+			select_dialog.set_position (Gtk.WindowPosition.CENTER);
+			select_dialog.set_default_size (360, 260);
 
-			if (!is_destroyed && last_installed != null) {
-				prefs.Theme = last_installed;
-				rebuild_theme_list ();
+			var content_area = select_dialog.get_content_area ();
+			var label = new Gtk.Label (_("The archive contains multiple themes. Select which ones to install:"));
+			label.set_halign (Gtk.Align.START);
+			label.margin = 12;
+			content_area.pack_start (label, false, false, 0);
+
+			var scrolled = new Gtk.ScrolledWindow (null, null);
+			scrolled.set_policy (Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC);
+			scrolled.margin_start = 12;
+			scrolled.margin_end = 12;
+			scrolled.margin_bottom = 12;
+
+			var box_checks = new Gtk.Box (Gtk.Orientation.VERTICAL, 6);
+			var check_buttons = new Gee.ArrayList<Gtk.CheckButton> ();
+
+			foreach (var t in themes) {
+				var chk = new Gtk.CheckButton.with_label (t.name);
+				chk.active = true;
+				box_checks.pack_start (chk, false, false, 0);
+				check_buttons.add (chk);
 			}
+
+			scrolled.add (box_checks);
+			content_area.pack_start (scrolled, true, true, 0);
+
+			this.set_keep_above (false);
+			active_theme_dialog = select_dialog;
+			bool sel_handled = false;
+			select_dialog.response.connect ((sel_res) => {
+				if (sel_handled)
+					return;
+				sel_handled = true;
+				var chosen = new Gee.ArrayList<ThemePackageInfo> ();
+				if (sel_res == Gtk.ResponseType.ACCEPT) {
+					for (int i = 0; i < themes.size; i++) {
+						if (check_buttons.get (i).active)
+							chosen.add (themes.get (i));
+					}
+				}
+				var self = self_ref.get () as PreferencesWindow;
+				if (self != null && self.active_theme_dialog == select_dialog)
+					self.active_theme_dialog = null;
+				select_dialog.destroy ();
+				if (self == null || self.is_destroyed) {
+					ThemeManager.cleanup_tmp (tmp_dir);
+					if (self != null)
+						self.theme_op_in_progress = false;
+					return;
+				}
+				self.set_keep_above (true);
+				if (chosen.size == 0) {
+					ThemeManager.cleanup_tmp (tmp_dir);
+					self.theme_op_in_progress = false;
+					return;
+				}
+				self.install_selected_themes_async (chosen, tmp_dir);
+			});
+			select_dialog.destroy.connect (() => {
+				if (sel_handled)
+					return;
+				sel_handled = true;
+				ThemeManager.cleanup_tmp (tmp_dir);
+				var self = self_ref.get () as PreferencesWindow;
+				if (self != null) {
+					if (self.active_theme_dialog == select_dialog)
+						self.active_theme_dialog = null;
+					self.theme_op_in_progress = false;
+					if (!self.is_destroyed)
+						self.set_keep_above (true);
+				}
+			});
+			select_dialog.show_all ();
+			select_dialog.present ();
 		}
 
 		void on_del_theme_clicked ()
 		{
-			string current_theme = cb_theme.get_active_text ();
+			if (theme_op_in_progress || is_destroyed) {
+				if (active_theme_dialog != null)
+					active_theme_dialog.present ();
+				return;
+			}
+			string? current_theme = cb_theme.get_active_text ();
 			if (current_theme == null || !ThemeManager.is_user_theme (current_theme))
 				return;
 
+			theme_op_in_progress = true;
+			string target_theme = current_theme;
 			var confirm = new Gtk.MessageDialog (
 				null,
 				0,
 				Gtk.MessageType.QUESTION,
 				Gtk.ButtonsType.YES_NO,
-				_("Are you sure you want to delete the theme '%s'?\nThis will remove it from ~/.local/share/wayplank/themes/.").printf (current_theme)
+				_("Are you sure you want to delete the theme '%s'?\nThis will remove it from ~/.local/share/wayplank/themes/.").printf (target_theme)
 			);
-			confirm.set_modal (true);
 			confirm.set_keep_above (true);
 			confirm.set_position (Gtk.WindowPosition.CENTER);
 
 			this.set_keep_above (false);
-			int res = confirm.run ();
-			confirm.destroy ();
-			if (is_destroyed)
-				return;
-			this.set_keep_above (true);
-
-			if (res == Gtk.ResponseType.YES) {
-				if (ThemeManager.delete_user_theme (current_theme)) {
-					if (Plank.Theme.is_valid_name (current_theme))
-						prefs.notify_property ("Theme");
-					else
-						prefs.Theme = Plank.Theme.DEFAULT_NAME;
-					rebuild_theme_list ();
+			active_theme_dialog = confirm;
+			var self_ref = GLib.WeakRef (this);
+			bool del_handled = false;
+			confirm.response.connect ((res) => {
+				if (del_handled)
+					return;
+				del_handled = true;
+				var self = self_ref.get () as PreferencesWindow;
+				if (self != null && self.active_theme_dialog == confirm)
+					self.active_theme_dialog = null;
+				confirm.destroy ();
+				if (self == null || self.is_destroyed) {
+					if (self != null)
+						self.theme_op_in_progress = false;
+					return;
 				}
-			}
+				self.set_keep_above (true);
+				if (res != Gtk.ResponseType.YES) {
+					self.theme_op_in_progress = false;
+					return;
+				}
+				new GLib.Thread<void*> ("wayplank-theme-del", () => {
+					bool ok = ThemeManager.delete_user_theme (target_theme);
+					GLib.Idle.add (() => {
+						var s = self_ref.get () as PreferencesWindow;
+						if (s != null) {
+							s.theme_op_in_progress = false;
+							if (!s.is_destroyed && ok) {
+								if (Plank.Theme.is_valid_name (target_theme))
+									s.prefs.notify_property ("Theme");
+								else
+									s.prefs.Theme = Plank.Theme.DEFAULT_NAME;
+								s.rebuild_theme_list ();
+							}
+						}
+						return GLib.Source.REMOVE;
+					});
+					return null;
+				});
+			});
+			confirm.destroy.connect (() => {
+				if (del_handled)
+					return;
+				del_handled = true;
+				var self = self_ref.get () as PreferencesWindow;
+				if (self != null) {
+					if (self.active_theme_dialog == confirm)
+						self.active_theme_dialog = null;
+					self.theme_op_in_progress = false;
+					if (!self.is_destroyed)
+						self.set_keep_above (true);
+				}
+			});
+			confirm.show_all ();
+			confirm.present ();
 		}
 		
 		void hidemode_changed (Gtk.ComboBox widget)

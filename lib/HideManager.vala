@@ -64,6 +64,7 @@ namespace Plank
 		uint prefs_changed_timer_id = 0U;
 		uint pressure_reveal_timer_id = 0U;
 		uint interaction_sync_idle_id = 0U;
+		bool syncing_interaction = false;
 		bool pressure_reveal_active = false;
 		bool pointer_inside = false;
 		
@@ -179,6 +180,8 @@ namespace Plank
 		{
 			if (is_cleaned_up || controller == null || controller.window == null)
 				return;
+			if (controller.window.menu_is_visible ())
+				pointer_inside = false;
 			var disabled = compute_disabled ();
 			if (Disabled != disabled) {
 				Disabled = disabled;
@@ -188,20 +191,23 @@ namespace Plank
 
 		public void schedule_interaction_sync ()
 		{
-			if (is_cleaned_up || controller == null)
+			if (is_cleaned_up || controller == null || syncing_interaction)
 				return;
 			if (interaction_sync_idle_id > 0U)
 				return;
-			// PRIORITY_LOW lets any pending UNGRAB / NORMAL enter_notify_event in the
-			// GDK queue update pointer_inside first (preventing flicker even at HideDelay == 0).
-			interaction_sync_idle_id = GLib.Idle.add_full (GLib.Priority.LOW, () => {
+			// Give the display server one short roundtrip (~40 ms) to deliver pointer enter
+			// after popup dismissal so HideDelay == 0 never hides the dock under a stationary cursor.
+			interaction_sync_idle_id = GLib.Timeout.add (40, () => {
 				interaction_sync_idle_id = 0U;
 				if (is_cleaned_up || controller == null || controller.window == null)
 					return GLib.Source.REMOVE;
 
+				syncing_interaction = true;
+				bool cleared_hover = false;
 				freeze_notify ();
 				bool update_needed = false;
 				if (!pointer_inside) {
+					cleared_hover = true;
 					if (Hovered) {
 						Hovered = false;
 						update_needed = true;
@@ -218,6 +224,12 @@ namespace Plank
 				else
 					update_hidden ();
 				thaw_notify ();
+				if (cleared_hover) {
+					if (controller.renderer != null)
+						controller.renderer.animated_draw ();
+					controller.check_collapse_after_interaction ();
+				}
+				syncing_interaction = false;
 				return GLib.Source.REMOVE;
 			});
 		}
@@ -531,11 +543,15 @@ namespace Plank
 		[CCode (instance_pos = -1)]
 		bool handle_enter_notify_event (Gtk.Widget widget, Gdk.EventCrossing event)
 		{
-			if (event.detail == Gdk.NotifyType.INFERIOR
-				|| (event.mode != Gdk.CrossingMode.NORMAL && event.mode != Gdk.CrossingMode.UNGRAB))
+			if (event.detail == Gdk.NotifyType.INFERIOR || event.mode != Gdk.CrossingMode.NORMAL)
 				return Gdk.EVENT_PROPAGATE;
 
 			pointer_inside = true;
+			if (interaction_sync_idle_id > 0U) {
+				GLib.Source.remove (interaction_sync_idle_id);
+				interaction_sync_idle_id = 0U;
+				sync_disabled_now ();
+			}
 			if (!Hovered)
 				update_hovered_with_coords ((int) event.x, (int) event.y);
 			
@@ -548,9 +564,9 @@ namespace Plank
 			if (event.detail == Gdk.NotifyType.INFERIOR)
 				return Gdk.EVENT_PROPAGATE;
 
-			if (event.mode == Gdk.CrossingMode.GRAB) {
+			if (event.mode == Gdk.CrossingMode.GRAB || event.mode == Gdk.CrossingMode.GTK_GRAB) {
 				// A menu/drag grab took pointer ownership: clear pointer_inside so
-				// interaction close can immediately hide if no UNGRAB enter arrives,
+				// interaction close can immediately hide if no NORMAL enter arrives,
 				// while keeping current Hovered/zoom smooth until the popup closes.
 				pointer_inside = false;
 				return Gdk.EVENT_PROPAGATE;

@@ -1670,6 +1670,8 @@ namespace Plank
 		
 		void hidden_changed ()
 		{
+			if (controller.hide_manager.Hidden && controller.hover != null && controller.hover.get_visible ())
+				controller.hover.hide ();
 			force_frame_time_update ();
 			var now = frame_time;
 			var diff = now - last_hide;

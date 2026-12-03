@@ -51,10 +51,51 @@ namespace Plank
 			}
 		}
 
+		class QueuedCapture
+		{
+			public string win_id;
+			public int target_w;
+			public int target_h;
+			public QueuedCapture (string id, int w, int h)
+			{
+				win_id = id;
+				target_w = w;
+				target_h = h;
+			}
+		}
+
 		Gee.HashMap<string, Gdk.Pixbuf> cache = new Gee.HashMap<string, Gdk.Pixbuf> ();
 		Gee.HashMap<string, int64?> cache_time = new Gee.HashMap<string, int64?> ();
 		Gee.HashMap<string, Gee.ArrayList<CallbackHolder>> pending = new Gee.HashMap<string, Gee.ArrayList<CallbackHolder>> ();
 		Gee.HashMap<uint, string> request_window = new Gee.HashMap<uint, string> ();
+		Gee.ArrayList<QueuedCapture> queued_captures = new Gee.ArrayList<QueuedCapture> ();
+
+		void drain_queued_captures ()
+		{
+			while (queued_captures.size > 0) {
+				var job = queued_captures.get (0);
+				if (!pending.has_key (job.win_id)) {
+					queued_captures.remove_at (0);
+					continue;
+				}
+				uint id = ExtCapture.request (job.win_id, job.target_w, job.target_h);
+				if (id == 0) {
+					// Still at bridge concurrency cap if other requests are in-flight; otherwise fail cleanly.
+					if (request_window.size > 0)
+						break;
+					queued_captures.remove_at (0);
+					var waiters = pending[job.win_id];
+					pending.unset (job.win_id);
+					if (waiters != null) {
+						foreach (var w in waiters)
+							w.cb (cache[job.win_id]);
+					}
+					continue;
+				}
+				queued_captures.remove_at (0);
+				request_window[id] = job.win_id;
+			}
+		}
 
 		static void on_capture_ready (uint request_id, Gdk.Pixbuf? pixbuf)
 		{
@@ -75,10 +116,11 @@ namespace Plank
 			}
 			var waiters = pending[win_id];
 			pending.unset (win_id);
-			if (waiters == null)
-				return;
-			foreach (var w in waiters)
-				w.cb (pixbuf ?? cache[win_id]);
+			if (waiters != null) {
+				foreach (var w in waiters)
+					w.cb (pixbuf ?? cache[win_id]);
+			}
+			drain_queued_captures ();
 		}
 
 		void prune_closed_windows ()
@@ -115,14 +157,21 @@ namespace Plank
 				return;
 			}
 
-			uint id = ExtCapture.request (win_id, target_w, target_h);
-			if (id == 0) {
-				cb (cache[win_id]);
-				return;
-			}
 			var waiters = new Gee.ArrayList<CallbackHolder> ();
 			waiters.add (new CallbackHolder ((owned) cb));
 			pending[win_id] = waiters;
+
+			uint id = ExtCapture.request (win_id, target_w, target_h);
+			if (id == 0) {
+				if (request_window.size > 0) {
+					queued_captures.add (new QueuedCapture (win_id, target_w, target_h));
+					return;
+				}
+				pending.unset (win_id);
+				foreach (var w in waiters)
+					w.cb (cache[win_id]);
+				return;
+			}
 			request_window[id] = win_id;
 		}
 
@@ -139,6 +188,7 @@ namespace Plank
 			cache_time.clear ();
 			pending.clear ();
 			request_window.clear ();
+			queued_captures.clear ();
 		}
 	}
 }

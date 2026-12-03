@@ -186,6 +186,7 @@ wait_async_op (void *async_op, int timeout_ms)
 	WP_IInspectable *ai = (WP_IInspectable *) async_info;
 	int waited = 0;
 	int32_t st = 0;
+	typedef HRESULT (STDMETHODCALLTYPE *PFN_AsyncVoid) (void *);
 	while (waited < timeout_ms) {
 		st = 0;
 		hr = ((PFN_GetInt32) ai->lpVtbl[7]) (async_info, &st);
@@ -197,6 +198,11 @@ wait_async_op (void *async_op, int timeout_ms)
 			break;
 		Sleep (5);
 		waited += 5;
+	}
+	if (st == 0) {
+		/* Cancel & Close timed-out WinRT async op so WinRT doesn't retain broker handles */
+		((PFN_AsyncVoid) ai->lpVtbl[9]) (async_info);  /* IAsyncInfo::Cancel */
+		((PFN_AsyncVoid) ai->lpVtbl[10]) (async_info); /* IAsyncInfo::Close */
 	}
 	com_release (async_info);
 	return (st == 1) ? 1 : 0;
@@ -799,11 +805,12 @@ win32_media_send_command (const char *player_id, const char *command)
 				com_release (sessions);
 			}
 			com_release (manager);
-			if (sent) {
-				uninit_thread_com (com_init);
-				return 1;
-			}
+			uninit_thread_com (com_init);
+			return sent ? 1 : 0;
 		}
+		/* Targeted GSMTC session failed: never fall through to global VK_MEDIA_PLAY_PAUSE */
+		uninit_thread_com (com_init);
+		return 0;
 	}
 
 	/* 2. Targeted Win32 HWND player command ("hwnd:0x...:<pid>", e.g. VLC, mpv, MPC-HC) */
@@ -837,9 +844,17 @@ win32_media_send_command (const char *player_id, const char *command)
 				return 1;
 			}
 		}
+		/* Targeted HWND gone: do not toggle unrelated players via global media key */
+		uninit_thread_com (com_init);
+		return 0;
 	}
 
-	/* 3. Universal extended media key fallback (Windows 7/8 or unfocused player) */
+	/* 3. Universal extended media key fallback (Windows 7/8 or unfocused player).
+	 * Never inject global toggle VK_MEDIA_PLAY_PAUSE for an explicit "pause" interlock. */
+	if (g_ascii_strcasecmp (command, "pause") == 0) {
+		uninit_thread_com (com_init);
+		return 0;
+	}
 	WORD vk = VK_MEDIA_PLAY_PAUSE;
 	if (g_ascii_strcasecmp (command, "next") == 0)
 		vk = VK_MEDIA_NEXT_TRACK;

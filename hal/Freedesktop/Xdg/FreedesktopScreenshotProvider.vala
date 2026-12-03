@@ -55,106 +55,120 @@ namespace Plank
 			return Path.build_filename (dir_to_use, "Screenshot_%s.png".printf (time_str));
 		}
 
-		static bool invoke_gnome_bridge_screenshot (string mode, string filepath = "")
+		delegate void ScreenshotFallbackFunc ();
+
+		static bool invoke_gnome_bridge_screenshot (string mode, string filepath = "", owned ScreenshotFallbackFunc? on_fallback = null)
 		{
-			try {
-				var bus = DbusBroker.get_default ().get_session_bus ();
-				if (bus == null)
-					return false;
-				var reply = bus.call_sync (
+			var bus = DbusBroker.get_default ().get_session_bus ();
+			if (bus == null)
+				return false;
+			if (!WindowControl.is_mutter ())
+				return false;
+			string m = mode;
+			string fp = filepath;
+			ScreenshotFallbackFunc? fb = (owned) on_fallback;
+			// Defer 1 idle tick so any triggering Gtk.Menu releases its Wayland grab before Main.pushModal().
+			GLib.Idle.add (() => {
+				bus.call.begin (
 					"org.wayplank.GnomeBridge",
 					"/org/wayplank/GnomeBridge",
 					"org.wayplank.GnomeBridge",
 					"TakeScreenshot",
-					new Variant ("(ss)", mode, filepath),
+					new Variant ("(ss)", m, fp),
 					new VariantType ("(b)"),
 					DBusCallFlags.NO_AUTO_START,
 					4000,
-					null
+					null,
+					(obj, res) => {
+						bool ok = false;
+						try {
+							var reply = bus.call.end (res);
+							reply.get ("(b)", out ok);
+							if (ok && fp != "" && FileUtils.test (fp, FileTest.IS_REGULAR))
+								NotificationDbusService.get_default ().send_toast (_("Screenshot"), fp, "applets-screenshooter");
+						} catch (Error e) {
+							debug ("GnomeBridge.TakeScreenshot unavailable (%s): %s", m, e.message);
+						}
+						if (!ok && fb != null)
+							fb ();
+					}
 				);
-				bool ok = false;
-				reply.get ("(b)", out ok);
-				if (ok && filepath != "" && FileUtils.test (filepath, FileTest.IS_REGULAR)) {
-					NotificationDbusService.get_default ().send_toast (_("Screenshot"), filepath, "applets-screenshooter");
-				}
-				return ok;
-			} catch (Error e) {
-				debug ("GnomeBridge.TakeScreenshot unavailable (%s): %s", mode, e.message);
-				return false;
-			}
+				return GLib.Source.REMOVE;
+			});
+			return true;
 		}
 
 		static bool invoke_portal_screenshot (bool interactive)
 		{
-			try {
-				var bus = DbusBroker.get_default ().get_session_bus ();
-				if (bus == null)
-					return false;
+			var bus = DbusBroker.get_default ().get_session_bus ();
+			if (bus == null)
+				return false;
+			GLib.Idle.add (() => {
 				var builder = new VariantBuilder (new VariantType ("a{sv}"));
 				builder.add ("{sv}", "interactive", new Variant.boolean (interactive));
-				bus.call_sync ("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop",
-					"org.freedesktop.portal.Screenshot", "Screenshot",
+				bus.call.begin (
+					"org.freedesktop.portal.Desktop",
+					"/org/freedesktop/portal/desktop",
+					"org.freedesktop.portal.Screenshot",
+					"Screenshot",
 					new Variant ("(sa{sv})", "", builder),
-					null, DBusCallFlags.NONE, 2000, null);
+					null,
+					DBusCallFlags.NONE,
+					2000,
+					null,
+					(obj, res) => {
+						try {
+							bus.call.end (res);
+						} catch (Error e) {
+							warning ("Failed to invoke XDG screenshot portal: %s", e.message);
+						}
+					}
+				);
+				return GLib.Source.REMOVE;
+			});
+			return true;
+		}
+
+		static bool launch_kde_spectacle_gui (string args)
+		{
+			if (Environment.find_program_in_path ("spectacle") == null)
+				return false;
+			string cmd = "spectacle -g " + args;
+			try {
+				Process.spawn_command_line_async (cmd);
 				return true;
 			} catch (Error e) {
-				warning ("Failed to invoke XDG screenshot portal: %s", e.message);
+				warning ("Failed to launch %s: %s", cmd, e.message);
 				return false;
 			}
 		}
 
-		static bool invoke_kde_spectacle_dbus (string method, Variant params, string fallback_cmd)
+		static void launch_gnome_fallback (string cli_cmd, bool portal_interactive)
 		{
-			if (Environment.find_program_in_path ("spectacle") == null)
-				return false;
-			var bus = DbusBroker.get_default ().get_session_bus ();
-			if (bus == null)
-				return false;
-			bus.call.begin (
-				"org.kde.Spectacle",
-				"/",
-				"org.kde.Spectacle",
-				method,
-				params,
-				null,
-				DBusCallFlags.NONE,
-				4000,
-				null,
-				(obj, res) => {
-					try {
-						bus.call.end (res);
-					} catch (Error e) {
-						debug ("org.kde.Spectacle.%s D-Bus call failed (%s), falling back to '%s'", method, e.message, fallback_cmd);
-						try {
-							Process.spawn_command_line_async (fallback_cmd);
-						} catch (Error spawn_err) {
-							warning ("Failed to launch %s: %s", fallback_cmd, spawn_err.message);
-						}
-					}
+			if (Environment.find_program_in_path ("gnome-screenshot") != null) {
+				try {
+					Process.spawn_command_line_async (cli_cmd);
+					return;
+				} catch (Error e) {
+					warning ("Failed to launch %s: %s", cli_cmd, e.message);
 				}
-			);
-			return true;
+			}
+			invoke_portal_screenshot (portal_interactive);
 		}
 
 		public void capture_interactive_region ()
 		{
 			if (is_gnome_session ()) {
-				if (invoke_gnome_bridge_screenshot ("interactive"))
+				if (invoke_gnome_bridge_screenshot ("interactive", "", () => {
+					launch_gnome_fallback ("gnome-screenshot -a", true);
+				}))
 					return;
-				if (Environment.find_program_in_path ("gnome-screenshot") != null) {
-					try {
-						Process.spawn_command_line_async ("gnome-screenshot -a");
-						return;
-					} catch (Error e) {
-						warning ("Failed to launch gnome-screenshot: %s", e.message);
-					}
-				}
-				if (invoke_portal_screenshot (true))
-					return;
+				launch_gnome_fallback ("gnome-screenshot -a", true);
+				return;
 			}
 
 			if (is_kde_session ()) {
-				if (invoke_kde_spectacle_dbus ("RectangularRegion", new Variant ("(i)", 1), "spectacle -r"))
+				if (launch_kde_spectacle_gui ("-r"))
 					return;
 			}
 
@@ -185,20 +199,16 @@ namespace Plank
 		public void capture_full_screen ()
 		{
 			if (is_gnome_session ()) {
-				if (invoke_gnome_bridge_screenshot ("fullscreen", build_default_screenshot_path ()))
+				if (invoke_gnome_bridge_screenshot ("fullscreen", build_default_screenshot_path (), () => {
+					launch_gnome_fallback ("gnome-screenshot", false);
+				}))
 					return;
-				if (Environment.find_program_in_path ("gnome-screenshot") != null) {
-					try {
-						Process.spawn_command_line_async ("gnome-screenshot");
-						return;
-					} catch (Error e) { }
-				}
-				if (invoke_portal_screenshot (false))
-					return;
+				launch_gnome_fallback ("gnome-screenshot", false);
+				return;
 			}
 
 			if (is_kde_session ()) {
-				if (invoke_kde_spectacle_dbus ("FullScreen", new Variant ("(i)", 1), "spectacle -f"))
+				if (launch_kde_spectacle_gui ("-f"))
 					return;
 			}
 
@@ -229,20 +239,16 @@ namespace Plank
 		public void capture_active_window ()
 		{
 			if (is_gnome_session ()) {
-				if (invoke_gnome_bridge_screenshot ("window", build_default_screenshot_path ()))
+				if (invoke_gnome_bridge_screenshot ("window", build_default_screenshot_path (), () => {
+					launch_gnome_fallback ("gnome-screenshot -w", true);
+				}))
 					return;
-				if (Environment.find_program_in_path ("gnome-screenshot") != null) {
-					try {
-						Process.spawn_command_line_async ("gnome-screenshot -w");
-						return;
-					} catch (Error e) { }
-				}
-				capture_interactive_region ();
+				launch_gnome_fallback ("gnome-screenshot -w", true);
 				return;
 			}
 
 			if (is_kde_session ()) {
-				if (invoke_kde_spectacle_dbus ("ActiveWindow", new Variant ("(iii)", 1, 1, 1), "spectacle -a"))
+				if (launch_kde_spectacle_gui ("-a"))
 					return;
 			}
 

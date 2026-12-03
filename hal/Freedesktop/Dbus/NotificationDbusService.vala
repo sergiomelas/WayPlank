@@ -542,22 +542,6 @@ namespace Plank
 				}
 			}
 
-			if (session_bus != null) {
-				try {
-					session_bus.call_sync (
-						"org.freedesktop.Notifications",
-						"/org/freedesktop/Notifications",
-						"org.freedesktop.Notifications",
-						"UnInhibit",
-						new Variant ("(u)", 1),
-						null,
-						DBusCallFlags.NO_AUTO_START,
-						1000,
-						null
-					);
-				} catch (Error e) { }
-			}
-
 			if (environment_is_session_desktop (XdgSessionDesktop.KDE)) {
 				inhibit_cookie = 0U;
 				dnd_state_changed (false);

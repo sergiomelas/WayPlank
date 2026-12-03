@@ -1353,12 +1353,22 @@ win32_app_shell_execute (
 	WCHAR *wargs = (args != NULL && args[0] != '\0') ? utf8_to_wide (args) : NULL;
 	WCHAR *wdir = (working_dir != NULL && working_dir[0] != '\0') ? utf8_to_wide (working_dir) : NULL;
 
-	HINSTANCE res = ShellExecuteW (NULL, L"open", wtarget, wargs, wdir, SW_SHOWNORMAL);
+	SHELLEXECUTEINFOW sei;
+	memset (&sei, 0, sizeof (sei));
+	sei.cbSize = sizeof (sei);
+	sei.fMask = SEE_MASK_FLAG_NO_UI | SEE_MASK_ASYNCOK;
+	sei.lpVerb = L"open";
+	sei.lpFile = wtarget;
+	sei.lpParameters = wargs;
+	sei.lpDirectory = wdir;
+	sei.nShow = SW_SHOWNORMAL;
+
+	BOOL ok = ShellExecuteExW (&sei);
 
 	g_free (wtarget);
 	g_free (wargs);
 	g_free (wdir);
-	return ((intptr_t) res > 32) ? 1 : 0;
+	return ok ? 1 : 0;
 #else
 	(void) target;
 	(void) args;
@@ -1406,9 +1416,17 @@ win32_app_activate_aumid (
 		WCHAR *shell_uri = (WCHAR *) g_malloc ((prefix_len + id_len + 1) * sizeof (WCHAR));
 		memcpy (shell_uri, L"shell:AppsFolder\\", prefix_len * sizeof (WCHAR));
 		memcpy (shell_uri + prefix_len, waumid, (id_len + 1) * sizeof (WCHAR));
-		HINSTANCE res = ShellExecuteW (NULL, L"open", shell_uri, wargs, NULL, SW_SHOWNORMAL);
+		SHELLEXECUTEINFOW sei;
+		memset (&sei, 0, sizeof (sei));
+		sei.cbSize = sizeof (sei);
+		sei.fMask = SEE_MASK_FLAG_NO_UI | SEE_MASK_ASYNCOK;
+		sei.lpVerb = L"open";
+		sei.lpFile = shell_uri;
+		sei.lpParameters = wargs;
+		sei.nShow = SW_SHOWNORMAL;
+		BOOL ok = ShellExecuteExW (&sei);
 		g_free (shell_uri);
-		if ((intptr_t) res > 32)
+		if (ok)
 			launched = 1;
 	}
 

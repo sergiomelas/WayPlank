@@ -96,6 +96,7 @@ namespace Plank
 			set_size_request (canvas_size, canvas_size);
 
 			unmap.connect (() => {
+				cancel_fallback_timer ();
 				if (active_tx_id != 0ULL) {
 					if (tick_cb_id > 0U) {
 						remove_tick_callback (tick_cb_id);
@@ -111,6 +112,7 @@ namespace Plank
 
 		~PoofWindow ()
 		{
+			cancel_fallback_timer ();
 			if (tick_cb_id > 0U) {
 				remove_tick_callback (tick_cb_id);
 				tick_cb_id = 0U;
@@ -125,6 +127,7 @@ namespace Plank
 		 */
 		public void cancel_active ()
 		{
+			cancel_fallback_timer ();
 			if (tick_cb_id > 0U) {
 				remove_tick_callback (tick_cb_id);
 				tick_cb_id = 0U;
@@ -214,14 +217,44 @@ namespace Plank
 					return GLib.Source.CONTINUE;
 				}
 
-				tick_cb_id = 0U;
-				icon_surface = null;
-				uint64 done_tx = active_tx_id;
-				active_tx_id = 0ULL;
-				hide ();
-				poof_completed (done_tx);
+				finish_tx (tx_id);
 				return GLib.Source.REMOVE;
 			});
+
+			cancel_fallback_timer ();
+			uint fallback_ms = (uint) (active_run_length / 1000) + 400U;
+			fallback_timer_id = GLib.Timeout.add (fallback_ms, () => {
+				fallback_timer_id = 0U;
+				if (active_tx_id == tx_id)
+					finish_tx (tx_id);
+				return GLib.Source.REMOVE;
+			});
+		}
+
+		uint fallback_timer_id = 0U;
+
+		void cancel_fallback_timer ()
+		{
+			if (fallback_timer_id > 0U) {
+				GLib.Source.remove (fallback_timer_id);
+				fallback_timer_id = 0U;
+			}
+		}
+
+		void finish_tx (uint64 tx_id)
+		{
+			if (active_tx_id != tx_id)
+				return;
+			cancel_fallback_timer ();
+			if (tick_cb_id > 0U) {
+				remove_tick_callback (tick_cb_id);
+				tick_cb_id = 0U;
+			}
+			icon_surface = null;
+			uint64 done_tx = active_tx_id;
+			active_tx_id = 0ULL;
+			hide ();
+			poof_completed (done_tx);
 		}
 
 		public override bool draw (Cairo.Context cr)

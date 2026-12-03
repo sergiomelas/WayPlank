@@ -116,6 +116,13 @@ namespace Plank
 			can_focus = false;
 			Hal.Shell.init_popup_surface (this, PopupSurfaceKind.TOOLTIP);
 
+			realize.connect (() => {
+				Hal.Shell.apply_input_region (this, new Cairo.Region ());
+			});
+			hide.connect (() => {
+				Hal.Shell.cancel_popup_sync (this);
+			});
+
 			unowned Gdk.Screen screen = get_screen ();
 			var visual = screen.get_rgba_visual ();
 			if (visual != null)

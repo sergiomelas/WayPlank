@@ -50,6 +50,10 @@ namespace Plank
 
 		void unsubscribe_listener ()
 		{
+			if (trash_notify_debounce_id > 0U) {
+				GLib.Source.remove (trash_notify_debounce_id);
+				trash_notify_debounce_id = 0U;
+			}
 			if (signal_sub_id > 0U) {
 				var bus = get_session_bus ();
 				if (bus != null)
@@ -83,6 +87,8 @@ namespace Plank
 			return WindowControl.is_kwin ();
 		}
 
+		uint trash_notify_debounce_id = 0U;
+
 		void initialize_listener ()
 		{
 			if (signal_sub_id > 0U)
@@ -101,9 +107,19 @@ namespace Plank
 				null, // arg0
 				DBusSignalFlags.NONE,
 				(conn, sender, path, iface, member, parameters) => {
+					// Ignore our own KDirNotify broadcasts (prevents 4x self-echo storms)
+					string? self_name = conn.get_unique_name ();
+					if (self_name != null && sender == self_name)
+						return;
 					string param_str = parameters.print (true);
 					if ("trash:" in param_str || "Trash" in param_str) {
-						trash_state_changed_externally ();
+						if (trash_notify_debounce_id > 0U)
+							GLib.Source.remove (trash_notify_debounce_id);
+						trash_notify_debounce_id = GLib.Timeout.add (150, () => {
+							trash_notify_debounce_id = 0U;
+							trash_state_changed_externally ();
+							return GLib.Source.REMOVE;
+						});
 					}
 				}
 			);

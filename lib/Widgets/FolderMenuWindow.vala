@@ -53,7 +53,6 @@ namespace Plank
 		uint stale_context_menu_idle_id = 0U;
 		uint deferred_close_idle_id = 0U;
 		Gdk.DragContext? active_folder_drag_ctx = null;
-		uint folder_drag_watchdog_id = 0U;
 		bool canceling_folder_drag = false;
 		string? hovered_app_uri = null;
 		int hovered_win_count = 0;
@@ -136,6 +135,7 @@ namespace Plank
 
 			hide.connect (() => {
 				has_last_pos = false;
+				folder_drop_pending = false;
 				cancel_dismiss_timer ();
 				cancel_position_timer ();
 				dismiss_context_menu (true);
@@ -143,6 +143,7 @@ namespace Plank
 			});
 			unmap.connect (() => {
 				has_last_pos = false;
+				folder_drop_pending = false;
 				dismiss_context_menu (true);
 				cancel_active_folder_drag ();
 			});
@@ -749,17 +750,8 @@ namespace Plank
 			});
 		}
 
-		void cancel_folder_drag_watchdog ()
-		{
-			if (folder_drag_watchdog_id > 0U) {
-				GLib.Source.remove (folder_drag_watchdog_id);
-				folder_drag_watchdog_id = 0U;
-			}
-		}
-
 		void cancel_active_folder_drag ()
 		{
-			cancel_folder_drag_watchdog ();
 			var ctx = active_folder_drag_ctx;
 			active_folder_drag_ctx = null;
 			active_folder_drag_file = null;
@@ -786,6 +778,7 @@ namespace Plank
 			flush_stale_context_menus ();
 			cancel_active_folder_drag ();
 			has_last_pos = false;
+			folder_drop_pending = false;
 			context_menu_active = false;
 			pointer_inside = false;
 			hovered_app_uri = null;
@@ -795,8 +788,11 @@ namespace Plank
 			TargetItem = null;
 			current_dir = null;
 			history.clear ();
-			if (controller != null)
+			if (controller != null) {
 				controller.check_collapse_after_interaction (this);
+				if (controller.hide_manager != null)
+					controller.hide_manager.schedule_interaction_sync ();
+			}
 		}
 
 		void populate_items ()
@@ -1424,6 +1420,16 @@ namespace Plank
 				dismiss_context_menu (false);
 			});
 			menu.grab_broken_event.connect ((ev) => {
+				if (ev.implicit)
+					return false;
+				foreach (var w in menu.get_children ()) {
+					var mi = w as Gtk.MenuItem;
+					if (mi != null) {
+						var sub = mi.get_submenu () as Gtk.Menu;
+						if (sub != null && sub.get_visible ())
+							return false;
+					}
+				}
 				if (ev.grab_window == null)
 					dismiss_context_menu (false);
 				return false;
@@ -1450,7 +1456,6 @@ namespace Plank
 						sel.set_uris ({ u });
 				});
 				row.drag_end.connect ((w, ctx) => {
-					cancel_folder_drag_watchdog ();
 					if (active_folder_drag_ctx == ctx)
 						active_folder_drag_ctx = null;
 					context_menu_active = false;
@@ -1477,31 +1482,6 @@ namespace Plank
 				var pb = DrawingService.load_icon (icon_name, drag_px, drag_px);
 				if (pb != null)
 					Gtk.drag_set_icon_pixbuf (drag_ctx, pb, drag_px / 2, drag_px / 2);
-
-				cancel_folder_drag_watchdog ();
-				folder_drag_watchdog_id = GLib.Timeout.add (80, () => {
-					if (is_window_cleaned_up || active_folder_drag_ctx == null) {
-						folder_drag_watchdog_id = 0U;
-						return GLib.Source.REMOVE;
-					}
-					var gdk_win = get_window ();
-					var display = get_display ();
-					var seat = (display != null) ? display.get_default_seat () : null;
-					var pointer = (seat != null) ? seat.get_pointer () : null;
-					if (gdk_win == null || pointer == null)
-						return GLib.Source.CONTINUE;
-					int lx = 0, ly = 0;
-					Gdk.ModifierType mask = 0;
-					gdk_win.get_device_position (pointer, out lx, out ly, out mask);
-					if ((mask & Gdk.ModifierType.BUTTON1_MASK) == 0) {
-						folder_drag_watchdog_id = 0U;
-						cancel_active_folder_drag ();
-						context_menu_active = false;
-						schedule_close_menu_after_action ();
-						return GLib.Source.REMOVE;
-					}
-					return GLib.Source.CONTINUE;
-				});
 			} else {
 				context_menu_active = false;
 				active_folder_drag_file = null;

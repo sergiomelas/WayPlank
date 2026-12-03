@@ -125,6 +125,9 @@ namespace Win32SysBridge
 	[CCode (cname = "win32_sys_send_toast")]
 	public static void send_toast (string summary, string body);
 
+	[CCode (cname = "win32_sys_toast_cleanup")]
+	public static void toast_cleanup ();
+
 	[CCode (cname = "win32_sys_send_media_key")]
 	public static void send_media_key (int kind);
 

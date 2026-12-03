@@ -164,7 +164,10 @@ namespace Plank
 			Win32SysBridge.send_toast (summary, body);
 		}
 
-		public void cleanup () {}
+		public void cleanup ()
+		{
+			Win32SysBridge.toast_cleanup ();
+		}
 	}
 
 	class Win32AppMenuBus : GLib.Object, IAppMenuBus

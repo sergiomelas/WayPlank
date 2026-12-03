@@ -135,13 +135,12 @@ namespace Plank
 			KWinBridge.set_reserve_space (enabled, thickness, position);
 		}
 
-		bool cached_top_floating = true;
-		int last_floating_query_time = 0;
-		int last_floating_mon_x = -1;
-		int last_floating_mon_y = -1;
-		int last_floating_mon_w = -1;
+		Gee.HashMap<string, bool> floating_cache = new Gee.HashMap<string, bool> ();
+		Gee.HashMap<string, int64?> floating_cache_time = new Gee.HashMap<string, int64?> ();
+		Gee.HashSet<string> floating_in_flight = new Gee.HashSet<string> ();
 
-		int last_primary_query_time = 0;
+		int64 last_primary_query_time = 0;
+		bool primary_probe_in_flight = false;
 		bool has_cached_primary = false;
 		int cached_primary_x = 0;
 		int cached_primary_y = 0;
@@ -159,59 +158,63 @@ namespace Plank
 				return true;
 			}
 
-			int now = (int) (GLib.get_monotonic_time () / 1000000);
-			if (has_cached_primary && last_primary_query_time > 0 && (now - last_primary_query_time) < 10) {
-				x = cached_primary_x;
-				y = cached_primary_y;
-				return true;
-			}
-
-			last_primary_query_time = now;
-			try {
-				var script = """
-					var res = "";
-					if (typeof screenGeometry === "function") {
-						var sg = null;
-						if (panels().length > 0 && panels()[0].screen !== undefined && panels()[0].screen >= 0) {
-							sg = screenGeometry(panels()[0].screen);
-						}
-						if (!sg || sg.width <= 0) {
-							sg = screenGeometry(0);
-						}
-						if (sg && sg.width > 0) {
-							res = Math.round(sg.x) + "," + Math.round(sg.y);
-						}
-					}
-					print(res);
-				""";
+			int64 now = GLib.get_monotonic_time () / 1000000;
+			bool cache_fresh = (last_primary_query_time > 0 && (now - last_primary_query_time) < 10);
+			if (!cache_fresh && !primary_probe_in_flight) {
+				last_primary_query_time = now;
 				var bus = DbusBroker.get_default ().get_session_bus ();
-				if (bus == null)
-					return false;
-				var res = bus.call_sync (
-					"org.kde.plasmashell",
-					"/PlasmaShell",
-					"org.kde.PlasmaShell",
-					"evaluateScript",
-					new Variant ("(s)", script),
-					new VariantType ("(s)"),
-					DBusCallFlags.NO_AUTO_START,
-					150,
-					null
-				);
-				string val;
-				res.get ("(s)", out val);
-				if (val != null) {
-					var parts = val.strip ().split (",");
-					if (parts.length == 2) {
-						cached_primary_x = int.parse (parts[0]);
-						cached_primary_y = int.parse (parts[1]);
-						has_cached_primary = true;
-						x = cached_primary_x;
-						y = cached_primary_y;
-						return true;
-					}
+				if (bus != null) {
+					primary_probe_in_flight = true;
+					var script = """
+						var res = "";
+						if (typeof screenGeometry === "function") {
+							var sg = null;
+							if (panels().length > 0 && panels()[0].screen !== undefined && panels()[0].screen >= 0) {
+								sg = screenGeometry(panels()[0].screen);
+							}
+							if (!sg || sg.width <= 0) {
+								sg = screenGeometry(0);
+							}
+							if (sg && sg.width > 0) {
+								res = Math.round(sg.x) + "," + Math.round(sg.y);
+							}
+						}
+						print(res);
+					""";
+					bus.call.begin (
+						"org.kde.plasmashell",
+						"/PlasmaShell",
+						"org.kde.PlasmaShell",
+						"evaluateScript",
+						new Variant ("(s)", script),
+						new VariantType ("(s)"),
+						DBusCallFlags.NO_AUTO_START,
+						250,
+						null,
+						(obj, async_res) => {
+							primary_probe_in_flight = false;
+							try {
+								var res = bus.call.end (async_res);
+								string val;
+								res.get ("(s)", out val);
+								if (val != null) {
+									var parts = val.strip ().split (",");
+									if (parts.length == 2) {
+										int nx = int.parse (parts[0]);
+										int ny = int.parse (parts[1]);
+										bool changed = (!has_cached_primary || cached_primary_x != nx || cached_primary_y != ny);
+										cached_primary_x = nx;
+										cached_primary_y = ny;
+										has_cached_primary = true;
+										if (changed)
+											primary_monitor_changed ();
+									}
+								}
+							} catch (Error e) { }
+						}
+					);
 				}
-			} catch (Error e) { }
+			}
 
 			if (has_cached_primary) {
 				x = cached_primary_x;
@@ -223,61 +226,70 @@ namespace Plank
 
 		public bool is_top_panel_floating_configured (Gdk.Rectangle mon_geom = Gdk.Rectangle ())
 		{
-			int now = (int) (GLib.get_monotonic_time () / 1000000);
-			if (last_floating_query_time > 0 && (now - last_floating_query_time) < 10
-				&& mon_geom.x == last_floating_mon_x
-				&& mon_geom.y == last_floating_mon_y
-				&& mon_geom.width == last_floating_mon_w)
-				return cached_top_floating;
+			string key = "%d,%d,%d".printf (mon_geom.x, mon_geom.y, mon_geom.width);
+			bool cached_val = floating_cache.has_key (key) ? floating_cache.get (key) : true;
+			int64 now = GLib.get_monotonic_time () / 1000000;
+			int64? cached_t = floating_cache_time.has_key (key) ? floating_cache_time.get (key) : null;
+			int64 last_t = (cached_t != null) ? cached_t : 0;
+			if (last_t > 0 && (now - last_t) < 10)
+				return cached_val;
 
-			last_floating_query_time = now;
-			last_floating_mon_x = mon_geom.x;
-			last_floating_mon_y = mon_geom.y;
-			last_floating_mon_w = mon_geom.width;
-			try {
-				var script = """
-					var res = false;
-					for (var i = 0; i < panels().length; i++) {
-						var p = panels()[i];
-						if (p.location === "top") {
-							if (%d > 0 && typeof screenGeometry === "function" && p.screen !== undefined) {
-								var sg = screenGeometry(p.screen);
-								if (sg && (sg.x !== %d || sg.y !== %d))
-									continue;
-							}
-							res = (p.floating === true);
-							break;
-						}
-					}
-					print(res);
-				""".printf (mon_geom.width, mon_geom.x, mon_geom.y);
+			floating_cache_time.set (key, now);
+			if (!floating_in_flight.contains (key)) {
 				var bus = DbusBroker.get_default ().get_session_bus ();
-				if (bus == null)
-					return cached_top_floating;
-				var res = bus.call_sync (
-					"org.kde.plasmashell",
-					"/PlasmaShell",
-					"org.kde.PlasmaShell",
-					"evaluateScript",
-					new Variant ("(s)", script),
-					new VariantType ("(s)"),
-					DBusCallFlags.NO_AUTO_START,
-					150,
-					null
-				);
-				string val;
-				res.get ("(s)", out val);
-				if (val != null) {
-					cached_top_floating = (val.strip () == "true");
+				if (bus != null) {
+					floating_in_flight.add (key);
+					var script = """
+						var res = false;
+						for (var i = 0; i < panels().length; i++) {
+							var p = panels()[i];
+							if (p.location === "top") {
+								if (%d > 0 && typeof screenGeometry === "function" && p.screen !== undefined) {
+									var sg = screenGeometry(p.screen);
+									if (sg && (sg.x !== %d || sg.y !== %d))
+										continue;
+								}
+								res = (p.floating === true);
+								break;
+							}
+						}
+						print(res);
+					""".printf (mon_geom.width, mon_geom.x, mon_geom.y);
+					bus.call.begin (
+						"org.kde.plasmashell",
+						"/PlasmaShell",
+						"org.kde.PlasmaShell",
+						"evaluateScript",
+						new Variant ("(s)", script),
+						new VariantType ("(s)"),
+						DBusCallFlags.NO_AUTO_START,
+						250,
+						null,
+						(obj, async_res) => {
+							floating_in_flight.remove (key);
+							try {
+								var res = bus.call.end (async_res);
+								string val;
+								res.get ("(s)", out val);
+								if (val != null) {
+									bool nv = (val.strip () == "true");
+									bool prev = floating_cache.has_key (key) ? floating_cache.get (key) : true;
+									floating_cache.set (key, nv);
+									if (nv != prev)
+										state_changed ();
+								}
+							} catch (Error e) { }
+						}
+					);
 				}
-			} catch (Error e) { }
+			}
 
-			return cached_top_floating;
+			return cached_val;
 		}
 
 		public override void invalidate_panel_cache ()
 		{
-			last_floating_query_time = 0;
+			floating_cache_time.clear ();
 			last_primary_query_time = 0;
 		}
 

@@ -102,9 +102,9 @@ namespace Plank
 		uint marker = 0U;
 		uint drag_hover_timer_id = 0U;
 		uint drag_leave_idle_id = 0U;
+		uint external_drop_timeout_id = 0U;
 		uint spring_hover_timer_id = 0U;
 		uint drag_button_watchdog_id = 0U;
-		bool canceling_drag = false;
 		DockItem? spring_hover_target = null;
 
 		void cancel_drag_watchdog ()
@@ -143,15 +143,8 @@ namespace Plank
 						drag_canceled = false;
 					}
 					var ctx = active_drag_context;
-					if (ctx != null) {
-						if (!canceling_drag) {
-							canceling_drag = true;
-							Gtk.drag_cancel (ctx);
-							canceling_drag = false;
-						}
-						if (!is_cleaned_up && InternalDragActive && active_drag_context == ctx && controller != null && controller.window != null)
-							drag_end (controller.window, ctx);
-					}
+					if (ctx != null)
+						drag_end (controller.window, ctx);
 					return GLib.Source.REMOVE;
 				}
 				return GLib.Source.CONTINUE;
@@ -167,6 +160,10 @@ namespace Plank
 			if (drag_leave_idle_id > 0U) {
 				GLib.Source.remove (drag_leave_idle_id);
 				drag_leave_idle_id = 0U;
+			}
+			if (external_drop_timeout_id > 0U) {
+				GLib.Source.remove (external_drop_timeout_id);
+				external_drop_timeout_id = 0U;
 			}
 		}
 		
@@ -494,6 +491,10 @@ namespace Plank
 			if (InternalDragActive && DragItem != null) {
 				string uri = "%s\r\n".printf (DragItem.as_uri ());
 				selection_data.set (selection_data.get_target (), 8, (uchar[]) uri.to_utf8 ());
+			} else {
+				// Always close the selection transfer cleanly with empty payload so peers
+				// never block waiting for a pipe timeout (e.g. 2s QWaylandDataOffer timeout).
+				selection_data.set (selection_data.get_target (), 8, new uchar[0]);
 			}
 		}
 		
@@ -656,6 +657,10 @@ namespace Plank
 		[CCode (instance_pos = -1)]
 		void drag_data_received (Gtk.Widget w, Gdk.DragContext context, int x, int y, Gtk.SelectionData selection_data, uint info, uint time_)
 		{
+			if (external_drop_timeout_id > 0U) {
+				GLib.Source.remove (external_drop_timeout_id);
+				external_drop_timeout_id = 0U;
+			}
 			if (drag_data_requested) {
 				drag_data = new Gee.ArrayList<string> ();
 
@@ -737,10 +742,17 @@ namespace Plank
 				
 				if (drag_data.size == 0) {
 					if (dropped_on_target) {
-						Gtk.drag_finish (context, false, false, time_);
+						ExternalDragActive = false;
+						drag_data = null;
 						dropped_on_target = false;
 						drop_target_item = null;
 						drop_was_directly_on_item = false;
+						disconnect_hovered_item_handler ();
+						Gtk.drag_finish (context, false, false, time_);
+						controller.check_collapse_after_interaction ();
+						if (controller.renderer != null)
+							controller.renderer.animated_draw ();
+						controller.hide_manager.schedule_interaction_sync ();
 					} else {
 						Gdk.drag_status (context, Gdk.DragAction.COPY, time_);
 					}
@@ -771,9 +783,16 @@ namespace Plank
 		void accept_external_drop (Gdk.DragContext context, uint time_)
 		{
 			if (drag_data == null || drag_data.size == 0) {
-				Gtk.drag_finish (context, false, false, time_);
+				ExternalDragActive = false;
+				dropped_on_target = false;
 				drop_target_item = null;
 				drop_was_directly_on_item = false;
+				disconnect_hovered_item_handler ();
+				Gtk.drag_finish (context, false, false, time_);
+				controller.check_collapse_after_interaction ();
+				if (controller.renderer != null)
+					controller.renderer.animated_draw ();
+				controller.hide_manager.schedule_interaction_sync ();
 				return;
 			}
 
@@ -1160,6 +1179,15 @@ namespace Plank
 				return true;
 			}
 
+			if (Gtk.drag_get_source_widget (context) == controller.window && !InternalDragActive) {
+				ExternalDragActive = false;
+				dropped_on_target = false;
+				drop_target_item = null;
+				drop_was_directly_on_item = false;
+				Gtk.drag_finish (context, false, false, time_);
+				return true;
+			}
+
 			if (ExternalDragActive || !InternalDragActive) {
 				ExternalDragActive = true;
 				drag_data = null;
@@ -1169,6 +1197,25 @@ namespace Plank
 					Gtk.drag_get_data (controller.window, context, target_atom, time_);
 				else
 					Gtk.drag_get_data (controller.window, context, Gdk.Atom.intern ("text/uri-list", false), time_);
+				external_drop_timeout_id = GLib.Timeout.add (2000, () => {
+					external_drop_timeout_id = 0U;
+					if (is_cleaned_up || !drag_data_requested)
+						return GLib.Source.REMOVE;
+					drag_data_requested = false;
+					ExternalDragActive = false;
+					dropped_on_target = false;
+					drop_target_item = null;
+					drop_was_directly_on_item = false;
+					disconnect_hovered_item_handler ();
+					if (controller != null) {
+						controller.check_collapse_after_interaction ();
+						if (controller.renderer != null)
+							controller.renderer.animated_draw ();
+						if (controller.hide_manager != null)
+							controller.hide_manager.schedule_interaction_sync ();
+					}
+					return GLib.Source.REMOVE;
+				});
 			} else {
 				Gtk.drag_finish (context, true, false, time_);
 			}
@@ -1180,11 +1227,6 @@ namespace Plank
 		{
 			if (is_cleaned_up)
 				return;
-			if (!InternalDragActive && DragItem == null && active_drag_context == null) {
-				cancel_drag_timers ();
-				cancel_drag_watchdog ();
-				return;
-			}
 			cancel_drag_timers ();
 			cancel_drag_watchdog ();
 			cancel_spring_loaded_timer ();
@@ -1479,7 +1521,7 @@ namespace Plank
 			commit_post_removal_cleanup ();
 		}
 
-		void flush_active_removal ()
+		public void flush_active_removal ()
 		{
 			if (!RemovalActive && pending_removal_item == null)
 				return;
@@ -1709,6 +1751,11 @@ namespace Plank
 			if (marker != direct_hash (context)) {
 				marker = direct_hash (context);
 				drag_known = false;
+				unowned List<Gdk.Atom> tlist = context.list_targets ();
+				string first_t = (tlist != null) ? tlist.data.name () : "none";
+				debug ("DnD enter/motion: actions=0x%x suggested=0x%x chosen=0x%x targets=%u first=%s internal=%s external=%s",
+					(uint) actions, (uint) context.get_suggested_action (), (uint) action,
+					tlist.length (), first_t, InternalDragActive.to_string (), ExternalDragActive.to_string ());
 			}
 			
 			unowned DockWindow window = controller.window;
@@ -2197,14 +2244,8 @@ namespace Plank
 			dropped_on_target = false;
 			left_dock_during_drag = false;
 			last_hovered_trash = false;
-			if (stale_ctx != null) {
+			if (stale_ctx != null)
 				Hal.Shell.end_drag_pointer_grab (stale_ctx);
-				if (!canceling_drag) {
-					canceling_drag = true;
-					Gtk.drag_cancel (stale_ctx);
-					canceling_drag = false;
-				}
-			}
 
 			unowned DefaultApplicationDockItemProvider? default_app_provider = controller.default_provider as DefaultApplicationDockItemProvider;
 			if (default_app_provider != null)

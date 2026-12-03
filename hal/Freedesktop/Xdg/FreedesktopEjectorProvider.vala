@@ -139,9 +139,8 @@ namespace Plank
 		void unmount_single (GLib.Mount mount, owned DriveEjectCallback? callback)
 		{
 			string name = mount.get_name ();
-			var op = new GLib.MountOperation ();
 
-			mount.unmount_with_operation.begin (GLib.MountUnmountFlags.NONE, op, null, (obj, res) => {
+			mount.unmount_with_operation.begin (GLib.MountUnmountFlags.NONE, null, null, (obj, res) => {
 				try {
 					mount.unmount_with_operation.end (res);
 					if (callback != null)
@@ -172,8 +171,7 @@ namespace Plank
 			var mounts = collect_removable_mounts ();
 			foreach (var m in mounts) {
 				string name = m.get_name ();
-				var op = new GLib.MountOperation ();
-				m.unmount_with_operation.begin (GLib.MountUnmountFlags.NONE, op, null, (obj, res) => {
+				m.unmount_with_operation.begin (GLib.MountUnmountFlags.NONE, null, null, (obj, res) => {
 					try {
 						m.unmount_with_operation.end (res);
 						if (per_drive_callback != null)

@@ -88,6 +88,11 @@ namespace Plank
 			});
 			this.destroy.connect (() => {
 				is_destroyed = true;
+				if (active_file_chooser != null) {
+					var c = active_file_chooser;
+					active_file_chooser = null;
+					c.destroy ();
+				}
 				if (counted_open) {
 					counted_open = false;
 					if (open_count > 0)
@@ -411,6 +416,8 @@ namespace Plank
 			}
 		}
 
+		private Gtk.FileChooserDialog? active_file_chooser = null;
+
 		private void on_browse_file_clicked ()
 		{
 			if (browse_in_progress || is_destroyed)
@@ -452,27 +459,45 @@ namespace Plank
 			all_filter.add_pattern ("*");
 			chooser.add_filter (all_filter);
 
-			string? chosen_path = null;
-			if (chooser.run () == Gtk.ResponseType.ACCEPT) {
-				chosen_path = chooser.get_filename ();
-			}
+			active_file_chooser = chooser;
+			var self_ref = GLib.WeakRef (this);
+			chooser.response.connect ((resp) => {
+				string? chosen_path = (resp == Gtk.ResponseType.ACCEPT) ? chooser.get_filename () : null;
+				var self = self_ref.get () as IconChooserDialog;
+				if (self != null && self.active_file_chooser == chooser)
+					self.active_file_chooser = null;
+				chooser.destroy ();
 
-			chooser.destroy ();
-			browse_in_progress = false;
+				if (self == null)
+					return;
+				self.browse_in_progress = false;
+				if (self.is_destroyed)
+					return;
 
-			if (is_destroyed)
-				return;
+				self.show ();
+				self.present ();
 
-			this.show ();
-			this.present ();
-
-			if (chosen_path != null && chosen_path != "") {
-				selected_icon = chosen_path;
-				is_reset_to_default = false;
-				update_preview_image (selected_icon);
-				preview_label.set_text (selected_icon);
-				btn_apply.sensitive = true;
-			}
+				if (chosen_path != null && chosen_path != "") {
+					self.selected_icon = chosen_path;
+					self.is_reset_to_default = false;
+					self.update_preview_image (self.selected_icon);
+					self.preview_label.set_text (self.selected_icon);
+					self.btn_apply.sensitive = true;
+				}
+			});
+			chooser.destroy.connect (() => {
+				var self = self_ref.get () as IconChooserDialog;
+				if (self != null && self.active_file_chooser == chooser) {
+					self.active_file_chooser = null;
+					self.browse_in_progress = false;
+					if (!self.is_destroyed) {
+						self.show ();
+						self.present ();
+					}
+				}
+			});
+			chooser.show_all ();
+			chooser.present ();
 		}
 
 		private void handle_response (int response_id)

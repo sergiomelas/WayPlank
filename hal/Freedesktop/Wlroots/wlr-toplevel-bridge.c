@@ -343,7 +343,8 @@ registry_handle_global (void *data, struct wl_registry *registry, uint32_t name,
             &zwlr_foreign_toplevel_manager_v1_interface, bind_ver);
         zwlr_foreign_toplevel_manager_v1_add_listener (toplevel_manager, &manager_listener, NULL);
     } else if (strcmp (interface, wl_seat_interface.name) == 0 && !default_seat) {
-        default_seat = wl_registry_bind (registry, name, &wl_seat_interface, 1);
+        uint32_t seat_ver = (version < 5) ? version : 5;
+        default_seat = wl_registry_bind (registry, name, &wl_seat_interface, seat_ver);
         default_seat_name = name;
     }
 }
@@ -437,7 +438,10 @@ wlr_toplevel_bridge_cleanup (void)
         toplevel_manager = NULL;
     }
     if (default_seat) {
-        wl_seat_destroy (default_seat);
+        if (wl_seat_get_version (default_seat) >= WL_SEAT_RELEASE_SINCE_VERSION)
+            wl_seat_release (default_seat);
+        else
+            wl_seat_destroy (default_seat);
         default_seat = NULL;
     }
     default_seat_name = 0;
@@ -445,6 +449,8 @@ wlr_toplevel_bridge_cleanup (void)
         wl_registry_destroy (wl_registry_obj);
         wl_registry_obj = NULL;
     }
+    if (wl_display_conn)
+        wl_display_flush (wl_display_conn);
 
     bridge_initialized = FALSE;
 }

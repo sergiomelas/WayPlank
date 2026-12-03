@@ -132,18 +132,55 @@ namespace Plank
 			spawn_capture_worker (this, win_id, target_w, target_h);
 		}
 
+		private static int active_capture_workers = 0;
+		private const int MAX_CAPTURE_WORKERS = 2;
+
+		class PendingCaptureJob
+		{
+			public string win_id;
+			public int target_w;
+			public int target_h;
+			public PendingCaptureJob (string id, int w, int h)
+			{
+				win_id = id;
+				target_w = w;
+				target_h = h;
+			}
+		}
+
+		Gee.ArrayList<PendingCaptureJob> queued_jobs = new Gee.ArrayList<PendingCaptureJob> ();
+
+		void drain_queued_jobs ()
+		{
+			while (queued_jobs.size > 0 && GLib.AtomicInt.get (ref active_capture_workers) < MAX_CAPTURE_WORKERS) {
+				var job = queued_jobs.remove_at (0);
+				if (pending_callbacks.has_key (job.win_id))
+					spawn_capture_worker (this, job.win_id, job.target_w, job.target_h);
+			}
+		}
+
 		private static void spawn_capture_worker (KWinThumbnailService svc, string win_id, int target_w, int target_h)
 		{
 			GLib.WeakRef svc_ref = GLib.WeakRef (svc);
 			bool use_mutter = WindowControl.is_mutter ();
 			bool use_kwin = WindowControl.is_kwin ();
 
+			if (GLib.AtomicInt.get (ref active_capture_workers) >= MAX_CAPTURE_WORKERS) {
+				svc.queued_jobs.add (new PendingCaptureJob (win_id, target_w, target_h));
+				return;
+			}
+			GLib.AtomicInt.inc (ref active_capture_workers);
+
 			new Thread<void*> ("wayplank-thumb-" + win_id, () => {
 				Gdk.Pixbuf? pix = null;
-				if (use_mutter)
-					pix = capture_window_mutter (win_id, target_w, target_h);
-				else if (use_kwin)
-					pix = capture_window_kwin (win_id, target_w, target_h);
+				try {
+					if (use_mutter)
+						pix = capture_window_mutter (win_id, target_w, target_h);
+					else if (use_kwin)
+						pix = capture_window_kwin (win_id, target_w, target_h);
+				} finally {
+					GLib.AtomicInt.dec_and_test (ref active_capture_workers);
+				}
 
 				Idle.add (() => {
 					var self = (KWinThumbnailService?) svc_ref.get ();
@@ -162,6 +199,7 @@ namespace Plank
 						foreach (var holder in list)
 							holder.cb (pix);
 					}
+					self.drain_queued_jobs ();
 					return false;
 				});
 
@@ -219,14 +257,20 @@ namespace Plank
 				}
 				read_fd = pipefd[0];
 				write_fd = pipefd[1];
+				Posix.fcntl (read_fd, Posix.F_SETFD, Posix.FD_CLOEXEC);
+				Posix.fcntl (write_fd, Posix.F_SETFD, Posix.FD_CLOEXEC);
+				int rflags = Posix.fcntl (read_fd, Posix.F_GETFL, 0);
+				if (rflags >= 0)
+					Posix.fcntl (read_fd, Posix.F_SETFL, rflags | Posix.O_NONBLOCK);
 
-				var fd_list = new UnixFDList ();
+				UnixFDList? fd_list = new UnixFDList ();
 				int fd_idx = fd_list.append (write_fd);
 				Posix.close (write_fd);
 				write_fd = -1;
 
 				var conn = DbusBroker.get_default ().get_session_bus ();
 				if (conn == null) {
+					fd_list = null;
 					Posix.close (read_fd);
 					read_fd = -1;
 					return null;
@@ -242,7 +286,7 @@ namespace Plank
 					@params = new Variant ("(s@a{sv}h)", win_id, builder.end (), fd_idx);
 				}
 
-				var msg = new DBusMessage.method_call (
+				DBusMessage? msg = new DBusMessage.method_call (
 					"org.kde.KWin",
 					"/org/kde/KWin/ScreenShot2",
 					"org.kde.KWin.ScreenShot2",
@@ -252,6 +296,11 @@ namespace Plank
 				msg.set_unix_fd_list (fd_list);
 
 				var reply = conn.send_message_with_reply_sync (msg, DBusSendMessageFlags.NONE, 2500, null);
+				// CRITICAL: Drop msg & fd_list BEFORE reading read_fd so our dup'd write-end FD is closed
+				// immediately; otherwise the kernel never delivers EOF if KWin writes fewer bytes or closes early.
+				msg = null;
+				fd_list = null;
+
 				if (reply == null) {
 					debug ("[KWinThumbnailService] D-Bus reply is NULL for win_id='%s'", win_id);
 					return null;
@@ -279,10 +328,29 @@ namespace Plank
 				size_t total_bytes = (size_t) height * stride;
 				uint8[] buffer = new uint8[total_bytes];
 				size_t read_bytes = 0;
+				int64 deadline_us = GLib.get_monotonic_time () + 1500000;
 				while (read_bytes < total_bytes) {
+					int64 rem_us = deadline_us - GLib.get_monotonic_time ();
+					if (rem_us <= 0) {
+						debug ("[KWinThumbnailService] Pipe read timeout for win_id='%s' (%zu/%zu)", win_id, read_bytes, total_bytes);
+						break;
+					}
+					Posix.pollfd pfd = Posix.pollfd () {
+						fd = read_fd,
+						events = Posix.POLLIN,
+						revents = 0
+					};
+					int pr = Posix.poll ({ pfd }, (int) int64.max (1, rem_us / 1000));
+					if (pr < 0) {
+						if (Posix.errno == Posix.EINTR)
+							continue;
+						break;
+					}
+					if (pr == 0)
+						break;
 					ssize_t n = Posix.read (read_fd, (uint8*) buffer + read_bytes, total_bytes - read_bytes);
 					if (n < 0) {
-						if (Posix.errno == Posix.EINTR)
+						if (Posix.errno == Posix.EINTR || Posix.errno == Posix.EAGAIN)
 							continue;
 						break;
 					}

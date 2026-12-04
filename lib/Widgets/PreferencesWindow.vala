@@ -193,6 +193,8 @@ namespace Plank
 		[GtkChild]
 		unowned Gtk.ComboBoxText cb_launch_animation;
 		[GtkChild]
+		unowned Gtk.ComboBoxText cb_pin_animation;
+		[GtkChild]
 		unowned Gtk.ComboBoxText cb_unpin_animation;
 		[GtkChild]
 		unowned Gtk.ComboBoxText cb_system_menu_access;
@@ -240,6 +242,10 @@ namespace Plank
 		unowned Gtk.Switch sw_docklet_applications;
 		[GtkChild]
 		unowned Gtk.Image img_docklet_applications;
+		[GtkChild]
+		unowned Gtk.Switch sw_docklet_worldclock;
+		[GtkChild]
+		unowned Gtk.Image img_docklet_worldclock;
 		[GtkChild]
 		unowned Gtk.Image img_docklet_cpu;
 		[GtkChild]
@@ -476,6 +482,12 @@ namespace Plank
 				}
 			}
 			foreach (var cell in cb_launch_animation.get_cells ()) {
+				var text_cell = cell as Gtk.CellRendererText;
+				if (text_cell != null) {
+					text_cell.ellipsize = Pango.EllipsizeMode.END;
+				}
+			}
+			foreach (var cell in cb_pin_animation.get_cells ()) {
 				var text_cell = cell as Gtk.CellRendererText;
 				if (text_cell != null) {
 					text_cell.ellipsize = Pango.EllipsizeMode.END;
@@ -936,6 +948,10 @@ namespace Plank
 				break;
 			case "LaunchAnimation":
 				cb_launch_animation.active_id = prefs.LaunchAnimation.clamp (0, DockPreferences.MAX_LAUNCH_ANIMATION).to_string ();
+				update_effect_duration_visibility ();
+				break;
+			case "PinAnimation":
+				cb_pin_animation.active_id = prefs.PinAnimation.clamp (0, DockPreferences.MAX_PIN_ANIMATION).to_string ();
 				update_effect_duration_visibility ();
 				break;
 			case "UnpinAnimation":
@@ -1675,6 +1691,15 @@ namespace Plank
 			}
 		}
 
+		void pin_animation_changed (Gtk.ComboBox widget)
+		{
+			var active_id = widget.get_active_id ();
+			if (active_id != null && active_id != "") {
+				prefs.PinAnimation = int.parse (active_id).clamp (0, DockPreferences.MAX_PIN_ANIMATION);
+				update_effect_duration_visibility ();
+			}
+		}
+
 		void unpin_animation_changed (Gtk.ComboBox widget)
 		{
 			var active_id = widget.get_active_id ();
@@ -1695,6 +1720,7 @@ namespace Plank
 		{
 			bool any_effect_active = (prefs.LaunchAnimation != DockPreferences.MAX_LAUNCH_ANIMATION
 				|| prefs.ActiveHighlight != DockPreferences.MAX_ACTIVE_HIGHLIGHT
+				|| prefs.PinAnimation != DockPreferences.MAX_PIN_ANIMATION
 				|| prefs.UnpinAnimation != DockPreferences.MAX_UNPIN_ANIMATION);
 			l_effect_duration.sensitive = any_effect_active;
 			box_effect_duration.sensitive = any_effect_active;
@@ -2125,6 +2151,7 @@ namespace Plank
 			cb_window_click_behavior.changed.connect (window_click_behavior_changed);
 			cb_active_highlight.changed.connect (active_highlight_changed);
 			cb_launch_animation.changed.connect (launch_animation_changed);
+			cb_pin_animation.changed.connect (pin_animation_changed);
 			cb_unpin_animation.changed.connect (unpin_animation_changed);
 			adj_effect_duration.value_changed.connect (effect_duration_changed);
 			cb_system_menu_access.changed.connect (system_menu_access_changed);
@@ -2167,6 +2194,7 @@ namespace Plank
 			sw_docklet_network.notify["active"].connect (docklet_network_toggled);
 			sw_docklet_dnd.notify["active"].connect (docklet_dnd_toggled);
 			sw_docklet_applications.notify["active"].connect (docklet_applications_toggled);
+			sw_docklet_worldclock.notify["active"].connect (docklet_worldclock_toggled);
 			if (bound_controller != null && bound_controller.default_provider != null)
 				bound_controller.default_provider.elements_changed.connect (default_provider_elements_changed);
 			cb_alignment.changed.connect (alignment_changed);
@@ -2210,6 +2238,7 @@ namespace Plank
 			cb_window_click_behavior.changed.disconnect (window_click_behavior_changed);
 			cb_active_highlight.changed.disconnect (active_highlight_changed);
 			cb_launch_animation.changed.disconnect (launch_animation_changed);
+			cb_pin_animation.changed.disconnect (pin_animation_changed);
 			cb_unpin_animation.changed.disconnect (unpin_animation_changed);
 			adj_effect_duration.value_changed.disconnect (effect_duration_changed);
 			cb_system_menu_access.changed.disconnect (system_menu_access_changed);
@@ -2252,6 +2281,7 @@ namespace Plank
 			sw_docklet_network.notify["active"].disconnect (docklet_network_toggled);
 			sw_docklet_dnd.notify["active"].disconnect (docklet_dnd_toggled);
 			sw_docklet_applications.notify["active"].disconnect (docklet_applications_toggled);
+			sw_docklet_worldclock.notify["active"].disconnect (docklet_worldclock_toggled);
 			if (bound_controller != null && bound_controller.default_provider != null)
 				bound_controller.default_provider.elements_changed.disconnect (default_provider_elements_changed);
 			cb_alignment.changed.disconnect (alignment_changed);
@@ -2404,6 +2434,7 @@ namespace Plank
 			update_zoom_sensitivity ();
 			cb_active_highlight.active_id = prefs.ActiveHighlight.clamp (0, DockPreferences.MAX_ACTIVE_HIGHLIGHT).to_string ();
 			cb_launch_animation.active_id = prefs.LaunchAnimation.clamp (0, DockPreferences.MAX_LAUNCH_ANIMATION).to_string ();
+			cb_pin_animation.active_id = prefs.PinAnimation.clamp (0, DockPreferences.MAX_PIN_ANIMATION).to_string ();
 			cb_unpin_animation.active_id = prefs.UnpinAnimation.clamp (0, DockPreferences.MAX_UNPIN_ANIMATION).to_string ();
 			adj_effect_duration.value = prefs.EffectDuration.clamp (DockPreferences.MIN_EFFECT_DURATION, DockPreferences.MAX_EFFECT_DURATION);
 			update_effect_duration_visibility ();
@@ -2540,6 +2571,11 @@ namespace Plank
 			toggle_docklet_uri (widget, "docklet://applications");
 		}
 
+		void docklet_worldclock_toggled (GLib.Object widget, ParamSpec param)
+		{
+			toggle_docklet_uri (widget, "docklet://worldclock");
+		}
+
 		void default_provider_elements_changed (Gee.List<DockElement> added, Gee.List<DockElement> removed)
 		{
 			init_docklets_tab ();
@@ -2567,6 +2603,7 @@ namespace Plank
 				sw_docklet_network.set_active (default_provider.item_for_uri ("docklet://network") != null);
 				sw_docklet_dnd.set_active (default_provider.item_for_uri ("docklet://dnd") != null);
 				sw_docklet_applications.set_active (default_provider.item_for_uri ("docklet://applications") != null);
+				sw_docklet_worldclock.set_active (default_provider.item_for_uri ("docklet://worldclock") != null);
 			} else {
 				sw_show_trash.set_active (false);
 				sw_docklet_clock.set_active (false);
@@ -2584,6 +2621,7 @@ namespace Plank
 				sw_docklet_network.set_active (false);
 				sw_docklet_dnd.set_active (false);
 				sw_docklet_applications.set_active (false);
+				sw_docklet_worldclock.set_active (false);
 			}
 			
 			update_docklet_icons ();
@@ -2634,6 +2672,7 @@ namespace Plank
 			ensure_docklet_icon (img_docklet_network, "docklet://network", "network-wireless-signal-good;;network-wireless-80;;network-wireless-signal-good-symbolic;;network-wired");
 			ensure_docklet_icon (img_docklet_dnd, "docklet://dnd", "preferences-desktop-notification-bell;;notifications;;preferences-system-notifications;;notification-symbolic");
 			ensure_docklet_icon (img_docklet_applications, "docklet://applications", ApplicationsDockItem.ICON_NAMES);
+			ensure_docklet_icon (img_docklet_worldclock, "docklet://worldclock", WorldClockDockItem.ICON_NAMES);
 		}
 	}
 }

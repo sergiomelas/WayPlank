@@ -30,8 +30,8 @@ Whether you are reporting a bug, contributing translations, improving themes, te
 
 ## 🗺️ Current Project Status & Roadmap
 
-* **Current Public Beta Release**: `V0.7.4.2+` (**Final Public Beta 5 — Native FreeBSD Kernel Backend `hal/BSD/`, Linux Wayland & Native Windows**: **CONCLUDED & FROZEN at `100.0%` (`970/970`)** across 7 platforms [FreeBSD GNOME/KDE/Labwc, Windows 11, Linux GNOME/KDE/Labwc], [`FAT/2026-12-01 FAT 0.7.4.txt`](FAT/2026-12-01%20FAT%200.7.4.txt); `v0.7.3.2` Public Beta 4 Hotfix concluded at `100.0%` (`529/529`), `v0.7.2` Public Beta 3 concluded at `100.0%` (`397/397`), `v0.7.1.2` Public Beta 2 Hotfix concluded at `100.0%` (`375/375`), and `v0.7.0` Public Beta 1 concluded & frozen at `95.2% PASS`).
-* **Public Beta Roadmap (`v0.7.x` ➔ `v0.8.x` RC)**: **`v0.7.1.2`** (*Concluded*), **`v0.7.2`** (*Concluded 2026-11-18*: **3-Zone HAL & Bus Freeze + Multi-Dock Engine** in `hal/{Interfaces,Freedesktop,Linux}/`), **`v0.7.3` / `v0.7.3.2`** (*Concluded 2026-11-22*: **Native Windows Zero-DLL Monolith** `hal/Windows/`), and **`v0.7.4` / `V0.7.4.2`** (*Concluded 2026-11-30*: **Native FreeBSD Kernel Backend** `hal/BSD/`, Labwc `ext-image-copy-capture-v1` live thumbnails `#43`, Russian `ru` 9-language localization `#40`, unified `builders/{linux,bsd,windows}/` ➔ `build/{linux,bsd,windows}/` layout — see [HAL_BSD_BACKEND.md](Documentation/Architecture/HAL_BSD_BACKEND.md) and [CHANGELOG_v0.7.4.md](Changelogs/CHANGELOG_v0.7.4.md)). **`V0.7.4.2` is the Final Public Beta** before the **`v0.8.x` Release Candidate Feature Freeze in January 2027**.
+* **Current Public Beta Release**: `V0.7.5` (**Public Beta 6 — Mirrored `Add Effect` Arrival, Unified Physical/Synoptic Weather Map & Interactive Solar World Clock**: **OPEN GATE 2 at `96.0%` (`945/984`, `1,000` defined, `39 [  ]` Pending, `0 [ko]`)** across 7 platforms in [`FAT/2026-12-04 FAT 0.7.5.txt`](FAT/2026-12-04%20FAT%200.7.5.txt), building on **`V0.7.4.2+` Public Beta 5 CONCLUDED & FROZEN at `100.0%` (`970/970`)** in [`FAT/2026-12-01 FAT 0.7.4.txt`](FAT/2026-12-01%20FAT%200.7.4.txt); `v0.7.3.2` concluded at `100.0%` (`529/529`), `v0.7.2` at `100.0%` (`397/397`), `v0.7.1.2` at `100.0%` (`375/375`), and `v0.7.0` at `95.2% PASS`).
+* **Public Beta Roadmap (`v0.7.x` ➔ `v0.8.x` RC)**: **`v0.7.1.2`** (*Concluded*), **`v0.7.2`** (*Concluded 2026-11-18*: **3-Zone HAL & Bus Freeze + Multi-Dock Engine** in `hal/{Interfaces,Freedesktop,Linux}/`), **`v0.7.3` / `v0.7.3.2`** (*Concluded 2026-11-22*: **Native Windows Zero-DLL Monolith** `hal/Windows/`), **`v0.7.4` / `V0.7.4.2+`** (*Concluded & Frozen 2026-12-03*: **Native FreeBSD Kernel Backend** `hal/BSD/`, System Tray `PR #47`, Applications Menu `PR #46`, Labwc live thumbnails `#43`, Russian `ru` `#40` — see [CHANGELOG_v0.7.4.md](Changelogs/CHANGELOG_v0.7.4.md)), and **`V0.7.5`** (*Active Public Beta 6 — 2026-12-04*: **Mirrored `Add Effect` Pin/Drop Arrival Animations**, 4-card 35-style Visual Effects bar, 60 FPS live zoomed in-dock rendering, pre-drop Pinned Accordion & **Interactive Cairo Solar World Clock `docklet://worldclock`** completing the `8×2` = 16 Docklets grid — see [CHANGELOG_v0.7.5.md](Changelogs/CHANGELOG_v0.7.5.md)), leading into the **`v0.8.x` Release Candidate Feature Freeze in January 2027**.
 * **Completed Foundation Release**: `v0.6.2.3` (Official Closure of the Alpha & Pre-Beta Era).
 * **7 Qualified Tier 1 Desktop Platforms**:
   - **Linux Wayland (`hal/Linux/` + `hal/Freedesktop/`):** **KDE Plasma 6 (`KWin`)**, **GNOME Shell (`Mutter`)**, and **`Labwc` (`wlroots`)**.
@@ -62,7 +62,7 @@ A warm, heartfelt thank you to every contributor, translator, tester, and bug re
 
 We actively track all community suggestions, bug reports, post-release audits, and translations on [GitHub Issues](https://github.com/sergiomelas/WayPlank/issues) and [GitHub Discussions](https://github.com/sergiomelas/WayPlank/discussions):
 
-> **Current Status (`2026-12-03` — `V0.7.4.2+` Final Public Beta 5 — CONCLUDED & FROZEN `100.0%` [`970/970` Passed, `0 [ko]`, `0 [  ]`]):** **`1` Open Issue (`#36` Parked) • `0` Open PRs** • **`44` Closed/Merged Community Issues, PRs & Discussions Preserved in FINO ("First In, Never Out") Pile (`9` in `V0.7.4.2+`: `#39`, `PR #40`, `PR #41`, `#42`, `#43`, `#44`, `#45`, `PR #46`, `PR #47` • `3` in `v0.7.4`: `#31`, `#37`, `#38` • `5` in `v0.7.1.2`: `#30`, `#32` – `#35` • `10` in `#20` – `#29` • `9` in `#11` – `#19` • `8` in `#1` – `#10` & `Discussion #3`)**
+> **Current Status (`2026-12-04` — `V0.7.5` Public Beta 6 — OPEN GATE 2 `96.0%` [`945/984` Passed, `39 [  ]` Pending, `0 [ko]`]; `V0.7.4.2+` Frozen `970/970`):** **`1` Open Issue (`#36` Parked) • `0` Open PRs** • **`44` Closed/Merged Community Issues, PRs & Discussions Preserved in FINO ("First In, Never Out") Pile (`9` in `V0.7.4.2+`: `#39`, `PR #40`, `PR #41`, `#42`, `#43`, `#44`, `#45`, `PR #46`, `PR #47` • `3` in `v0.7.4`: `#31`, `#37`, `#38` • `5` in `v0.7.1.2`: `#30`, `#32` – `#35` • `10` in `#20` – `#29` • `9` in `#11` – `#19` • `8` in `#1` – `#10` & `Discussion #3`)**
 
 <details>
 
@@ -169,7 +169,7 @@ We actively track all community suggestions, bug reports, post-release audits, a
 
 WayPlank features a standalone translation architecture managed through a central dictionary script: [`po/generate_translations.py`](po/generate_translations.py).
 
-Currently, **8 translated languages + English (9 languages total)** are qualified at **100% (588/588 strings)**:
+Currently, **8 translated languages + English (9 languages total)** are qualified at **100% (659/659 strings)**:
 
 * **Natively Maintained by Author** *(Complete & Closed)*:
   - English (`en`) — In-source native fallback
@@ -273,7 +273,7 @@ Community packages for other package managers are warmly welcome:
     ```
     FAT/<YYYY-MM-DD> FAT from <Contributor Name> <version>.txt
     ```
-    *(e.g., `FAT/2026-11-25 FAT from JohnDoe v0.7.4.txt`)*.
+    *(e.g., `FAT/2026-12-04 FAT from JohnDoe v0.7.5.txt`)*.
   - The project maintainer will **NOT** test unverified third-party PRs across multiple compositors on your behalf. Submissions without a complete FAT run are rejected outright.
 
 ### Building Locally
@@ -297,7 +297,7 @@ cd WayPlank
 
 ### Testing & Quality Assurance (FAT)
 
-WayPlank adheres to a rigorous **Factory Acceptance Test (FAT)** protocol covering **986** validation points (**`970` applicable**) across all **7 Tier 1 platforms** (3 FreeBSD + 1 Windows + 3 Linux — `359/377` = `95.2% PASS` in [`FAT/2026-11-05 FAT 0.7.0.txt`](FAT/2026-11-05%20FAT%200.7.0.txt), `375/375` = `100.0% PASS` in [`FAT/2026-11-13 FAT 0.7.1.txt`](FAT/2026-11-13%20FAT%200.7.1.txt), `397/397` = `100.0% PASS` in [`FAT/2026-11-18 FAT 0.7.2.txt`](FAT/2026-11-18%20FAT%200.7.2.txt), `529/529` = `100.0% PASS` in [`FAT/2026-11-22 FAT 0.7.3.txt`](FAT/2026-11-22%20FAT%200.7.3.txt), and **`970/970` = `100.0% PASS`** in concluded & frozen [`FAT/2026-12-01 FAT 0.7.4.txt`](FAT/2026-12-01%20FAT%200.7.4.txt)):
+WayPlank adheres to a rigorous **Factory Acceptance Test (FAT)** protocol covering **1,000** validation points (**`984` applicable**) across all **7 Tier 1 platforms** (3 FreeBSD + 1 Windows + 3 Linux — `359/377` = `95.2% PASS` in [`FAT/2026-11-05 FAT 0.7.0.txt`](FAT/2026-11-05%20FAT%200.7.0.txt), `375/375` = `100.0% PASS` in [`FAT/2026-11-13 FAT 0.7.1.txt`](FAT/2026-11-13%20FAT%200.7.1.txt), `397/397` = `100.0% PASS` in [`FAT/2026-11-18 FAT 0.7.2.txt`](FAT/2026-11-18%20FAT%200.7.2.txt), `529/529` = `100.0% PASS` in [`FAT/2026-11-22 FAT 0.7.3.txt`](FAT/2026-11-22%20FAT%200.7.3.txt), **`970/970` = `100.0% PASS`** in concluded & frozen [`FAT/2026-12-01 FAT 0.7.4.txt`](FAT/2026-12-01%20FAT%200.7.4.txt), and active **`945/984` = `96.0%` Open Gate 2** in [`FAT/2026-12-04 FAT 0.7.5.txt`](FAT/2026-12-04%20FAT%200.7.5.txt)):
 * Test protocols and matrices are maintained in [`FAT/`](FAT/).
 * Any PR introducing new UI, docklets, or window management changes **MUST** be accompanied by verification against the checklist in [`FAT/Template/FAT Template.txt`](FAT/Template/FAT%20Template.txt).
 * Fill out the template across tested compositors, save it as `FAT/<date> FAT from <Contributor name> <version>.txt`, and commit it as part of your pull request.

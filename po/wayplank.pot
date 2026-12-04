@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: wayplank 0.7.4.2\n"
+"Project-Id-Version: wayplank 0.7.5\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-03 15:45+0100\n"
+"POT-Creation-Date: 2026-12-04 18:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,7 +47,7 @@ msgid "WayPlank is designed exclusively for Wayland sessions."
 msgstr ""
 
 #: hal/Freedesktop/Xdg/FreedesktopScreenshotProvider.vala:88
-#: lib/Items/ScreenshotDockItem.vala:38 data/ui/preferences.ui:2363
+#: lib/Items/ScreenshotDockItem.vala:38 data/ui/preferences.ui:2400
 msgid "Screenshot"
 msgstr ""
 
@@ -59,7 +59,7 @@ msgstr ""
 
 #: hal/Windows/Bus/Win32TrayBus.vala:148 lib/Items/FileDockItem.vala:940
 #: lib/Widgets/FolderMenuWindow.vala:1353
-#: lib/Widgets/PreferencesWindow.vala:1049
+#: lib/Widgets/PreferencesWindow.vala:1065
 msgid "_Open"
 msgstr ""
 
@@ -68,51 +68,51 @@ msgid ""
 "Not supported on Windows 7/8 (Virtual Desktops require Windows 10 or newer)"
 msgstr ""
 
-#: lib/DockPreferences.vala:1139 lib/DockPreferences.vala:1150
-#: lib/Factories/AbstractMain.vala:2242
+#: lib/DockPreferences.vala:1145 lib/DockPreferences.vala:1156
+#: lib/Factories/AbstractMain.vala:2261
 msgid "All settings (corrupted latch-state.ini)"
 msgstr ""
 
-#: lib/Factories/AbstractMain.vala:1135 lib/Factories/AbstractMain.vala:1450
+#: lib/Factories/AbstractMain.vala:1154 lib/Factories/AbstractMain.vala:1469
 msgid "About WayPlank"
 msgstr ""
 
-#: lib/Factories/AbstractMain.vala:1164
+#: lib/Factories/AbstractMain.vala:1183
 msgid "Fully supported compositors: none"
 msgstr ""
 
-#: lib/Factories/AbstractMain.vala:1165
+#: lib/Factories/AbstractMain.vala:1184
 #, c-format
 msgid "Fully supported compositors: %s"
 msgstr ""
 
-#: lib/Factories/AbstractMain.vala:1170
+#: lib/Factories/AbstractMain.vala:1189
 msgid "Partially supported compositors: none"
 msgstr ""
 
-#: lib/Factories/AbstractMain.vala:1171
+#: lib/Factories/AbstractMain.vala:1190
 #, c-format
 msgid "Partially supported compositors: %s"
 msgstr ""
 
-#: lib/Factories/AbstractMain.vala:1175
+#: lib/Factories/AbstractMain.vala:1194
 #, c-format
 msgid "Supported operating systems: %s"
 msgstr ""
 
-#: lib/Factories/AbstractMain.vala:1230
+#: lib/Factories/AbstractMain.vala:1249
 msgid "Website"
 msgstr ""
 
-#: lib/Factories/AbstractMain.vala:2233 lib/Factories/AbstractMain.vala:2243
+#: lib/Factories/AbstractMain.vala:2252 lib/Factories/AbstractMain.vala:2262
 msgid "Defaulting partially to default config for:"
 msgstr ""
 
-#: lib/Factories/AbstractMain.vala:2235 lib/Factories/AbstractMain.vala:2239
+#: lib/Factories/AbstractMain.vala:2254 lib/Factories/AbstractMain.vala:2258
 msgid "Discarded corrupted or invalid dockitem:"
 msgstr ""
 
-#: lib/Factories/AbstractMain.vala:2262 lib/Factories/AbstractMain.vala:2265
+#: lib/Factories/AbstractMain.vala:2281 lib/Factories/AbstractMain.vala:2284
 msgid "Load environment failed"
 msgstr ""
 
@@ -131,7 +131,7 @@ msgstr ""
 msgid "_Keep in Dock"
 msgstr ""
 
-#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1412
+#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1420
 msgid "Keep Always _Visible"
 msgstr ""
 
@@ -140,7 +140,7 @@ msgid "Move to _Folder"
 msgstr ""
 
 #: lib/Items/ApplicationDockItem.vala:393 lib/Widgets/DockFolderDialogs.vala:65
-#: lib/Widgets/DockWindow.vala:1097
+#: lib/Widgets/DockWindow.vala:1105
 msgid "Folder"
 msgstr ""
 
@@ -216,9 +216,10 @@ msgstr ""
 #: lib/Items/CpuDockItem.vala:162 lib/Items/DigitalClockDockItem.vala:241
 #: lib/Items/DoNotDisturbDockItem.vala:237 lib/Items/EjectorDockItem.vala:227
 #: lib/Items/MprisDockItem.vala:498 lib/Items/NetworkDockItem.vala:618
-#: lib/Items/ScreenshotDockItem.vala:103 lib/Items/SessionDockItem.vala:121
+#: lib/Items/ScreenshotDockItem.vala:139 lib/Items/SessionDockItem.vala:121
 #: lib/Items/ShowDesktopDockItem.vala:75 lib/Items/TrashDockItem.vala:154
-#: lib/Items/VolumeDockItem.vala:270 lib/Items/WeatherDockItem.vala:591
+#: lib/Items/VolumeDockItem.vala:270 lib/Items/WeatherDockItem.vala:753
+#: lib/Items/WorldClockDockItem.vala:363
 msgid "_Remove from Dock"
 msgstr ""
 
@@ -261,7 +262,7 @@ msgstr ""
 msgid "_Power Settings..."
 msgstr ""
 
-#: lib/Items/BrightnessDockItem.vala:85 data/ui/preferences.ui:2465
+#: lib/Items/BrightnessDockItem.vala:85 data/ui/preferences.ui:2502
 msgid "Screen Brightness"
 msgstr ""
 
@@ -343,16 +344,16 @@ msgstr ""
 
 #: lib/Items/DefaultApplicationDockItemProvider.vala:1127
 #: lib/Items/DefaultApplicationDockItemProvider.vala:1129
-#: lib/Items/PreferencesDockItem.vala:304 data/ui/preferences.ui:2737
+#: lib/Items/PreferencesDockItem.vala:305 data/ui/preferences.ui:2826
 msgid "System Tray"
 msgstr ""
 
-#: lib/Items/DigitalClockDockItem.vala:39 data/ui/preferences.ui:2157
+#: lib/Items/DigitalClockDockItem.vala:39 data/ui/preferences.ui:2194
 msgid "Digital Clock"
 msgstr ""
 
 #: lib/Items/DoNotDisturbDockItem.vala:46
-#: lib/Items/DoNotDisturbDockItem.vala:216 data/ui/preferences.ui:2000
+#: lib/Items/DoNotDisturbDockItem.vala:216 data/ui/preferences.ui:2037
 msgid "Do Not Disturb"
 msgstr ""
 
@@ -376,7 +377,7 @@ msgstr ""
 msgid "_Notification Settings..."
 msgstr ""
 
-#: lib/Items/EjectorDockItem.vala:41 data/ui/preferences.ui:2516
+#: lib/Items/EjectorDockItem.vala:41 data/ui/preferences.ui:2553
 msgid "Removable Drives"
 msgstr ""
 
@@ -446,7 +447,7 @@ msgid "Utilities"
 msgstr ""
 
 #: lib/Items/MprisDockItem.vala:49 lib/Items/MprisDockItem.vala:265
-#: lib/Services/ApplicationIdentity.vala:3557 data/ui/preferences.ui:2208
+#: lib/Services/ApplicationIdentity.vala:3557 data/ui/preferences.ui:2245
 msgid "Media Player"
 msgstr ""
 
@@ -565,20 +566,20 @@ msgstr ""
 msgid "Drop to add to dock"
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:74 lib/Items/PreferencesDockItem.vala:413
+#: lib/Items/PlankDockItem.vala:74 lib/Items/PreferencesDockItem.vala:414
 msgid "Report a _Bug Online..."
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:405
-#: lib/Widgets/DockWindow.vala:1545
+#: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:406
+#: lib/Widgets/DockWindow.vala:1553
 msgid "_Shortcuts & Gestures..."
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:89 lib/Items/PreferencesDockItem.vala:344
+#: lib/Items/PlankDockItem.vala:89 lib/Items/PreferencesDockItem.vala:345
 msgid "Add _Folder..."
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:96 lib/Items/PreferencesDockItem.vala:351
+#: lib/Items/PlankDockItem.vala:96 lib/Items/PreferencesDockItem.vala:352
 msgid "Open _Dock..."
 msgstr ""
 
@@ -586,21 +587,21 @@ msgstr ""
 msgid "_Preferences"
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:114 lib/Items/PreferencesDockItem.vala:409
+#: lib/Items/PlankDockItem.vala:114 lib/Items/PreferencesDockItem.vala:410
 msgid "User Guide..."
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:118 lib/Items/PreferencesDockItem.vala:417
+#: lib/Items/PlankDockItem.vala:118 lib/Items/PreferencesDockItem.vala:418
 msgid "_About"
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:124 lib/Items/PreferencesDockItem.vala:423
-#: lib/Widgets/PreferencesWindow.vala:542
+#: lib/Items/PlankDockItem.vala:124 lib/Items/PreferencesDockItem.vala:424
+#: lib/Widgets/PreferencesWindow.vala:554
 msgid "_Close This Dock"
 msgstr ""
 
-#: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:435
-#: lib/Widgets/DockWindow.vala:1561
+#: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:436
+#: lib/Widgets/DockWindow.vala:1569
 msgid "_Quit"
 msgstr ""
 
@@ -676,47 +677,51 @@ msgstr ""
 msgid "_Do Not Disturb"
 msgstr ""
 
-#: lib/Items/PreferencesDockItem.vala:318
+#: lib/Items/PreferencesDockItem.vala:274
+msgid "_World Clock"
+msgstr ""
+
+#: lib/Items/PreferencesDockItem.vala:319
 msgid "_Apply"
 msgstr ""
 
-#: lib/Items/PreferencesDockItem.vala:360 lib/Widgets/DockWindow.vala:1551
+#: lib/Items/PreferencesDockItem.vala:361 lib/Widgets/DockWindow.vala:1559
 msgid "_Preferences..."
 msgstr ""
 
-#: lib/Items/PreferencesDockItem.vala:369
+#: lib/Items/PreferencesDockItem.vala:370
 msgid "_Appearance..."
 msgstr ""
 
-#: lib/Items/PreferencesDockItem.vala:378
+#: lib/Items/PreferencesDockItem.vala:379
 msgid "_Behaviour..."
 msgstr ""
 
-#: lib/Items/PreferencesDockItem.vala:387
+#: lib/Items/PreferencesDockItem.vala:388
 msgid "A_pplications..."
 msgstr ""
 
-#: lib/Items/PreferencesDockItem.vala:396
+#: lib/Items/PreferencesDockItem.vala:397
 msgid "_Docklets..."
 msgstr ""
 
-#: lib/Items/ScreenshotDockItem.vala:82
+#: lib/Items/ScreenshotDockItem.vala:118
 msgid "Capture Area / Rectangular..."
 msgstr ""
 
-#: lib/Items/ScreenshotDockItem.vala:86
+#: lib/Items/ScreenshotDockItem.vala:122
 msgid "Capture Entire Screen"
 msgstr ""
 
-#: lib/Items/ScreenshotDockItem.vala:90
+#: lib/Items/ScreenshotDockItem.vala:126
 msgid "Capture Active Window"
 msgstr ""
 
-#: lib/Items/ScreenshotDockItem.vala:96
+#: lib/Items/ScreenshotDockItem.vala:132
 msgid "Open Screenshots Folder"
 msgstr ""
 
-#: lib/Items/SessionDockItem.vala:38 data/ui/preferences.ui:2414
+#: lib/Items/SessionDockItem.vala:38 data/ui/preferences.ui:2451
 msgid "Session / Power"
 msgstr ""
 
@@ -816,7 +821,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: lib/Items/ShowDesktopDockItem.vala:38 data/ui/preferences.ui:2105
+#: lib/Items/ShowDesktopDockItem.vala:38 data/ui/preferences.ui:2142
 msgid "Show Desktop"
 msgstr ""
 
@@ -879,124 +884,149 @@ msgstr ""
 msgid "_Audio Settings..."
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:61 lib/Items/WeatherDockItem.vala:198
-#: lib/Items/WeatherDockItem.vala:223 lib/Items/WeatherDockItem.vala:493
+#: lib/Items/WeatherDockItem.vala:72 lib/Items/WeatherDockItem.vala:260
+#: lib/Items/WeatherDockItem.vala:654
 msgid "Checking weather..."
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:119
+#: lib/Items/WeatherDockItem.vala:137
 msgid "Weather"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:178 lib/Items/WeatherDockItem.vala:223
-#: lib/Items/WeatherDockItem.vala:493 lib/Widgets/WeatherWindow.vala:296
+#: lib/Items/WeatherDockItem.vala:205 lib/Items/WeatherDockItem.vala:260
+#: lib/Items/WeatherDockItem.vala:654 lib/Widgets/WeatherMapWindow.vala:4748
+#: lib/Widgets/WeatherWindow.vala:334
 msgid "Detecting location..."
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:180
+#: lib/Items/WeatherDockItem.vala:207 lib/Items/WeatherDockItem.vala:227
 msgid "Updating weather..."
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:198 lib/Items/WeatherDockItem.vala:223
-#: lib/Items/WeatherDockItem.vala:387 lib/Items/WeatherDockItem.vala:473
-#: lib/Items/WeatherDockItem.vala:493
+#: lib/Items/WeatherDockItem.vala:260 lib/Items/WeatherDockItem.vala:447
+#: lib/Items/WeatherDockItem.vala:634 lib/Items/WeatherDockItem.vala:654
+#: lib/Widgets/WeatherMapWindow.vala:4291
+#: lib/Widgets/WeatherMapWindow.vala:4302
+#: lib/Widgets/WorldClockWindow.vala:3534
 msgid "Offline"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:353
+#: lib/Items/WeatherDockItem.vala:413
 msgid "Location not found"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:389 lib/Items/WeatherDockItem.vala:475
+#: lib/Items/WeatherDockItem.vala:449 lib/Items/WeatherDockItem.vala:636
 msgid "No internet connection"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:568
+#: lib/Items/WeatherDockItem.vala:730 lib/Widgets/WeatherMapWindow.vala:4587
+#: lib/Widgets/WeatherWindow.vala:282
 msgid "Refresh Weather"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:574
+#: lib/Items/WeatherDockItem.vala:736
 msgid "Set Location..."
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:580
+#: lib/Items/WeatherDockItem.vala:742
 msgid "Switch to Fahrenheit (°F)"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:580
+#: lib/Items/WeatherDockItem.vala:742
 msgid "Switch to Celsius (°C)"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:604
+#: lib/Items/WeatherDockItem.vala:783
 msgid "Clear sky"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:605
+#: lib/Items/WeatherDockItem.vala:784
 msgid "Mainly clear"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:606 lib/Items/WeatherDockItem.vala:632
+#: lib/Items/WeatherDockItem.vala:785 lib/Items/WeatherDockItem.vala:811
 msgid "Partly cloudy"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:607
+#: lib/Items/WeatherDockItem.vala:786
 msgid "Overcast"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:609
+#: lib/Items/WeatherDockItem.vala:788
 msgid "Foggy"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:612
+#: lib/Items/WeatherDockItem.vala:791
 msgid "Drizzle"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:614
+#: lib/Items/WeatherDockItem.vala:793
 msgid "Freezing drizzle"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:616
+#: lib/Items/WeatherDockItem.vala:795
 msgid "Rain"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:617
+#: lib/Items/WeatherDockItem.vala:796
 msgid "Heavy rain"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:619
+#: lib/Items/WeatherDockItem.vala:798
 msgid "Freezing rain"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:621
+#: lib/Items/WeatherDockItem.vala:800
 msgid "Snow"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:622
+#: lib/Items/WeatherDockItem.vala:801
 msgid "Heavy snow"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:623
+#: lib/Items/WeatherDockItem.vala:802
 msgid "Snow grains"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:625
+#: lib/Items/WeatherDockItem.vala:804
 msgid "Rain showers"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:626
+#: lib/Items/WeatherDockItem.vala:805
 msgid "Violent rain showers"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:628
+#: lib/Items/WeatherDockItem.vala:807
 msgid "Snow showers"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:629
+#: lib/Items/WeatherDockItem.vala:808
 msgid "Thunderstorm"
 msgstr ""
 
-#: lib/Items/WeatherDockItem.vala:631
+#: lib/Items/WeatherDockItem.vala:810
 msgid "Thunderstorm with hail"
+msgstr ""
+
+#: lib/Items/WorldClockDockItem.vala:47 lib/Items/WorldClockDockItem.vala:130
+#: lib/Widgets/WorldClockWindow.vala:3728 data/ui/preferences.ui:2759
+msgid "World Clock"
+msgstr ""
+
+#: lib/Items/WorldClockDockItem.vala:133
+msgid "Click to open world map"
+msgstr ""
+
+#: lib/Items/WorldClockDockItem.vala:341
+msgid "Open World Clock & Map..."
+msgstr ""
+
+#: lib/Items/WorldClockDockItem.vala:347 lib/Widgets/WorldClockWindow.vala:3785
+msgid "24-Hour Format"
+msgstr ""
+
+#: lib/Items/WorldClockDockItem.vala:354 lib/Widgets/WorldClockWindow.vala:3794
+msgid "Show Seconds"
 msgstr ""
 
 #: lib/PositionManager.vala:214
@@ -1030,8 +1060,8 @@ msgstr ""
 #: lib/Widgets/DockFolderDialogs.vala:343
 #: lib/Widgets/DockFolderDialogs.vala:593
 #: lib/Widgets/DockFolderDialogs.vala:660
-#: lib/Widgets/PreferencesWindow.vala:1048
-#: lib/Widgets/PreferencesWindow.vala:1248
+#: lib/Widgets/PreferencesWindow.vala:1064
+#: lib/Widgets/PreferencesWindow.vala:1264
 msgid "_Cancel"
 msgstr ""
 
@@ -1114,22 +1144,22 @@ msgid "_Position:"
 msgstr ""
 
 #: lib/Widgets/DockFolderDialogs.vala:400
-#: lib/Widgets/PreferencesWindow.vala:304 data/ui/preferences.ui:229
+#: lib/Widgets/PreferencesWindow.vala:310 data/ui/preferences.ui:229
 msgid "Bottom"
 msgstr ""
 
 #: lib/Widgets/DockFolderDialogs.vala:401
-#: lib/Widgets/PreferencesWindow.vala:297 data/ui/preferences.ui:228
+#: lib/Widgets/PreferencesWindow.vala:303 data/ui/preferences.ui:228
 msgid "Top"
 msgstr ""
 
 #: lib/Widgets/DockFolderDialogs.vala:402
-#: lib/Widgets/PreferencesWindow.vala:299 data/ui/preferences.ui:226
+#: lib/Widgets/PreferencesWindow.vala:305 data/ui/preferences.ui:226
 msgid "Left"
 msgstr ""
 
 #: lib/Widgets/DockFolderDialogs.vala:403
-#: lib/Widgets/PreferencesWindow.vala:301 data/ui/preferences.ui:227
+#: lib/Widgets/PreferencesWindow.vala:307 data/ui/preferences.ui:227
 msgid "Right"
 msgstr ""
 
@@ -1194,43 +1224,43 @@ msgstr ""
 msgid "_Rename"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1099
+#: lib/Widgets/DockWindow.vala:1107
 msgid "Running"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1101
+#: lib/Widgets/DockWindow.vala:1109
 msgid "Docklet"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1591 lib/Widgets/DockWindow.vala:1633
+#: lib/Widgets/DockWindow.vala:1599 lib/Widgets/DockWindow.vala:1641
 msgid "Developer _Tools"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1598
+#: lib/Widgets/DockWindow.vala:1606
 msgid "Open config folder"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1607
+#: lib/Widgets/DockWindow.vala:1615
 msgid "Open current theme file"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1614
+#: lib/Widgets/DockWindow.vala:1622
 msgid "Print app usage ranking"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1640
+#: lib/Widgets/DockWindow.vala:1648
 msgid "Print info to stdout"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1650
+#: lib/Widgets/DockWindow.vala:1658
 msgid "Open dockitem file"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1659
+#: lib/Widgets/DockWindow.vala:1667
 msgid "Open launcher file"
 msgstr ""
 
-#: lib/Widgets/DockWindow.vala:1666
+#: lib/Widgets/DockWindow.vala:1674
 msgid "Print usage score"
 msgstr ""
 
@@ -1619,7 +1649,7 @@ msgstr ""
 msgid "WayPlank Shortcuts & Gestures"
 msgstr ""
 
-#: lib/Widgets/HelpWindow.vala:175 lib/Widgets/PreferencesWindow.vala:562
+#: lib/Widgets/HelpWindow.vala:175 lib/Widgets/PreferencesWindow.vala:574
 msgid "OK"
 msgstr ""
 
@@ -1669,130 +1699,130 @@ msgid "Image Files (*.png, *.svg, *.ico, *.jpg)"
 msgstr ""
 
 #: lib/Widgets/IconChooserDialog.vala:458
-#: lib/Widgets/PreferencesWindow.vala:1066
+#: lib/Widgets/PreferencesWindow.vala:1082
 msgid "All Files"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:324
+#: lib/Widgets/PreferencesWindow.vala:330
 #, c-format
 msgid "Screen %d"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:355
-#: lib/Widgets/PreferencesWindow.vala:356
+#: lib/Widgets/PreferencesWindow.vala:361
+#: lib/Widgets/PreferencesWindow.vala:362
 msgid "WayPlank Preferences"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:545
+#: lib/Widgets/PreferencesWindow.vala:557
 msgid ""
 "Hide and close this dock while keeping all of its pinned items and screen "
 "settings for later"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:552
+#: lib/Widgets/PreferencesWindow.vala:564
 msgid "_Delete This Dock..."
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:555
+#: lib/Widgets/PreferencesWindow.vala:567
 msgid "Permanently remove this dock and delete its pinned item configuration"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:997
+#: lib/Widgets/PreferencesWindow.vala:1013
 #, c-format
 msgid "Delete user theme '%s'"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:999
+#: lib/Widgets/PreferencesWindow.vala:1015
 msgid "System themes cannot be deleted"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1045
+#: lib/Widgets/PreferencesWindow.vala:1061
 msgid "Install WayPlank Theme"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1053
+#: lib/Widgets/PreferencesWindow.vala:1069
 msgid "Theme Archives (*.zip, *.tar.gz, *.tar.xz, *.theme)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1137
+#: lib/Widgets/PreferencesWindow.vala:1153
 msgid ""
 "No valid WayPlank/Plank theme found in the selected file.\n"
 "A valid theme must contain a 'dock.theme' configuration file."
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1187
+#: lib/Widgets/PreferencesWindow.vala:1203
 #, c-format
 msgid ""
 "A theme named '%s' already exists.\n"
 "Do you want to replace it?"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1245
+#: lib/Widgets/PreferencesWindow.vala:1261
 msgid "Install Themes"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1249
+#: lib/Widgets/PreferencesWindow.vala:1265
 msgid "_Install"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1256
+#: lib/Widgets/PreferencesWindow.vala:1272
 msgid "The archive contains multiple themes. Select which ones to install:"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1348
+#: lib/Widgets/PreferencesWindow.vala:1364
 #, c-format
 msgid ""
 "Are you sure you want to delete the theme '%s'?\n"
 "This will remove it from ~/.local/share/wayplank/themes/."
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1609 data/ui/preferences.ui:1462
-#: data/ui/preferences.ui:1476
+#: lib/Widgets/PreferencesWindow.vala:1625 data/ui/preferences.ui:1499
+#: data/ui/preferences.ui:1513
 msgid "Show only windows and running indicators from the current workspace"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1614
+#: lib/Widgets/PreferencesWindow.vala:1630
 msgid "Workspace filtering is not supported by this compositor"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1790 data/ui/preferences.ui:568
+#: lib/Widgets/PreferencesWindow.vala:1816 data/ui/preferences.ui:568
 msgid "Docklets Only"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1791 data/ui/preferences.ui:569
+#: lib/Widgets/PreferencesWindow.vala:1817 data/ui/preferences.ui:569
 msgid "Docklets Only (with fallback)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1792 data/ui/preferences.ui:570
+#: lib/Widgets/PreferencesWindow.vala:1818 data/ui/preferences.ui:570
 msgid "All Icons (integrated)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1793 data/ui/preferences.ui:571
+#: lib/Widgets/PreferencesWindow.vala:1819 data/ui/preferences.ui:571
 msgid "Dedicated Icon (on dock)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1810 data/ui/preferences.ui:1646
+#: lib/Widgets/PreferencesWindow.vala:1836 data/ui/preferences.ui:1683
 msgid "Accordion (Pinned):"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1810
+#: lib/Widgets/PreferencesWindow.vala:1836
 msgid "Accordion (All):"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1817 data/ui/preferences.ui:1712
+#: lib/Widgets/PreferencesWindow.vala:1843 data/ui/preferences.ui:1749
 msgid "Accordion (Docklets):"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:1817
+#: lib/Widgets/PreferencesWindow.vala:1843
 msgid "Accordion (N/A):"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2004
+#: lib/Widgets/PreferencesWindow.vala:2030
 #, c-format
 msgid "Scroll on Overflow active: %dpx preserved"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2007
+#: lib/Widgets/PreferencesWindow.vala:2033
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
@@ -1800,12 +1830,12 @@ msgid ""
 "the dock smoothly scrolls with mouse wheel when items exceed screen space."
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2018
+#: lib/Widgets/PreferencesWindow.vala:2044
 #, c-format
 msgid "⚠️ Limited to %dpx by screen space (auto-shrunk)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2020
+#: lib/Widgets/PreferencesWindow.vala:2046
 #, c-format
 msgid ""
 "⚠️ Icon size set to %dpx, but clamped to %dpx by screen space.\n"
@@ -1814,12 +1844,12 @@ msgid ""
 "Behaviour."
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2028
+#: lib/Widgets/PreferencesWindow.vala:2054
 #, c-format
 msgid "Fits on screen without shrinking (limit: %dpx)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2030
+#: lib/Widgets/PreferencesWindow.vala:2056
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
@@ -1827,22 +1857,22 @@ msgid ""
 "shrinking activates)."
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2289
+#: lib/Widgets/PreferencesWindow.vala:2319
 #, c-format
 msgid "Screen %d (Disconnected)"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2295
+#: lib/Widgets/PreferencesWindow.vala:2325
 msgid ""
 "Automatically display the dock on the primary monitor; disable to choose a "
 "logical multi-seat screen index"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2296
+#: lib/Widgets/PreferencesWindow.vala:2326
 msgid "Not supported by this compositor"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2376 data/ui/preferences.ui:863
+#: lib/Widgets/PreferencesWindow.vala:2406 data/ui/preferences.ui:863
 #: data/ui/preferences.ui:876
 msgid ""
 "Requires touching the physical screen edge (1px) to reveal the dock, "
@@ -1850,7 +1880,7 @@ msgid ""
 "for fluid unhiding"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2380 data/ui/preferences.ui:890
+#: lib/Widgets/PreferencesWindow.vala:2410 data/ui/preferences.ui:890
 #: data/ui/preferences.ui:903
 msgid ""
 "Reserve screen space matching the dock thickness (Panel Mode) so maximized "
@@ -1859,7 +1889,7 @@ msgid ""
 "Reserve Screen Space"
 msgstr ""
 
-#: lib/Widgets/PreferencesWindow.vala:2383 data/ui/preferences.ui:1022
+#: lib/Widgets/PreferencesWindow.vala:2413 data/ui/preferences.ui:1022
 #: data/ui/preferences.ui:1036
 msgid ""
 "Begins icon magnification as the cursor approaches the dock for a fluid, "
@@ -2004,6 +2034,7 @@ msgid "e.g. Rome, London, New York..."
 msgstr ""
 
 #: lib/Widgets/WeatherCityDialog.vala:115
+#: lib/Widgets/WeatherMapWindow.vala:4618
 msgid "Clear location (re-detect via IP)"
 msgstr ""
 
@@ -2032,44 +2063,153 @@ msgstr ""
 msgid "Location not found. Please choose from suggestions or leave blank."
 msgstr ""
 
-#: lib/Widgets/WeatherWindow.vala:125 data/ui/preferences.ui:2567
+#: lib/Widgets/WeatherMapWindow.vala:4289
+msgid "Loading radar..."
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4293
+#: lib/Widgets/WorldClockWindow.vala:3523
+msgid "Loading HD..."
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4296
+#: lib/Widgets/WorldClockWindow.vala:3526
+msgid "Loading Cities..."
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4488
+msgid "Weather Map"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4513
+msgid "Radar"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4514
+msgid "Temp"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4515 data/ui/preferences.ui:1165
+#: data/ui/preferences.ui:1201 data/ui/preferences.ui:1238
+#: data/ui/preferences.ui:1275
+msgid "None"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4517
+msgid "Precipitation Radar & Clouds"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4526
+#: lib/Widgets/WorldClockWindow.vala:3751
+msgid "Relief"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4527
+#: lib/Widgets/WorldClockWindow.vala:3752
+msgid "Physical Elevation & 3D Hillshade"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4536
+#: lib/Widgets/WorldClockWindow.vala:3761
+msgid "Highways & Major Roads"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4545
+msgid "Isobars & Pressure (H/L)"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4553
+msgid "Wind"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4554
+msgid "Wind Vectors"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4563
+msgid "Timezones & Day/Night"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4572
+#: lib/Widgets/WorldClockWindow.vala:3770
+msgid "Zoom Out"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4577
+#: lib/Widgets/WorldClockWindow.vala:3775
+msgid "Zoom In"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4582
+#: lib/Widgets/WorldClockWindow.vala:3780
+msgid "Center on Home"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4603
+msgid "Switch Temperature Units (°C / °F)"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4617
+msgid "Auto"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4631
+msgid "Search any city or town worldwide online..."
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4639
+#: lib/Widgets/WorldClockWindow.vala:3835
+msgid "Search Online"
+msgstr ""
+
+#: lib/Widgets/WeatherMapWindow.vala:4666
+msgid ""
+"Click any city or point on the map to set your weather location • Scroll/"
+"Pinch to zoom"
+msgstr ""
+
+#: lib/Widgets/WeatherWindow.vala:146 data/ui/preferences.ui:2604
 msgid "Weather Forecast"
 msgstr ""
 
-#: lib/Widgets/WeatherWindow.vala:173
+#: lib/Widgets/WeatherWindow.vala:202
 msgid "Loading weather..."
 msgstr ""
 
-#: lib/Widgets/WeatherWindow.vala:239
+#: lib/Widgets/WeatherWindow.vala:268
 msgid "3-Day Forecast"
 msgstr ""
 
-#: lib/Widgets/WeatherWindow.vala:252
+#: lib/Widgets/WeatherWindow.vala:281
 msgid "🔄 Refresh"
 msgstr ""
 
-#: lib/Widgets/WeatherWindow.vala:260
-msgid "⚙️ Location..."
+#: lib/Widgets/WeatherWindow.vala:297
+msgid "🌍 Weather Map..."
 msgstr ""
 
-#: lib/Widgets/WeatherWindow.vala:268
-msgid "Close"
+#: lib/Widgets/WeatherWindow.vala:298
+msgid "Open Interactive Weather Map (H/L Pressure, Radar, Wind & Location)"
 msgstr ""
 
 #: lib/Widgets/WeatherWindow.vala:306
+msgid "Close"
+msgstr ""
+
+#: lib/Widgets/WeatherWindow.vala:344
 msgid "Please verify internet connection or location in Settings."
 msgstr ""
 
-#: lib/Widgets/WeatherWindow.vala:319
+#: lib/Widgets/WeatherWindow.vala:357 lib/Widgets/WorldClockWindow.vala:1670
 msgid "Today"
 msgstr ""
 
-#: lib/Widgets/WeatherWindow.vala:323
+#: lib/Widgets/WeatherWindow.vala:361
 #, c-format
 msgid "Feels like %d%s"
 msgstr ""
 
-#: lib/Widgets/WeatherWindow.vala:409
+#: lib/Widgets/WeatherWindow.vala:457
 msgid "No forecast data available"
 msgstr ""
 
@@ -2079,6 +2219,72 @@ msgstr ""
 
 #: lib/Widgets/WindowCardsWindow.vala:683
 msgid "Minimized"
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:1672
+msgid "Tomorrow"
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:1674
+msgid "Yesterday"
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:1677
+#: lib/Widgets/WorldClockWindow.vala:4066
+msgid "Local"
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:3784
+msgid "24h"
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:3793
+msgid "Sec"
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:3802
+msgid "Reset"
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:3803
+msgid "Reset Defaults"
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:3818
+msgid "Click any city on the map to add or remove it, or search below:"
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:3826
+msgid "Search city, country, or timezone (e.g. Tokyo, UTC+9, New York)..."
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:3836
+msgid "Search any city or town worldwide online"
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:3970
+msgid "No world clocks selected. Click any city on the map above to add one."
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:4029
+msgid "Copy Time"
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:4038
+#: lib/Widgets/WorldClockWindow.vala:4180
+msgid "Remove"
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:4180
+msgid "Add"
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:4253
+msgid "Searching online..."
+msgstr ""
+
+#: lib/Widgets/WorldClockWindow.vala:4258
+msgid "No matching city found."
 msgstr ""
 
 #: src/Main.vala:130
@@ -2360,11 +2566,6 @@ msgstr ""
 msgid "Flash"
 msgstr ""
 
-#: data/ui/preferences.ui:1165 data/ui/preferences.ui:1201
-#: data/ui/preferences.ui:1238
-msgid "None"
-msgstr ""
-
 #: data/ui/preferences.ui:1183
 msgid "Focused App:"
 msgstr ""
@@ -2402,262 +2603,302 @@ msgid "Floor Reflection"
 msgstr ""
 
 #: data/ui/preferences.ui:1219
-msgid "Unpin Effect:"
+msgid "Add Effect:"
 msgstr ""
 
 #: data/ui/preferences.ui:1220 data/ui/preferences.ui:1228
-msgid "Animation played when removing or unpinning an icon from the dock"
+msgid "Animation played when pinning or dropping an icon onto the dock"
 msgstr ""
 
 #: data/ui/preferences.ui:1230
-msgid "Poof Cloud"
+msgid "Poof Appear"
 msgstr ""
 
 #: data/ui/preferences.ui:1231
-msgid "Shrink & Fade"
+msgid "Grow & Fade"
 msgstr ""
 
 #: data/ui/preferences.ui:1232
-msgid "Implode Spin"
+msgid "Unwind Spin"
 msgstr ""
 
 #: data/ui/preferences.ui:1233
-msgid "Shatter Burst"
+msgid "Shard Assemble"
 msgstr ""
 
 #: data/ui/preferences.ui:1234
-msgid "Vaporize"
+msgid "Materialize"
 msgstr ""
 
 #: data/ui/preferences.ui:1235
-msgid "3D Tumble"
+msgid "3D Flip In"
 msgstr ""
 
 #: data/ui/preferences.ui:1236
-msgid "Shockwave"
+msgid "Pulse Converge"
 msgstr ""
 
 #: data/ui/preferences.ui:1237
+msgid "Pixel Assemble"
+msgstr ""
+
+#: data/ui/preferences.ui:1256
+msgid "Remove Effect:"
+msgstr ""
+
+#: data/ui/preferences.ui:1257 data/ui/preferences.ui:1265
+msgid "Animation played when removing or unpinning an icon from the dock"
+msgstr ""
+
+#: data/ui/preferences.ui:1267
+msgid "Poof Cloud"
+msgstr ""
+
+#: data/ui/preferences.ui:1268
+msgid "Shrink & Fade"
+msgstr ""
+
+#: data/ui/preferences.ui:1269
+msgid "Implode Spin"
+msgstr ""
+
+#: data/ui/preferences.ui:1270
+msgid "Shatter Burst"
+msgstr ""
+
+#: data/ui/preferences.ui:1271
+msgid "Vaporize"
+msgstr ""
+
+#: data/ui/preferences.ui:1272
+msgid "3D Tumble"
+msgstr ""
+
+#: data/ui/preferences.ui:1273
+msgid "Shockwave"
+msgstr ""
+
+#: data/ui/preferences.ui:1274
 msgid "Pixel Dissolve"
 msgstr ""
 
-#: data/ui/preferences.ui:1257
+#: data/ui/preferences.ui:1294
 msgid "Effect Duration:"
 msgstr ""
 
-#: data/ui/preferences.ui:1258 data/ui/preferences.ui:1283
-#: data/ui/preferences.ui:1301
+#: data/ui/preferences.ui:1295 data/ui/preferences.ui:1320
+#: data/ui/preferences.ui:1338
 msgid "Duration in milliseconds (300 ms to 1500 ms) for icon visual animations"
 msgstr ""
 
-#: data/ui/preferences.ui:1319
+#: data/ui/preferences.ui:1356
 msgid "Behaviour"
 msgstr ""
 
-#: data/ui/preferences.ui:1340
+#: data/ui/preferences.ui:1377
 msgid "Window Management"
 msgstr ""
 
-#: data/ui/preferences.ui:1353
+#: data/ui/preferences.ui:1390
 msgid "Click Behavior:"
 msgstr ""
 
-#: data/ui/preferences.ui:1354 data/ui/preferences.ui:1366
+#: data/ui/preferences.ui:1391 data/ui/preferences.ui:1403
 msgid "How clicking a running application icon interacts with its windows"
 msgstr ""
 
-#: data/ui/preferences.ui:1368
+#: data/ui/preferences.ui:1405
 msgid "Smart: Focus, toggle or cycle windows"
 msgstr ""
 
-#: data/ui/preferences.ui:1369
+#: data/ui/preferences.ui:1406
 msgid "Focus: Raise active window to front"
 msgstr ""
 
-#: data/ui/preferences.ui:1370
+#: data/ui/preferences.ui:1407
 msgid "Cycle: Step through open windows"
 msgstr ""
 
-#: data/ui/preferences.ui:1383
+#: data/ui/preferences.ui:1420
 msgid "Window Preview Cards:"
 msgstr ""
 
-#: data/ui/preferences.ui:1384 data/ui/preferences.ui:1396
+#: data/ui/preferences.ui:1421 data/ui/preferences.ui:1433
 msgid ""
 "Display floating visual preview cards when interacting with applications "
 "that have multiple open windows"
 msgstr ""
 
-#: data/ui/preferences.ui:1408
+#: data/ui/preferences.ui:1445
 msgid "Restore Minimized:"
 msgstr ""
 
-#: data/ui/preferences.ui:1409 data/ui/preferences.ui:1421
+#: data/ui/preferences.ui:1446 data/ui/preferences.ui:1458
 msgid "Restore and unminimize windows when clicking their dock icon"
 msgstr ""
 
-#: data/ui/preferences.ui:1433
+#: data/ui/preferences.ui:1470
 msgid "Show Unpinned:"
 msgstr ""
 
-#: data/ui/preferences.ui:1434 data/ui/preferences.ui:1447
+#: data/ui/preferences.ui:1471 data/ui/preferences.ui:1484
 msgid "Display running applications on the dock even if they are not pinned"
 msgstr ""
 
-#: data/ui/preferences.ui:1460
+#: data/ui/preferences.ui:1497
 msgid "Workspace Only:"
 msgstr ""
 
-#: data/ui/preferences.ui:1490
+#: data/ui/preferences.ui:1527
 msgid "Indicators"
 msgstr ""
 
-#: data/ui/preferences.ui:1503
+#: data/ui/preferences.ui:1540
 msgid "Show Running:"
 msgstr ""
 
-#: data/ui/preferences.ui:1504 data/ui/preferences.ui:1516
+#: data/ui/preferences.ui:1541 data/ui/preferences.ui:1553
 msgid "Display indicator dots beneath icons for actively running applications"
 msgstr ""
 
-#: data/ui/preferences.ui:1528
+#: data/ui/preferences.ui:1565
 msgid "Show Attention:"
 msgstr ""
 
-#: data/ui/preferences.ui:1529 data/ui/preferences.ui:1541
+#: data/ui/preferences.ui:1566 data/ui/preferences.ui:1578
 msgid ""
 "Highlight or animate indicator dots when an application requests user "
 "attention"
 msgstr ""
 
-#: data/ui/preferences.ui:1556
+#: data/ui/preferences.ui:1593
 msgid "Categories & Layout"
 msgstr ""
 
-#: data/ui/preferences.ui:1570
+#: data/ui/preferences.ui:1607
 msgid "Categorize Items:"
 msgstr ""
 
-#: data/ui/preferences.ui:1572 data/ui/preferences.ui:1591
+#: data/ui/preferences.ui:1609 data/ui/preferences.ui:1628
 msgid ""
 "Group dock items into Folders, Pinned Apps, Docklets, and Running Apps with "
 "dynamic separators"
 msgstr ""
 
-#: data/ui/preferences.ui:1604
+#: data/ui/preferences.ui:1641
 msgid ""
 "One-shot reorder: arrange dock items by Folders, Docklets, and Applications "
 "without enabling rigid categories or extra separators"
 msgstr ""
 
-#: data/ui/preferences.ui:1622
+#: data/ui/preferences.ui:1659
 msgid "Align by Type"
 msgstr ""
 
-#: data/ui/preferences.ui:1648 data/ui/preferences.ui:1667
+#: data/ui/preferences.ui:1685 data/ui/preferences.ui:1704
 msgid ""
 "Hide the least used items behind an expander. Auto-Fit keeps as many as fit "
 "on screen, Top Most Used keeps the N most used. Running apps, folders with "
 "running apps, urgent apps and items marked Keep Always Visible always stay"
 msgstr ""
 
-#: data/ui/preferences.ui:1669 data/ui/preferences.ui:1735
+#: data/ui/preferences.ui:1706 data/ui/preferences.ui:1772
 msgid "Off"
 msgstr ""
 
-#: data/ui/preferences.ui:1670 data/ui/preferences.ui:1736
+#: data/ui/preferences.ui:1707 data/ui/preferences.ui:1773
 msgid "Auto-Fit Capacity"
 msgstr ""
 
-#: data/ui/preferences.ui:1671 data/ui/preferences.ui:1737
+#: data/ui/preferences.ui:1708 data/ui/preferences.ui:1774
 msgid "Top Most Used"
 msgstr ""
 
-#: data/ui/preferences.ui:1692
+#: data/ui/preferences.ui:1729
 msgid "Number of most used items kept visible"
 msgstr ""
 
-#: data/ui/preferences.ui:1714 data/ui/preferences.ui:1733
+#: data/ui/preferences.ui:1751 data/ui/preferences.ui:1770
 msgid ""
 "Hide the least used docklets behind an expander in Categorized mode. Auto-"
 "Fit keeps as many as fit on screen, Top Most Used keeps the N most used. "
 "Docklets marked Keep Always Visible always stay"
 msgstr ""
 
-#: data/ui/preferences.ui:1758
+#: data/ui/preferences.ui:1795
 msgid "Number of most used docklets kept visible"
 msgstr ""
 
-#: data/ui/preferences.ui:1778
+#: data/ui/preferences.ui:1815
 msgid "Collapse Delay:"
 msgstr ""
 
-#: data/ui/preferences.ui:1805 data/ui/preferences.ui:1823
+#: data/ui/preferences.ui:1842 data/ui/preferences.ui:1860
 msgid "Delay before collapsing accordions"
 msgstr ""
 
-#: data/ui/preferences.ui:1843
+#: data/ui/preferences.ui:1880
 msgid "Click to Expand/Compress:"
 msgstr ""
 
-#: data/ui/preferences.ui:1844 data/ui/preferences.ui:1857
+#: data/ui/preferences.ui:1881 data/ui/preferences.ui:1894
 msgid "Expand accordions only when clicking the expander instead of on hover"
 msgstr ""
 
-#: data/ui/preferences.ui:1870
+#: data/ui/preferences.ui:1907
 msgid "Docklets on Right:"
 msgstr ""
 
-#: data/ui/preferences.ui:1871 data/ui/preferences.ui:1884
+#: data/ui/preferences.ui:1908 data/ui/preferences.ui:1921
 msgid ""
 "Place the Docklets group on the right near the Trash (System Tray style) "
 "instead of on the left before applications"
 msgstr ""
 
-#: data/ui/preferences.ui:1894
+#: data/ui/preferences.ui:1931
 msgid "Apps & Layout"
 msgstr ""
 
-#: data/ui/preferences.ui:1915
+#: data/ui/preferences.ui:1952
 msgid "Built-in Docklets"
 msgstr ""
 
-#: data/ui/preferences.ui:1949
+#: data/ui/preferences.ui:1986
 msgid "CPU & RAM Monitor"
 msgstr ""
 
-#: data/ui/preferences.ui:2001 data/ui/preferences.ui:2015
+#: data/ui/preferences.ui:2038 data/ui/preferences.ui:2052
 msgid "Toggle desktop notifications and Do Not Disturb mode"
 msgstr ""
 
-#: data/ui/preferences.ui:2054
+#: data/ui/preferences.ui:2091
 msgid "Analog Clock"
 msgstr ""
 
-#: data/ui/preferences.ui:2260
+#: data/ui/preferences.ui:2297
 msgid "Battery Monitor"
 msgstr ""
 
-#: data/ui/preferences.ui:2311
+#: data/ui/preferences.ui:2348
 msgid "Volume Control"
 msgstr ""
 
-#: data/ui/preferences.ui:2618
+#: data/ui/preferences.ui:2655
 msgid "Network / Wi-Fi"
 msgstr ""
 
-#: data/ui/preferences.ui:2670
+#: data/ui/preferences.ui:2707
 msgid "Applications Menu"
 msgstr ""
 
-#: data/ui/preferences.ui:2738
+#: data/ui/preferences.ui:2827
 msgid "Show tray icons of applications (StatusNotifierItem) as docklets"
 msgstr ""
 
-#: data/ui/preferences.ui:2771
+#: data/ui/preferences.ui:2860
 msgid "Tray Icon Size (%):"
 msgstr ""
 
-#: data/ui/preferences.ui:2829
+#: data/ui/preferences.ui:2918
 msgid "Docklets"
 msgstr ""

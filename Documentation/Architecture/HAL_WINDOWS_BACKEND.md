@@ -123,7 +123,7 @@ flowchart TD
         direction LR
         UI_WIN["DockWindow • WindowCardsWindow • FolderMenuWindow • HoverWindow • PoofWindow • HideManager • PositionManager"];
         ID_CORE["ApplicationIdentity • ApplicationDiscovery • WindowManager • RecentFilesService"];
-        DOCKLETS["16 Pure Cairo/GTK Docklets • SystemTheme • ApplicationDockItemProvider • AbstractMain"];
+        DOCKLETS["18 Pure Cairo/GTK Docklets • WeatherMapWindow • WorldClockWindow • SystemTheme • ApplicationDockItemProvider • AbstractMain"];
     end
 
     subgraph ZONE2 ["🔀 ZONE 2: Frozen v0.7.2 Agnostic Boundary Translators (hal/Interfaces/)"]

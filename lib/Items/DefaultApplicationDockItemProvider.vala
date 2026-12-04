@@ -2253,6 +2253,7 @@ namespace Plank
 
 			delay_items_monitor ();
 
+			DockItem? newly_pinned_item = null;
 			if (item is TransientDockItem) {
 				var dockitem_file = Factory.item_factory.make_dock_item (item.Launcher, LaunchersDir);
 				if (dockitem_file != null) {
@@ -2263,6 +2264,7 @@ namespace Plank
 					if (item.Prefs.BrowserProfile != "")
 						new_item.Prefs.BrowserProfile = item.Prefs.BrowserProfile;
 					replace (new_item, item);
+					newly_pinned_item = new_item;
 				}
 			} else {
 				unowned DockController? dock_ctrl = get_dock ();
@@ -2298,8 +2300,11 @@ namespace Plank
 			if (AbstractMain.app_instance != null)
 				AbstractMain.app_instance.sync_windows_across_all_docks ();
 			unowned DockController? dock = get_dock ();
-			if (dock != null)
+			if (dock != null) {
+				if (newly_pinned_item != null && dock.drag_manager != null)
+					dock.drag_manager.schedule_or_animate_item_pin (newly_pinned_item);
 				dock.schedule_serialize_item_positions ();
+			}
 		}
 
 		public Gee.ArrayList<FileDockItem> get_folder_items ()
@@ -2447,7 +2452,7 @@ namespace Plank
 			return true;
 		}
 
-		public bool move_folder_launcher_to_dock (GLib.File folder_launcher, FileDockItem? source_folder = null, DockItem? target_anchor = null)
+		public bool move_folder_launcher_to_dock (GLib.File folder_launcher, FileDockItem? source_folder = null, DockItem? target_anchor = null, bool from_drag = false)
 		{
 			if (Prefs.LockItems || folder_launcher == null || !folder_launcher.query_exists ())
 				return false;
@@ -2490,6 +2495,9 @@ namespace Plank
 			if (AbstractMain.app_instance != null)
 				AbstractMain.app_instance.sync_windows_across_all_docks ();
 			sync_dock_layout_after_mutation ();
+			unowned DockController? pin_dock = get_dock ();
+			if (pin_dock != null && pin_dock.drag_manager != null)
+				pin_dock.drag_manager.animate_item_pin (item_for_uri (pin_uri), from_drag);
 			return true;
 		}
 
@@ -2538,6 +2546,9 @@ namespace Plank
 			if (added) {
 				ApplicationDiscovery.get_default ().refresh_index_now ();
 				sync_dock_layout_after_mutation ();
+				unowned DockController? folder_dock = get_dock ();
+				if (folder_dock != null && folder_dock.drag_manager != null)
+					folder_dock.drag_manager.animate_item_pin (item_for_uri (folder_uri));
 			}
 			return added;
 		}
@@ -2573,6 +2584,8 @@ namespace Plank
 				}
 				dest_prov.sync_compositor_windows ();
 				dest_prov.sync_dock_layout_after_mutation ();
+				if (dest_dock.drag_manager != null)
+					dest_dock.drag_manager.animate_item_pin (dest_prov.item_for_uri (uri), true);
 				sync_compositor_windows ();
 				if (AbstractMain.app_instance != null)
 					AbstractMain.app_instance.sync_windows_across_all_docks ();
@@ -2646,6 +2659,8 @@ namespace Plank
 
 			dest_prov.sync_compositor_windows ();
 			dest_prov.sync_dock_layout_after_mutation ();
+			if (dest_dock.drag_manager != null)
+				dest_dock.drag_manager.animate_item_pin (dest_prov.item_for_uri (uri), true);
 			sync_compositor_windows ();
 			if (AbstractMain.app_instance != null)
 				AbstractMain.app_instance.sync_windows_across_all_docks ();

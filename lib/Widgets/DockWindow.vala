@@ -1049,6 +1049,14 @@ namespace Plank
 		 */
 		public override bool draw (Cairo.Context cr)
 		{
+			if (AbstractMain.is_screenshot_concealed) {
+				cr.save ();
+				cr.set_operator (Cairo.Operator.CLEAR);
+				cr.paint ();
+				cr.restore ();
+				return Gdk.EVENT_STOP;
+			}
+
 			controller.renderer.draw (cr, controller.renderer.frame_time);
 
 			if (popup_reposition_idle_id == 0U

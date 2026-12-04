@@ -171,7 +171,7 @@ namespace Plank
 			return (window.menu_is_visible ()
 				|| (controller.folder_menu != null && controller.folder_menu.get_visible ())
 				|| (controller.window_cards != null && controller.window_cards.get_visible ())
-				|| (drag_manager != null && (drag_manager.InternalDragActive || drag_manager.ExternalDragActive || drag_manager.RemovalActive))
+				|| (drag_manager != null && (drag_manager.InternalDragActive || drag_manager.ExternalDragActive || drag_manager.RemovalActive || drag_manager.PinAnimationActive))
 				|| AbstractMain.is_about_open
 				|| (controller.renderer != null && controller.renderer.easter_egg_active));
 		}

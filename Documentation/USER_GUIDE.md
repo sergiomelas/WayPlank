@@ -1,7 +1,7 @@
 # WayPlank User Guide & Reference Manual
 
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **Release Version:** `V0.7.4.2` (**Final Public Beta 5 Hotfix 1 — Unified Linux Wayland, Native FreeBSD & Native Windows Release**)  
+> **Release Version:** `V0.7.5` (**Public Beta 6 — Mirrored Pin/Drop Arrival Effects, Unified Linux Wayland, Native FreeBSD & Native Windows Release**)  
 > *Trademark Notice: WayPlank is an independent, non-commercial open-source project licensed under GPLv3 and is not affiliated with, endorsed by, or sponsored by Microsoft Corporation, Apple Inc., Google LLC, The Linux Foundation, or The FreeBSD Foundation. Windows, macOS, Chrome, Linux, FreeBSD, and all related names/logos are trademarks of their respective owners.*
 
 Welcome to **WayPlank**, the fast, lightweight, and modern dock engineered from one 100% OS-agnostic Core across **Linux Wayland** (**KDE Plasma**, **GNOME**, **Labwc**, and beyond), **FreeBSD / GhostBSD Wayland** (**KDE Plasma**, **GNOME**, **Labwc**), and **Windows (`7 ⟷ 11+`)**.
@@ -63,7 +63,7 @@ This manual provides an in-depth reference for all features, configuration optio
    - [Dock Size, Zoom Level & Icons Visual Effects](#dock-size-zoom-level--icons-visual-effects)
 11. [Command Line Usage, Localization & Packaging](#11-command-line-usage-localization--packaging)
    - [CLI Commands](#cli-commands)
-   - [Multi-Language Translation Catalogs (Public Beta `V0.7.4.2`)](#multi-language-translation-catalogs-public-beta-v0742)
+   - [Multi-Language Translation Catalogs (Public Beta `V0.7.5`)](#multi-language-translation-catalogs-public-beta-v075)
    - [Automated Packaging (Linux `.deb`/`.rpm`, FreeBSD `.pkg` & Windows)](#automated-packaging-linux-debrpm-freebsd-pkg--windows)
    - [Configuration File Paths](#configuration-file-paths)
    - [GSettings Database Keys](#gsettings-database-keys)
@@ -198,13 +198,14 @@ WayPlank provides an integrated, one-click icon personalization system directly 
 
 ## 4. Built-in Docklets & Accordion Mode
 
-WayPlank includes 17 built-in docklets that provide live system controls, application launching, and status indicators.
+WayPlank includes **18 built-in docklets** (a symmetrical **8×2 = 16** grid in **Preferences → Docklets** plus Trash and Preferences) that provide live system controls, application launching, world timezones, and status indicators.
 
 ### Complete List of 17 Docklets
 
 | Docklet URI | Description |
 | :--- | :--- |
 | `docklet://applications` | Classic categorized Applications Menu launcher (11 translated categories, lazy submenu population, Windows category parity, and embedded vector icon fallbacks). |
+| `docklet://worldclock` | Interactive **World Clock & Unified Physical-Political Solar Map** (`100%` Zone 1 Core): live Cairo globe icon with real-time day/night shading, multi-timezone hover tooltip, and a **`2×` overzone offscreen-cached world map** with embedded **NASA SRTM `1080×540` 3D NW hillshade**, **`10,229` motorways & highways (`A`/`E`/`I`/`SS`) + `4,097` route shields**, rivers & lakes, permanent disk-cached **adaptive `90m` DEM**, **`Relief` & `A/SS` toggles**, **real-time solar Day/Night terminator + NOAA sunrise/sunset**, **491 embedded offline cities** + **multi-server online geocoding (`Open-Meteo → Photon → Nominatim`)**, automatic cross-OS DST (Linux/FreeBSD IANA + Windows Registry), live day/night mini analog clocks, instant search, click-to-copy, and `~/.config/wayplank/world-clocks.ini` persistence. |
 | `docklet://trash` | Trash can indicator with fill status, empty action, and drag-to-delete. |
 | `docklet://desktop` | Show/Hide Desktop toggle (minimizes or unminimizes all windows). |
 | `docklet://preferences` | One-click access to WayPlank Preferences dialog. |
@@ -218,7 +219,7 @@ WayPlank includes 17 built-in docklets that provide live system controls, applic
 | `docklet://clock` | Classic analog clock showing system time. |
 | `docklet://digital-clock` | Digital 12h/24h time display. |
 | `docklet://mpris` | Media player controller (Play/Pause, Next, Previous track via MPRIS2 on Linux/FreeBSD and WinRT GSMTC on Windows). |
-| `docklet://screenshot` | Instant desktop screen capture utility. |
+| `docklet://screenshot` | Instant desktop screen capture utility (full screen, active window, or region) with automatic multi-dock concealment (`alpha = 0` during capture across `dock1`–`dock4` and hover tooltips, restoring to `alpha = 1` immediately afterward without disrupting window layout or struts). |
 | `docklet://session` | 3×3 Session & Power center (Lock Screen, Switch User, Log Out, Suspend, Hibernate, Hybrid Sleep, Restart, UEFI / BIOS firmware setup, Shut Down) with automatic capability detection (`systemd-logind` on Linux, `ConsoleKit2`/`acpiconf`/`shutdown` on FreeBSD, `PowrProf`/`ExitWindowsEx` on Windows). |
 | `docklet://ejector` | Safe removal and unmounting of removable USB drives and volumes. |
 
@@ -275,9 +276,15 @@ Clicking the **Session / Power** docklet (`docklet://session`) opens a centered 
   - **Shut Down**: Opens a destructive-styled confirmation view before powering off the machine.
 - **Automatic Hardware & OS Capability Detection (`systemd-logind` / `ConsoleKit2` / `PowrProf`)**: When the Session & Power dialog or context menu opens, WayPlank queries the active OS power backend (`org.freedesktop.login1.Manager` on Linux, `ConsoleKit2` / `acpiconf` / `shutdown` on FreeBSD, or `PowrProf` / `ExitWindowsEx` on Windows). If a capability is unavailable on the host machine (for example, when swap hibernation is unconfigured, blocked by Secure Boot kernel lockdown, or running on a legacy non-UEFI system), the corresponding button is automatically disabled (`sensitive = false`) with an explanatory tooltip so an unsupported action can never be triggered accidentally.
 
-### Configuring the Weather Docklet
-The weather docklet fetches local meteorological data:
-1. Edit or inspect `~/.config/wayplank/dock1/launchers/weather.dockitem`:
+### Configuring the Weather Docklet & Interactive Synoptic Weather Map
+The Weather docklet (`docklet://weather`) fetches live local meteorological forecasts (`Open-Meteo` with automatic `MET Norway` failover) and includes a full **Interactive Physical & Synoptic Weather Map** (`WeatherMapWindow`, `100%` Zone 1 Core):
+1. **Weather Forecast Popup (`Left-Click`):** Displays current temperature, high/low, feels-like, humidity, wind, sea-level pressure (`hPa`), localized 3-day cards (linking to Yr.no), a **`🔄 Refresh`** button protected by a **60-second anti-ban cooldown**, and the **`🌍 Weather Map...`** launcher button.
+2. **Interactive Synoptic Weather Map (`Weather Map...` or Right-Click menu):**
+   - **Shared `2×` Overzone Offscreen Atlas:** Embedded offline **NASA SRTM `1080×540` 3D Relief**, **`10,229` motorways/highways (`A`/`E`/`I`/`SS`) + `4,097` route shields**, rivers & lakes (works 100% offline up to `5.5×`), progressive HD `50m`/`10m` coastlines & `140k+` towns, and zoom-adaptive **`90m` DEM** cached permanently on disk (`Open-Meteo → OpenTopoData` failover).
+   - **Meteorological & Cartographic Layers:** Mutually-exclusive **`Radar` / `Temp` / `None`** dropdown (`512 px` $C^2$ uniform cubic B-spline + quintic rotated-fBm 3D-lit sculpted clouds + cellular Doppler rain OR bicubic thermal heatmap + isotherms), independent **`Relief`**, **`A/SS`** (highways), **`H/L`** (Catmull-Rom isobars & pressure centers), **`Wind`** (Beaufort arrows + barbs + speed pills), and optional **`TZ`** (timezones & solar Day/Night terminator) toggles, plus `−`/`+`/`⌂`/`°C`/`Auto` and the **`↻` manual Refresh** button (shared **60-second cooldown** across both Weather windows to prevent server rate-limiting).
+   - **Zero-Ban Persistent Synoptic Cache:** Loads a global synoptic snapshot (`9×5`) cached on disk for **45 minutes** (`0` API calls during zoom-in, zoom-out, pan, or reopen) merged into a phase-locked **`36×15` (`10°`) unified world cloud lattice** with snapped **`60°×40°` (`7×5`) regional detail tiles** (100% drag- and zoom-invariant) and automatic **`Open-Meteo → MET Norway (api.met.no)`** failover.
+   - **Click-to-Select Location & Online Search:** Click any city or point on the map (or search worldwide via `Open-Meteo → Photon → Nominatim`) to set your Weather docklet location immediately.
+3. **Manual File Configuration (`~/.config/wayplank/dock1/launchers/weather.dockitem`):**
    ```ini
    [PlankDockItemPreferences]
    Launcher=docklet://weather
@@ -288,7 +295,7 @@ The weather docklet fetches local meteorological data:
    # Temperature unit: C (Celsius) or F (Fahrenheit)
    Units=C
    ```
-2. Changes take effect immediately upon saving the file.
+   Changes take effect immediately upon saving the file.
 
 ---
 
@@ -314,7 +321,7 @@ When **Categorize Items** is enabled (`categorize-items = true` in **Preferences
 WayPlank's 4-tab Preferences dialog (**Appearance**, **Behaviour**, **Apps & Layout**, **Docklets**) is engineered via Multi-Objective Mixed-Integer Nonlinear Programming (**MONLMIP Rank 1**) for **zero cross-tab side effects ($J_{\text{cross}} = 0.0$)** and **full fault-tolerant profile & SR Flip-Flop disk persistence across reboots (`~/.config/wayplank/latch-state.ini`)**:
 - **WayPlank Always Left (`anchor-always-left = true`, in `Preferences -> Apps & Layout`)**: Permanently pins the dedicated WayPlank icon at position `0` (far left of the dock) with its own dedicated vertical separator (`[WayPlank] | [Folders] | ...`). Powered by **`MONLMIP Rank 1`**, `WayPlank Always Left` remains clickable at all times: toggling it ON while in Free Mode (`Categorize Items = OFF`) automatically promotes `Categorize Items = ON` and sets `System Menu Access` to **Mode 4 (`Dedicated Icon`)**; switching `System Menu Access` away from Mode 4 saves the `WayPlank Always Left` state into `~/.config/wayplank/latch-state.ini` and automatically restores it when you return to Mode 4—even after rebooting your PC.
 - **Reserve Screen Space SR Latch (`reserve-space = true`, in `Preferences -> Appearance`)**: Co-located in the **Appearance** tab alongside **Hide Dock** and **Icon Zoom**. Enabling **Reserve Screen Space** saves your current **Hide Dock** mode and **Icon Zoom** state into `~/.config/wayplank/latch-state.ini` and turns both off for Panel Mode; unchecking **Reserve Screen Space** automatically restores your previous **Hide Dock** and **Icon Zoom** settings across reboots.
-- **Full Profile Persistence & Startup Validation (`~/.config/wayplank/latch-state.ini`, `FAT 7.17`)**: All **47 dock preferences (`[DockPreferences]`, including per-dock `Dock1..4ShowTray` in `[MultiDock]` and `TrayIconScale`)** and **7 latch/accordion states (`[LatchState]`, including `DockletsExpanded` and `PinnedExpanded`)** are persisted in `~/.config/wayplank/latch-state.ini`. On startup, WayPlank probes `latch-state.ini` in an isolated child process, validates every setting against schema ranges and path/theme/monitor invariants, quarantines corrupted or path-traversal `.dockitem` files, and presents a localized `"Load environment failed"` dialog listing any settings defaulted or `.dockitem` files discarded (testable with `FAT/Test Files/Freedesktop/Environment/Test environments.sh`).
+- **Full Profile Persistence & Startup Validation (`~/.config/wayplank/latch-state.ini`, `FAT 7.17`)**: All **48 dock preferences (`[DockPreferences]`, including `PinAnimation` with silent backward-compatible upgrade migration from `UnpinAnimation`, per-dock `Dock1..4ShowTray` in `[MultiDock]`, and `TrayIconScale`)** and **7 latch/accordion states (`[LatchState]`, including `DockletsExpanded` and `PinnedExpanded`)** are persisted in `~/.config/wayplank/latch-state.ini`. On startup, WayPlank probes `latch-state.ini` in an isolated child process, validates every setting against schema ranges and path/theme/monitor invariants, quarantines corrupted or path-traversal `.dockitem` files, and presents a localized `"Load environment failed"` dialog listing any settings defaulted or `.dockitem` files discarded (testable with `FAT/Test Files/Freedesktop/Environment/Test environments.sh`).
 - **Trash at Far Right (`Show Trash`, at the bottom-center of `Preferences -> Docklets`)**: The Trash docklet (`docklet://trash`) is permanently anchored to the far end of the dock and can be toggled on or off live from the bottom-center of the **Docklets** tab.
 
 ### Dynamic Separators
@@ -415,7 +422,8 @@ WayPlank offers an extensive set of mouse gestures and keyboard shortcuts design
 - **Ctrl + Mouse Scroll Down**: Dynamically decrease dock icon size in real time.
 
 ### Drag & Drop Interactions
-- **Drag icon off the dock**: Unpin and remove a launcher with a classic cartoon smoke ("poof") animation (zero-ghosting KISS cleanup).
+- **Drag icon off the dock**: Unpin and remove a launcher with the configured **Remove Effect** (default classic cartoon smoke `"Poof Cloud"`, zero-ghosting KISS cleanup).
+- **Drop onto empty dock space / Pinning**: Pins files, folders, or `.desktop` launchers as new dock items with the configured **Add Effect** rendered live at 60 FPS inside the zoomed dock slot (matching Icon Zoom magnification seamlessly with zero jump). When Smart Pinned Accordion is collapsed, hovering over the pinned apps zone during an external drag automatically unfolds the accordion *before* drop so you can place the icon at the exact target slot.
 - **Drag icon along the dock**: Reorder launchers within their category.
 - **Drop file onto an application icon**: Directly opens the dropped file in the target application (supports 0-byte files, multi-file payloads, full FreeDesktop `%U`/`%F` parameters, icon bounce feedback, and automatic window activation).
 - **Strict FreeDesktop MIME Type Validation**: Dropped files are strictly validated against target applications' declared `.desktop` `MimeType=` entries. Incompatible files (e.g. dropping a PDF file onto Kate, Gedit, or Dolphin) are cleanly bounced and rejected, preventing unexpected app crashes or accidental pinning.
@@ -559,8 +567,8 @@ flowchart TD
 ### What Users Get Out of the Box (Zero Configuration)
 - **Automatic Session Detection**: At startup, WayPlank detects your active OS and compositor automatically—no CLI flags, config edits, or manual plugin setup needed.
 - **Linux Wayland (`hal/Freedesktop/` + `hal/Linux/`)**: Native `.deb` and `.rpm` packages (`build/linux/`) across **KDE Plasma 6 (`KWin`)** (0% idle polling, live `ScreenShot2` previews, auto-healing on `kwin_wayland --replace`, DRM backlight), **GNOME Shell (`Mutter`)** (sub-second startup via self-deploying `v074_bridge_8` extension with live previews, Intellihide, Panel Mode struts, and multi-monitor stage reveal), and **Labwc / `wlroots`** (`gtk-layer-shell` + `zwlr_foreign_toplevel` C bridge with Honest UI adaptation).
-- **FreeBSD 14.x / 15.x & GhostBSD Wayland (`hal/Freedesktop/` + `hal/BSD/`)**: Native FreeBSD ELF & `.pkg` (`build/bsd/wayplank-0.7.4.2.pkg`) sharing 100% of KWin, Mutter, and Labwc support while using pure FreeBSD kernel APIs (`libprocstat`, `sysctl`, OpenZFS ARC-aware memory, `libdevstat`, ACPI battery, PipeWire/PulseAudio + OSS `/dev/mixer*`, `<sys/backlight.h>`, `getifaddrs`/`PF_ROUTE` network telemetry, and `ConsoleKit2` session power — zero `/proc`, zero `/sys`).
-- **Windows (`Win32 / DWM`, `Windows 7 ⟷ 11+`, `hal/Windows/`)**: Zero-DLL standalone PE32+ executable (`build/windows/wayplank.exe`, **25 stock Windows OS DLLs only**) + 64-bit NSIS installer (`build/windows/WayPlank-0.7.4.2-Setup.exe`) with `< 0.5 s` startup via persistent Start Menu `.lnk` index cache (`lnk-index-cache.ini`), Windows Taskbar suppression (`ITaskbarList::DeleteTab`), `SetWinEventHook` window tracking, 1st-click active window minimize, off-thread 60 FPS `PrintWindow` preview cards, `SHAppBarMessage` Panel Mode struts, `IVirtualDesktopManager` Workspace Only, COM `IShellLinkW` / UWP `AUMID`, Explorer icon stores, WinRT GSMTC Media Player, 4-tier WMI/`\\.\LCD`/`DXVA2`/`VCP 0x10` brightness, CoreAudio, `WinHTTP` Weather, Recycle Bin, and USB Ejector docklets.
+- **FreeBSD 14.x / 15.x & GhostBSD Wayland (`hal/Freedesktop/` + `hal/BSD/`)**: Native FreeBSD ELF & `.pkg` (`build/bsd/wayplank-0.7.5.pkg`) sharing 100% of KWin, Mutter, and Labwc support while using pure FreeBSD kernel APIs (`libprocstat`, `sysctl`, OpenZFS ARC-aware memory, `libdevstat`, ACPI battery, PipeWire/PulseAudio + OSS `/dev/mixer*`, `<sys/backlight.h>`, `getifaddrs`/`PF_ROUTE` network telemetry, and `ConsoleKit2` session power — zero `/proc`, zero `/sys`).
+- **Windows (`Win32 / DWM`, `Windows 7 ⟷ 11+`, `hal/Windows/`)**: Zero-DLL standalone PE32+ executable (`build/windows/wayplank.exe`, **25 stock Windows OS DLLs only**) + 64-bit NSIS installer (`build/windows/WayPlank-0.7.5-Setup.exe`) with `< 0.5 s` startup via persistent Start Menu `.lnk` index cache (`lnk-index-cache.ini`), Windows Taskbar suppression (`ITaskbarList::DeleteTab`), `SetWinEventHook` window tracking, 1st-click active window minimize, off-thread 60 FPS `PrintWindow` preview cards, `SHAppBarMessage` Panel Mode struts, `IVirtualDesktopManager` Workspace Only, COM `IShellLinkW` / UWP `AUMID`, Explorer icon stores, WinRT GSMTC Media Player, 4-tier WMI/`\\.\LCD`/`DXVA2`/`VCP 0x10` brightness, CoreAudio, `WinHTTP` Weather, Recycle Bin, and USB Ejector docklets.
 
 ---
 
@@ -600,11 +608,12 @@ They will instantly appear in the **Preferences $\rightarrow$ Theme** dropdown m
 - **Icon Size**: Adjustable from 24px up to 128px in Preferences $\rightarrow$ Appearance.
 - **Icon Zoom (Magnification)**: When enabled, icons smoothly magnify up to 200% under the mouse cursor, with physics-based smooth interpolation.
 - **Anticipate Icon Zoom Toggle**: Located in **Preferences $\rightarrow$ Behaviour**. Controls whether the zoom engine claims an anticipatory approach runway above the dock (`true`, classic Plank behavior) or operates via an on-demand hysteresis flip-flop (`false`, maximum click passthrough for overlapping windows behind the dock).
-- **Icons Visual Effects & Effect Duration**: At the bottom of **Preferences $\rightarrow$ Behaviour**, configure **26 independent visual effect styles** across three choosers plus a unified speed slider:
+- **Icons Visual Effects & Effect Duration**: At the bottom of **Preferences $\rightarrow$ Behaviour**, configure **35 independent visual effect styles** across four homogeneous choosers plus a unified speed slider:
   - **Launch Effect** (`launch-animation`): `Bounce` *(default)*, `Elastic`, `Pulse`, `Spring`, `Ripple`, `Flip`, `Swing`, `Flash`, or `None`.
   - **Focused App** (`active-highlight`): `Classic Box` *(default)*, `Icon Glow`, `Spotlight`, `Rounded Card`, `Accent Bar`, `Rim Halo`, `Floor Reflection`, or `None`.
-  - **Unpin Effect** (`unpin-animation`): `Poof Cloud` *(default)*, `Shrink & Fade`, `Implode Spin`, `Shatter Burst`, `Vaporize`, `3D Tumble`, `Shockwave`, `Pixel Dissolve`, or `None`.
-  - **Effect Duration** (`effect-duration`): Continuous `300 ms` – `1500 ms` slider (default `600 ms`, automatically hidden when all three effects are set to `None`).
+  - **Add Effect** (`pin-animation`): `Poof Appear` *(default)*, `Grow & Fade`, `Unwind Spin`, `Shard Assemble`, `Materialize`, `3D Flip In`, `Pulse Converge`, `Pixel Assemble`, or `None` — constructive arrival animations rendered live at 60 FPS inside the dock slot (tracking live Icon Zoom scale with zero jump). Fires exclusively on explicit user pin/drop actions (never on startup, transient windows, or accordion expand/collapse). On upgrades from older profiles, automatically initializes to mirror your configured `Remove Effect` with zero error popups.
+  - **Remove Effect** (`unpin-animation`): `Poof Cloud` *(default)*, `Shrink & Fade`, `Implode Spin`, `Shatter Burst`, `Vaporize`, `3D Tumble`, `Shockwave`, `Pixel Dissolve`, or `None`.
+  - **Effect Duration** (`effect-duration`): Continuous `300 ms` – `1500 ms` slider (default `600 ms`, automatically hidden when all four effects are set to `None`).
 
 ---
 
@@ -639,9 +648,9 @@ wayplank -v
 # or: wayplank --version
 ```
 
-### Multi-Language Translation Catalogs (Public Beta `V0.7.4.2`)
+### Multi-Language Translation Catalogs (Public Beta `V0.7.5`)
 WayPlank ships with complete multi-language translation catalogs and an automated translation framework via `po/generate_translations.py`:
-- **Complete String Catalogs Ready**: All **588** user-facing strings, tooltips, onboarding cards, settings labels, rename dialogs, and docklet strings have been fully translated across **8 community languages** (plus native English `en` = **9 languages total**):
+- **Complete String Catalogs Ready**: All **659** user-facing strings, tooltips, onboarding cards, settings labels, rename dialogs, visual effect names, map layers, and docklet strings have been fully translated across **8 community languages** (plus native English `en` = **9 languages total**):
   1. **Simplified Chinese (`zh_CN`)** — Community contribution by 史有虎 (IFtiger-hu).
   2. **Italian (`it`)**
   3. **Spanish (`es`)**
@@ -650,7 +659,7 @@ WayPlank ships with complete multi-language translation catalogs and an automate
   6. **German (`de`)** — Community contribution by Renate Schwiedernoch.
   7. **Ukrainian (`uk`)** — Community contribution by Michailo Buchko.
   8. **Russian (`ru`)** — Community contribution by sfs (`@sfs-pra`).
-- **Monolithic Embedded Localization Architecture**: All 8 language catalogs (`600/600` strings — 100%) are designed for monolithic in-memory `GResource` resolution with **Zero Host Pollution** (`0` external files installed in `/usr/share/locale/`), dynamically rendering the dock UI in the user's desktop language based on `LANG` / `LC_MESSAGES` on Linux/FreeBSD and Windows UI locale on Windows.
+- **Monolithic Embedded Localization Architecture**: All 8 language catalogs (`659/659` strings — 100%) are designed for monolithic in-memory `GResource` resolution with **Zero Host Pollution** (`0` external files installed in `/usr/share/locale/`), dynamically rendering the dock UI in the user's desktop language based on `LANG` / `LC_MESSAGES` on Linux/FreeBSD and Windows UI locale on Windows.
 - **Automatic Browser Translation of the User Guide (`wayplank_user_guide.html`, `FAT 2.6`)**: Opening the User Guide from **Shortcuts & Gestures $\rightarrow$ Open Complete User Guide (Browser)** extracts `wayplank_user_guide.html` and automatically translates the manual into your active WayPlank locale (`LANGUAGE` / `LC_ALL` / `LC_MESSAGES` / `LANG`, 100% compatible with `"FAT/Test Files/Freedesktop/Localization/switch_lang.sh"` and `switch_lang.ps1` without changing the OS language), complete with a floating top-right language selector (`#wp-lang-select`), mainland China fallback (`res.zvo.cn/translate/translate.js`), and `notranslate` protection for code blocks and Mermaid diagrams.
 - **Balanced 600×520 Preferences Geometry**: The Preferences window layout is engineered with compact 600×520 constraints to guarantee that all localized strings fit cleanly with zero horizontal label truncation.
 - **Call for Translators**: Contributors can easily add new languages or refine existing strings directly in `po/generate_translations.py`.
@@ -662,7 +671,7 @@ WayPlank provides native, standalone packaging scripts under `builders/{linux,bs
   ```bash
   chmod +x builders/linux/BuildDeb.sh
   ./builders/linux/BuildDeb.sh
-  sudo apt install ./build/linux/wayplank_0.7.4.2_amd64.deb
+  sudo apt install ./build/linux/wayplank_0.7.5_amd64.deb
   ```
   *(Installing or upgrading the `.deb` package automatically signals any running WayPlank process via `SIGWINCH` to re-exec cleanly into the newly installed binary with zero downtime.)*
 
@@ -671,22 +680,22 @@ WayPlank provides native, standalone packaging scripts under `builders/{linux,bs
   chmod +x builders/linux/BuildRpm.sh
   ./builders/linux/BuildRpm.sh
   # On openSUSE:
-  sudo zypper install ./build/linux/wayplank-0.7.4.2-1.x86_64.rpm
+  sudo zypper install ./build/linux/wayplank-0.7.5-1.x86_64.rpm
   # On Fedora / RHEL:
-  sudo dnf install ./build/linux/wayplank-0.7.4.2-1.x86_64.rpm
+  sudo dnf install ./build/linux/wayplank-0.7.5-1.x86_64.rpm
   ```
 
 - **FreeBSD 14.x / 15.x & GhostBSD (`.pkg`, Native on FreeBSD)**:
   ```sh
   chmod +x builders/bsd/BuildPkg.sh
   ./builders/bsd/BuildPkg.sh
-  sudo pkg add -f ./build/bsd/wayplank-0.7.4.2.pkg
+  sudo pkg add -f ./build/bsd/wayplank-0.7.5.pkg
   ```
 
 - **Windows `7 ⟷ 11+` (Zero-DLL `.exe` & 64-Bit NSIS Installer, Cross-Compiled on Linux)**:
   ```bash
   WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
-  # Produces build/windows/wayplank.exe (portable Zero-DLL) and build/windows/WayPlank-0.7.4.2-Setup.exe
+  # Produces build/windows/wayplank.exe (portable Zero-DLL) and build/windows/WayPlank-0.7.5-Setup.exe
   ```
 
 > 💡 **Headless / CI Automation**: All build scripts support non-interactive execution via `WAYPLANK_NO_PROMPT=1` (e.g., `WAYPLANK_NO_PROMPT=1 ./builders/linux/BuildDeb.sh`).
@@ -696,6 +705,7 @@ WayPlank provides native, standalone packaging scripts under `builders/{linux,bs
 - **First-Run Onboarding Marker**: `~/.config/wayplank/dock1/onboarding-done`
 - **Persistent Full Profile, `[MultiDock]` Topology & SR Latch Memory**: `~/.config/wayplank/latch-state.ini` *(Windows: `%LOCALAPPDATA%\wayplank\latch-state.ini`)*
 - **Non-Destructive Custom Shortcut Names (`Rename Shortcut...`)**: `~/.config/wayplank/launcher-names.ini` *(Windows: `%LOCALAPPDATA%\wayplank\launcher-names.ini`)*
+- **World Clock Selected Cities & Format (`docklet://worldclock`)**: `~/.config/wayplank/world-clocks.ini` *(Windows: `%LOCALAPPDATA%\wayplank\world-clocks.ini`)*
 - **Smart LRU App Usage Database**: `~/.local/share/wayplank/app_usage.json`
 - **Folder Drawers**: `~/.config/wayplank/folders/`
 - **Custom Themes**: `~/.local/share/wayplank/themes/` (and legacy `~/.local/share/plank/themes/`)
@@ -746,11 +756,12 @@ gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1
 # Configure Icons Visual Effects & Effect Duration (300–1500 ms)
 gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ launch-animation 0
 gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ active-highlight 0
+gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ pin-animation 0
 gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ unpin-animation 0
 gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ effect-duration 600
 ```
 
-#### Complete 47-Key GSettings Reference (`net.launchpad.plank.dock.settings`)
+#### Complete 48-Key GSettings Reference (`net.launchpad.plank.dock.settings`)
 
 | GSettings Key | Type | Default | Description |
 | :--- | :---: | :---: | :--- |
@@ -775,6 +786,7 @@ gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1
 | `auto-pinning` | `b` | `true` | Automatically pin newly dropped launchers. |
 | `launch-animation` | `i` | `0` | Icon launch animation (`0` Bounce, `1` Elastic, `2` Pulse, `3` Spring, `4` Ripple, `5` Flip, `6` Swing, `7` Flash, `8` None). |
 | `active-highlight` | `i` | `0` | Focused app indicator (`0` Classic Box, `1` Icon Glow, `2` Spotlight, `3` Rounded Card, `4` Accent Bar, `5` Rim Halo, `6` Floor Reflection, `7` None). |
+| `pin-animation` | `i` | `0` | Pin/drop arrival effect (`0` Poof Appear, `1` Grow & Fade, `2` Unwind Spin, `3` Shard Assemble, `4` Materialize, `5` 3D Flip In, `6` Pulse Converge, `7` Pixel Assemble, `8` None). |
 | `unpin-animation` | `i` | `0` | Unpin removal effect (`0` Poof Cloud, `1` Shrink & Fade, `2` Implode Spin, `3` Shatter Burst, `4` Vaporize, `5` 3D Tumble, `6` Shockwave, `7` Pixel Dissolve, `8` None). |
 | `effect-duration` | `i` | `600` | Visual effect duration in milliseconds (`300`–`1500`). |
 | `window-click-behavior` | `i` | `0` | Click action on running apps (`0` Smart Focus/Minimize, `1` Focus Only, `2` Cycle Windows). |

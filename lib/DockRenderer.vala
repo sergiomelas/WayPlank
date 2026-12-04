@@ -93,6 +93,17 @@ namespace Plank
 		double dynamic_animation_offset = 0.0;
 
 		public signal void removal_shrink_completed (uint64 tx_id);
+		public signal void pin_animations_changed (bool active);
+
+		class PinAnimState
+		{
+			public int effect_mode;
+			public int64 duration_us;
+			public int64 start_time; // 0 = Beat 1 waiting for slot open; >0 = Beat 2 materializing
+			public double accent_r;
+			public double accent_g;
+			public double accent_b;
+		}
 
 		DockItem? hidden_removal_item = null;
 		uint64 active_shrink_tx_id = 0ULL;
@@ -100,6 +111,9 @@ namespace Plank
 		ulong shrink_after_paint_handler_id = 0UL;
 		Gdk.FrameClock? shrink_after_paint_clock = null;
 		bool watching_shrink = false;
+
+		Gee.HashMap<DockItem, PinAnimState> pin_anims = new Gee.HashMap<DockItem, PinAnimState> ();
+		uint pin_done_idle_id = 0U;
 		
 		Gee.ArrayList<unowned DockItem> current_items;
 		Gee.HashSet<DockItem> transient_items;
@@ -194,6 +208,13 @@ namespace Plank
 					SignalHandler.disconnect (gtk_settings, gtk_dark_theme_changed_handler_id);
 				gtk_dark_theme_changed_handler_id = 0UL;
 			}
+
+			cancel_shrink_after_paint ();
+			cancel_pin_done_idle ();
+			hidden_removal_item = null;
+			watching_shrink = false;
+			active_shrink_tx_id = 0ULL;
+			pin_anims.clear ();
 
 			base.cleanup ();
 			_controller = null;
@@ -481,6 +502,113 @@ namespace Plank
 			}
 			animated_draw ();
 		}
+
+		void cancel_pin_done_idle ()
+		{
+			if (pin_done_idle_id > 0U) {
+				GLib.Source.remove (pin_done_idle_id);
+				pin_done_idle_id = 0U;
+			}
+		}
+
+		void schedule_pin_animations_done_notify ()
+		{
+			if (pin_done_idle_id > 0U)
+				return;
+			var self_ref = GLib.WeakRef (this);
+			pin_done_idle_id = GLib.Idle.add (() => {
+				var self = self_ref.get () as DockRenderer;
+				if (self == null)
+					return GLib.Source.REMOVE;
+				self.pin_done_idle_id = 0U;
+				if (self.pin_anims.size == 0)
+					self.pin_animations_changed (false);
+				return GLib.Source.REMOVE;
+			});
+		}
+
+		public bool has_active_pin_animations ()
+		{
+			return pin_anims.size > 0;
+		}
+
+		/**
+		 * Starts an in-dock 60 FPS reversed pin/drop arrival animation for the given item.
+		 * Rides the live zoomed draw_value (center + icon_size) directly inside DockRenderer
+		 * for 0.00 px handoff error on completion across all compositors and zoom levels.
+		 */
+		public void start_pin_animation (DockItem item, int effect_mode, int duration_ms, bool skip_slot_expand = false)
+		{
+			if (!screen_is_composited || !widget.get_mapped ())
+				return;
+
+			int mode = effect_mode.clamp (0, DockPreferences.MAX_PIN_ANIMATION);
+			if (mode == DockPreferences.MAX_PIN_ANIMATION)
+				return;
+
+			cancel_pin_done_idle ();
+
+			if (skip_slot_expand) {
+				// External drops already opened the zoomed gap via expand_for_drop:
+				// clear AddTime so the gap never collapses and re-opens.
+				item.AddTime = 0;
+				transient_items.remove (item);
+			}
+
+			bool was_empty = (pin_anims.size == 0);
+			force_frame_time_update ();
+
+			var st = new PinAnimState ();
+			st.effect_mode = mode;
+			st.duration_us = (int64) duration_ms.clamp (DockPreferences.MIN_EFFECT_DURATION, DockPreferences.MAX_EFFECT_DURATION) * 1000LL;
+			PoofWindow.compute_boosted_accent (item.AverageIconColor, out st.accent_r, out st.accent_g, out st.accent_b);
+
+			int64 move_dur = (theme != null) ? (int64) theme.ItemMoveTime * 1000LL : 0LL;
+			int64 space_dur = (int64) (move_dur * 0.50);
+			bool needs_slot_expand = (!skip_slot_expand && space_dur > 0LL
+				&& item.AddTime > item.RemoveTime && item.AddTime > 0LL
+				&& (frame_time - item.AddTime) < space_dur);
+			st.start_time = needs_slot_expand ? 0LL : frame_time;
+
+			pin_anims.set (item, st);
+			if (was_empty)
+				pin_animations_changed (true);
+
+			if (widget.get_realized ()) {
+				initialize_frame (frame_time);
+				widget.queue_draw ();
+			}
+			animated_draw ();
+		}
+
+		/**
+		 * Clears one or all active in-dock pin animations immediately.
+		 */
+		public void clear_pin_animations (DockItem? only_item = null)
+		{
+			if (pin_anims.size == 0) {
+				cancel_pin_done_idle ();
+				return;
+			}
+
+			bool changed = false;
+			if (only_item != null) {
+				changed = pin_anims.unset (only_item);
+			} else {
+				pin_anims.clear ();
+				changed = true;
+			}
+
+			if (changed && pin_anims.size == 0) {
+				cancel_pin_done_idle ();
+				pin_animations_changed (false);
+			}
+
+			if (changed && widget.get_realized ()) {
+				widget.queue_draw ();
+				animated_draw ();
+			}
+		}
 		
 		/**
 		 * {@inheritDoc}
@@ -605,6 +733,37 @@ namespace Plank
 				if (finished_tx != 0ULL)
 					schedule_shrink_ack_after_paint (finished_tx);
 			}
+
+			if (pin_anims.size > 0) {
+				int64 move_dur = (theme != null) ? (int64) theme.ItemMoveTime * 1000LL : 0LL;
+				int64 space_dur = (int64) (move_dur * 0.50);
+				Gee.ArrayList<DockItem>? finished_pins = null;
+				var it = pin_anims.map_iterator ();
+				while (it.next ()) {
+					var p_item = it.get_key ();
+					var st = it.get_value ();
+					if (!p_item.IsVisible || !current_items.contains (p_item)) {
+						if (finished_pins == null)
+							finished_pins = new Gee.ArrayList<DockItem> ();
+						finished_pins.add (p_item);
+						continue;
+					}
+					if (st.start_time == 0LL) {
+						if (space_dur <= 0LL || p_item.AddTime <= 0LL || (frame_time - p_item.AddTime) >= space_dur)
+							st.start_time = frame_time;
+					} else if ((frame_time - st.start_time) >= st.duration_us) {
+						if (finished_pins == null)
+							finished_pins = new Gee.ArrayList<DockItem> ();
+						finished_pins.add (p_item);
+					}
+				}
+				if (finished_pins != null) {
+					foreach (var done_item in finished_pins)
+						pin_anims.unset (done_item);
+					if (pin_anims.size == 0)
+						schedule_pin_animations_done_notify ();
+				}
+			}
 			
 			current_items.sort ((CompareDataFunc) compare_dock_item_position);
 			
@@ -726,7 +885,7 @@ namespace Plank
 			// Pass 1: draw item shadows onto main_buffer
 			if (position_manager.IconShadowSize > 0) {
 				foreach (unowned DockItem item in current_items) {
-					if (item.IsVisible && dragged_item != item && hidden_removal_item != item) {
+					if (item.IsVisible && dragged_item != item && hidden_removal_item != item && !pin_anims.has_key (item)) {
 						var draw_value = position_manager.get_draw_value_for_item (item);
 						draw_item_shadow (main_cr, item, draw_value);
 					}
@@ -741,7 +900,13 @@ namespace Plank
 				// Do not draw the currently dragged item or an item whose removal slot is being destroyed/shrunk
 				if (item.IsVisible && dragged_item != item && hidden_removal_item != item) {
 					var draw_value = position_manager.get_draw_value_for_item (item);
-					draw_item (main_cr, item, draw_value, frame_time);
+					var pin_st = pin_anims.get (item);
+					if (pin_st != null) {
+						if (pin_st.start_time > 0LL)
+							draw_pin_animation_item (main_cr, item, draw_value, pin_st, frame_time);
+					} else {
+						draw_item (main_cr, item, draw_value, frame_time);
+					}
 				}
 #if BENCHMARK
 				end2 = new DateTime.now_local ();
@@ -992,6 +1157,7 @@ namespace Plank
 			// multi-slot pixel delta with zero overlap.
 			unowned DockContainer? container = item.Container;
 			var allow_animation = (screen_is_composited && !(item is SeparatorDockItem) && !(item is PinnedExpanderDockItem)
+				&& !pin_anims.has_key (item)
 				&& (container == null || container.AddTime < item.AddTime || item.RemoveTime > 0));
 			if (allow_animation && item.AddTime > item.RemoveTime) {
 				var move_duration = theme.ItemMoveTime * 1000;
@@ -1132,6 +1298,36 @@ namespace Plank
 				item_scratch_pool.set (size, scratch);
 			}
 			return scratch;
+		}
+
+		void draw_pin_animation_item (Cairo.Context cr, DockItem item, DockItemDrawValue draw_value, PinAnimState st, int64 frame_time)
+		{
+			double sz = (double) draw_value.draw_region.width;
+			if (sz <= 1.0)
+				return;
+
+			int icon_px = int.max (1, (int) Math.round (sz) * window_scale_factor);
+			var icon_surface = get_item_surface (item, icon_px);
+			double src_scale = (icon_surface.Width > 0) ? (sz / (double) icon_surface.Width) : 1.0;
+
+			double cx = draw_value.draw_region.x + draw_value.draw_region.width / 2.0;
+			double cy = draw_value.draw_region.y + draw_value.draw_region.height / 2.0;
+			double raw_p = ((frame_time - st.start_time) / (double) st.duration_us).clamp (0.0, 0.9999);
+
+			Gdk.Pixbuf? poof_img = null;
+			int poof_sz = 128;
+			int poof_cnt = 0;
+			if (st.effect_mode == 0)
+				PoofWindow.get_default ().get_poof_sprite (out poof_img, out poof_sz, out poof_cnt);
+
+			PoofWindow.render_effect_frame (
+				cr, st.effect_mode, raw_p, true,
+				cx, cy, sz,
+				icon_surface.Internal, src_scale,
+				st.accent_r, st.accent_g, st.accent_b,
+				poof_img, poof_sz, poof_cnt,
+				double.max (sz * 1.65, 96.0)
+			);
 		}
 
 		void draw_item (Cairo.Context cr, DockItem item, DockItemDrawValue draw_value, int64 frame_time)
@@ -1764,7 +1960,7 @@ namespace Plank
 					return true;
 			}
 			
-			if (watching_shrink || transient_items.size > 0)
+			if (watching_shrink || transient_items.size > 0 || pin_anims.size > 0)
 				return true;
 			
 			foreach (var item in current_items)

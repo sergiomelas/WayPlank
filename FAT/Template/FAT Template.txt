@@ -2,8 +2,8 @@
                     WAYPLANK MULTI-OS & MULTI-COMPOSITOR TEST PROTOCOL
 ================================================================================
 Date: YYYY-MM-DD
-Milestone: V0.7.4 (Public Beta 5: Native FreeBSD Kernel Backend
-           — hal/BSD/ + builders/bsd/{BuildBsd,BuildPkg}.sh)
+Milestone: V0.7.5 (Public Beta 6: Mirrored Add Effect Arrival, World Clock
+           Interactive Solar Map & 8x2 Docklets Grid — 100% Zone 1 Core)
 Author & Tester: Sergio Melas
 Platform Validation Status & Qualification Scoreboard (7 Platforms):
   - FREEBSD GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD):
@@ -120,6 +120,19 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
         - Custom name persists in launcher-names.ini without touching
           .desktop/.lnk files, survives Move to Folder <-> Move to Dock,
           respects LockItems, and 'Reset Default' restores original name.
+   [  ] 1.14 Mirrored 'Add Effect' Pin/Drop Arrival Animation, Live 60 FPS
+        Zoom Tracking, Silent Migration & Pre-Drop Pinned Accordion:
+        - Pin via 'Keep in Dock', external .desktop/file/folder drop, folder
+          drawer move, or cross-dock drag: verify configured Add Effect 0..7
+          (or instant None = 8) renders live at 60 FPS inside the target slot
+          tracking active Icon Zoom (100-200%) with zero snap or 1-frame flash.
+        - Verify Add Effect NEVER fires on startup, transient running apps,
+          or accordion expand/collapse; when Smart Pinned Accordion is
+          collapsed, dragging an external app over the pinned zone unfolds
+          the accordion BEFORE drop without collapsing the open drop gap.
+        - Remove 'PinAnimation=' from latch-state.ini and restart: verify
+          silent migration initializes PinAnimation = UnpinAnimation with
+          zero 'Load environment failed' dialog.
 2. WINDOW MANAGEMENT & RUNNING STATES
    [  ] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
    [  ] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
@@ -317,11 +330,18 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
         - Verify 'brightnessctl set 40%', physical Fn keys, wheel steps, and
           presets synchronize internal panel and external monitors cleanly via
           ddcutil with 350ms I2C settle debounce and clamshell support.
-   [  ] 6.11 Weather Forecast Docklet (docklet://weather) & Vector Icon Fallback:
+   [  ] 6.11 Weather Forecast Docklet (docklet://weather), Interactive Synoptic
+        Weather Map & Zero-Ban Multi-Server Engine:
         - Left-click opens WeatherWindow showing current condition, high/low,
-          humidity, wind, localized 3-day cards (linking to Yr.no), °C/°F
-          badge, city search (WeatherCityDialog) with IP geolocation fallback,
-          and crisp GResource SVG icons on any icon theme.
+          humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
+          °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
+          SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
+        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
+          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
+          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
+          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
+          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
+          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -410,6 +430,19 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
         - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
           (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
           DBusMenu interaction, expanded-tray persistence, and '--attention'.
+   [  ] 6.22 World Clock Docklet & Unified Physical-Political Solar World Map
+        (docklet://worldclock — 8x2 Docklets Grid, 100% Zone 1 Core):
+        - Toggle 'World Clock' in Preferences -> Docklets (Row 8 Col 1,
+          completing symmetrical 8x2 = 16 Docklets grid) or right-click
+          '_Docklets' submenu; verify live Cairo globe icon, Change Icon
+          override, and multi-timezone hover tooltip.
+        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
+          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
+          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
+          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
+          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
+          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
+          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -495,7 +528,7 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
         environment failed' Popup:
         - Configure Theme, Pinned Apps Accordion ('Auto-Fit' vs 'Top N Most
           Used'), Focused App Highlight, Accordion Delay, and layout options,
-          then close Preferences: verify all 43 DockPreferences keys + 7
+          then close Preferences: verify all 48 DockPreferences keys + 7
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to ~/.config/wayplank/latch-state.ini and restored 100%
           across restarts even after dconf reset.
@@ -534,7 +567,7 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
         - Lock screen, trigger DPMS monitor sleep/wake or output reconnect,
           and unlock: verify dock restores visibility, anchoring, and
           exclusive space automatically with zero manual CLI restart.
-        - Run 'sudo pkg add -f build/bsd/wayplank-0.7.4.pkg' while WayPlank is
+        - Run 'sudo pkg add -f build/bsd/wayplank-0.7.5.pkg' while WayPlank is
           running: verify seamless SIGWINCH live binary reload with zero
           duplicate processes.
 10. FORK INTEGRATION, OVERFLOW SMOOTH SCROLLING & RPM PACKAGING (v0.6.2.1 FOCUS)
@@ -646,7 +679,7 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
    [  ] 11.8 Clean Drag-Off Removal, VSync 3-Beat Unpin Pipeline & Destruction
         Animation:
         - Drag pinned icon off dock (or right-click -> uncheck 'Keep in
-          Dock'): verify slot holds in place, plays Unpin Effect 0..7 at
+          Dock'): verify slot holds in place, plays Remove Effect 0..7 at
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
@@ -721,21 +754,21 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
         - Run '"FAT/Test Files/Freedesktop/Localization/switch_lang.sh" <lang>' across
           zh_CN, it, es, fr, ca, de, uk, and en: verify 100% UI translation
           from in-RAM GResource (.mo) with zero '/usr/share/locale/' files.
-   [  ] 13.8 Permanent Icons Visual Effects Suite, 2x3 Item Management &
-        300-1500ms Effect Duration:
-        - Verify compact 2x3 'Item Management' grid and permanent 3-column
-          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Unpin
-          Effect] with classic defaults at index 0) in Preferences ->
-          Behaviour.
+   [  ] 13.8 Permanent Icons Visual Effects Suite (4-Card Bar), 2x3 Item
+        Management & 300-1500ms Effect Duration:
+        - Verify compact 2x3 'Item Management' grid and permanent 4-column
+          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Add
+          Effect], [Remove Effect] with classic defaults at index 0) in
+          Preferences -> Behaviour.
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
-          speed live and auto-hides when all 3 selectors are 'None'; cycle all
-          9 Launch, 8 Focused App, and 9 Unpin effects across edges, HiDPI,
-          and all 8 languages.
+          speed live and auto-hides when all 4 selectors are 'None'; cycle all
+          9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
+          across edges, HiDPI, and all 9 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
         (IWindowBackend.is_compositor_managed):
-        - Cold start and hot restart ('sudo pkg add -f build/bsd/wayplank-0.7.4.pkg'
+        - Cold start and hot restart ('sudo pkg add -f build/bsd/wayplank-0.7.5.pkg'
           and 'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
           or 'Top N Most Used') and collapsed ('PinnedExpanded=false'): verify
           the '›|' accordion divisor renders immediately on frame 0 without
@@ -824,7 +857,7 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           fallbacks, and Weather docklet fetches forecasts via /usr/bin/fetch.
    [  ] 16.6 Native FreeBSD .pkg Packaging & /usr/local Lifecycle (BuildPkg.sh):
         - Verify 'WAYPLANK_NO_PROMPT=1 ./builders/bsd/BuildPkg.sh' produces
-          'build/bsd/wayplank-0.7.4.pkg', installs cleanly via 'sudo pkg add -f',
+          'build/bsd/wayplank-0.7.5.pkg', installs cleanly via 'sudo pkg add -f',
           compiles /usr/local/share/glib-2.0/schemas, launches from
           /usr/local/share/applications/wayplank.desktop
           (Exec=/usr/local/bin/wayplank), hot-reloads on SIGWINCH, and cleanly
@@ -922,6 +955,19 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         - Custom name persists in launcher-names.ini without touching
           .desktop/.lnk files, survives Move to Folder <-> Move to Dock,
           respects LockItems, and 'Reset Default' restores original name.
+   [  ] 1.14 Mirrored 'Add Effect' Pin/Drop Arrival Animation, Live 60 FPS
+        Zoom Tracking, Silent Migration & Pre-Drop Pinned Accordion:
+        - Pin via 'Keep in Dock', external .desktop/file/folder drop, folder
+          drawer move, or cross-dock drag: verify configured Add Effect 0..7
+          (or instant None = 8) renders live at 60 FPS inside the target slot
+          tracking active Icon Zoom (100-200%) with zero snap or 1-frame flash.
+        - Verify Add Effect NEVER fires on startup, transient running apps,
+          or accordion expand/collapse; when Smart Pinned Accordion is
+          collapsed, dragging an external app over the pinned zone unfolds
+          the accordion BEFORE drop without collapsing the open drop gap.
+        - Remove 'PinAnimation=' from latch-state.ini and restart: verify
+          silent migration initializes PinAnimation = UnpinAnimation with
+          zero 'Load environment failed' dialog.
 2. WINDOW MANAGEMENT & RUNNING STATES
    [  ] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
    [  ] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
@@ -1119,11 +1165,18 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         - Verify 'brightnessctl set 40%', physical Fn keys, wheel steps, and
           presets synchronize internal panel and external monitors cleanly via
           ddcutil with 350ms I2C settle debounce and clamshell support.
-   [  ] 6.11 Weather Forecast Docklet (docklet://weather) & Vector Icon Fallback:
+   [  ] 6.11 Weather Forecast Docklet (docklet://weather), Interactive Synoptic
+        Weather Map & Zero-Ban Multi-Server Engine:
         - Left-click opens WeatherWindow showing current condition, high/low,
-          humidity, wind, localized 3-day cards (linking to Yr.no), °C/°F
-          badge, city search (WeatherCityDialog) with IP geolocation fallback,
-          and crisp GResource SVG icons on any icon theme.
+          humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
+          °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
+          SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
+        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
+          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
+          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
+          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
+          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
+          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -1212,6 +1265,19 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
           (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
           DBusMenu interaction, expanded-tray persistence, and '--attention'.
+   [  ] 6.22 World Clock Docklet & Unified Physical-Political Solar World Map
+        (docklet://worldclock — 8x2 Docklets Grid, 100% Zone 1 Core):
+        - Toggle 'World Clock' in Preferences -> Docklets (Row 8 Col 1,
+          completing symmetrical 8x2 = 16 Docklets grid) or right-click
+          '_Docklets' submenu; verify live Cairo globe icon, Change Icon
+          override, and multi-timezone hover tooltip.
+        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
+          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
+          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
+          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
+          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
+          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
+          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -1297,7 +1363,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         environment failed' Popup:
         - Configure Theme, Pinned Apps Accordion ('Auto-Fit' vs 'Top N Most
           Used'), Focused App Highlight, Accordion Delay, and layout options,
-          then close Preferences: verify all 43 DockPreferences keys + 7
+          then close Preferences: verify all 48 DockPreferences keys + 7
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to ~/.config/wayplank/latch-state.ini and restored 100%
           across restarts even after dconf reset.
@@ -1336,7 +1402,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         - Lock screen, trigger DPMS monitor sleep/wake or output reconnect,
           and unlock: verify dock restores visibility, anchoring, and
           exclusive space automatically with zero manual CLI restart.
-        - Run 'sudo pkg add -f build/bsd/wayplank-0.7.4.pkg' while WayPlank is
+        - Run 'sudo pkg add -f build/bsd/wayplank-0.7.5.pkg' while WayPlank is
           running: verify seamless SIGWINCH live binary reload with zero
           duplicate processes.
 10. FORK INTEGRATION, OVERFLOW SMOOTH SCROLLING & RPM PACKAGING (v0.6.2.1 FOCUS)
@@ -1448,7 +1514,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
    [  ] 11.8 Clean Drag-Off Removal, VSync 3-Beat Unpin Pipeline & Destruction
         Animation:
         - Drag pinned icon off dock (or right-click -> uncheck 'Keep in
-          Dock'): verify slot holds in place, plays Unpin Effect 0..7 at
+          Dock'): verify slot holds in place, plays Remove Effect 0..7 at
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
@@ -1523,21 +1589,21 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         - Run '"FAT/Test Files/Freedesktop/Localization/switch_lang.sh" <lang>' across
           zh_CN, it, es, fr, ca, de, uk, and en: verify 100% UI translation
           from in-RAM GResource (.mo) with zero '/usr/share/locale/' files.
-   [  ] 13.8 Permanent Icons Visual Effects Suite, 2x3 Item Management &
-        300-1500ms Effect Duration:
-        - Verify compact 2x3 'Item Management' grid and permanent 3-column
-          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Unpin
-          Effect] with classic defaults at index 0) in Preferences ->
-          Behaviour.
+   [  ] 13.8 Permanent Icons Visual Effects Suite (4-Card Bar), 2x3 Item
+        Management & 300-1500ms Effect Duration:
+        - Verify compact 2x3 'Item Management' grid and permanent 4-column
+          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Add
+          Effect], [Remove Effect] with classic defaults at index 0) in
+          Preferences -> Behaviour.
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
-          speed live and auto-hides when all 3 selectors are 'None'; cycle all
-          9 Launch, 8 Focused App, and 9 Unpin effects across edges, HiDPI,
-          and all 8 languages.
+          speed live and auto-hides when all 4 selectors are 'None'; cycle all
+          9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
+          across edges, HiDPI, and all 9 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
         (IWindowBackend.is_compositor_managed):
-        - Cold start and hot restart ('sudo pkg add -f build/bsd/wayplank-0.7.4.pkg'
+        - Cold start and hot restart ('sudo pkg add -f build/bsd/wayplank-0.7.5.pkg'
           and 'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
           or 'Top N Most Used') and collapsed ('PinnedExpanded=false'): verify
           the '›|' accordion divisor renders immediately on frame 0 without
@@ -1626,7 +1692,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           fallbacks, and Weather docklet fetches forecasts via /usr/bin/fetch.
    [  ] 16.6 Native FreeBSD .pkg Packaging & /usr/local Lifecycle (BuildPkg.sh):
         - Verify 'WAYPLANK_NO_PROMPT=1 ./builders/bsd/BuildPkg.sh' produces
-          'build/bsd/wayplank-0.7.4.pkg', installs cleanly via 'sudo pkg add -f',
+          'build/bsd/wayplank-0.7.5.pkg', installs cleanly via 'sudo pkg add -f',
           compiles /usr/local/share/glib-2.0/schemas, launches from
           /usr/local/share/applications/wayplank.desktop
           (Exec=/usr/local/bin/wayplank), hot-reloads on SIGWINCH, and cleanly
@@ -1724,6 +1790,19 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         - Custom name persists in launcher-names.ini without touching
           .desktop/.lnk files, survives Move to Folder <-> Move to Dock,
           respects LockItems, and 'Reset Default' restores original name.
+   [  ] 1.14 Mirrored 'Add Effect' Pin/Drop Arrival Animation, Live 60 FPS
+        Zoom Tracking, Silent Migration & Pre-Drop Pinned Accordion:
+        - Pin via 'Keep in Dock', external .desktop/file/folder drop, folder
+          drawer move, or cross-dock drag: verify configured Add Effect 0..7
+          (or instant None = 8) renders live at 60 FPS inside the target slot
+          tracking active Icon Zoom (100-200%) with zero snap or 1-frame flash.
+        - Verify Add Effect NEVER fires on startup, transient running apps,
+          or accordion expand/collapse; when Smart Pinned Accordion is
+          collapsed, dragging an external app over the pinned zone unfolds
+          the accordion BEFORE drop without collapsing the open drop gap.
+        - Remove 'PinAnimation=' from latch-state.ini and restart: verify
+          silent migration initializes PinAnimation = UnpinAnimation with
+          zero 'Load environment failed' dialog.
 2. WINDOW MANAGEMENT & RUNNING STATES
    [  ] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
    [  ] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
@@ -1921,11 +2000,18 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         - Verify 'brightnessctl set 40%', physical Fn keys, wheel steps, and
           presets synchronize internal panel and external monitors cleanly via
           ddcutil with 350ms I2C settle debounce and clamshell support.
-   [  ] 6.11 Weather Forecast Docklet (docklet://weather) & Vector Icon Fallback:
+   [  ] 6.11 Weather Forecast Docklet (docklet://weather), Interactive Synoptic
+        Weather Map & Zero-Ban Multi-Server Engine:
         - Left-click opens WeatherWindow showing current condition, high/low,
-          humidity, wind, localized 3-day cards (linking to Yr.no), °C/°F
-          badge, city search (WeatherCityDialog) with IP geolocation fallback,
-          and crisp GResource SVG icons on any icon theme.
+          humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
+          °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
+          SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
+        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
+          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
+          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
+          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
+          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
+          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -2014,6 +2100,19 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
           (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
           DBusMenu interaction, expanded-tray persistence, and '--attention'.
+   [  ] 6.22 World Clock Docklet & Unified Physical-Political Solar World Map
+        (docklet://worldclock — 8x2 Docklets Grid, 100% Zone 1 Core):
+        - Toggle 'World Clock' in Preferences -> Docklets (Row 8 Col 1,
+          completing symmetrical 8x2 = 16 Docklets grid) or right-click
+          '_Docklets' submenu; verify live Cairo globe icon, Change Icon
+          override, and multi-timezone hover tooltip.
+        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
+          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
+          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
+          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
+          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
+          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
+          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -2099,7 +2198,7 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         environment failed' Popup:
         - Configure Theme, Pinned Apps Accordion ('Auto-Fit' vs 'Top N Most
           Used'), Focused App Highlight, Accordion Delay, and layout options,
-          then close Preferences: verify all 43 DockPreferences keys + 7
+          then close Preferences: verify all 48 DockPreferences keys + 7
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to ~/.config/wayplank/latch-state.ini and restored 100%
           across restarts even after dconf reset.
@@ -2138,7 +2237,7 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         - Lock screen, trigger DPMS monitor sleep/wake or output reconnect,
           and unlock: verify dock restores visibility, anchoring, and
           exclusive space automatically with zero manual CLI restart.
-        - Run 'sudo pkg add -f build/bsd/wayplank-0.7.4.pkg' while WayPlank is
+        - Run 'sudo pkg add -f build/bsd/wayplank-0.7.5.pkg' while WayPlank is
           running: verify seamless SIGWINCH live binary reload with zero
           duplicate processes.
 10. FORK INTEGRATION, OVERFLOW SMOOTH SCROLLING & RPM PACKAGING (v0.6.2.1 FOCUS)
@@ -2250,7 +2349,7 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
    [  ] 11.8 Clean Drag-Off Removal, VSync 3-Beat Unpin Pipeline & Destruction
         Animation:
         - Drag pinned icon off dock (or right-click -> uncheck 'Keep in
-          Dock'): verify slot holds in place, plays Unpin Effect 0..7 at
+          Dock'): verify slot holds in place, plays Remove Effect 0..7 at
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
@@ -2325,21 +2424,21 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         - Run '"FAT/Test Files/Freedesktop/Localization/switch_lang.sh" <lang>' across
           zh_CN, it, es, fr, ca, de, uk, and en: verify 100% UI translation
           from in-RAM GResource (.mo) with zero '/usr/share/locale/' files.
-   [  ] 13.8 Permanent Icons Visual Effects Suite, 2x3 Item Management &
-        300-1500ms Effect Duration:
-        - Verify compact 2x3 'Item Management' grid and permanent 3-column
-          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Unpin
-          Effect] with classic defaults at index 0) in Preferences ->
-          Behaviour.
+   [  ] 13.8 Permanent Icons Visual Effects Suite (4-Card Bar), 2x3 Item
+        Management & 300-1500ms Effect Duration:
+        - Verify compact 2x3 'Item Management' grid and permanent 4-column
+          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Add
+          Effect], [Remove Effect] with classic defaults at index 0) in
+          Preferences -> Behaviour.
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
-          speed live and auto-hides when all 3 selectors are 'None'; cycle all
-          9 Launch, 8 Focused App, and 9 Unpin effects across edges, HiDPI,
-          and all 8 languages.
+          speed live and auto-hides when all 4 selectors are 'None'; cycle all
+          9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
+          across edges, HiDPI, and all 9 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
         (IWindowBackend.is_compositor_managed):
-        - Cold start and hot restart ('sudo pkg add -f build/bsd/wayplank-0.7.4.pkg'
+        - Cold start and hot restart ('sudo pkg add -f build/bsd/wayplank-0.7.5.pkg'
           and 'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
           or 'Top N Most Used') and collapsed ('PinnedExpanded=false'): verify
           the '›|' accordion divisor renders immediately on frame 0 without
@@ -2428,7 +2527,7 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           fallbacks, and Weather docklet fetches forecasts via /usr/bin/fetch.
    [  ] 16.6 Native FreeBSD .pkg Packaging & /usr/local Lifecycle (BuildPkg.sh):
         - Verify 'WAYPLANK_NO_PROMPT=1 ./builders/bsd/BuildPkg.sh' produces
-          'build/bsd/wayplank-0.7.4.pkg', installs cleanly via 'sudo pkg add -f',
+          'build/bsd/wayplank-0.7.5.pkg', installs cleanly via 'sudo pkg add -f',
           compiles /usr/local/share/glib-2.0/schemas, launches from
           /usr/local/share/applications/wayplank.desktop
           (Exec=/usr/local/bin/wayplank), hot-reloads on SIGWINCH, and cleanly
@@ -2526,6 +2625,19 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Custom name persists in launcher-names.ini without touching
           .desktop/.lnk files, survives Move to Folder <-> Move to Dock,
           respects LockItems, and 'Reset Default' restores original name.
+   [  ] 1.14 Mirrored 'Add Effect' Pin/Drop Arrival Animation, Live 60 FPS
+        Zoom Tracking, Silent Migration & Pre-Drop Pinned Accordion:
+        - Pin via 'Keep in Dock', external .desktop/file/folder drop, folder
+          drawer move, or cross-dock drag: verify configured Add Effect 0..7
+          (or instant None = 8) renders live at 60 FPS inside the target slot
+          tracking active Icon Zoom (100-200%) with zero snap or 1-frame flash.
+        - Verify Add Effect NEVER fires on startup, transient running apps,
+          or accordion expand/collapse; when Smart Pinned Accordion is
+          collapsed, dragging an external app over the pinned zone unfolds
+          the accordion BEFORE drop without collapsing the open drop gap.
+        - Remove 'PinAnimation=' from latch-state.ini and restart: verify
+          silent migration initializes PinAnimation = UnpinAnimation with
+          zero 'Load environment failed' dialog.
 2. WINDOW MANAGEMENT & RUNNING STATES
    [  ] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
    [  ] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
@@ -2733,11 +2845,18 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           ddcutil with 350ms I2C settle debounce and clamshell support.
         - Windows (Issue #38): verify external DDC/CI displays via dxva2.dll
           High-Level Get/SetMonitorBrightness & Low-Level VCP 0x10 fallback.
-   [  ] 6.11 Weather Forecast Docklet (docklet://weather) & Vector Icon Fallback:
+   [  ] 6.11 Weather Forecast Docklet (docklet://weather), Interactive Synoptic
+        Weather Map & Zero-Ban Multi-Server Engine:
         - Left-click opens WeatherWindow showing current condition, high/low,
-          humidity, wind, localized 3-day cards (linking to Yr.no), °C/°F
-          badge, city search (WeatherCityDialog) with IP geolocation fallback,
-          and crisp GResource SVG icons on any icon theme.
+          humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
+          °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
+          SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
+        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
+          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
+          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
+          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
+          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
+          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -2826,6 +2945,19 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
           (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
           DBusMenu interaction, expanded-tray persistence, and '--attention'.
+   [  ] 6.22 World Clock Docklet & Unified Physical-Political Solar World Map
+        (docklet://worldclock — 8x2 Docklets Grid, 100% Zone 1 Core):
+        - Toggle 'World Clock' in Preferences -> Docklets (Row 8 Col 1,
+          completing symmetrical 8x2 = 16 Docklets grid) or right-click
+          '_Docklets' submenu; verify live Cairo globe icon, Change Icon
+          override, and multi-timezone hover tooltip.
+        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
+          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
+          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
+          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
+          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
+          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
+          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -2912,7 +3044,7 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         environment failed' Popup:
         - Configure Theme, Pinned Apps Accordion ('Auto-Fit' vs 'Top N Most
           Used'), Focused App Highlight, Accordion Delay, and layout options,
-          then close Preferences: verify all 43 DockPreferences keys + 7
+          then close Preferences: verify all 48 DockPreferences keys + 7
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to %LOCALAPPDATA%\wayplank\latch-state.ini and restored 100%
           across restarts even after dconf reset.
@@ -3067,7 +3199,7 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
    [  ] 11.8 Clean Drag-Off Removal, VSync 3-Beat Unpin Pipeline & Destruction
         Animation:
         - Drag pinned icon off dock (or right-click -> uncheck 'Keep in
-          Dock'): verify slot holds in place, plays Unpin Effect 0..7 at
+          Dock'): verify slot holds in place, plays Remove Effect 0..7 at
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
@@ -3141,16 +3273,16 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Run '"FAT/Test Files/Windows/Localization/switch_lang.ps1" <lang>' across
           zh_CN, it, es, fr, ca, de, uk, and en: verify 100% UI translation
           from in-RAM GResource (.mo) with zero '/usr/share/locale/' files.
-   [  ] 13.8 Permanent Icons Visual Effects Suite, 2x3 Item Management &
-        300-1500ms Effect Duration:
-        - Verify compact 2x3 'Item Management' grid and permanent 3-column
-          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Unpin
-          Effect] with classic defaults at index 0) in Preferences ->
-          Behaviour.
+   [  ] 13.8 Permanent Icons Visual Effects Suite (4-Card Bar), 2x3 Item
+        Management & 300-1500ms Effect Duration:
+        - Verify compact 2x3 'Item Management' grid and permanent 4-column
+          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Add
+          Effect], [Remove Effect] with classic defaults at index 0) in
+          Preferences -> Behaviour.
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
-          speed live and auto-hides when all 3 selectors are 'None'; cycle all
-          9 Launch, 8 Focused App, and 9 Unpin effects across edges, HiDPI,
-          and all 8 languages.
+          speed live and auto-hides when all 4 selectors are 'None'; cycle all
+          9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
+          across edges, HiDPI, and all 9 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
@@ -3230,7 +3362,7 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Copy standalone 'wayplank.exe' to a clean Windows 10/11 folder and
           double-click; verify automatic extraction of 'gschemas.compiled' to
           '%LOCALAPPDATA%\WayPlank\glib-2.0\schemas\' and clean dock boot.
-   [  ] 15.4 64-Bit NSIS Installer (BuildNsis.sh -> WayPlank-0.7.4-Setup.exe):
+   [  ] 15.4 64-Bit NSIS Installer (BuildNsis.sh -> WayPlank-0.7.5-Setup.exe):
         - Verify System-Wide Admin install into 'C:\Program Files\WayPlank\'
           and Per-User install into '%LOCALAPPDATA%\Programs\WayPlank\',
           Start Menu / Desktop shortcuts, Windows Installed Apps registration,
@@ -3338,6 +3470,19 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
         - Custom name persists in launcher-names.ini without touching
           .desktop/.lnk files, survives Move to Folder <-> Move to Dock,
           respects LockItems, and 'Reset Default' restores original name.
+   [  ] 1.14 Mirrored 'Add Effect' Pin/Drop Arrival Animation, Live 60 FPS
+        Zoom Tracking, Silent Migration & Pre-Drop Pinned Accordion:
+        - Pin via 'Keep in Dock', external .desktop/file/folder drop, folder
+          drawer move, or cross-dock drag: verify configured Add Effect 0..7
+          (or instant None = 8) renders live at 60 FPS inside the target slot
+          tracking active Icon Zoom (100-200%) with zero snap or 1-frame flash.
+        - Verify Add Effect NEVER fires on startup, transient running apps,
+          or accordion expand/collapse; when Smart Pinned Accordion is
+          collapsed, dragging an external app over the pinned zone unfolds
+          the accordion BEFORE drop without collapsing the open drop gap.
+        - Remove 'PinAnimation=' from latch-state.ini and restart: verify
+          silent migration initializes PinAnimation = UnpinAnimation with
+          zero 'Load environment failed' dialog.
 2. WINDOW MANAGEMENT & RUNNING STATES
    [  ] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
    [  ] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
@@ -3539,11 +3684,18 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
         - Verify 'brightnessctl set 40%', physical Fn keys, wheel steps, and
           presets synchronize internal panel and external monitors cleanly via
           ddcutil with 350ms I2C settle debounce and clamshell support.
-   [  ] 6.11 Weather Forecast Docklet (docklet://weather) & Vector Icon Fallback:
+   [  ] 6.11 Weather Forecast Docklet (docklet://weather), Interactive Synoptic
+        Weather Map & Zero-Ban Multi-Server Engine:
         - Left-click opens WeatherWindow showing current condition, high/low,
-          humidity, wind, localized 3-day cards (linking to Yr.no), °C/°F
-          badge, city search (WeatherCityDialog) with IP geolocation fallback,
-          and crisp GResource SVG icons on any icon theme.
+          humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
+          °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
+          SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
+        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
+          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
+          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
+          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
+          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
+          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -3632,6 +3784,19 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
         - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
           (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
           DBusMenu interaction, expanded-tray persistence, and '--attention'.
+   [  ] 6.22 World Clock Docklet & Unified Physical-Political Solar World Map
+        (docklet://worldclock — 8x2 Docklets Grid, 100% Zone 1 Core):
+        - Toggle 'World Clock' in Preferences -> Docklets (Row 8 Col 1,
+          completing symmetrical 8x2 = 16 Docklets grid) or right-click
+          '_Docklets' submenu; verify live Cairo globe icon, Change Icon
+          override, and multi-timezone hover tooltip.
+        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
+          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
+          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
+          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
+          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
+          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
+          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -3718,7 +3883,7 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
         environment failed' Popup:
         - Configure Theme, Pinned Apps Accordion ('Auto-Fit' vs 'Top N Most
           Used'), Focused App Highlight, Accordion Delay, and layout options,
-          then close Preferences: verify all 43 DockPreferences keys + 7
+          then close Preferences: verify all 48 DockPreferences keys + 7
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to ~/.config/wayplank/latch-state.ini and restored 100%
           across restarts even after dconf reset.
@@ -3873,7 +4038,7 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
    [  ] 11.8 Clean Drag-Off Removal, VSync 3-Beat Unpin Pipeline & Destruction
         Animation:
         - Drag pinned icon off dock (or right-click -> uncheck 'Keep in
-          Dock'): verify slot holds in place, plays Unpin Effect 0..7 at
+          Dock'): verify slot holds in place, plays Remove Effect 0..7 at
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
@@ -3947,16 +4112,16 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
         - Run '"FAT/Test Files/Freedesktop/Localization/switch_lang.sh" <lang>' across
           zh_CN, it, es, fr, ca, de, uk, and en: verify 100% UI translation
           from in-RAM GResource (.mo) with zero '/usr/share/locale/' files.
-   [  ] 13.8 Permanent Icons Visual Effects Suite, 2x3 Item Management &
-        300-1500ms Effect Duration:
-        - Verify compact 2x3 'Item Management' grid and permanent 3-column
-          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Unpin
-          Effect] with classic defaults at index 0) in Preferences ->
-          Behaviour.
+   [  ] 13.8 Permanent Icons Visual Effects Suite (4-Card Bar), 2x3 Item
+        Management & 300-1500ms Effect Duration:
+        - Verify compact 2x3 'Item Management' grid and permanent 4-column
+          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Add
+          Effect], [Remove Effect] with classic defaults at index 0) in
+          Preferences -> Behaviour.
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
-          speed live and auto-hides when all 3 selectors are 'None'; cycle all
-          9 Launch, 8 Focused App, and 9 Unpin effects across edges, HiDPI,
-          and all 8 languages.
+          speed live and auto-hides when all 4 selectors are 'None'; cycle all
+          9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
+          across edges, HiDPI, and all 9 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
@@ -4115,6 +4280,19 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
         - Custom name persists in launcher-names.ini without touching
           .desktop/.lnk files, survives Move to Folder <-> Move to Dock,
           respects LockItems, and 'Reset Default' restores original name.
+   [  ] 1.14 Mirrored 'Add Effect' Pin/Drop Arrival Animation, Live 60 FPS
+        Zoom Tracking, Silent Migration & Pre-Drop Pinned Accordion:
+        - Pin via 'Keep in Dock', external .desktop/file/folder drop, folder
+          drawer move, or cross-dock drag: verify configured Add Effect 0..7
+          (or instant None = 8) renders live at 60 FPS inside the target slot
+          tracking active Icon Zoom (100-200%) with zero snap or 1-frame flash.
+        - Verify Add Effect NEVER fires on startup, transient running apps,
+          or accordion expand/collapse; when Smart Pinned Accordion is
+          collapsed, dragging an external app over the pinned zone unfolds
+          the accordion BEFORE drop without collapsing the open drop gap.
+        - Remove 'PinAnimation=' from latch-state.ini and restart: verify
+          silent migration initializes PinAnimation = UnpinAnimation with
+          zero 'Load environment failed' dialog.
 2. WINDOW MANAGEMENT & RUNNING STATES
    [  ] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
    [  ] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
@@ -4316,11 +4494,18 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
         - Verify 'brightnessctl set 40%', physical Fn keys, wheel steps, and
           presets synchronize internal panel and external monitors cleanly via
           kscreen-doctor with 350ms settle debounce and clamshell support.
-   [  ] 6.11 Weather Forecast Docklet (docklet://weather) & Vector Icon Fallback:
+   [  ] 6.11 Weather Forecast Docklet (docklet://weather), Interactive Synoptic
+        Weather Map & Zero-Ban Multi-Server Engine:
         - Left-click opens WeatherWindow showing current condition, high/low,
-          humidity, wind, localized 3-day cards (linking to Yr.no), °C/°F
-          badge, city search (WeatherCityDialog) with IP geolocation fallback,
-          and crisp GResource SVG icons on any icon theme.
+          humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
+          °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
+          SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
+        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
+          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
+          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
+          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
+          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
+          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -4409,6 +4594,19 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
         - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
           (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
           DBusMenu interaction, expanded-tray persistence, and '--attention'.
+   [  ] 6.22 World Clock Docklet & Unified Physical-Political Solar World Map
+        (docklet://worldclock — 8x2 Docklets Grid, 100% Zone 1 Core):
+        - Toggle 'World Clock' in Preferences -> Docklets (Row 8 Col 1,
+          completing symmetrical 8x2 = 16 Docklets grid) or right-click
+          '_Docklets' submenu; verify live Cairo globe icon, Change Icon
+          override, and multi-timezone hover tooltip.
+        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
+          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
+          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
+          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
+          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
+          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
+          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -4506,7 +4704,7 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
         environment failed' Popup:
         - Configure Theme, Pinned Apps Accordion ('Auto-Fit' vs 'Top N Most
           Used'), Focused App Highlight, Accordion Delay, and layout options,
-          then close Preferences: verify all 43 DockPreferences keys + 7
+          then close Preferences: verify all 48 DockPreferences keys + 7
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to ~/.config/wayplank/latch-state.ini and restored 100%
           across restarts even after dconf reset.
@@ -4657,7 +4855,7 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
    [  ] 11.8 Clean Drag-Off Removal, VSync 3-Beat Unpin Pipeline & Destruction
         Animation:
         - Drag pinned icon off dock (or right-click -> uncheck 'Keep in
-          Dock'): verify slot holds in place, plays Unpin Effect 0..7 at
+          Dock'): verify slot holds in place, plays Remove Effect 0..7 at
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
@@ -4742,16 +4940,16 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
         - Run '"FAT/Test Files/Freedesktop/Localization/switch_lang.sh" <lang>' across
           zh_CN, it, es, fr, ca, de, uk, and en: verify 100% UI translation
           from in-RAM GResource (.mo) with zero '/usr/share/locale/' files.
-   [  ] 13.8 Permanent Icons Visual Effects Suite, 2x3 Item Management &
-        300-1500ms Effect Duration:
-        - Verify compact 2x3 'Item Management' grid and permanent 3-column
-          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Unpin
-          Effect] with classic defaults at index 0) in Preferences ->
-          Behaviour.
+   [  ] 13.8 Permanent Icons Visual Effects Suite (4-Card Bar), 2x3 Item
+        Management & 300-1500ms Effect Duration:
+        - Verify compact 2x3 'Item Management' grid and permanent 4-column
+          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Add
+          Effect], [Remove Effect] with classic defaults at index 0) in
+          Preferences -> Behaviour.
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
-          speed live and auto-hides when all 3 selectors are 'None'; cycle all
-          9 Launch, 8 Focused App, and 9 Unpin effects across edges, HiDPI,
-          and all 8 languages.
+          speed live and auto-hides when all 4 selectors are 'None'; cycle all
+          9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
+          across edges, HiDPI, and all 9 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
@@ -4910,6 +5108,19 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
         - Custom name persists in launcher-names.ini without touching
           .desktop/.lnk files, survives Move to Folder <-> Move to Dock,
           respects LockItems, and 'Reset Default' restores original name.
+   [  ] 1.14 Mirrored 'Add Effect' Pin/Drop Arrival Animation, Live 60 FPS
+        Zoom Tracking, Silent Migration & Pre-Drop Pinned Accordion:
+        - Pin via 'Keep in Dock', external .desktop/file/folder drop, folder
+          drawer move, or cross-dock drag: verify configured Add Effect 0..7
+          (or instant None = 8) renders live at 60 FPS inside the target slot
+          tracking active Icon Zoom (100-200%) with zero snap or 1-frame flash.
+        - Verify Add Effect NEVER fires on startup, transient running apps,
+          or accordion expand/collapse; when Smart Pinned Accordion is
+          collapsed, dragging an external app over the pinned zone unfolds
+          the accordion BEFORE drop without collapsing the open drop gap.
+        - Remove 'PinAnimation=' from latch-state.ini and restart: verify
+          silent migration initializes PinAnimation = UnpinAnimation with
+          zero 'Load environment failed' dialog.
 2. WINDOW MANAGEMENT & RUNNING STATES
    [  ] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
    [  ] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
@@ -5107,11 +5318,18 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
         - Verify 'brightnessctl set 40%', physical Fn keys, wheel steps, and
           presets synchronize internal panel and external monitors cleanly via
           ddcutil with 350ms I2C settle debounce and clamshell support.
-   [  ] 6.11 Weather Forecast Docklet (docklet://weather) & Vector Icon Fallback:
+   [  ] 6.11 Weather Forecast Docklet (docklet://weather), Interactive Synoptic
+        Weather Map & Zero-Ban Multi-Server Engine:
         - Left-click opens WeatherWindow showing current condition, high/low,
-          humidity, wind, localized 3-day cards (linking to Yr.no), °C/°F
-          badge, city search (WeatherCityDialog) with IP geolocation fallback,
-          and crisp GResource SVG icons on any icon theme.
+          humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
+          °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
+          SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
+        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
+          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
+          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
+          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
+          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
+          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -5200,6 +5418,19 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
         - Run 'python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"'
           (Linux & FreeBSD) to verify '<name>-symbolic' icon fallback,
           DBusMenu interaction, expanded-tray persistence, and '--attention'.
+   [  ] 6.22 World Clock Docklet & Unified Physical-Political Solar World Map
+        (docklet://worldclock — 8x2 Docklets Grid, 100% Zone 1 Core):
+        - Toggle 'World Clock' in Preferences -> Docklets (Row 8 Col 1,
+          completing symmetrical 8x2 = 16 Docklets grid) or right-click
+          '_Docklets' submenu; verify live Cairo globe icon, Change Icon
+          override, and multi-timezone hover tooltip.
+        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
+          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
+          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
+          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
+          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
+          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
+          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -5285,7 +5516,7 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
         environment failed' Popup:
         - Configure Theme, Pinned Apps Accordion ('Auto-Fit' vs 'Top N Most
           Used'), Focused App Highlight, Accordion Delay, and layout options,
-          then close Preferences: verify all 43 DockPreferences keys + 7
+          then close Preferences: verify all 48 DockPreferences keys + 7
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to ~/.config/wayplank/latch-state.ini and restored 100%
           across restarts even after dconf reset.
@@ -5438,7 +5669,7 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
    [  ] 11.8 Clean Drag-Off Removal, VSync 3-Beat Unpin Pipeline & Destruction
         Animation:
         - Drag pinned icon off dock (or right-click -> uncheck 'Keep in
-          Dock'): verify slot holds in place, plays Unpin Effect 0..7 at
+          Dock'): verify slot holds in place, plays Remove Effect 0..7 at
           configured Effect Duration (or downward slide when None = 8),
           smoothly closes gap, and leaves zero ghost icons (or exactly 1
           unpinned icon if app is running).
@@ -5513,16 +5744,16 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
         - Run '"FAT/Test Files/Freedesktop/Localization/switch_lang.sh" <lang>' across
           zh_CN, it, es, fr, ca, de, uk, and en: verify 100% UI translation
           from in-RAM GResource (.mo) with zero '/usr/share/locale/' files.
-   [  ] 13.8 Permanent Icons Visual Effects Suite, 2x3 Item Management &
-        300-1500ms Effect Duration:
-        - Verify compact 2x3 'Item Management' grid and permanent 3-column
-          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Unpin
-          Effect] with classic defaults at index 0) in Preferences ->
-          Behaviour.
+   [  ] 13.8 Permanent Icons Visual Effects Suite (4-Card Bar), 2x3 Item
+        Management & 300-1500ms Effect Duration:
+        - Verify compact 2x3 'Item Management' grid and permanent 4-column
+          'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Add
+          Effect], [Remove Effect] with classic defaults at index 0) in
+          Preferences -> Behaviour.
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
-          speed live and auto-hides when all 3 selectors are 'None'; cycle all
-          9 Launch, 8 Focused App, and 9 Unpin effects across edges, HiDPI,
-          and all 8 languages.
+          speed live and auto-hides when all 4 selectors are 'None'; cycle all
+          9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
+          across edges, HiDPI, and all 9 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity

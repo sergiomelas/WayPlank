@@ -566,6 +566,11 @@ namespace Plank
 				case "org.kde.plasma.digitalclock":
 				case "digital-clock":
 					return Plank.G_RESOURCE_PATH + "/docklets/digital-clock.svg";
+				case "preferences-system-time-world":
+				case "worldclock":
+				case "globe":
+				case "internet-web-browser-globe":
+					return Plank.G_RESOURCE_PATH + "/docklets/worldclock.svg";
 				case "user-desktop":
 				case "desktop":
 					return Plank.G_RESOURCE_PATH + "/docklets/desktop.svg";

@@ -107,6 +107,27 @@ namespace Plank
 		private Gtk.Label lbl_details;
 		private Gtk.Image img_condition;
 		private Gtk.Box forecast_box;
+		private Gtk.Button refresh_btn;
+		private uint refresh_cooldown_id = 0;
+
+		private void sync_refresh_cooldown ()
+		{
+			if (refresh_cooldown_id != 0) {
+				Source.remove (refresh_cooldown_id);
+				refresh_cooldown_id = 0;
+			}
+			int64 rem = SynopticQuotaGuard.manual_refresh_remaining_s ();
+			if (rem > 0) {
+				refresh_btn.sensitive = false;
+				refresh_cooldown_id = Timeout.add_seconds ((uint) rem, () => {
+					refresh_cooldown_id = 0;
+					refresh_btn.sensitive = true;
+					return false;
+				});
+			} else {
+				refresh_btn.sensitive = true;
+			}
+		}
 
 		private WeatherDockItem? get_weather_item ()
 		{
@@ -145,6 +166,10 @@ namespace Plank
 			});
 
 			destroy.connect (() => {
+				if (refresh_cooldown_id != 0) {
+					Source.remove (refresh_cooldown_id);
+					refresh_cooldown_id = 0;
+				}
 				if (active_instance == this)
 					active_instance = null;
 				var w_item = get_weather_item ();
@@ -155,6 +180,10 @@ namespace Plank
 			});
 
 			hide.connect (() => {
+				if (refresh_cooldown_id != 0) {
+					Source.remove (refresh_cooldown_id);
+					refresh_cooldown_id = 0;
+				}
 				if (active_instance == this)
 					active_instance = null;
 				var w_item = get_weather_item ();
@@ -249,15 +278,24 @@ namespace Plank
 			var btn_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6);
 			btn_box.margin_top = 8;
 
-			var refresh_btn = new Gtk.Button.with_label (_("🔄 Refresh"));
+			refresh_btn = new Gtk.Button.with_label (_("🔄 Refresh"));
+			refresh_btn.tooltip_text = _("Refresh Weather");
 			refresh_btn.clicked.connect (() => {
+				if (!SynopticQuotaGuard.try_acquire_manual_refresh_slot ()) {
+					sync_refresh_cooldown ();
+					return;
+				}
+				sync_refresh_cooldown ();
 				var w_item = get_weather_item ();
 				if (w_item != null)
 					w_item.refresh_weather ();
+				WeatherMapWindow.refresh_map_if_open ();
 			});
 			btn_box.pack_start (refresh_btn, false, false, 0);
+			sync_refresh_cooldown ();
 
-			var location_btn = new Gtk.Button.with_label (_("⚙️ Location..."));
+			var location_btn = new Gtk.Button.with_label (_("🌍 Weather Map..."));
+			location_btn.tooltip_text = _("Open Interactive Weather Map (H/L Pressure, Radar, Wind & Location)");
 			location_btn.clicked.connect (() => {
 				var w_item = get_weather_item ();
 				if (w_item != null)
@@ -321,12 +359,22 @@ namespace Plank
 					GLib.Markup.escape_text (weather_item.condition_desc)
 				));
 				string feels_like_str = _("Feels like %d%s").printf ((int) Math.round (weather_item.feels_like_temp), unit_symbol);
-				lbl_details.set_markup ("%s   •   💧 %d%%   •   💨 %.1f %s".printf (
-					feels_like_str,
-					weather_item.humidity,
-					weather_item.wind_speed,
-					wind_unit
-				));
+				if (weather_item.pressure_msl > 800.0) {
+					lbl_details.set_markup ("%s  •  💧 %d%%  •  💨 %.1f %s  •  %.0f hPa".printf (
+						feels_like_str,
+						weather_item.humidity,
+						weather_item.wind_speed,
+						wind_unit,
+						weather_item.pressure_msl
+					));
+				} else {
+					lbl_details.set_markup ("%s   •   💧 %d%%   •   💨 %.1f %s".printf (
+						feels_like_str,
+						weather_item.humidity,
+						weather_item.wind_speed,
+						wind_unit
+					));
+				}
 			}
 
 			set_image_icon (img_condition, weather_item.get_current_icon_name (), 64);

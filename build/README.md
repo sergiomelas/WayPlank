@@ -1,7 +1,7 @@
 # WayPlank Prebuilt Multi-OS Deliverables (`build/`)
 
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **Current Qualified Release:** `V0.7.4.2` (Final Public Beta 5 Hotfix 1 — **`970/970` `100.0%` 7-Platform FAT Qualified & FROZEN**, [`FAT/2026-12-01 FAT 0.7.4.txt`](../FAT/2026-12-01%20FAT%200.7.4.txt))  
+> **Current Release:** `V0.7.5` (Public Beta 6 — **Gate 1 Built / Open Gate 2 `945/984` `96.0%` (`1,000` defined)**, [`FAT/2026-12-04 FAT 0.7.5.txt`](../FAT/2026-12-04%20FAT%200.7.5.txt); prior frozen baseline `V0.7.4.2` `970/970` `100.0%` in [`FAT/2026-12-01 FAT 0.7.4.txt`](../FAT/2026-12-01%20FAT%200.7.4.txt))  
 > **How These Are Built:** [`builders/README.md`](../builders/README.md)
 
 ---
@@ -35,22 +35,22 @@ build/
 ### 🐧 Linux (`build/linux/`)
 - **Debian / Ubuntu (`amd64`):**
   ```bash
-  sudo apt install ./build/linux/wayplank_0.7.4.2_amd64.deb
+  sudo apt install ./build/linux/wayplank_0.7.5_amd64.deb
   ```
 - **openSUSE / Fedora (`x86_64`):**
   ```bash
-  sudo zypper install ./build/linux/wayplank-0.7.4.2-1.x86_64.rpm   # openSUSE
-  sudo dnf install ./build/linux/wayplank-0.7.4.2-1.x86_64.rpm      # Fedora
+  sudo zypper install ./build/linux/wayplank-0.7.5-1.x86_64.rpm   # openSUSE
+  sudo dnf install ./build/linux/wayplank-0.7.5-1.x86_64.rpm      # Fedora
   ```
 - **Standalone / Other Distros:** Copy `build/linux/wayplank` or rebuild natively in seconds with `./builders/linux/BuildBin.sh`.
 
 ### 😈 FreeBSD & GhostBSD (`build/bsd/`)
 - **FreeBSD 15.x / GhostBSD 15.x (`amd64`):**
   ```sh
-  sudo pkg add -f ./build/bsd/wayplank-0.7.4.2.pkg
+  sudo pkg add -f ./build/bsd/wayplank-0.7.5.pkg
   ```
 - **FreeBSD 14.x, `aarch64` (ARM64), or custom `ports` trees:** Rebuild natively on FreeBSD (~2 min) with `./builders/bsd/BuildPkg.sh` so `pkg create` binds your exact local ABI and library versions.
 
 ### 🪟 Windows (`7 ⟷ 11+`, `build/windows/`)
-- **Recommended Installer:** Run **`WayPlank-0.7.4.2-Setup.exe`** (automatically closes any running WayPlank instance during upgrades, installs to `Program Files\WayPlank`, and registers Start Menu / clean uninstaller).
+- **Recommended Installer:** Run **`WayPlank-0.7.5-Setup.exe`** (automatically closes any running WayPlank instance during upgrades, installs to `Program Files\WayPlank`, and registers Start Menu / clean uninstaller).
 - **Portable Zero-DLL Executable:** Copy **`wayplank.exe`** anywhere and double-click — requires **zero external DLLs** (only 25 stock Windows OS DLLs; extracts embedded GTK3 GSchemas automatically to `%LOCALAPPDATA%\WayPlank\glib-2.0\schemas`).

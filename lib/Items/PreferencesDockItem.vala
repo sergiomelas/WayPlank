@@ -270,7 +270,8 @@ namespace Plank
 				{ _("_Removable Drives"), "docklet://ejector" },
 				{ _("_Weather Forecast"), "docklet://weather" },
 				{ _("_Network / Wi-Fi"), "docklet://network" },
-				{ _("_Do Not Disturb"), "docklet://dnd" }
+				{ _("_Do Not Disturb"), "docklet://dnd" },
+				{ _("_World Clock"), "docklet://worldclock" }
 			};
 			foreach (var d in docklets) {
 				var c_item = new Gtk.CheckMenuItem.with_mnemonic (d.label);

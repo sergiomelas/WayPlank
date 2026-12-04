@@ -219,6 +219,25 @@ namespace Plank
 			return false;
 		}
 
+		public static bool is_screenshot_concealed { get; private set; default = false; }
+
+		public static void set_screenshot_concealed (bool concealed)
+		{
+			if (is_screenshot_concealed == concealed)
+				return;
+			is_screenshot_concealed = concealed;
+			if (app_instance != null) {
+				foreach (var dock in app_instance.docks) {
+					if (concealed && dock.hover != null && dock.hover.get_visible ())
+						dock.hover.hide ();
+					if (dock.window != null)
+						dock.window.queue_draw ();
+					if (!concealed && dock.renderer != null)
+						dock.renderer.animated_draw ();
+				}
+			}
+		}
+
 		public static void check_collapse_all_docks (Gtk.Window? closing_win = null)
 		{
 			if (app_instance != null) {

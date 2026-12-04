@@ -384,6 +384,7 @@ namespace Plank
 			prefs.LockItems = false;
 			prefs.LaunchAnimation = 0;
 			prefs.ActiveHighlight = 0;
+			prefs.PinAnimation = 0;
 			prefs.UnpinAnimation = 0;
 			prefs.EffectDuration = 600;
 			prefs.WindowClickBehavior = 0;
@@ -393,6 +394,7 @@ namespace Plank
 			prefs.CurrentWorkspaceOnly = false;
 			prefs.ShowRunningIndicators = true;
 			prefs.ShowAttentionIndicators = true;
+			prefs.ShowTray = false;
 			prefs.DockletsOnRight = true;
 			prefs.AccordionClickToExpand = true;
 			prefs.PinnedAccordionCount = DockPreferences.DEFAULT_PINNED_ACCORDION_COUNT;
@@ -495,6 +497,9 @@ namespace Plank
 							prefs.FreeDockItems = new string[0];
 							prefs.CategorizedDockItems = new string[0];
 							apply_common_first_run_defaults ();
+							prefs.PinAnimation = 8; // None (classic Plank behavior)
+							prefs.ShowWindowCards = false;
+							prefs.ShowTray = false;
 							prefs.DockletAccordionMode = DockPreferences.PINNED_ACCORDION_OFF;
 							prefs.AccordionDocklets = false;
 							prefs.PinnedAccordionMode = DockPreferences.PINNED_ACCORDION_OFF;
@@ -543,6 +548,9 @@ namespace Plank
 					prefs.CategorizedDockItems = new string[0];
 				}
 				apply_common_first_run_defaults ();
+				prefs.PinAnimation = 8; // None (classic Plank behavior: unpin=Poof, pin=None)
+				prefs.ShowWindowCards = false;
+				prefs.ShowTray = false;
 				prefs.DockletAccordionMode = DockPreferences.PINNED_ACCORDION_OFF;
 				prefs.AccordionDocklets = false;
 				prefs.PinnedAccordionMode = DockPreferences.PINNED_ACCORDION_OFF;
@@ -965,7 +973,7 @@ namespace Plank
 		{
 			if (is_disposed || !is_initialized)
 				return;
-			if (drag_manager != null && (drag_manager.RemovalActive || drag_manager.InternalDragActive))
+			if (drag_manager != null && (drag_manager.RemovalActive || drag_manager.PinAnimationActive || drag_manager.InternalDragActive))
 				return;
 			if (prefs != null && prefs.ShowTray && Hal.Capabilities.supports_system_tray)
 				return;
@@ -982,7 +990,7 @@ namespace Plank
 				self.auto_delete_idle_id = 0U;
 				if (self.is_disposed || !self.is_initialized)
 					return GLib.Source.REMOVE;
-				if (self.drag_manager != null && (self.drag_manager.RemovalActive || self.drag_manager.InternalDragActive))
+				if (self.drag_manager != null && (self.drag_manager.RemovalActive || self.drag_manager.PinAnimationActive || self.drag_manager.InternalDragActive))
 					return GLib.Source.REMOVE;
 				if (self.prefs != null && self.prefs.ShowTray && Hal.Capabilities.supports_system_tray)
 					return GLib.Source.REMOVE;
@@ -1098,7 +1106,7 @@ namespace Plank
 				return true;
 			if (window_cards != null && window_cards.get_visible ())
 				return true;
-			if (drag_manager != null && (drag_manager.InternalDragActive || drag_manager.ExternalDragActive))
+			if (drag_manager != null && (drag_manager.InternalDragActive || drag_manager.ExternalDragActive || drag_manager.PinAnimationActive))
 				return true;
 
 			if (IconChooserDialog.is_open && (closing_win == null || !(closing_win is IconChooserDialog)))
@@ -1107,7 +1115,11 @@ namespace Plank
 				return true;
 			if (CalendarWindow.is_open () && (closing_win == null || !(closing_win is CalendarWindow)))
 				return true;
+			if (WorldClockWindow.is_open () && (closing_win == null || !(closing_win is WorldClockWindow)))
+				return true;
 			if (WeatherWindow.is_open () && (closing_win == null || !(closing_win is WeatherWindow)))
+				return true;
+			if (WeatherMapWindow.is_open () && (closing_win == null || !(closing_win is WeatherMapWindow)))
 				return true;
 			if (SessionWindow.is_open () && (closing_win == null || !(closing_win is SessionWindow)))
 				return true;

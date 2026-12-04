@@ -48,6 +48,7 @@ namespace Plank
 
 		public const int MAX_ACTIVE_HIGHLIGHT = 7;
 		public const int MAX_LAUNCH_ANIMATION = 8;
+		public const int MAX_PIN_ANIMATION = 8;
 		public const int MAX_UNPIN_ANIMATION = 8;
 
 		public const int MIN_EFFECT_DURATION = 300;
@@ -197,10 +198,13 @@ namespace Plank
 		[Description(nick = "launch-animation", blurb = "Application launch and click animation (0: Bounce, 1: Elastic, 2: Pulse, 3: Spring, 4: Ripple, 5: Flip, 6: Swing, 7: Flash, 8: None).")]
 		public int LaunchAnimation { get; set; default = 0; }
 
+		[Description(nick = "pin-animation", blurb = "Application pin and drop arrival animation (0: Poof Cloud, 1: Shrink & Fade, 2: Implode Spin, 3: Shatter Burst, 4: Vaporize, 5: 3D Tumble, 6: Shockwave, 7: Pixel Dissolve, 8: None).")]
+		public int PinAnimation { get; set; default = 0; }
+
 		[Description(nick = "unpin-animation", blurb = "Application unpin and removal animation (0: Poof Cloud, 1: Shrink & Fade, 2: Implode Spin, 3: Shatter Burst, 4: Vaporize, 5: 3D Tumble, 6: Shockwave, 7: Pixel Dissolve, 8: None).")]
 		public int UnpinAnimation { get; set; default = 0; }
 
-		[Description(nick = "effect-duration", blurb = "Duration in milliseconds (300 to 1500) for icon launch, focus highlight transition, and unpin animations.")]
+		[Description(nick = "effect-duration", blurb = "Duration in milliseconds (300 to 1500) for icon launch, focus highlight transition, pin, and unpin animations.")]
 		public int EffectDuration { get; set; default = DEFAULT_EFFECT_DURATION; }
 
 		public string dock_name { get; construct; default = "dock1"; }
@@ -1050,6 +1054,8 @@ namespace Plank
 				return (val >= 0 && val <= MAX_ACTIVE_HIGHLIGHT);
 			case "LaunchAnimation":
 				return (val >= 0 && val <= MAX_LAUNCH_ANIMATION);
+			case "PinAnimation":
+				return (val >= 0 && val <= MAX_PIN_ANIMATION);
 			case "UnpinAnimation":
 				return (val >= 0 && val <= MAX_UNPIN_ANIMATION);
 			case "EffectDuration":
@@ -1292,6 +1298,18 @@ namespace Plank
 						// Tray keys are newer than existing latch-state.ini files: keep defaults silently
 						if (prop_name == "ShowTray" || prop_name == "TrayIconScale")
 							continue;
+						// Backward-compatible silent migration for PinAnimation (v0.7.5+): mirror existing UnpinAnimation
+						if (prop_name == "PinAnimation") {
+							int migrated_pin = 0;
+							try {
+								if (kf.has_key ("DockPreferences", "UnpinAnimation"))
+									migrated_pin = kf.get_integer ("DockPreferences", "UnpinAnimation").clamp (0, MAX_PIN_ANIMATION);
+							} catch { }
+							if (PinAnimation != migrated_pin)
+								PinAnimation = migrated_pin;
+							needs_startup_sync = true;
+							continue;
+						}
 						// Backward-compatible silent migration from legacy AccordionDocklets (pre-v0.7.4.1)
 						if (prop_name == "DockletAccordionMode") {
 							bool legacy_ad = true;
@@ -2162,6 +2180,10 @@ namespace Plank
 			case "LaunchAnimation":
 				if (LaunchAnimation < 0 || LaunchAnimation > MAX_LAUNCH_ANIMATION)
 					LaunchAnimation = 0;
+				break;
+			case "PinAnimation":
+				if (PinAnimation < 0 || PinAnimation > MAX_PIN_ANIMATION)
+					PinAnimation = 0;
 				break;
 			case "UnpinAnimation":
 				if (UnpinAnimation < 0 || UnpinAnimation > MAX_UNPIN_ANIMATION)

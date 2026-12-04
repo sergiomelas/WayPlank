@@ -45,19 +45,55 @@ namespace Plank
 			return true;
 		}
 
+		static uint screenshot_launch_timer_id = 0U;
+		static uint screenshot_restore_timer_id = 0U;
+
+		static void run_concealed_capture (int mode, uint restore_delay_ms)
+		{
+			if (screenshot_launch_timer_id != 0U) {
+				GLib.Source.remove (screenshot_launch_timer_id);
+				screenshot_launch_timer_id = 0U;
+			}
+			if (screenshot_restore_timer_id != 0U) {
+				GLib.Source.remove (screenshot_restore_timer_id);
+				screenshot_restore_timer_id = 0U;
+			}
+
+			// Conceal ALL active docks (dock1..dock4) to alpha=0 & hide hover tooltips before capture
+			AbstractMain.set_screenshot_concealed (true);
+
+			// Wait 200ms so compositor commits transparent frames and any context menu closes cleanly
+			screenshot_launch_timer_id = GLib.Timeout.add (200, () => {
+				screenshot_launch_timer_id = 0U;
+				if (mode == 0)
+					Hal.Telemetry.Screenshot.capture_interactive_region ();
+				else if (mode == 1)
+					Hal.Telemetry.Screenshot.capture_full_screen ();
+				else
+					Hal.Telemetry.Screenshot.capture_active_window ();
+
+				screenshot_restore_timer_id = GLib.Timeout.add (restore_delay_ms, () => {
+					screenshot_restore_timer_id = 0U;
+					AbstractMain.set_screenshot_concealed (false);
+					return GLib.Source.REMOVE;
+				});
+				return GLib.Source.REMOVE;
+			});
+		}
+
 		public void capture_interactive ()
 		{
-			Hal.Telemetry.Screenshot.capture_interactive_region ();
+			run_concealed_capture (0, 3000);
 		}
 
 		public void capture_fullscreen ()
 		{
-			Hal.Telemetry.Screenshot.capture_full_screen ();
+			run_concealed_capture (1, 1000);
 		}
 
 		public void capture_window ()
 		{
-			Hal.Telemetry.Screenshot.capture_active_window ();
+			run_concealed_capture (2, 1000);
 		}
 
 		public void open_folder ()

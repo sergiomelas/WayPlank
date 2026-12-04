@@ -49,6 +49,8 @@ namespace Plank
 
 		public bool RemovalActive { get; private set; default = false; }
 
+		public bool PinAnimationActive { get; private set; default = false; }
+
 		public string PendingRemovalLauncher { get; private set; default = ""; }
 
 		public DockItem? DragItem { get; private set; default = null; }
@@ -365,6 +367,9 @@ namespace Plank
 		string pending_launcher_uri = "";
 		ulong poof_completed_handler_id = 0UL;
 		ulong shrink_completed_handler_id = 0UL;
+		ulong pin_anims_changed_handler_id = 0UL;
+		DockItem? deferred_post_drag_pin_item = null;
+		Gee.ArrayList<DockItem> deferred_external_pin_items = new Gee.ArrayList<DockItem> ();
 
 		void connect_hovered_item_handler ()
 		{
@@ -412,8 +417,10 @@ namespace Plank
 			window.drag_failed.connect (drag_failed);
 			
 			prefs.notify["LockItems"].connect (lock_items_changed);
-			if (controller.renderer != null)
+			if (controller.renderer != null) {
 				shrink_completed_handler_id = controller.renderer.removal_shrink_completed.connect (on_removal_shrink_completed);
+				pin_anims_changed_handler_id = controller.renderer.pin_animations_changed.connect (on_pin_animations_changed);
+			}
 			
 			enable_drag_to (window);
 			if (!prefs.LockItems)
@@ -428,6 +435,9 @@ namespace Plank
 			is_cleaned_up = true;
 
 			flush_active_removal ();
+			flush_active_pin ();
+			deferred_post_drag_pin_item = null;
+			deferred_external_pin_items.clear ();
 			pending_drag_item = null;
 			if (active_drag_context != null) {
 				var ctx = active_drag_context;
@@ -447,6 +457,10 @@ namespace Plank
 			if (shrink_completed_handler_id > 0UL && controller != null && controller.renderer != null) {
 				SignalHandler.disconnect (controller.renderer, shrink_completed_handler_id);
 				shrink_completed_handler_id = 0UL;
+			}
+			if (pin_anims_changed_handler_id > 0UL && controller != null && controller.renderer != null) {
+				SignalHandler.disconnect (controller.renderer, pin_anims_changed_handler_id);
+				pin_anims_changed_handler_id = 0UL;
 			}
 			cancel_drag_timers ();
 			cancel_drag_watchdog ();
@@ -591,6 +605,9 @@ namespace Plank
 
 			if (DragItem == null)
 				return;
+
+			if (controller.renderer != null)
+				controller.renderer.clear_pin_animations (DragItem);
 			
 			connect_hovered_item_handler ();
 			
@@ -894,7 +911,7 @@ namespace Plank
 						}
 					}
 
-					handled = app_prov.move_folder_launcher_to_dock (folder_drag_file, folder_drag_item, target_anchor);
+					handled = app_prov.move_folder_launcher_to_dock (folder_drag_file, folder_drag_item, target_anchor, true);
 				}
 			}
 			// PRIORITY 1a (FAT 11.6): Direct drop of folder(s) onto an application icon that explicitly accepts directories (e.g. Dolphin, Kate, VS Code)
@@ -999,8 +1016,12 @@ namespace Plank
 
 					foreach (var uri in drag_data) {
 						if (!app_prov.item_exists_for_uri (uri)) {
-							if (app_prov.add_item_with_uri (uri, target_anchor))
+							if (app_prov.add_item_with_uri (uri, target_anchor)) {
 								handled = true;
+								unowned DockItem? added_item = app_prov.item_for_uri (uri);
+								if (added_item != null)
+									deferred_external_pin_items.add (added_item);
+							}
 						} else {
 							// Reposition already pinned item
 							unowned DockItem? existing_item = app_prov.item_for_uri (uri);
@@ -1034,6 +1055,16 @@ namespace Plank
 			}
 			if (!handled && !any_link_shortcut && !drop_was_directly_on_item && !controller.prefs.LockItems && provider != null && provider.can_accept_drop (drag_data)) {
 				handled = provider.accept_drop (drag_data);
+				if (handled && drag_data.size > 0) {
+					unowned DockItemProvider? dip = provider as DockItemProvider;
+					if (dip != null) {
+						foreach (var uri in drag_data) {
+							unowned DockItem? added = dip.item_for_uri (uri);
+							if (added != null)
+								deferred_external_pin_items.add (added);
+						}
+					}
+				}
 			}
 
 			// PRIORITY 6: Web URLs dropped on dock background -> open in default browser
@@ -1066,9 +1097,22 @@ namespace Plank
 				if (def_prov != null) {
 					def_prov.refresh_separators ();
 				}
+				var to_animate = new Gee.ArrayList<DockItem> ();
+				if (deferred_external_pin_items.size > 0) {
+					to_animate.add_all (deferred_external_pin_items);
+					deferred_external_pin_items.clear ();
+					if (controller.prefs.PinAnimation != DockPreferences.MAX_PIN_ANIMATION) {
+						// Pre-clear AddTime so the already-open zoomed drop gap never collapses and re-opens
+						foreach (var ext_item in to_animate)
+							ext_item.AddTime = 0;
+					}
+				}
 				if (controller.renderer != null && controller.renderer.theme != null) {
 					controller.position_manager.update (controller.renderer.theme);
 				}
+				// Arm in-dock pin animations BEFORE first post-drop paint (zero 1-frame icon flash)
+				foreach (var ext_item in to_animate)
+					animate_item_pin (ext_item, true);
 				controller.schedule_serialize_item_positions ();
 				if (controller.renderer != null) {
 					controller.renderer.reset_buffers ();
@@ -1076,9 +1120,12 @@ namespace Plank
 				}
 				window.update_icon_regions ();
 				window.set_input_mask ();
+			} else {
+				deferred_external_pin_items.clear ();
 			}
 
 			Gtk.drag_finish (context, handled, false, time_);
+
 			controller.check_collapse_after_interaction ();
 			if (controller.renderer != null)
 				controller.renderer.animated_draw ();
@@ -1375,8 +1422,14 @@ namespace Plank
 				if (default_app_provider != null) {
 					default_app_provider.refresh_separators ();
 				}
+				DockItem? post_drag_pin = deferred_post_drag_pin_item;
+				deferred_post_drag_pin_item = null;
+				if (post_drag_pin != null)
+					animate_item_pin (post_drag_pin);
 				controller.check_collapse_after_interaction ();
 				controller.schedule_serialize_item_positions ();
+			} else {
+				deferred_post_drag_pin_item = null;
 			}
 			
 			disconnect_hovered_item_handler ();
@@ -1393,6 +1446,8 @@ namespace Plank
 		 */
 		public void remove_item_with_effect (DockItem item, bool from_drag = false, int origin_icon_size = 0)
 		{
+			if (controller != null && controller.renderer != null)
+				controller.renderer.clear_pin_animations (item);
 			flush_active_removal ();
 
 			unowned ApplicationDockItem? app_item = (item as ApplicationDockItem);
@@ -1472,6 +1527,69 @@ namespace Plank
 				dock_pos, reserve_active, excl_thickness, monitor,
 				eff_mode, icon_snap, snap_accent, eff_duration_ms
 			);
+		}
+
+		/**
+		 * Queues a pin arrival animation to run as soon as the current internal drag finishes,
+		 * or starts it immediately if no internal drag is in progress.
+		 */
+		public void schedule_or_animate_item_pin (DockItem? item)
+		{
+			if (item == null)
+				return;
+			if (InternalDragActive) {
+				deferred_post_drag_pin_item = item;
+				return;
+			}
+			animate_item_pin (item, false);
+		}
+
+		/**
+		 * Triggers the live in-dock 60 FPS reversed arrival animation inside DockRenderer
+		 * exclusively on explicit user pin / drop actions when Add Effect (0..7) is active.
+		 */
+		public void animate_item_pin (DockItem? item, bool skip_slot_expand = false)
+		{
+			if (item == null || controller == null || controller.prefs == null
+				|| controller.renderer == null || controller.window == null)
+				return;
+
+			int eff_mode = controller.prefs.PinAnimation.clamp (0, DockPreferences.MAX_PIN_ANIMATION);
+			if (eff_mode == DockPreferences.MAX_PIN_ANIMATION)
+				return;
+
+			if (!controller.window.get_mapped () || !item.IsVisible || !controller.VisibleItems.contains (item))
+				return;
+
+			int eff_duration_ms = controller.prefs.EffectDuration.clamp (DockPreferences.MIN_EFFECT_DURATION, DockPreferences.MAX_EFFECT_DURATION);
+			controller.renderer.start_pin_animation (item, eff_mode, eff_duration_ms, skip_slot_expand);
+		}
+
+		void on_pin_animations_changed (bool active)
+		{
+			if (PinAnimationActive == active)
+				return;
+			PinAnimationActive = active;
+			if (active) {
+				if (controller != null && controller.hide_manager != null)
+					controller.hide_manager.sync_disabled_now ();
+			} else {
+				if (controller != null)
+					controller.check_collapse_after_interaction ();
+				if (controller != null && controller.hide_manager != null)
+					controller.hide_manager.schedule_interaction_sync ();
+			}
+		}
+
+		public void flush_active_pin ()
+		{
+			if (controller != null && controller.renderer != null)
+				controller.renderer.clear_pin_animations ();
+			if (PinAnimationActive) {
+				PinAnimationActive = false;
+				if (controller != null && controller.hide_manager != null)
+					controller.hide_manager.schedule_interaction_sync ();
+			}
 		}
 
 		void on_poof_completed (uint64 tx_id)
@@ -1849,13 +1967,15 @@ namespace Plank
 			}
 
 			var zone_cat = get_zone_category_at (x, y, over_trash);
+			bool external_pin_drag = (ExternalDragActive && !ExternalDragOverTrash && !controller.prefs.LockItems);
 			bool dragging_docklet = (InternalDragActive && InternalReorderIntent && DragItem != null
 					&& DefaultApplicationDockItemProvider.is_docklet_element (DragItem))
 				|| (peer_item != null && DefaultApplicationDockItemProvider.is_docklet_element (peer_item));
 			bool dragging_tray = (InternalDragActive && InternalReorderIntent && DragItem is TrayDockItem);
 			bool dragging_app = (InternalDragActive && InternalReorderIntent && DragItem is ApplicationDockItem)
 				|| (peer_item != null && peer_item is ApplicationDockItem)
-				|| folder_app_drag;
+				|| folder_app_drag
+				|| external_pin_drag;
 
 			if (controller.app_provider != null && controller.app_provider.is_tray_accordion_enabled ()) {
 				if (controller.app_provider.tray_expanded) {
@@ -1874,7 +1994,7 @@ namespace Plank
 			}
 
 			// Smart Accordion: unfold when positioning an eligible item inside the target zone
-			// (Categorized: apps in APP zone only; Free mode: any non-Trash item outside Trash).
+			// (Categorized: apps & external drags in APP zone only; Free mode: non-Trash/non-Folder).
 			if (controller.app_provider != null && controller.app_provider.is_pinned_accordion_enabled ()) {
 				if (controller.app_provider.pinned_expanded) {
 					controller.app_provider.cancel_collapse_timer ();
@@ -1884,8 +2004,9 @@ namespace Plank
 				} else {
 					bool dragging_free_item = (InternalDragActive && InternalReorderIntent && DragItem != null && !(DragItem is TrashDockItem))
 						|| (peer_item != null && !(peer_item is TrashDockItem))
-						|| folder_app_drag;
-					if (dragging_free_item && zone_cat != DragCategory.TRASH)
+						|| folder_app_drag
+						|| (external_pin_drag && !(window.HoveredItem is FileDockItem) && !(window.HoveredItem is TrashDockItem));
+					if (dragging_free_item && zone_cat != DragCategory.TRASH && zone_cat != DragCategory.FOLDER)
 						controller.app_provider.expand_pinned (false, true);
 				}
 			}

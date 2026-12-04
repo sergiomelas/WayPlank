@@ -51,6 +51,7 @@ namespace Plank
 		int64 frame_time = 0LL;
 		int active_run_length = DEFAULT_RUN_LENGTH;
 		int active_effect_mode = 0;
+		bool reverse_mode = false;
 
 		Cairo.Surface? icon_surface = null;
 		double accent_r = 0.35;
@@ -139,21 +140,28 @@ namespace Plank
 		}
 
 		/**
-		 * Starts the selected destruction animation (0..8) at the item's canonical
-		 * dock coordinate and emits poof_completed(tx_id) deterministically upon VSync completion.
+		 * Starts the selected animation (0..8) at the item's canonical dock coordinate
+		 * (forward p: 0 -> 1 for unpin/removal, or reversed p: 1 -> 0 for pin arrival)
+		 * and emits poof_completed(tx_id) deterministically upon VSync completion.
 		 */
 		public void show_for_icon_anchor (uint64 tx_id, int along_coord, int perp_from_dock_base,
 			int icon_size, Gtk.PositionType dock_edge, bool reserve_space_active,
 			int dock_exclusive_thickness, Gdk.Monitor? monitor,
 			int effect_mode = 0, Cairo.Surface? icon_snapshot = null, Color? accent = null,
-			int duration_ms = DockPreferences.DEFAULT_EFFECT_DURATION)
+			int duration_ms = DockPreferences.DEFAULT_EFFECT_DURATION,
+			bool reverse = false)
 		{
+			cancel_fallback_timer ();
 			if (tick_cb_id > 0U) {
 				remove_tick_callback (tick_cb_id);
 				tick_cb_id = 0U;
 			}
+			uint64 preempted_tx = active_tx_id;
 			active_tx_id = 0ULL;
 			icon_surface = null;
+			if (preempted_tx != 0ULL)
+				poof_completed (preempted_tx);
+			reverse_mode = reverse;
 
 			int mode = effect_mode.clamp (0, DockPreferences.MAX_UNPIN_ANIMATION);
 			if (mode == DockPreferences.MAX_UNPIN_ANIMATION) {
@@ -257,41 +265,88 @@ namespace Plank
 			poof_completed (done_tx);
 		}
 
-		public override bool draw (Cairo.Context cr)
+		public void get_poof_sprite (out Gdk.Pixbuf? img, out int size, out int frames)
 		{
-			cr.save ();
-			cr.set_operator (Cairo.Operator.CLEAR);
-			cr.paint ();
-			cr.restore ();
+			img = poof_image;
+			size = poof_size;
+			frames = poof_frames;
+		}
 
-			double p = ((frame_time - start_time) / (double) active_run_length).clamp (0.0, 0.9999);
-			double sz = (double) target_icon_size;
+		public static void compute_boosted_accent (Color? accent, out double r, out double g, out double b)
+		{
+			if (accent != null && (accent.red > 0.05 || accent.green > 0.05 || accent.blue > 0.05)) {
+				r = accent.red;
+				g = accent.green;
+				b = accent.blue;
+				double max_c = double.max (r, double.max (g, b));
+				if (max_c < 0.68 && max_c > 0.01) {
+					double boost = 0.82 / max_c;
+					r = (r * boost).clamp (0.0, 1.0);
+					g = (g * boost).clamp (0.0, 1.0);
+					b = (b * boost).clamp (0.0, 1.0);
+				}
+			} else {
+				r = 0.35;
+				g = 0.68;
+				b = 1.00;
+			}
+		}
+
+		/**
+		 * Single-source-of-truth Cairo renderer for all 8 Pin/Unpin visual effects.
+		 * Forward (reverse=false, p: 0 -> 1) is rendered by PoofWindow for unpin/removal;
+		 * Reverse (reverse=true, p: 1 -> 0) is rendered live at 60 FPS inside DockRenderer
+		 * using the slot's exact zoomed draw_value coordinates and HiDPI scale.
+		 */
+		public static void render_effect_frame (Cairo.Context cr, int effect_mode, double raw_p,
+			bool reverse, double cx, double cy, double sz, Cairo.Surface? icon_surface,
+			double src_scale, double accent_r, double accent_g, double accent_b,
+			Gdk.Pixbuf? poof_image, int poof_size, int poof_frames, double max_cloud_size)
+		{
+			double clamped_raw = raw_p.clamp (0.0, 0.9999);
+			double p = reverse ? (1.0 - clamped_raw) : clamped_raw;
 			double half = sz / 2.0;
+			double s_scale = (src_scale > 0.0001) ? src_scale : 1.0;
 
-			if (active_effect_mode == 0 || icon_surface == null) {
+			if (effect_mode == 0 || icon_surface == null) {
 				if (poof_image == null || poof_frames <= 0)
-					return Gdk.EVENT_STOP;
+					return;
+
+				if (reverse && icon_surface != null && clamped_raw > 0.30) {
+					double t = ((clamped_raw - 0.30) / 0.70).clamp (0.0, 1.0);
+					double s_icon = t * t * (3.0 - 2.0 * t);
+					double iscale = 0.65 + 0.35 * s_icon;
+					if (s_icon > 0.005) {
+						cr.save ();
+						cr.set_operator (Cairo.Operator.OVER);
+						cr.translate (cx, cy);
+						cr.scale (iscale * s_scale, iscale * s_scale);
+						cr.set_source_surface (icon_surface, -half / s_scale, -half / s_scale);
+						cr.paint_with_alpha (s_icon);
+						cr.restore ();
+					}
+				}
 
 				int frame_idx = int.min (poof_frames - 1, (int) Math.floor (poof_frames * p));
-				double cloud_size = double.min ((double) canvas_size, double.max (56.0, sz * 1.65));
+				double cloud_size = double.min (max_cloud_size, double.max (56.0, sz * 1.65));
 				double s = cloud_size / (double) poof_size;
 
 				cr.save ();
 				cr.set_operator (Cairo.Operator.OVER);
-				cr.translate (canvas_cx, canvas_cy);
+				cr.translate (cx, cy);
 				cr.scale (s, s);
 				cr.rectangle (-poof_size / 2.0, -poof_size / 2.0, poof_size, poof_size);
 				cr.clip ();
 				Gdk.cairo_set_source_pixbuf (cr, poof_image, -poof_size / 2.0, -poof_size / 2.0 - frame_idx * poof_size);
 				cr.paint ();
 				cr.restore ();
-				return Gdk.EVENT_STOP;
+				return;
 			}
 
 			cr.set_operator (Cairo.Operator.OVER);
 
-			switch (active_effect_mode) {
-			case 1: // Shrink & Fade
+			switch (effect_mode) {
+			case 1: // Shrink & Fade / Grow & Fade
 				double scale;
 				double alpha;
 				if (p < 0.22) {
@@ -305,24 +360,24 @@ namespace Plank
 				}
 				if (scale > 0.01 && alpha > 0.005) {
 					cr.save ();
-					cr.translate (canvas_cx, canvas_cy);
-					cr.scale (scale, scale);
-					cr.set_source_surface (icon_surface, -half, -half);
+					cr.translate (cx, cy);
+					cr.scale (scale * s_scale, scale * s_scale);
+					cr.set_source_surface (icon_surface, -half / s_scale, -half / s_scale);
 					cr.paint_with_alpha (alpha);
 					cr.restore ();
 				}
 				break;
 
-			case 2: // Implode Spin (540-degree vortex collapse + pinpoint spark)
+			case 2: // Implode Spin / Unwind Spin
 				double angle = 3.0 * Math.PI * p * p;
 				double scale = (1.0 - p) * (1.0 - 0.35 * p);
 				double alpha = (1.0 - p * p * p).clamp (0.0, 1.0);
 				if (scale > 0.01 && alpha > 0.005) {
 					cr.save ();
-					cr.translate (canvas_cx, canvas_cy);
+					cr.translate (cx, cy);
 					cr.rotate (angle);
-					cr.scale (scale, scale);
-					cr.set_source_surface (icon_surface, -half, -half);
+					cr.scale (scale * s_scale, scale * s_scale);
+					cr.set_source_surface (icon_surface, -half / s_scale, -half / s_scale);
 					cr.paint_with_alpha (alpha);
 					cr.restore ();
 				}
@@ -331,12 +386,12 @@ namespace Plank
 					double spark_a = 0.85 * Math.sin (sp * Math.PI);
 					double spark_r = double.max (2.0, half * 0.42 * (1.0 - 0.65 * sp));
 					if (spark_a > 0.01) {
-						var grad = new Cairo.Pattern.radial (canvas_cx, canvas_cy, 0.0, canvas_cx, canvas_cy, spark_r);
+						var grad = new Cairo.Pattern.radial (cx, cy, 0.0, cx, cy, spark_r);
 						grad.add_color_stop_rgba (0.0, 1.0, 1.0, 1.0, spark_a);
 						grad.add_color_stop_rgba (0.45, accent_r, accent_g, accent_b, spark_a * 0.75);
 						grad.add_color_stop_rgba (1.0, accent_r, accent_g, accent_b, 0.0);
 						cr.save ();
-						cr.arc (canvas_cx, canvas_cy, spark_r, 0, 2.0 * Math.PI);
+						cr.arc (cx, cy, spark_r, 0, 2.0 * Math.PI);
 						cr.set_source (grad);
 						cr.fill ();
 						cr.restore ();
@@ -344,7 +399,7 @@ namespace Plank
 				}
 				break;
 
-			case 3: // Shatter Burst (4x4 textured shards with radial impulse, spin & gravity)
+			case 3: // Shatter Burst / Shard Assemble
 				double sw = sz / 4.0;
 				double sh = sz / 4.0;
 				double ease_out = 1.0 - (1.0 - p) * (1.0 - p);
@@ -365,28 +420,30 @@ namespace Plank
 						double rot = ((idx % 2 == 0) ? 1.0 : -1.0) * (1.05 + 0.26 * (idx % 4)) * p;
 
 						cr.save ();
-						cr.translate (canvas_cx + dx, canvas_cy + dy);
+						cr.translate (cx + dx, cy + dy);
 						cr.rotate (rot);
 						cr.scale (shard_scale, shard_scale);
 						cr.rectangle (-sw / 2.0, -sh / 2.0, sw, sh);
 						cr.clip ();
-						cr.set_source_surface (icon_surface, -sx0 - sw / 2.0, -sy0 - sh / 2.0);
+						if (s_scale != 1.0)
+							cr.scale (s_scale, s_scale);
+						cr.set_source_surface (icon_surface, (-sx0 - sw / 2.0) / s_scale, (-sy0 - sh / 2.0) / s_scale);
 						cr.paint_with_alpha (alpha);
 						cr.restore ();
 					}
 				}
 				break;
 
-			case 4: // Vaporize (upward thermal drift + rising glowing embers)
+			case 4: // Vaporize / Materialize
 				double icon_alpha = Math.pow (1.0 - p, 1.65);
 				if (icon_alpha > 0.008) {
 					double sx = (1.0 - 0.24 * p).clamp (0.1, 1.0);
 					double sy = 1.0 + 0.20 * p;
 					double lift = -sz * 0.34 * p;
 					cr.save ();
-					cr.translate (canvas_cx, canvas_cy + lift);
-					cr.scale (sx, sy);
-					cr.set_source_surface (icon_surface, -half, -half);
+					cr.translate (cx, cy + lift);
+					cr.scale (sx * s_scale, sy * s_scale);
+					cr.set_source_surface (icon_surface, -half / s_scale, -half / s_scale);
 					cr.paint_with_alpha (icon_alpha);
 					cr.restore ();
 				}
@@ -404,7 +461,7 @@ namespace Plank
 						continue;
 
 					cr.save ();
-					cr.arc (canvas_cx + x_spread, canvas_cy + y_rise, r, 0, 2.0 * Math.PI);
+					cr.arc (cx + x_spread, cy + y_rise, r, 0, 2.0 * Math.PI);
 					if (i % 3 == 0)
 						cr.set_source_rgba (1.0, 0.96, 0.88, ember_a);
 					else
@@ -414,7 +471,7 @@ namespace Plank
 				}
 				break;
 
-			case 5: // 3D Tumble (perspective card flip receding into depth)
+			case 5: // 3D Tumble / 3D Flip In
 				double ease = 1.0 - (1.0 - p) * (1.0 - p);
 				double spin_cos = Math.cos (2.5 * Math.PI * ease);
 				if (Math.fabs (spin_cos) < 0.03)
@@ -426,25 +483,27 @@ namespace Plank
 
 				if (alpha > 0.005) {
 					cr.save ();
-					cr.translate (canvas_cx, canvas_cy + drop);
+					cr.translate (cx, cy + drop);
 					cr.rotate (tilt);
-					cr.scale (spin_cos * depth, depth);
-					cr.set_source_surface (icon_surface, -half, -half);
+					cr.scale (spin_cos * depth * s_scale, depth * s_scale);
+					cr.set_source_surface (icon_surface, -half / s_scale, -half / s_scale);
 					cr.paint_with_alpha (alpha);
 					cr.restore ();
 				}
 				break;
 
-			case 6: // Shockwave (core flash collapse + dual concentric ripple rings)
+			case 6: // Shockwave / Pulse Converge
 				if (p < 0.48) {
 					double tp = p / 0.48;
-					double core_scale = 1.08 * (1.0 - tp * tp);
+					double core_scale = reverse
+						? ((1.0 - tp * tp) * (1.0 + 0.16 * tp))
+						: (1.08 * (1.0 - tp * tp));
 					double core_alpha = (1.0 - tp).clamp (0.0, 1.0);
 					if (core_scale > 0.02 && core_alpha > 0.005) {
 						cr.save ();
-						cr.translate (canvas_cx, canvas_cy);
-						cr.scale (core_scale, core_scale);
-						cr.set_source_surface (icon_surface, -half, -half);
+						cr.translate (cx, cy);
+						cr.scale (core_scale * s_scale, core_scale * s_scale);
+						cr.set_source_surface (icon_surface, -half / s_scale, -half / s_scale);
 						cr.paint_with_alpha (core_alpha);
 						cr.restore ();
 					}
@@ -455,7 +514,7 @@ namespace Plank
 				double a1 = 0.88 * (1.0 - p) * (1.0 - p);
 				if (a1 > 0.005) {
 					cr.save ();
-					cr.arc (canvas_cx, canvas_cy, r1, 0, 2.0 * Math.PI);
+					cr.arc (cx, cy, r1, 0, 2.0 * Math.PI);
 					cr.set_line_width (3.4 * (1.0 - p) + 0.9);
 					cr.set_source_rgba (accent_r, accent_g, accent_b, a1);
 					cr.stroke ();
@@ -469,7 +528,7 @@ namespace Plank
 					double a2 = 0.72 * (1.0 - p2) * (1.0 - p2);
 					if (a2 > 0.005) {
 						cr.save ();
-						cr.arc (canvas_cx, canvas_cy, r2, 0, 2.0 * Math.PI);
+						cr.arc (cx, cy, r2, 0, 2.0 * Math.PI);
 						cr.set_line_width (2.2 * (1.0 - p2) + 0.7);
 						cr.set_source_rgba (
 							0.5 * (1.0 + accent_r),
@@ -484,7 +543,7 @@ namespace Plank
 				break;
 
 			default:
-			case 7: // Pixel Dissolve (6x6 micro-tile grid with staggered organic drift)
+			case 7: // Pixel Dissolve / Pixel Assemble
 				double tw = sz / 6.0;
 				double th = sz / 6.0;
 				for (int row = 0; row < 6; row++) {
@@ -505,17 +564,37 @@ namespace Plank
 						double t_scale = (1.0 - 0.82 * lp).clamp (0.08, 1.0);
 
 						cr.save ();
-						cr.translate (canvas_cx + dx, canvas_cy + dy);
+						cr.translate (cx + dx, cy + dy);
 						cr.scale (t_scale, t_scale);
 						cr.rectangle (-tw / 2.0, -th / 2.0, tw, th);
 						cr.clip ();
-						cr.set_source_surface (icon_surface, -tx0 - tw / 2.0, -ty0 - th / 2.0);
+						if (s_scale != 1.0)
+							cr.scale (s_scale, s_scale);
+						cr.set_source_surface (icon_surface, (-tx0 - tw / 2.0) / s_scale, (-ty0 - th / 2.0) / s_scale);
 						cr.paint_with_alpha (alpha);
 						cr.restore ();
 					}
 				}
 				break;
 			}
+		}
+
+		public override bool draw (Cairo.Context cr)
+		{
+			cr.save ();
+			cr.set_operator (Cairo.Operator.CLEAR);
+			cr.paint ();
+			cr.restore ();
+
+			double raw_p = ((frame_time - start_time) / (double) active_run_length).clamp (0.0, 0.9999);
+			render_effect_frame (
+				cr, active_effect_mode, raw_p, reverse_mode,
+				canvas_cx, canvas_cy, (double) target_icon_size,
+				icon_surface, 1.0,
+				accent_r, accent_g, accent_b,
+				poof_image, poof_size, poof_frames,
+				(double) canvas_size
+			);
 
 			return Gdk.EVENT_STOP;
 		}

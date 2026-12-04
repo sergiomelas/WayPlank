@@ -274,6 +274,12 @@
 			<summary>Application launch and click animation</summary>
 			<description>0 Bounce, 1 Elastic, 2 Pulse, 3 Spring, 4 Ripple, 5 Flip, 6 Swing, 7 Flash, 8 None.</description>
 		</key>
+		<key name="pin-animation" type="i">
+			<range min="0" max="8"/>
+			<default>0</default>
+			<summary>Application pin and drop arrival animation</summary>
+			<description>0 Poof Cloud, 1 Shrink &amp; Fade, 2 Implode Spin, 3 Shatter Burst, 4 Vaporize, 5 3D Tumble, 6 Shockwave, 7 Pixel Dissolve, 8 None.</description>
+		</key>
 		<key name="unpin-animation" type="i">
 			<range min="0" max="8"/>
 			<default>0</default>
@@ -284,7 +290,7 @@
 			<range min="300" max="1500"/>
 			<default>600</default>
 			<summary>Visual effect animation duration</summary>
-			<description>Duration in milliseconds (300 to 1500) for icon launch, focus highlight transition, and unpin animations.</description>
+			<description>Duration in milliseconds (300 to 1500) for icon launch, focus highlight transition, pin, and unpin animations.</description>
 		</key>
 	</schema>
 </schemalist>

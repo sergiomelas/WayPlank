@@ -5138,6 +5138,346 @@ translations = {
         "uk": "Спалах",
         "ru": "Вспышка"
     },
+    "Add Effect:": {
+        "zh_CN": "添加动效:",
+        "it": "Effetto aggiunta:",
+        "es": "Efecto al añadir:",
+        "fr": "Effet d'ajout :",
+        "ca": "Efecte d'addició:",
+        "de": "Hinzufügen-Effekt:",
+        "uk": "Ефект додавання:",
+        "ru": "Эффект добавления:"
+    },
+    "Remove Effect:": {
+        "zh_CN": "移除动效:",
+        "it": "Effetto rimozione:",
+        "es": "Efecto al quitar:",
+        "fr": "Effet de retrait :",
+        "ca": "Efecte de retirada:",
+        "de": "Entfernen-Effekt:",
+        "uk": "Ефект вилучення:",
+        "ru": "Эффект удаления:"
+    },
+    "Animation played when pinning or dropping an icon onto the dock": {
+        "zh_CN": "将图标固定或拖放到停靠栏时播放的动画效果",
+        "it": "Animazione riprodotta quando si fissa o si trascina un'icona sul dock",
+        "es": "Animación reproducida al anclar o soltar un icono en el dock",
+        "fr": "Animation jouée lors de l'épinglage ou du dépôt d'une icône sur le dock",
+        "ca": "Animació reproduïda en ancorar o deixar anar una icona al dock",
+        "de": "Animation beim Anheften oder Ablegen eines Symbols im Dock",
+        "uk": "Анімація під час закріплення або перетягування піктограми на док",
+        "ru": "Анимация при закреплении или перетаскивании значка на док"
+    },
+    "Poof Appear": {
+        "zh_CN": "青烟显现",
+        "it": "Comparsa fumo",
+        "es": "Aparición humo",
+        "fr": "Apparition fumée",
+        "ca": "Aparició fum",
+        "de": "Rauch-Erscheinen",
+        "uk": "Поява з диму",
+        "ru": "Появление из облачка"
+    },
+    "Grow & Fade": {
+        "zh_CN": "放大淡入",
+        "it": "Crescita e dissolvenza",
+        "es": "Crecer y aparecer",
+        "fr": "Agrandir et fondre",
+        "ca": "Créixer i aparèixer",
+        "de": "Wachsen & Einblenden",
+        "uk": "Збільшення і поява",
+        "ru": "Рост и появление"
+    },
+    "Unwind Spin": {
+        "zh_CN": "旋涡展开",
+        "it": "Spirale inversa",
+        "es": "Giro desplegable",
+        "fr": "Spirale inversée",
+        "ca": "Espiral inversa",
+        "de": "Aufdreh-Wirbel",
+        "uk": "Зворотне обертання",
+        "ru": "Раскручивание"
+    },
+    "Shard Assemble": {
+        "zh_CN": "碎片重组",
+        "it": "Ricomposizione",
+        "es": "Ensamblar fragmentos",
+        "fr": "Assemblage d'éclats",
+        "ca": "Recomposició",
+        "de": "Splitter-Aufbau",
+        "uk": "Збирання осколків",
+        "ru": "Сборка осколков"
+    },
+    "Materialize": {
+        "zh_CN": "凝聚成型",
+        "it": "Materializzazione",
+        "es": "Materializar",
+        "fr": "Matérialiser",
+        "ca": "Materialitzar",
+        "de": "Materialisieren",
+        "uk": "Матеріалізація",
+        "ru": "Материализация"
+    },
+    "3D Flip In": {
+        "zh_CN": "3D翻入",
+        "it": "Capovolta 3D",
+        "es": "Giro 3D entrada",
+        "fr": "Retournement 3D",
+        "ca": "Gir 3D entrada",
+        "de": "3D-Eindrehen",
+        "uk": "3D-поворот",
+        "ru": "3D-переворот"
+    },
+    "Pulse Converge": {
+        "zh_CN": "冲击波汇聚",
+        "it": "Convergenza onda",
+        "es": "Onda convergente",
+        "fr": "Onde convergente",
+        "ca": "Ona convergent",
+        "de": "Wellen-Konvergenz",
+        "uk": "Збіжна хвиля",
+        "ru": "Сходящаяся волна"
+    },
+    "Pixel Assemble": {
+        "zh_CN": "像素聚合",
+        "it": "Assemblaggio pixel",
+        "es": "Ensamblaje píxeles",
+        "fr": "Assemblage pixels",
+        "ca": "Assemblatge píxels",
+        "de": "Pixel-Aufbau",
+        "uk": "Збирання пікселів",
+        "ru": "Сборка пикселей"
+    },
+    "World Clock": {
+        "zh_CN": "世界时钟",
+        "it": "Orologio mondiale",
+        "es": "Reloj mundial",
+        "fr": "Horloge mondiale",
+        "ca": "Rellotge mundial",
+        "de": "Weltuhr",
+        "uk": "Світовий годинник",
+        "ru": "Мировые часы"
+    },
+    "_World Clock": {
+        "zh_CN": "世界时钟(_W)",
+        "it": "Orologio _mondiale",
+        "es": "Reloj _mundial",
+        "fr": "Horloge _mondiale",
+        "ca": "Rellotge _mundial",
+        "de": "_Weltuhr",
+        "uk": "Світовий _годинник",
+        "ru": "_Мировые часы"
+    },
+    "Click to open world map": {
+        "zh_CN": "点击打开世界地图",
+        "it": "Clicca per aprire il mappamondo",
+        "es": "Haz clic para abrir el mapa mundial",
+        "fr": "Cliquez pour ouvrir la carte du monde",
+        "ca": "Fes clic per obrir el mapamundi",
+        "de": "Klicken, um die Weltkarte zu öffnen",
+        "uk": "Натисніть, щоб відкрити карту світу",
+        "ru": "Нажмите, чтобы открыть карту мира"
+    },
+    "Open World Clock & Map...": {
+        "zh_CN": "打开世界时钟与地图...",
+        "it": "Apri orologio mondiale e mappa...",
+        "es": "Abrir reloj mundial y mapa...",
+        "fr": "Ouvrir l'horloge mondiale et la carte...",
+        "ca": "Obre el rellotge mundial i el mapa...",
+        "de": "Weltuhr & Karte öffnen...",
+        "uk": "Відкрити світовий годинник і карту...",
+        "ru": "Открыть мировые часы и карту..."
+    },
+    "24-Hour Format": {
+        "zh_CN": "24 小时制",
+        "it": "Formato 24 ore",
+        "es": "Formato 24 horas",
+        "fr": "Format 24 heures",
+        "ca": "Format de 24 hores",
+        "de": "24-Stunden-Format",
+        "uk": "24-годинний формат",
+        "ru": "24-часовой формат"
+    },
+    "Show Seconds": {
+        "zh_CN": "显示秒数",
+        "it": "Mostra secondi",
+        "es": "Mostrar segundos",
+        "fr": "Afficher les secondes",
+        "ca": "Mostra els segons",
+        "de": "Sekunden anzeigen",
+        "uk": "Показувати секунди",
+        "ru": "Показывать секунды"
+    },
+    "24h": {
+        "zh_CN": "24小时",
+        "it": "24h",
+        "es": "24h",
+        "fr": "24h",
+        "ca": "24h",
+        "de": "24h",
+        "uk": "24г",
+        "ru": "24ч"
+    },
+    "Sec": {
+        "zh_CN": "秒",
+        "it": "Sec",
+        "es": "Seg",
+        "fr": "Sec",
+        "ca": "Seg",
+        "de": "Sek",
+        "uk": "Сек",
+        "ru": "Сек"
+    },
+    "Reset": {
+        "zh_CN": "重置",
+        "it": "Ripristina",
+        "es": "Restablecer",
+        "fr": "Réinitialiser",
+        "ca": "Restableix",
+        "de": "Zurücksetzen",
+        "uk": "Скинути",
+        "ru": "Сбросить"
+    },
+    "Reset Defaults": {
+        "zh_CN": "恢复默认",
+        "it": "Ripristina predefiniti",
+        "es": "Restablecer valores predeterminados",
+        "fr": "Rétablir les valeurs par défaut",
+        "ca": "Restableix els valors predeterminats",
+        "de": "Standard wiederherstellen",
+        "uk": "Скинути до типових",
+        "ru": "Сбросить по умолчанию"
+    },
+    "Local": {
+        "zh_CN": "本地",
+        "it": "Locale",
+        "es": "Local",
+        "fr": "Local",
+        "ca": "Local",
+        "de": "Lokal",
+        "uk": "Місцевий",
+        "ru": "Местное"
+    },
+    "Tomorrow": {
+        "zh_CN": "明天",
+        "it": "Domani",
+        "es": "Mañana",
+        "fr": "Demain",
+        "ca": "Demà",
+        "de": "Morgen",
+        "uk": "Завтра",
+        "ru": "Завтра"
+    },
+    "Yesterday": {
+        "zh_CN": "昨天",
+        "it": "Ieri",
+        "es": "Ayer",
+        "fr": "Hier",
+        "ca": "Ahir",
+        "de": "Gestern",
+        "uk": "Вчора",
+        "ru": "Вчера"
+    },
+    "Click any city on the map to add or remove it, or search below:": {
+        "zh_CN": "点击地图上的任意城市进行添加或移除，或在下方搜索：",
+        "it": "Clicca qualsiasi città sulla mappa per aggiungerla o rimuoverla, oppure cerca qui sotto:",
+        "es": "Haz clic en cualquier ciudad del mapa para añadirla o quitarla, o busca abajo:",
+        "fr": "Cliquez sur une ville de la carte pour l'ajouter ou la retirer, ou recherchez ci-dessous :",
+        "ca": "Fes clic a qualsevol ciutat del mapa per afegir-la o treure-la, o cerca a sota:",
+        "de": "Klicken Sie auf eine Stadt auf der Karte, um sie hinzuzufügen/zu entfernen, oder suchen Sie unten:",
+        "uk": "Натисніть будь-яке місто на карті, щоб додати або вилучити його, або шукайте нижче:",
+        "ru": "Нажмите на любой город на карте, чтобы добавить или удалить его, или найдите ниже:"
+    },
+    "Search city, country, or timezone (e.g. Tokyo, UTC+9, New York)...": {
+        "zh_CN": "搜索城市、国家或时区（如 Tokyo、UTC+9、New York）...",
+        "it": "Cerca città, paese o fuso orario (es. Tokyo, UTC+9, New York)...",
+        "es": "Buscar ciudad, país o zona horaria (ej. Tokyo, UTC+9, New York)...",
+        "fr": "Rechercher ville, pays ou fuseau horaire (ex. Tokyo, UTC+9, New York)...",
+        "ca": "Cerca ciutat, país o fus horari (p. ex. Tokyo, UTC+9, New York)...",
+        "de": "Stadt, Land oder Zeitzone suchen (z. B. Tokyo, UTC+9, New York)...",
+        "uk": "Пошук міста, країни або часового поясу (напр. Tokyo, UTC+9, New York)...",
+        "ru": "Поиск города, страны или часового пояса (напр. Tokyo, UTC+9, New York)..."
+    },
+    "No world clocks selected. Click any city on the map above to add one.": {
+        "zh_CN": "未选择世界时钟。点击上方地图中的任意城市即可添加。",
+        "it": "Nessun orologio mondiale selezionato. Clicca una città sulla mappa sopra per aggiungerne uno.",
+        "es": "No hay relojes mundiales seleccionados. Haz clic en cualquier ciudad del mapa superior para añadir uno.",
+        "fr": "Aucune horloge mondiale sélectionnée. Cliquez sur une ville sur la carte ci-dessus pour en ajouter une.",
+        "ca": "No hi ha cap rellotge mundial seleccionat. Fes clic a qualsevol ciutat del mapa per afegir-ne un.",
+        "de": "Keine Weltuhren ausgewählt. Klicken Sie oben auf der Karte auf eine Stadt, um eine hinzuzufügen.",
+        "uk": "Світові годинники не вибрано. Натисніть на будь-яке місто на карті вище, щоб додати.",
+        "ru": "Мировые часы не выбраны. Нажмите на любой город на карте выше, чтобы добавить."
+    },
+    "Copy Time": {
+        "zh_CN": "复制时间",
+        "it": "Copia orario",
+        "es": "Copiar hora",
+        "fr": "Copier l'heure",
+        "ca": "Copia l'hora",
+        "de": "Uhrzeit kopieren",
+        "uk": "Копіювати час",
+        "ru": "Копировать время"
+    },
+    "Remove": {
+        "zh_CN": "移除",
+        "it": "Rimuovi",
+        "es": "Quitar",
+        "fr": "Retirer",
+        "ca": "Treu",
+        "de": "Entfernen",
+        "uk": "Вилучити",
+        "ru": "Удалить"
+    },
+    "Add": {
+        "zh_CN": "添加",
+        "it": "Aggiungi",
+        "es": "Añadir",
+        "fr": "Ajouter",
+        "ca": "Afegeix",
+        "de": "Hinzufügen",
+        "uk": "Додати",
+        "ru": "Добавить"
+    },
+    "No matching city found.": {
+        "zh_CN": "未找到匹配的城市。",
+        "it": "Nessuna città corrispondente trovata.",
+        "es": "No se encontró ninguna ciudad coincidente.",
+        "fr": "Aucune ville correspondante trouvée.",
+        "ca": "No s'ha trobat cap ciutat coincident.",
+        "de": "Keine passende Stadt gefunden.",
+        "uk": "Відповідних міст не знайдено.",
+        "ru": "Подходящих городов не найдено."
+    },
+    "Search Online": {
+        "zh_CN": "在线搜索",
+        "it": "Cerca online",
+        "es": "Buscar en línea",
+        "fr": "Rechercher en ligne",
+        "ca": "Cerca en línia",
+        "de": "Online suchen",
+        "uk": "Шукати онлайн",
+        "ru": "Искать онлайн"
+    },
+    "Search any city or town worldwide online": {
+        "zh_CN": "在线搜索全球任意城市或城镇",
+        "it": "Cerca online qualsiasi città o comune nel mondo",
+        "es": "Buscar en línea cualquier ciudad o localidad del mundo",
+        "fr": "Rechercher en ligne n'importe quelle ville dans le monde",
+        "ca": "Cerca en línia qualsevol ciutat o municipi del món",
+        "de": "Beliebige Stadt weltweit online suchen",
+        "uk": "Шукати онлайн будь-яке місто світу",
+        "ru": "Найти онлайн любой город мира"
+    },
+    "Searching online...": {
+        "zh_CN": "正在在线搜索...",
+        "it": "Ricerca online in corso...",
+        "es": "Buscando en línea...",
+        "fr": "Recherche en ligne...",
+        "ca": "Cercant en línia...",
+        "de": "Online-Suche läuft...",
+        "uk": "Пошук онлайн...",
+        "ru": "Поиск онлайн..."
+    },
     "Unpin Effect:": {
         "zh_CN": "移除动效:",
         "it": "Effetto rimozione:",
@@ -6226,6 +6566,246 @@ translations = {
         "de": "Tray-Symbol",
         "uk": "Піктограма лотка",
         "ru": "Значок лотка"
+    },
+    "Loading HD...": {
+        "zh_CN": "正在加载高清地图...",
+        "it": "Caricamento HD...",
+        "es": "Cargando HD...",
+        "fr": "Chargement HD...",
+        "ca": "Carregant HD...",
+        "de": "HD wird geladen...",
+        "uk": "Завантаження HD...",
+        "ru": "Загрузка HD..."
+    },
+    "Loading Cities...": {
+        "zh_CN": "正在加载城市...",
+        "it": "Caricamento città...",
+        "es": "Cargando ciudades...",
+        "fr": "Chargement des villes...",
+        "ca": "Carregant ciutats...",
+        "de": "Städte werden geladen...",
+        "uk": "Завантаження міст...",
+        "ru": "Загрузка городов..."
+    },
+    "Zoom In": {
+        "zh_CN": "放大",
+        "it": "Ingrandisci",
+        "es": "Acercar",
+        "fr": "Zoom avant",
+        "ca": "Amplia",
+        "de": "Vergrößern",
+        "uk": "Збільшити",
+        "ru": "Увеличить"
+    },
+    "Zoom Out": {
+        "zh_CN": "缩小",
+        "it": "Riduci",
+        "es": "Alejar",
+        "fr": "Zoom arrière",
+        "ca": "Redueix",
+        "de": "Verkleinern",
+        "uk": "Зменшити",
+        "ru": "Уменьшить"
+    },
+    "Center on Home": {
+        "zh_CN": "居中显示所在地",
+        "it": "Centra su Home",
+        "es": "Centrar en Home",
+        "fr": "Centrer sur le domicile",
+        "ca": "Centra a l'inici",
+        "de": "Auf Heimat zentrieren",
+        "uk": "Центрувати на домі",
+        "ru": "Центрировать на доме"
+    },
+    "Auto": {
+        "zh_CN": "自动",
+        "it": "Auto",
+        "es": "Auto",
+        "fr": "Auto",
+        "ca": "Auto",
+        "de": "Auto",
+        "uk": "Авто",
+        "ru": "Авто"
+    },
+    "Click any city or point on the map to set your weather location • Scroll/Pinch to zoom": {
+        "zh_CN": "点击地图上的任意城市或位置以设置天气地点 • 滚轮/捏合缩放",
+        "it": "Fai clic su una città o un punto della mappa per impostare la località meteo • Scorri/Pizzica per zoomare",
+        "es": "Haz clic en cualquier ciudad o punto del mapa para fijar tu ubicación meteorológica • Rueda/Pellizco para hacer zoom",
+        "fr": "Cliquez sur une ville ou un point de la carte pour définir votre lieu météo • Molette/Pincement pour zoomer",
+        "ca": "Feu clic a qualsevol ciutat o punt del mapa per definir la ubicació meteorològica • Roda/Pessic per fer zoom",
+        "de": "Klicken Sie auf eine Stadt oder einen Punkt auf der Karte, um Ihren Wetterstandort festzulegen • Scrollen/Pinch zum Zoomen",
+        "uk": "Натисніть на будь-яке місто чи точку на карті, щоб встановити місце погоди • Прокручування/щипок для масштабування",
+        "ru": "Нажмите на любой город или точку на карте, чтобы задать местоположение погоды • Прокрутка/щипок для масштаба"
+    },
+    "Isobars & Pressure (H/L)": {
+        "zh_CN": "等压线与气压中心 (H/L)",
+        "it": "Isobare e Pressione (H/L)",
+        "es": "Isobaras y Presión (H/L)",
+        "fr": "Isobares et Pression (H/L)",
+        "ca": "Isòbares i Pressió (H/L)",
+        "de": "Isobaren & Luftdruck (H/L)",
+        "uk": "Ізобари та тиск (H/L)",
+        "ru": "Изобары и давление (H/L)"
+    },
+    "Loading radar...": {
+        "zh_CN": "正在加载雷达...",
+        "it": "Caricamento radar...",
+        "es": "Cargando radar...",
+        "fr": "Chargement du radar...",
+        "ca": "Carregant radar...",
+        "de": "Radar wird geladen...",
+        "uk": "Завантаження радара...",
+        "ru": "Загрузка радара..."
+    },
+    "Open Interactive Weather Map (H/L Pressure, Radar, Wind & Location)": {
+        "zh_CN": "打开交互式天气地图（高低气压、雷达、风向与定位）",
+        "it": "Apri Mappa Meteo Interattiva (Pressione H/L, Radar, Vento e Località)",
+        "es": "Abrir Mapa Meteorológico Interactivo (Presión H/L, Radar, Viento y Ubicación)",
+        "fr": "Ouvrir la carte météo interactive (Pression H/L, Radar, Vent et Lieu)",
+        "ca": "Obre el Mapa Meteorològic Interactiu (Pressió H/L, Radar, Vent i Ubicació)",
+        "de": "Interaktive Wetterkarte öffnen (H/L-Druck, Radar, Wind & Standort)",
+        "uk": "Відкрити інтерактивну карту погоди (тиск H/L, радар, вітер і місце)",
+        "ru": "Открыть интерактивную карту погоды (давление H/L, радар, ветер и место)"
+    },
+    "Precipitation Radar & Clouds": {
+        "zh_CN": "降水雷达与云层",
+        "it": "Radar Precipitazioni e Nuvole",
+        "es": "Radar de Precipitaciones y Nubes",
+        "fr": "Radar des précipitations et nuages",
+        "ca": "Radar de Precipitacions i Núvols",
+        "de": "Niederschlagsradar & Wolken",
+        "uk": "Радар опадів та хмарність",
+        "ru": "Радар осадков и облачность"
+    },
+    "Radar": {
+        "zh_CN": "雷达",
+        "it": "Radar",
+        "es": "Radar",
+        "fr": "Radar",
+        "ca": "Radar",
+        "de": "Radar",
+        "uk": "Радар",
+        "ru": "Радар"
+    },
+    "Search any city or town worldwide online...": {
+        "zh_CN": "在线搜索全球任意城市或乡镇...",
+        "it": "Cerca online qualsiasi città o comune nel mondo...",
+        "es": "Buscar cualquier ciudad o pueblo del mundo en línea...",
+        "fr": "Rechercher n'importe quelle ville ou commune dans le monde en ligne...",
+        "ca": "Cerca en línia qualsevol ciutat o municipi del món...",
+        "de": "Weltweit online nach beliebigen Städten oder Orten suchen...",
+        "uk": "Пошук будь-якого міста чи селища у світі онлайн...",
+        "ru": "Поиск любого города или населённого пункта в мире онлайн..."
+    },
+    "Switch Temperature Units (°C / °F)": {
+        "zh_CN": "切换温度单位 (°C / °F)",
+        "it": "Cambia unità di temperatura (°C / °F)",
+        "es": "Cambiar unidades de temperatura (°C / °F)",
+        "fr": "Changer d'unité de température (°C / °F)",
+        "ca": "Canvia les unitats de temperatura (°C / °F)",
+        "de": "Temperatureinheit wechseln (°C / °F)",
+        "uk": "Перемкнути одиниці температури (°C / °F)",
+        "ru": "Переключить единицы температуры (°C / °F)"
+    },
+    "Weather Map": {
+        "zh_CN": "天气地图",
+        "it": "Mappa Meteo",
+        "es": "Mapa Meteorológico",
+        "fr": "Carte Météo",
+        "ca": "Mapa Meteorològic",
+        "de": "Wetterkarte",
+        "uk": "Карта погоди",
+        "ru": "Карта погоды"
+    },
+    "Wind": {
+        "zh_CN": "风场",
+        "it": "Vento",
+        "es": "Viento",
+        "fr": "Vent",
+        "ca": "Vent",
+        "de": "Wind",
+        "uk": "Вітер",
+        "ru": "Ветер"
+    },
+    "Wind Vectors": {
+        "zh_CN": "风向矢量",
+        "it": "Vettori del Vento",
+        "es": "Vectores de Viento",
+        "fr": "Vecteurs de vent",
+        "ca": "Vectors de Vent",
+        "de": "Windvektoren",
+        "uk": "Вектори вітру",
+        "ru": "Векторы ветра"
+    },
+    "🌍 Weather Map...": {
+        "zh_CN": "🌍 天气地图...",
+        "it": "🌍 Mappa Meteo...",
+        "es": "🌍 Mapa Meteo...",
+        "fr": "🌍 Carte Météo...",
+        "ca": "🌍 Mapa Meteo...",
+        "de": "🌍 Wetterkarte...",
+        "uk": "🌍 Карта погоди...",
+        "ru": "🌍 Карта погоды..."
+    },
+    "Relief": {
+        "zh_CN": "地形",
+        "it": "Rilievo",
+        "es": "Relieve",
+        "fr": "Relief",
+        "ca": "Relleu",
+        "de": "Relief",
+        "uk": "Рельєф",
+        "ru": "Рельеф"
+    },
+    "Physical Elevation & 3D Hillshade": {
+        "zh_CN": "物理海拔与 3D 山体阴影",
+        "it": "Altimetria Fisica e Ombreggiatura 3D",
+        "es": "Elevación Física y Relieve 3D",
+        "fr": "Relief physique et ombrage 3D",
+        "ca": "Elevació Física i Ombrejat 3D",
+        "de": "Physische Höhe & 3D-Schummerung",
+        "uk": "Фізичний рельєф та 3D-тіні",
+        "ru": "Физический рельеф и 3D-тени"
+    },
+    "Highways & Major Roads": {
+        "zh_CN": "高速公路与主要干道",
+        "it": "Autostrade e Strade Principali",
+        "es": "Autopistas y Carreteras Principales",
+        "fr": "Autoroutes et routes principales",
+        "ca": "Autopistes i Carreteres Principals",
+        "de": "Autobahnen & Hauptstraßen",
+        "uk": "Автомагістралі та головні дороги",
+        "ru": "Автомагистрали и главные дороги"
+    },
+    "Timezones & Day/Night": {
+        "zh_CN": "时区与昼夜分界",
+        "it": "Fusi Orari e Giorno/Notte",
+        "es": "Zonas Horarias y Día/Noche",
+        "fr": "Fuseaux horaires et Jour/Nuit",
+        "ca": "Fusos Horaris i Dia/Nit",
+        "de": "Zeitzonen & Tag/Nacht",
+        "uk": "Часові пояси та День/Ніч",
+        "ru": "Часовые пояса и День/Ночь"
+    },
+    "Temp": {
+        "zh_CN": "气温",
+        "it": "Temp",
+        "es": "Temp",
+        "fr": "Temp",
+        "ca": "Temp",
+        "de": "Temp",
+        "uk": "Темп",
+        "ru": "Темп"
+    },
+    "Temperature Heatmap & Values": {
+        "zh_CN": "气温热力图与数值",
+        "it": "Mappa Termica e Valori Temperatura",
+        "es": "Mapa Térmico y Valores de Temperatura",
+        "fr": "Carte thermique et températures",
+        "ca": "Mapa Tèrmic i Valors de Temperatura",
+        "de": "Temperatur-Heatmap & Werte",
+        "uk": "Теплова карта температур і значення",
+        "ru": "Тепловая карта температур и значения"
     }
 }
 

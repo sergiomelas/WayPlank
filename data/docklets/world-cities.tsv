@@ -1,0 +1,491 @@
+Africa/Abidjan	Abidjan	Côte d’Ivoire	5.32	-4.03	Africa/Abidjan	UTC	0	0
+Africa/Abuja	Abuja	Nigeria	9.06	7.50	Africa/Lagos	W. Central Africa Standard Time	3600	0
+Africa/Alexandria	Alexandria	Egypt	31.20	29.92	Africa/Cairo	Egypt Standard Time	7200	0
+Africa/Algiers	Algiers	Algeria	36.78	3.05	Africa/Algiers	W. Central Africa Standard Time	3600	0
+Africa/Bissau	Bissau	Guinea-Bissau	11.85	-15.58	Africa/Bissau	UTC	0	0
+Africa/Cairo	Cairo	Egypt	30.05	31.25	Africa/Cairo	Egypt Standard Time	7200	1
+Africa/Cape_Town	Cape Town	South Africa	-33.92	18.42	Africa/Johannesburg	South Africa Standard Time	7200	0
+Africa/Casablanca	Casablanca	Morocco	33.65	-7.58	Africa/Casablanca	Morocco Standard Time	3600	1
+Africa/Ceuta	Ceuta	Spain	35.88	-5.32	Africa/Ceuta	UTC+1	3600	0
+Africa/Durban	Durban	South Africa	-29.86	31.02	Africa/Johannesburg	South Africa Standard Time	7200	0
+Africa/El_Aaiun	El Aaiun	Western Sahara	27.15	-13.20	Africa/El_Aaiun	UTC+1	3600	0
+Africa/Johannesburg	Johannesburg	South Africa	-26.25	28.00	Africa/Johannesburg	South Africa Standard Time	7200	1
+Africa/Juba	Juba	South Sudan	4.85	31.62	Africa/Juba	UTC+2	7200	0
+Africa/Khartoum	Khartoum	Sudan	15.60	32.53	Africa/Khartoum	UTC+2	7200	0
+Africa/Lagos	Lagos	Nigeria	6.45	3.40	Africa/Lagos	W. Central Africa Standard Time	3600	1
+Africa/Maputo	Maputo	Mozambique	-25.97	32.58	Africa/Maputo	UTC+2	7200	0
+Africa/Marrakech	Marrakech	Morocco	31.63	-7.98	Africa/Casablanca	Morocco Standard Time	3600	0
+Africa/Monrovia	Monrovia	Liberia	6.30	-10.78	Africa/Monrovia	UTC	0	0
+Africa/Nairobi	Nairobi	Kenya	-1.28	36.82	Africa/Nairobi	E. Africa Standard Time	10800	1
+Africa/Ndjamena	Ndjamena	Chad	12.12	15.05	Africa/Ndjamena	UTC+1	3600	0
+Africa/Rabat	Rabat	Morocco	34.02	-6.84	Africa/Casablanca	Morocco Standard Time	3600	0
+Africa/Sao_Tome	Sao Tome	Sao Tome & Principe	0.33	6.73	Africa/Sao_Tome	UTC	0	0
+Africa/Tripoli	Tripoli	Libya	32.90	13.18	Africa/Tripoli	UTC+2	7200	0
+Africa/Tunis	Tunis	Tunisia	36.80	10.18	Africa/Tunis	W. Central Africa Standard Time	3600	0
+Africa/Windhoek	Windhoek	Namibia	-22.57	17.10	Africa/Windhoek	UTC+2	7200	0
+America/Adak	Adak	United States	51.88	-176.66	America/Adak	UTC-10	-36000	0
+America/Albuquerque	Albuquerque	United States	35.08	-106.65	America/Denver	Mountain Standard Time	-25200	0
+America/Anchorage	Anchorage	United States	61.22	-149.90	America/Anchorage	Alaskan Standard Time	-32400	1
+America/Araguaina	Araguaina	Brazil	-7.20	-48.20	America/Araguaina	UTC-3	-10800	0
+America/Argentina/Buenos_Aires	Buenos Aires	Argentina	-34.60	-58.45	America/Argentina/Buenos_Aires	Argentina Standard Time	-10800	1
+America/Argentina/Catamarca	Catamarca	Argentina	-28.47	-65.78	America/Argentina/Catamarca	UTC-3	-10800	0
+America/Argentina/Cordoba	Cordoba	Argentina	-31.40	-64.18	America/Argentina/Cordoba	UTC-3	-10800	0
+America/Argentina/Jujuy	Jujuy	Argentina	-24.18	-65.30	America/Argentina/Jujuy	UTC-3	-10800	0
+America/Argentina/La_Rioja	La Rioja	Argentina	-29.43	-66.85	America/Argentina/La_Rioja	UTC-3	-10800	0
+America/Argentina/Mendoza	Mendoza	Argentina	-32.88	-68.82	America/Argentina/Mendoza	UTC-3	-10800	0
+America/Argentina/Rio_Gallegos	Rio Gallegos	Argentina	-51.63	-69.22	America/Argentina/Rio_Gallegos	UTC-3	-10800	0
+America/Argentina/Salta	Salta	Argentina	-24.78	-65.42	America/Argentina/Salta	UTC-3	-10800	0
+America/Argentina/San_Juan	San Juan	Argentina	-31.53	-68.52	America/Argentina/San_Juan	UTC-3	-10800	0
+America/Argentina/San_Luis	San Luis	Argentina	-33.32	-66.35	America/Argentina/San_Luis	UTC-3	-10800	0
+America/Argentina/Tucuman	Tucuman	Argentina	-26.82	-65.22	America/Argentina/Tucuman	UTC-3	-10800	0
+America/Argentina/Ushuaia	Ushuaia	Argentina	-54.80	-68.30	America/Argentina/Ushuaia	UTC-3	-10800	0
+America/Asuncion	Asuncion	Paraguay	-25.27	-57.67	America/Asuncion	Paraguay Standard Time	-10800	0
+America/Atlanta	Atlanta	United States	33.75	-84.39	America/New_York	Eastern Standard Time	-18000	0
+America/Austin	Austin	United States	30.27	-97.74	America/Chicago	Central Standard Time	-21600	0
+America/Bahia	Bahia	Brazil	-12.98	-38.52	America/Bahia	UTC-3	-10800	0
+America/Bahia_Banderas	Bahia Banderas	Mexico	20.80	-105.25	America/Bahia_Banderas	UTC-6	-21600	0
+America/Baltimore	Baltimore	United States	39.29	-76.61	America/New_York	Eastern Standard Time	-18000	0
+America/Barbados	Barbados	Barbados	13.10	-59.62	America/Barbados	UTC-4	-14400	0
+America/Belem	Belem	Brazil	-1.45	-48.48	America/Belem	UTC-3	-10800	0
+America/Belize	Belize	Belize	17.50	-88.20	America/Belize	UTC-6	-21600	0
+America/Belo_Horizonte	Belo Horizonte	Brazil	-19.92	-43.94	America/Sao_Paulo	E. South America Standard Time	-10800	0
+America/Boa_Vista	Boa Vista	Brazil	2.82	-60.67	America/Boa_Vista	UTC-4	-14400	0
+America/Bogota	Bogota	Colombia	4.60	-74.08	America/Bogota	SA Pacific Standard Time	-18000	1
+America/Boise	Boise	United States	43.61	-116.20	America/Boise	UTC-7	-25200	0
+America/Boston	Boston	United States	42.36	-71.06	America/New_York	Eastern Standard Time	-18000	0
+America/Brasilia	Brasilia	Brazil	-15.79	-47.88	America/Sao_Paulo	E. South America Standard Time	-10800	0
+America/Buffalo	Buffalo	United States	42.89	-78.88	America/New_York	Eastern Standard Time	-18000	0
+America/Calgary	Calgary	Canada	51.05	-114.07	America/Edmonton	Mountain Standard Time	-25200	0
+America/Cali	Cali	Colombia	3.45	-76.53	America/Bogota	SA Pacific Standard Time	-18000	0
+America/Cambridge_Bay	Cambridge Bay	Canada	69.11	-105.05	America/Cambridge_Bay	UTC-7	-25200	0
+America/Campo_Grande	Campo Grande	Brazil	-20.45	-54.62	America/Campo_Grande	UTC-4	-14400	0
+America/Cancun	Cancun	Mexico	21.08	-86.77	America/Cancun	UTC-5	-18000	0
+America/Caracas	Caracas	Venezuela	10.50	-66.93	America/Caracas	Venezuela Standard Time	-14400	1
+America/Cayenne	Cayenne	French Guiana	4.93	-52.33	America/Cayenne	UTC-3	-10800	0
+America/Charlotte	Charlotte	United States	35.23	-80.84	America/New_York	Eastern Standard Time	-18000	0
+America/Chicago	Chicago	United States	41.85	-87.65	America/Chicago	Central Standard Time	-21600	1
+America/Chihuahua	Chihuahua	Mexico	28.63	-106.08	America/Chihuahua	Mountain Standard Time (Mexico)	-21600	0
+America/Cincinnati	Cincinnati	United States	39.10	-84.51	America/New_York	Eastern Standard Time	-18000	0
+America/Ciudad_Juarez	Ciudad Juarez	Mexico	31.73	-106.48	America/Ciudad_Juarez	UTC-7	-25200	0
+America/Cleveland	Cleveland	United States	41.50	-81.69	America/New_York	Eastern Standard Time	-18000	0
+America/Columbus	Columbus	United States	39.96	-83.00	America/New_York	Eastern Standard Time	-18000	0
+America/Costa_Rica	Costa Rica	Costa Rica	9.93	-84.08	America/Costa_Rica	Central America Standard Time	-21600	0
+America/Coyhaique	Coyhaique	Chile	-45.57	-72.07	America/Coyhaique	UTC-3	-10800	0
+America/Cuiaba	Cuiaba	Brazil	-15.58	-56.08	America/Cuiaba	UTC-4	-14400	0
+America/Curitiba	Curitiba	Brazil	-25.43	-49.27	America/Sao_Paulo	E. South America Standard Time	-10800	0
+America/Dallas	Dallas	United States	32.78	-96.80	America/Chicago	Central Standard Time	-21600	0
+America/Danmarkshavn	Danmarkshavn	Greenland	76.77	-18.67	America/Danmarkshavn	UTC	0	0
+America/Dawson	Dawson	Canada	64.07	-139.42	America/Dawson	UTC-7	-25200	0
+America/Dawson_Creek	Dawson Creek	Canada	55.77	-120.23	America/Dawson_Creek	UTC-7	-25200	0
+America/Denver	Denver	United States	39.74	-104.98	America/Denver	Mountain Standard Time	-25200	1
+America/Des_Moines	Des Moines	United States	41.59	-93.62	America/Chicago	Central Standard Time	-21600	0
+America/Detroit	Detroit	United States	42.33	-83.05	America/Detroit	Eastern Standard Time	-18000	0
+America/Edmonton	Edmonton	Canada	53.55	-113.47	America/Edmonton	Mountain Standard Time	-25200	0
+America/Eirunepe	Eirunepe	Brazil	-6.67	-69.87	America/Eirunepe	UTC-5	-18000	0
+America/El_Paso	El Paso	United States	31.76	-106.49	America/Denver	Mountain Standard Time	-25200	0
+America/El_Salvador	El Salvador	El Salvador	13.70	-89.20	America/El_Salvador	UTC-6	-21600	0
+America/Fort_Nelson	Fort Nelson	Canada	58.80	-122.70	America/Fort_Nelson	UTC-7	-25200	0
+America/Fortaleza	Fortaleza	Brazil	-3.72	-38.50	America/Fortaleza	UTC-3	-10800	0
+America/Fresno	Fresno	United States	36.74	-119.79	America/Los_Angeles	Pacific Standard Time	-28800	0
+America/Glace_Bay	Glace Bay	Canada	46.20	-59.95	America/Glace_Bay	UTC-4	-14400	0
+America/Goose_Bay	Goose Bay	Canada	53.33	-60.42	America/Goose_Bay	UTC-4	-14400	0
+America/Grand_Turk	Grand Turk	Turks & Caicos Is	21.47	-71.13	America/Grand_Turk	UTC-5	-18000	0
+America/Guadalajara	Guadalajara	Mexico	20.66	-103.35	America/Mexico_City	Central Standard Time (Mexico)	-21600	0
+America/Guatemala	Guatemala	Guatemala	14.63	-90.52	America/Guatemala	Central America Standard Time	-21600	0
+America/Guayaquil	Guayaquil	Ecuador	-2.17	-79.83	America/Guayaquil	SA Pacific Standard Time	-18000	0
+America/Guyana	Guyana	Guyana	6.80	-58.17	America/Guyana	UTC-4	-14400	0
+America/Halifax	Halifax	Canada	44.65	-63.60	America/Halifax	Atlantic Standard Time	-14400	1
+America/Hartford	Hartford	United States	41.76	-72.68	America/New_York	Eastern Standard Time	-18000	0
+America/Havana	Havana	Cuba	23.13	-82.37	America/Havana	Cuba Standard Time	-18000	0
+America/Hermosillo	Hermosillo	Mexico	29.07	-110.97	America/Hermosillo	UTC-7	-25200	0
+America/Houston	Houston	United States	29.76	-95.37	America/Chicago	Central Standard Time	-21600	0
+America/Indiana/Indianapolis	Indianapolis	United States	39.77	-86.16	America/Indiana/Indianapolis	US Eastern Standard Time	-18000	0
+America/Indiana/Knox	Knox	United States	41.30	-86.62	America/Indiana/Knox	UTC-6	-21600	0
+America/Indiana/Marengo	Marengo	United States	38.38	-86.34	America/Indiana/Marengo	UTC-5	-18000	0
+America/Indiana/Petersburg	Petersburg	United States	38.49	-87.28	America/Indiana/Petersburg	UTC-5	-18000	0
+America/Indiana/Tell_City	Tell City	United States	37.95	-86.76	America/Indiana/Tell_City	UTC-6	-21600	0
+America/Indiana/Vevay	Vevay	United States	38.75	-85.07	America/Indiana/Vevay	UTC-5	-18000	0
+America/Indiana/Vincennes	Vincennes	United States	38.68	-87.53	America/Indiana/Vincennes	UTC-5	-18000	0
+America/Indiana/Winamac	Winamac	United States	41.05	-86.60	America/Indiana/Winamac	UTC-5	-18000	0
+America/Inuvik	Inuvik	Canada	68.35	-133.72	America/Inuvik	UTC-7	-25200	0
+America/Iqaluit	Iqaluit	Canada	63.73	-68.47	America/Iqaluit	UTC-5	-18000	0
+America/Jacksonville	Jacksonville	United States	30.33	-81.66	America/New_York	Eastern Standard Time	-18000	0
+America/Jamaica	Jamaica	Jamaica	17.97	-76.79	America/Jamaica	SA Pacific Standard Time	-18000	0
+America/Juneau	Juneau	United States	58.30	-134.42	America/Juneau	UTC-9	-32400	0
+America/Kansas_City	Kansas City	United States	39.10	-94.58	America/Chicago	Central Standard Time	-21600	0
+America/Kentucky/Louisville	Louisville	United States	38.25	-85.76	America/Kentucky/Louisville	UTC-5	-18000	0
+America/Kentucky/Monticello	Monticello	United States	36.83	-84.85	America/Kentucky/Monticello	UTC-5	-18000	0
+America/La_Paz	La Paz	Bolivia	-16.50	-68.15	America/La_Paz	SA Western Standard Time	-14400	0
+America/Las_Vegas	Las Vegas	United States	36.17	-115.14	America/Los_Angeles	Pacific Standard Time	-28800	0
+America/Lima	Lima	Peru	-12.05	-77.05	America/Lima	SA Pacific Standard Time	-18000	1
+America/Los_Angeles	Los Angeles	United States	34.05	-118.24	America/Los_Angeles	Pacific Standard Time	-28800	1
+America/Maceio	Maceio	Brazil	-9.67	-35.72	America/Maceio	UTC-3	-10800	0
+America/Managua	Managua	Nicaragua	12.15	-86.28	America/Managua	UTC-6	-21600	0
+America/Manaus	Manaus	Brazil	-3.13	-60.02	America/Manaus	SA Western Standard Time	-14400	0
+America/Martinique	Martinique	Martinique	14.60	-61.08	America/Martinique	UTC-4	-14400	0
+America/Matamoros	Matamoros	Mexico	25.83	-97.50	America/Matamoros	UTC-6	-21600	0
+America/Mazatlan	Mazatlan	Mexico	23.22	-106.42	America/Mazatlan	UTC-7	-25200	0
+America/Medellin	Medellin	Colombia	6.24	-75.58	America/Bogota	SA Pacific Standard Time	-18000	0
+America/Memphis	Memphis	United States	35.15	-90.05	America/Chicago	Central Standard Time	-21600	0
+America/Menominee	Menominee	United States	45.11	-87.61	America/Menominee	UTC-6	-21600	0
+America/Merida	Merida	Mexico	20.97	-89.62	America/Merida	UTC-6	-21600	0
+America/Metlakatla	Metlakatla	United States	55.13	-131.58	America/Metlakatla	UTC-9	-32400	0
+America/Mexico_City	Mexico City	Mexico	19.40	-99.15	America/Mexico_City	Central Standard Time (Mexico)	-21600	1
+America/Miami	Miami	United States	25.76	-80.19	America/New_York	Eastern Standard Time	-18000	1
+America/Milwaukee	Milwaukee	United States	43.04	-87.91	America/Chicago	Central Standard Time	-21600	0
+America/Minneapolis	Minneapolis	United States	44.98	-93.27	America/Chicago	Central Standard Time	-21600	0
+America/Miquelon	Miquelon	St Pierre & Miquelon	47.05	-56.33	America/Miquelon	UTC-3	-10800	0
+America/Moncton	Moncton	Canada	46.10	-64.78	America/Moncton	UTC-4	-14400	0
+America/Monterrey	Monterrey	Mexico	25.67	-100.32	America/Monterrey	Central Standard Time (Mexico)	-21600	0
+America/Montevideo	Montevideo	Uruguay	-34.91	-56.21	America/Montevideo	Montevideo Standard Time	-10800	0
+America/Montreal	Montreal	Canada	45.50	-73.57	America/Toronto	Eastern Standard Time	-18000	0
+America/Nashville	Nashville	United States	36.16	-86.78	America/Chicago	Central Standard Time	-21600	0
+America/New_Orleans	New Orleans	United States	29.95	-90.07	America/Chicago	Central Standard Time	-21600	0
+America/New_York	New York	United States	40.71	-74.01	America/New_York	Eastern Standard Time	-18000	1
+America/Newark	Newark	United States	40.74	-74.17	America/New_York	Eastern Standard Time	-18000	0
+America/Nome	Nome	United States	64.50	-165.41	America/Nome	UTC-9	-32400	0
+America/Noronha	Noronha	Brazil	-3.85	-32.42	America/Noronha	UTC-2	-7200	0
+America/North_Dakota/Beulah	Beulah	United States	47.26	-101.78	America/North_Dakota/Beulah	UTC-6	-21600	0
+America/North_Dakota/Center	Center	United States	47.12	-101.30	America/North_Dakota/Center	UTC-6	-21600	0
+America/North_Dakota/New_Salem	New Salem	United States	46.84	-101.41	America/North_Dakota/New_Salem	UTC-6	-21600	0
+America/Nuuk	Nuuk	Greenland	64.18	-51.73	America/Nuuk	Greenland Standard Time	-7200	1
+America/Ojinaga	Ojinaga	Mexico	29.57	-104.42	America/Ojinaga	UTC-6	-21600	0
+America/Oklahoma_City	Oklahoma City	United States	35.47	-97.52	America/Chicago	Central Standard Time	-21600	0
+America/Omaha	Omaha	United States	41.26	-95.93	America/Chicago	Central Standard Time	-21600	0
+America/Orlando	Orlando	United States	28.54	-81.38	America/New_York	Eastern Standard Time	-18000	0
+America/Ottawa	Ottawa	Canada	45.42	-75.70	America/Toronto	Eastern Standard Time	-18000	0
+America/Panama	Panama	Panama	8.97	-79.53	America/Panama	SA Pacific Standard Time	-18000	0
+America/Paramaribo	Paramaribo	Suriname	5.83	-55.17	America/Paramaribo	UTC-3	-10800	0
+America/Philadelphia	Philadelphia	United States	39.95	-75.17	America/New_York	Eastern Standard Time	-18000	0
+America/Phoenix	Phoenix	United States	33.45	-112.07	America/Phoenix	US Mountain Standard Time	-25200	1
+America/Pittsburgh	Pittsburgh	United States	40.44	-80.00	America/New_York	Eastern Standard Time	-18000	0
+America/Port-au-Prince	Port-au-Prince	Haiti	18.53	-72.33	America/Port-au-Prince	UTC-5	-18000	0
+America/Portland	Portland	United States	45.52	-122.68	America/Los_Angeles	Pacific Standard Time	-28800	0
+America/Porto_Alegre	Porto Alegre	Brazil	-30.03	-51.23	America/Sao_Paulo	E. South America Standard Time	-10800	0
+America/Porto_Velho	Porto Velho	Brazil	-8.77	-63.90	America/Porto_Velho	UTC-4	-14400	0
+America/Providence	Providence	United States	41.82	-71.41	America/New_York	Eastern Standard Time	-18000	0
+America/Puebla	Puebla	Mexico	19.04	-98.21	America/Mexico_City	Central Standard Time (Mexico)	-21600	0
+America/Puerto_Rico	Puerto Rico	Puerto Rico	18.47	-66.11	America/Puerto_Rico	SA Western Standard Time	-14400	0
+America/Punta_Arenas	Punta Arenas	Chile	-53.15	-70.92	America/Punta_Arenas	UTC-3	-10800	0
+America/Quebec_City	Quebec City	Canada	46.81	-71.21	America/Toronto	Eastern Standard Time	-18000	0
+America/Quito	Quito	Ecuador	-0.18	-78.47	America/Guayaquil	SA Pacific Standard Time	-18000	0
+America/Raleigh	Raleigh	United States	35.78	-78.64	America/New_York	Eastern Standard Time	-18000	0
+America/Rankin_Inlet	Rankin Inlet	Canada	62.82	-92.08	America/Rankin_Inlet	UTC-6	-21600	0
+America/Recife	Recife	Brazil	-8.05	-34.90	America/Recife	UTC-3	-10800	0
+America/Regina	Regina	Canada	50.40	-104.65	America/Regina	UTC-6	-21600	0
+America/Resolute	Resolute	Canada	74.70	-94.83	America/Resolute	UTC-6	-21600	0
+America/Richmond	Richmond	United States	37.54	-77.44	America/New_York	Eastern Standard Time	-18000	0
+America/Rio_Branco	Rio Branco	Brazil	-9.97	-67.80	America/Rio_Branco	UTC-5	-18000	0
+America/Rio_de_Janeiro	Rio de Janeiro	Brazil	-22.91	-43.17	America/Sao_Paulo	E. South America Standard Time	-10800	0
+America/Rosario	Rosario	Argentina	-32.95	-60.64	America/Argentina/Buenos_Aires	Argentina Standard Time	-10800	0
+America/Sacramento	Sacramento	United States	38.58	-121.49	America/Los_Angeles	Pacific Standard Time	-28800	0
+America/Salt_Lake_City	Salt Lake City	United States	40.76	-111.89	America/Denver	Mountain Standard Time	-25200	0
+America/San_Antonio	San Antonio	United States	29.42	-98.49	America/Chicago	Central Standard Time	-21600	0
+America/San_Diego	San Diego	United States	32.72	-117.16	America/Los_Angeles	Pacific Standard Time	-28800	0
+America/San_Francisco	San Francisco	United States	37.77	-122.42	America/Los_Angeles	Pacific Standard Time	-28800	1
+America/San_Jose	San Jose	United States	37.34	-121.89	America/Los_Angeles	Pacific Standard Time	-28800	0
+America/Santarem	Santarem	Brazil	-2.43	-54.87	America/Santarem	UTC-3	-10800	0
+America/Santiago	Santiago	Chile	-33.45	-70.67	America/Santiago	Pacific SA Standard Time	-14400	1
+America/Santo_Domingo	Santo Domingo	Dominican Republic	18.47	-69.90	America/Santo_Domingo	SA Western Standard Time	-14400	0
+America/Sao_Paulo	Sao Paulo	Brazil	-23.53	-46.62	America/Sao_Paulo	E. South America Standard Time	-10800	1
+America/Scoresbysund	Scoresbysund	Greenland	70.48	-21.97	America/Scoresbysund	UTC-2	-7200	0
+America/Seattle	Seattle	United States	47.61	-122.33	America/Los_Angeles	Pacific Standard Time	-28800	0
+America/Sitka	Sitka	United States	57.18	-135.30	America/Sitka	UTC-9	-32400	0
+America/St_Johns	St. John's	Canada	47.57	-52.72	America/St_Johns	Newfoundland Standard Time	-12600	1
+America/St_Louis	St. Louis	United States	38.63	-90.20	America/Chicago	Central Standard Time	-21600	0
+America/Swift_Current	Swift Current	Canada	50.28	-107.83	America/Swift_Current	UTC-6	-21600	0
+America/Tampa	Tampa	United States	27.95	-82.46	America/New_York	Eastern Standard Time	-18000	0
+America/Tegucigalpa	Tegucigalpa	Honduras	14.10	-87.22	America/Tegucigalpa	UTC-6	-21600	0
+America/Thule	Thule	Greenland	76.57	-68.78	America/Thule	UTC-4	-14400	0
+America/Tijuana	Tijuana	Mexico	32.53	-117.02	America/Tijuana	Pacific Standard Time (Mexico)	-28800	0
+America/Toronto	Toronto	Canada	43.65	-79.38	America/Toronto	Eastern Standard Time	-18000	1
+America/Tucson	Tucson	United States	32.22	-110.97	America/Phoenix	US Mountain Standard Time	-25200	0
+America/Valparaiso	Valparaiso	Chile	-33.05	-71.61	America/Santiago	Pacific SA Standard Time	-14400	0
+America/Vancouver	Vancouver	Canada	49.27	-123.12	America/Vancouver	Pacific Standard Time	-28800	1
+America/Victoria	Victoria	Canada	48.43	-123.37	America/Vancouver	Pacific Standard Time	-28800	0
+America/Washington_DC	Washington D.C.	United States	38.91	-77.04	America/New_York	Eastern Standard Time	-18000	0
+America/Whitehorse	Whitehorse	Canada	60.72	-135.05	America/Whitehorse	UTC-7	-25200	0
+America/Winnipeg	Winnipeg	Canada	49.88	-97.15	America/Winnipeg	Central Standard Time	-21600	0
+America/Yakutat	Yakutat	United States	59.55	-139.73	America/Yakutat	UTC-9	-32400	0
+Asia/Abu_Dhabi	Abu Dhabi	UAE	24.45	54.38	Asia/Dubai	Arabian Standard Time	14400	0
+Asia/Ahmedabad	Ahmedabad	India	23.02	72.57	Asia/Kolkata	India Standard Time	19800	0
+Asia/Almaty	Almaty	Kazakhstan	43.25	76.95	Asia/Almaty	Central Asia Standard Time	18000	1
+Asia/Amman	Amman	Jordan	31.95	35.93	Asia/Amman	Jordan Standard Time	10800	0
+Asia/Anadyr	Anadyr	Russia	64.75	177.48	Asia/Anadyr	UTC+12	43200	0
+Asia/Aqtau	Aqtau	Kazakhstan	44.52	50.27	Asia/Aqtau	UTC+5	18000	0
+Asia/Aqtobe	Aqtobe	Kazakhstan	50.28	57.17	Asia/Aqtobe	UTC+5	18000	0
+Asia/Ashgabat	Ashgabat	Turkmenistan	37.95	58.38	Asia/Ashgabat	UTC+5	18000	0
+Asia/Atyrau	Atyrau	Kazakhstan	47.12	51.93	Asia/Atyrau	UTC+5	18000	0
+Asia/Baghdad	Baghdad	Iraq	33.35	44.42	Asia/Baghdad	Arabic Standard Time	10800	0
+Asia/Baku	Baku	Azerbaijan	40.38	49.85	Asia/Baku	Azerbaijan Standard Time	14400	1
+Asia/Bali	Denpasar (Bali)	Indonesia	-8.67	115.21	Asia/Makassar	UTC+8	28800	0
+Asia/Bangkok	Bangkok	Thailand	13.75	100.52	Asia/Bangkok	SE Asia Standard Time	25200	1
+Asia/Barnaul	Barnaul	Russia	53.37	83.75	Asia/Barnaul	UTC+7	25200	0
+Asia/Beijing	Beijing	China	39.90	116.41	Asia/Shanghai	China Standard Time	28800	1
+Asia/Beirut	Beirut	Lebanon	33.88	35.50	Asia/Beirut	Middle East Standard Time	7200	0
+Asia/Bengaluru	Bengaluru	India	12.97	77.59	Asia/Kolkata	India Standard Time	19800	1
+Asia/Bishkek	Bishkek	Kyrgyzstan	42.90	74.60	Asia/Bishkek	UTC+6	21600	0
+Asia/Busan	Busan	South Korea	35.18	129.08	Asia/Seoul	Korea Standard Time	32400	0
+Asia/Cebu	Cebu	Philippines	10.32	123.89	Asia/Manila	Singapore Standard Time	28800	0
+Asia/Chengdu	Chengdu	China	30.57	104.07	Asia/Shanghai	China Standard Time	28800	0
+Asia/Chennai	Chennai	India	13.08	80.27	Asia/Kolkata	India Standard Time	19800	0
+Asia/Chiang_Mai	Chiang Mai	Thailand	18.79	98.99	Asia/Bangkok	SE Asia Standard Time	25200	0
+Asia/Chita	Chita	Russia	52.05	113.47	Asia/Chita	UTC+9	32400	0
+Asia/Chongqing	Chongqing	China	29.56	106.55	Asia/Shanghai	China Standard Time	28800	0
+Asia/Colombo	Colombo	Sri Lanka	6.93	79.85	Asia/Colombo	Sri Lanka Standard Time	19800	1
+Asia/Dalian	Dalian	China	38.91	121.61	Asia/Shanghai	China Standard Time	28800	0
+Asia/Damascus	Damascus	Syria	33.50	36.30	Asia/Damascus	UTC+3	10800	0
+Asia/Dhaka	Dhaka	Bangladesh	23.72	90.42	Asia/Dhaka	Bangladesh Standard Time	21600	1
+Asia/Dili	Dili	East Timor	-8.55	125.58	Asia/Dili	UTC+9	32400	0
+Asia/Doha	Doha	Qatar	25.29	51.53	Asia/Qatar	Arab Standard Time	10800	0
+Asia/Dubai	Dubai	United Arab Emirates	25.30	55.30	Asia/Dubai	Arabian Standard Time	14400	1
+Asia/Dushanbe	Dushanbe	Tajikistan	38.58	68.80	Asia/Dushanbe	UTC+5	18000	0
+Asia/Famagusta	Famagusta	Cyprus	35.12	33.95	Asia/Famagusta	UTC+2	7200	0
+Asia/Fukuoka	Fukuoka	Japan	33.59	130.40	Asia/Tokyo	Tokyo Standard Time	32400	0
+Asia/Gaza	Gaza	Palestine	31.50	34.47	Asia/Gaza	UTC+2	7200	0
+Asia/Guangzhou	Guangzhou	China	23.13	113.26	Asia/Shanghai	China Standard Time	28800	0
+Asia/Hangzhou	Hangzhou	China	30.27	120.15	Asia/Shanghai	China Standard Time	28800	0
+Asia/Hanoi	Hanoi	Vietnam	21.03	105.85	Asia/Ho_Chi_Minh	SE Asia Standard Time	25200	0
+Asia/Harbin	Harbin	China	45.80	126.53	Asia/Shanghai	China Standard Time	28800	0
+Asia/Hebron	Hebron	Palestine	31.53	35.09	Asia/Hebron	UTC+2	7200	0
+Asia/Hiroshima	Hiroshima	Japan	34.39	132.46	Asia/Tokyo	Tokyo Standard Time	32400	0
+Asia/Ho_Chi_Minh	Ho Chi Minh City	Vietnam	10.75	106.67	Asia/Ho_Chi_Minh	SE Asia Standard Time	25200	1
+Asia/Hong_Kong	Hong Kong	Hong Kong	22.28	114.15	Asia/Hong_Kong	China Standard Time	28800	1
+Asia/Hovd	Hovd	Mongolia	48.02	91.65	Asia/Hovd	UTC+7	25200	0
+Asia/Hyderabad	Hyderabad	India	17.39	78.49	Asia/Kolkata	India Standard Time	19800	0
+Asia/Incheon	Incheon	South Korea	37.46	126.71	Asia/Seoul	Korea Standard Time	32400	0
+Asia/Irkutsk	Irkutsk	Russia	52.27	104.33	Asia/Irkutsk	North Asia East Standard Time	28800	0
+Asia/Islamabad	Islamabad	Pakistan	33.68	73.05	Asia/Karachi	Pakistan Standard Time	18000	0
+Asia/Jaipur	Jaipur	India	26.91	75.79	Asia/Kolkata	India Standard Time	19800	0
+Asia/Jakarta	Jakarta	Indonesia	-6.17	106.80	Asia/Jakarta	SE Asia Standard Time	25200	1
+Asia/Jayapura	Jayapura	Indonesia	-2.53	140.70	Asia/Jayapura	UTC+9	32400	0
+Asia/Jeddah	Jeddah	Saudi Arabia	21.49	39.19	Asia/Riyadh	Arab Standard Time	10800	0
+Asia/Jerusalem	Jerusalem	Israel	31.78	35.22	Asia/Jerusalem	Israel Standard Time	7200	0
+Asia/Kabul	Kabul	Afghanistan	34.52	69.20	Asia/Kabul	Afghanistan Standard Time	16200	1
+Asia/Kamchatka	Kamchatka	Russia	53.02	158.65	Asia/Kamchatka	Russia Time Zone 11	43200	0
+Asia/Kaohsiung	Kaohsiung	Taiwan	22.63	120.30	Asia/Taipei	Taipei Standard Time	28800	0
+Asia/Karachi	Karachi	Pakistan	24.87	67.05	Asia/Karachi	Pakistan Standard Time	18000	1
+Asia/Kathmandu	Kathmandu	Nepal	27.72	85.32	Asia/Kathmandu	Nepal Standard Time	20700	1
+Asia/Khandyga	Khandyga	Russia	62.66	135.55	Asia/Khandyga	UTC+9	32400	0
+Asia/Kolkata	Kolkata	India	22.53	88.37	Asia/Kolkata	India Standard Time	19800	0
+Asia/Krasnoyarsk	Krasnoyarsk	Russia	56.02	92.83	Asia/Krasnoyarsk	North Asia Standard Time	25200	0
+Asia/Kuching	Kuching	Malaysia	1.55	110.33	Asia/Kuching	UTC+8	28800	0
+Asia/Kyoto	Kyoto	Japan	35.01	135.77	Asia/Tokyo	Tokyo Standard Time	32400	0
+Asia/Lahore	Lahore	Pakistan	31.52	74.36	Asia/Karachi	Pakistan Standard Time	18000	0
+Asia/Macau	Macau	Macau	22.20	113.54	Asia/Macau	China Standard Time	28800	0
+Asia/Magadan	Magadan	Russia	59.57	150.80	Asia/Magadan	Magadan Standard Time	39600	0
+Asia/Makassar	Makassar	Indonesia	-5.12	119.40	Asia/Makassar	UTC+8	28800	0
+Asia/Manila	Manila	Philippines	14.59	120.97	Asia/Manila	Singapore Standard Time	28800	1
+Asia/Mumbai	Mumbai	India	19.08	72.88	Asia/Kolkata	India Standard Time	19800	1
+Asia/Muscat	Muscat	Oman	23.59	58.38	Asia/Dubai	Arabian Standard Time	14400	0
+Asia/Nagoya	Nagoya	Japan	35.18	136.91	Asia/Tokyo	Tokyo Standard Time	32400	0
+Asia/Nanjing	Nanjing	China	32.06	118.80	Asia/Shanghai	China Standard Time	28800	0
+Asia/New_Delhi	New Delhi	India	28.61	77.21	Asia/Kolkata	India Standard Time	19800	1
+Asia/Nicosia	Nicosia	Cyprus	35.17	33.37	Asia/Nicosia	UTC+2	7200	0
+Asia/Novokuznetsk	Novokuznetsk	Russia	53.75	87.12	Asia/Novokuznetsk	UTC+7	25200	0
+Asia/Novosibirsk	Novosibirsk	Russia	55.03	82.92	Asia/Novosibirsk	N. Central Asia Standard Time	25200	0
+Asia/Okinawa	Naha (Okinawa)	Japan	26.21	127.68	Asia/Tokyo	Tokyo Standard Time	32400	0
+Asia/Omsk	Omsk	Russia	55.00	73.40	Asia/Omsk	Omsk Standard Time	21600	0
+Asia/Oral	Oral	Kazakhstan	51.22	51.35	Asia/Oral	UTC+5	18000	0
+Asia/Osaka	Osaka	Japan	34.69	135.50	Asia/Tokyo	Tokyo Standard Time	32400	0
+Asia/Pontianak	Pontianak	Indonesia	-0.03	109.33	Asia/Pontianak	UTC+7	25200	0
+Asia/Pune	Pune	India	18.52	73.86	Asia/Kolkata	India Standard Time	19800	0
+Asia/Pyongyang	Pyongyang	North Korea	39.02	125.75	Asia/Pyongyang	UTC+9	32400	0
+Asia/Qatar	Qatar	Qatar	25.28	51.53	Asia/Qatar	Arab Standard Time	10800	0
+Asia/Qingdao	Qingdao	China	36.07	120.38	Asia/Shanghai	China Standard Time	28800	0
+Asia/Qostanay	Qostanay	Kazakhstan	53.20	63.62	Asia/Qostanay	UTC+5	18000	0
+Asia/Qyzylorda	Qyzylorda	Kazakhstan	44.80	65.47	Asia/Qyzylorda	UTC+5	18000	0
+Asia/Riyadh	Riyadh	Saudi Arabia	24.63	46.72	Asia/Riyadh	Arab Standard Time	10800	1
+Asia/Sakhalin	Sakhalin	Russia	46.97	142.70	Asia/Sakhalin	UTC+11	39600	0
+Asia/Samarkand	Samarkand	Uzbekistan	39.67	66.80	Asia/Samarkand	UTC+5	18000	0
+Asia/Sapporo	Sapporo	Japan	43.06	141.35	Asia/Tokyo	Tokyo Standard Time	32400	0
+Asia/Seoul	Seoul	South Korea	37.55	126.97	Asia/Seoul	Korea Standard Time	32400	1
+Asia/Shanghai	Shanghai	China	31.23	121.47	Asia/Shanghai	China Standard Time	28800	1
+Asia/Shenzhen	Shenzhen	China	22.54	114.06	Asia/Shanghai	China Standard Time	28800	0
+Asia/Singapore	Singapore	Singapore	1.28	103.85	Asia/Singapore	Singapore Standard Time	28800	1
+Asia/Srednekolymsk	Srednekolymsk	Russia	67.47	153.72	Asia/Srednekolymsk	UTC+11	39600	0
+Asia/Surabaya	Surabaya	Indonesia	-7.26	112.75	Asia/Jakarta	SE Asia Standard Time	25200	0
+Asia/Suzhou	Suzhou	China	31.30	120.59	Asia/Shanghai	China Standard Time	28800	0
+Asia/Taipei	Taipei	Taiwan	25.05	121.50	Asia/Taipei	Taipei Standard Time	28800	1
+Asia/Tashkent	Tashkent	Uzbekistan	41.33	69.30	Asia/Tashkent	West Asia Standard Time	18000	1
+Asia/Tbilisi	Tbilisi	Georgia	41.72	44.82	Asia/Tbilisi	Georgian Standard Time	14400	0
+Asia/Tehran	Tehran	Iran	35.67	51.43	Asia/Tehran	Iran Standard Time	12600	1
+Asia/Tel_Aviv	Tel Aviv	Israel	32.09	34.78	Asia/Jerusalem	Israel Standard Time	7200	0
+Asia/Thimphu	Thimphu	Bhutan	27.47	89.65	Asia/Thimphu	UTC+6	21600	0
+Asia/Tianjin	Tianjin	China	39.34	117.36	Asia/Shanghai	China Standard Time	28800	0
+Asia/Tokyo	Tokyo	Japan	35.65	139.74	Asia/Tokyo	Tokyo Standard Time	32400	1
+Asia/Tomsk	Tomsk	Russia	56.50	84.97	Asia/Tomsk	UTC+7	25200	0
+Asia/Ulaanbaatar	Ulaanbaatar	Mongolia	47.92	106.88	Asia/Ulaanbaatar	Ulaanbaatar Standard Time	28800	0
+Asia/Urumqi	Urumqi	China	43.80	87.58	Asia/Urumqi	UTC+6	21600	0
+Asia/Ust-Nera	Ust-Nera	Russia	64.56	143.23	Asia/Ust-Nera	UTC+10	36000	0
+Asia/Vladivostok	Vladivostok	Russia	43.17	131.93	Asia/Vladivostok	Vladivostok Standard Time	36000	0
+Asia/Wuhan	Wuhan	China	30.59	114.31	Asia/Shanghai	China Standard Time	28800	0
+Asia/Xian	Xi'an	China	34.34	108.94	Asia/Shanghai	China Standard Time	28800	0
+Asia/Yakutsk	Yakutsk	Russia	62.00	129.67	Asia/Yakutsk	Yakutsk Standard Time	32400	0
+Asia/Yangon	Yangon	Myanmar (Burma)	16.78	96.17	Asia/Yangon	Myanmar Standard Time	23400	1
+Asia/Yekaterinburg	Yekaterinburg	Russia	56.85	60.60	Asia/Yekaterinburg	Ekaterinburg Standard Time	18000	0
+Asia/Yerevan	Yerevan	Armenia	40.18	44.50	Asia/Yerevan	Caucasus Standard Time	14400	0
+Asia/Yokohama	Yokohama	Japan	35.44	139.64	Asia/Tokyo	Tokyo Standard Time	32400	0
+Atlantic/Azores	Azores	Portugal	37.73	-25.67	Atlantic/Azores	Azores Standard Time	-3600	1
+Atlantic/Bermuda	Bermuda	Bermuda	32.28	-64.77	Atlantic/Bermuda	UTC-4	-14400	0
+Atlantic/Canary	Canary	Spain	28.10	-15.40	Atlantic/Canary	GMT Standard Time	0	0
+Atlantic/Cape_Verde	Cape Verde	Cape Verde	14.92	-23.52	Atlantic/Cape_Verde	Cape Verde Standard Time	-3600	0
+Atlantic/Faroe	Faroe	Faroe Islands	62.02	-6.77	Atlantic/Faroe	UTC	0	0
+Atlantic/Madeira	Madeira	Portugal	32.63	-16.90	Atlantic/Madeira	UTC	0	0
+Atlantic/South_Georgia	South Georgia	South Georgia & the South Sandwich Islands	-54.27	-36.53	Atlantic/South_Georgia	UTC-2	-7200	0
+Atlantic/Stanley	Stanley	Falkland Islands	-51.70	-57.85	Atlantic/Stanley	UTC-3	-10800	0
+Australia/Adelaide	Adelaide	Australia	-34.92	138.58	Australia/Adelaide	Cen. Australia Standard Time	34200	1
+Australia/Brisbane	Brisbane	Australia	-27.47	153.03	Australia/Brisbane	E. Australia Standard Time	36000	1
+Australia/Broken_Hill	Broken Hill	Australia	-31.95	141.45	Australia/Broken_Hill	UTC	34200	0
+Australia/Canberra	Canberra	Australia	-35.28	149.13	Australia/Sydney	AUS Eastern Standard Time	36000	0
+Australia/Darwin	Darwin	Australia	-12.47	130.83	Australia/Darwin	AUS Central Standard Time	34200	0
+Australia/Eucla	Eucla	Australia	-31.72	128.87	Australia/Eucla	UTC	31500	0
+Australia/Gold_Coast	Gold Coast	Australia	-28.02	153.40	Australia/Brisbane	E. Australia Standard Time	36000	0
+Australia/Hobart	Hobart	Australia	-42.88	147.32	Australia/Hobart	Tasmania Standard Time	36000	0
+Australia/Lindeman	Lindeman	Australia	-20.27	149.00	Australia/Lindeman	UTC+10	36000	0
+Australia/Lord_Howe	Lord Howe	Australia	-31.55	159.08	Australia/Lord_Howe	UTC	37800	0
+Australia/Melbourne	Melbourne	Australia	-37.82	144.97	Australia/Melbourne	AUS Eastern Standard Time	36000	1
+Australia/Perth	Perth	Australia	-31.95	115.85	Australia/Perth	W. Australia Standard Time	28800	1
+Australia/Sydney	Sydney	Australia	-33.87	151.22	Australia/Sydney	AUS Eastern Standard Time	36000	1
+Europe/Andorra	Andorra	Andorra	42.50	1.52	Europe/Andorra	UTC+1	3600	0
+Europe/Ankara	Ankara	Turkiye	39.93	32.86	Europe/Istanbul	Turkey Standard Time	10800	0
+Europe/Antwerp	Antwerp	Belgium	51.22	4.40	Europe/Brussels	Romance Standard Time	3600	0
+Europe/Astrakhan	Astrakhan	Russia	46.35	48.05	Europe/Astrakhan	UTC+4	14400	0
+Europe/Athens	Athens	Greece	37.97	23.72	Europe/Athens	GTB Standard Time	7200	1
+Europe/Barcelona	Barcelona	Spain	41.39	2.17	Europe/Madrid	Romance Standard Time	3600	0
+Europe/Bari	Bari	Italy	41.12	16.87	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Basel	Basel	Switzerland	47.56	7.59	Europe/Zurich	W. Europe Standard Time	3600	0
+Europe/Belfast	Belfast	United Kingdom	54.60	-5.93	Europe/London	GMT Standard Time	0	0
+Europe/Belgrade	Belgrade	Serbia	44.83	20.50	Europe/Belgrade	Central Europe Standard Time	3600	0
+Europe/Bergen	Bergen	Norway	60.39	5.32	Europe/Oslo	W. Europe Standard Time	3600	0
+Europe/Berlin	Berlin	Germany	52.50	13.37	Europe/Berlin	W. Europe Standard Time	3600	1
+Europe/Bern	Bern	Switzerland	46.95	7.45	Europe/Zurich	W. Europe Standard Time	3600	0
+Europe/Bilbao	Bilbao	Spain	43.26	-2.93	Europe/Madrid	Romance Standard Time	3600	0
+Europe/Birmingham	Birmingham	United Kingdom	52.49	-1.90	Europe/London	GMT Standard Time	0	0
+Europe/Bologna	Bologna	Italy	44.49	11.34	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Bordeaux	Bordeaux	France	44.84	-0.58	Europe/Paris	Romance Standard Time	3600	0
+Europe/Bristol	Bristol	United Kingdom	51.45	-2.59	Europe/London	GMT Standard Time	0	0
+Europe/Brussels	Brussels	Belgium	50.83	4.33	Europe/Brussels	Romance Standard Time	3600	0
+Europe/Bucharest	Bucharest	Romania	44.43	26.10	Europe/Bucharest	GTB Standard Time	7200	1
+Europe/Budapest	Budapest	Hungary	47.50	19.08	Europe/Budapest	Central Europe Standard Time	3600	0
+Europe/Cagliari	Cagliari	Italy	39.22	9.12	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Catania	Catania	Italy	37.50	15.09	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Chisinau	Chisinau	Moldova	47.00	28.83	Europe/Chisinau	UTC+2	7200	0
+Europe/Cologne	Cologne	Germany	50.94	6.96	Europe/Berlin	W. Europe Standard Time	3600	0
+Europe/Dresden	Dresden	Germany	51.05	13.74	Europe/Berlin	W. Europe Standard Time	3600	0
+Europe/Dublin	Dublin	Ireland	53.33	-6.25	Europe/Dublin	GMT Standard Time	0	1
+Europe/Dusseldorf	Dusseldorf	Germany	51.23	6.77	Europe/Berlin	W. Europe Standard Time	3600	0
+Europe/Edinburgh	Edinburgh	United Kingdom	55.95	-3.19	Europe/London	GMT Standard Time	0	0
+Europe/Florence	Florence	Italy	43.77	11.26	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Frankfurt	Frankfurt	Germany	50.11	8.68	Europe/Berlin	W. Europe Standard Time	3600	0
+Europe/Gdansk	Gdansk	Poland	54.35	18.65	Europe/Warsaw	Central European Standard Time	3600	0
+Europe/Geneva	Geneva	Switzerland	46.20	6.14	Europe/Zurich	W. Europe Standard Time	3600	0
+Europe/Genoa	Genoa	Italy	44.41	8.93	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Ghent	Ghent	Belgium	51.05	3.72	Europe/Brussels	Romance Standard Time	3600	0
+Europe/Gibraltar	Gibraltar	Gibraltar	36.13	-5.35	Europe/Gibraltar	UTC+1	3600	0
+Europe/Glasgow	Glasgow	United Kingdom	55.86	-4.25	Europe/London	GMT Standard Time	0	0
+Europe/Gothenburg	Gothenburg	Sweden	57.71	11.97	Europe/Stockholm	W. Europe Standard Time	3600	0
+Europe/Graz	Graz	Austria	47.07	15.44	Europe/Vienna	W. Europe Standard Time	3600	0
+Europe/Hamburg	Hamburg	Germany	53.55	9.99	Europe/Berlin	W. Europe Standard Time	3600	0
+Europe/Helsinki	Helsinki	Finland	60.17	24.97	Europe/Helsinki	FLE Standard Time	7200	1
+Europe/Istanbul	Istanbul	Turkey	41.02	28.97	Europe/Istanbul	Turkey Standard Time	10800	1
+Europe/Izmir	Izmir	Turkiye	38.42	27.14	Europe/Istanbul	Turkey Standard Time	10800	0
+Europe/Kaliningrad	Kaliningrad	Russia	54.72	20.50	Europe/Kaliningrad	UTC+2	7200	0
+Europe/Kazan	Kazan	Russia	55.80	49.12	Europe/Moscow	Russian Standard Time	10800	0
+Europe/Kharkiv	Kharkiv	Ukraine	49.99	36.23	Europe/Kyiv	FLE Standard Time	7200	0
+Europe/Kirov	Kirov	Russia	58.60	49.65	Europe/Kirov	UTC+3	10800	0
+Europe/Krakow	Krakow	Poland	50.06	19.94	Europe/Warsaw	Central European Standard Time	3600	0
+Europe/Kyiv	Kyiv	Ukraine	50.43	30.52	Europe/Kyiv	FLE Standard Time	7200	1
+Europe/Leipzig	Leipzig	Germany	51.34	12.37	Europe/Berlin	W. Europe Standard Time	3600	0
+Europe/Lille	Lille	France	50.63	3.06	Europe/Paris	Romance Standard Time	3600	0
+Europe/Lisbon	Lisbon	Portugal	38.72	-9.13	Europe/Lisbon	GMT Standard Time	0	1
+Europe/Liverpool	Liverpool	United Kingdom	53.41	-2.99	Europe/London	GMT Standard Time	0	0
+Europe/London	London	United Kingdom	51.51	-0.13	Europe/London	GMT Standard Time	0	1
+Europe/Lviv	Lviv	Ukraine	49.84	24.03	Europe/Kyiv	FLE Standard Time	7200	0
+Europe/Lyon	Lyon	France	45.76	4.84	Europe/Paris	Romance Standard Time	3600	0
+Europe/Madrid	Madrid	Spain	40.40	-3.68	Europe/Madrid	Romance Standard Time	3600	1
+Europe/Malaga	Malaga	Spain	36.72	-4.42	Europe/Madrid	Romance Standard Time	3600	0
+Europe/Malmo	Malmo	Sweden	55.61	13.00	Europe/Stockholm	W. Europe Standard Time	3600	0
+Europe/Malta	Malta	Malta	35.90	14.52	Europe/Malta	UTC+1	3600	0
+Europe/Manchester	Manchester	United Kingdom	53.48	-2.24	Europe/London	GMT Standard Time	0	0
+Europe/Marseille	Marseille	France	43.30	5.37	Europe/Paris	Romance Standard Time	3600	0
+Europe/Milan	Milan	Italy	45.46	9.19	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Minsk	Minsk	Belarus	53.90	27.57	Europe/Minsk	Belarus Standard Time	10800	0
+Europe/Moscow	Moscow	Russia	55.76	37.62	Europe/Moscow	Russian Standard Time	10800	1
+Europe/Munich	Munich	Germany	48.14	11.58	Europe/Berlin	W. Europe Standard Time	3600	0
+Europe/Naples	Naples	Italy	40.85	14.27	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Nice	Nice	France	43.71	7.26	Europe/Paris	Romance Standard Time	3600	0
+Europe/Nuremberg	Nuremberg	Germany	49.45	11.08	Europe/Berlin	W. Europe Standard Time	3600	0
+Europe/Odesa	Odesa	Ukraine	46.48	30.72	Europe/Kyiv	FLE Standard Time	7200	0
+Europe/Padua	Padua	Italy	45.41	11.88	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Palermo	Palermo	Italy	38.12	13.36	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Palma	Palma de Mallorca	Spain	39.57	2.65	Europe/Madrid	Romance Standard Time	3600	0
+Europe/Paris	Paris	France	48.87	2.33	Europe/Paris	Romance Standard Time	3600	1
+Europe/Porto	Porto	Portugal	41.16	-8.63	Europe/Lisbon	GMT Standard Time	0	0
+Europe/Prague	Prague	Czechia	50.08	14.43	Europe/Prague	Central Europe Standard Time	3600	1
+Europe/Riga	Riga	Latvia	56.95	24.10	Europe/Riga	FLE Standard Time	7200	0
+Europe/Rome	Rome	Italy	41.90	12.48	Europe/Rome	W. Europe Standard Time	3600	1
+Europe/Rotterdam	Rotterdam	Netherlands	51.92	4.48	Europe/Amsterdam	W. Europe Standard Time	3600	0
+Europe/Saint_Petersburg	Saint Petersburg	Russia	59.93	30.34	Europe/Moscow	Russian Standard Time	10800	0
+Europe/Salzburg	Salzburg	Austria	47.81	13.06	Europe/Vienna	W. Europe Standard Time	3600	0
+Europe/Samara	Samara	Russia	53.20	50.15	Europe/Samara	UTC+4	14400	0
+Europe/Saratov	Saratov	Russia	51.57	46.03	Europe/Saratov	UTC+4	14400	0
+Europe/Seville	Seville	Spain	37.39	-5.98	Europe/Madrid	Romance Standard Time	3600	0
+Europe/Simferopol	Simferopol	Russia	44.95	34.10	Europe/Simferopol	UTC+3	10800	0
+Europe/Sofia	Sofia	Bulgaria	42.68	23.32	Europe/Sofia	FLE Standard Time	7200	0
+Europe/Strasbourg	Strasbourg	France	48.57	7.75	Europe/Paris	Romance Standard Time	3600	0
+Europe/Stuttgart	Stuttgart	Germany	48.78	9.18	Europe/Berlin	W. Europe Standard Time	3600	0
+Europe/Tallinn	Tallinn	Estonia	59.42	24.75	Europe/Tallinn	FLE Standard Time	7200	0
+Europe/The_Hague	The Hague	Netherlands	52.07	4.30	Europe/Amsterdam	W. Europe Standard Time	3600	0
+Europe/Thessaloniki	Thessaloniki	Greece	40.64	22.94	Europe/Athens	GTB Standard Time	7200	0
+Europe/Tirane	Tirane	Albania	41.33	19.83	Europe/Tirane	UTC+1	3600	0
+Europe/Toulouse	Toulouse	France	43.60	1.44	Europe/Paris	Romance Standard Time	3600	0
+Europe/Trieste	Trieste	Italy	45.65	13.78	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Turin	Turin	Italy	45.07	7.69	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Ulyanovsk	Ulyanovsk	Russia	54.33	48.40	Europe/Ulyanovsk	UTC+4	14400	0
+Europe/Utrecht	Utrecht	Netherlands	52.09	5.12	Europe/Amsterdam	W. Europe Standard Time	3600	0
+Europe/Valencia	Valencia	Spain	39.47	-0.38	Europe/Madrid	Romance Standard Time	3600	0
+Europe/Venice	Venice	Italy	45.44	12.32	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Verona	Verona	Italy	45.44	10.99	Europe/Rome	W. Europe Standard Time	3600	0
+Europe/Vienna	Vienna	Austria	48.22	16.33	Europe/Vienna	W. Europe Standard Time	3600	1
+Europe/Vilnius	Vilnius	Lithuania	54.68	25.32	Europe/Vilnius	FLE Standard Time	7200	0
+Europe/Volgograd	Volgograd	Russia	48.73	44.42	Europe/Volgograd	UTC+3	10800	0
+Europe/Warsaw	Warsaw	Poland	52.25	21.00	Europe/Warsaw	Central European Standard Time	3600	1
+Europe/Wroclaw	Wroclaw	Poland	51.11	17.04	Europe/Warsaw	Central European Standard Time	3600	0
+Europe/Zurich	Zurich	Switzerland	47.38	8.53	Europe/Zurich	W. Europe Standard Time	3600	1
+Indian/Chagos	Chagos	British Indian Ocean Territory	-7.33	72.42	Indian/Chagos	UTC+6	21600	0
+Indian/Maldives	Maldives	Maldives	4.17	73.50	Indian/Maldives	UTC+5	18000	0
+Indian/Mauritius	Mauritius	Mauritius	-20.17	57.50	Indian/Mauritius	UTC+4	14400	0
+Pacific/Apia	Apia	Samoa (western)	-13.83	-171.73	Pacific/Apia	Samoa Standard Time	46800	0
+Pacific/Auckland	Auckland	New Zealand	-36.87	174.77	Pacific/Auckland	New Zealand Standard Time	43200	1
+Pacific/Bougainville	Bougainville	Papua New Guinea	-6.22	155.57	Pacific/Bougainville	UTC+11	39600	0
+Pacific/Chatham	Chatham	New Zealand	-43.95	-176.55	Pacific/Chatham	UTC	45900	0
+Pacific/Christchurch	Christchurch	New Zealand	-43.53	172.64	Pacific/Auckland	New Zealand Standard Time	43200	0
+Pacific/Easter	Easter	Chile	-27.15	-109.43	Pacific/Easter	UTC-6	-21600	0
+Pacific/Efate	Efate	Vanuatu	-17.67	168.42	Pacific/Efate	UTC+11	39600	0
+Pacific/Fakaofo	Fakaofo	Tokelau	-9.37	-171.23	Pacific/Fakaofo	UTC+13	46800	0
+Pacific/Fiji	Suva	Fiji	-18.13	178.42	Pacific/Fiji	Fiji Standard Time	43200	1
+Pacific/Galapagos	Galapagos	Ecuador	-0.90	-89.60	Pacific/Galapagos	UTC-6	-21600	0
+Pacific/Gambier	Gambier	French Polynesia	-23.13	-134.95	Pacific/Gambier	UTC-9	-32400	0
+Pacific/Guadalcanal	Guadalcanal	Solomon Islands	-9.53	160.20	Pacific/Guadalcanal	UTC+11	39600	0
+Pacific/Guam	Guam	Guam	13.47	144.75	Pacific/Guam	West Pacific Standard Time	36000	0
+Pacific/Honolulu	Honolulu	United States	21.31	-157.86	Pacific/Honolulu	Hawaiian Standard Time	-36000	1
+Pacific/Kanton	Kanton	Kiribati	-2.78	-171.72	Pacific/Kanton	UTC+13	46800	0
+Pacific/Kiritimati	Kiritimati	Kiribati	1.87	-157.33	Pacific/Kiritimati	Line Islands Standard Time	50400	1
+Pacific/Kosrae	Kosrae	Micronesia	5.32	162.98	Pacific/Kosrae	UTC+11	39600	0
+Pacific/Kwajalein	Kwajalein	Marshall Islands	9.08	167.33	Pacific/Kwajalein	UTC+12	43200	0
+Pacific/Marquesas	Marquesas	French Polynesia	-9.00	-139.50	Pacific/Marquesas	UTC	-34200	0
+Pacific/Nauru	Nauru	Nauru	-0.52	166.92	Pacific/Nauru	UTC+12	43200	0
+Pacific/Niue	Niue	Niue	-19.02	-169.92	Pacific/Niue	UTC-11	-39600	0
+Pacific/Norfolk	Norfolk	Norfolk Island	-29.05	167.97	Pacific/Norfolk	UTC+11	39600	0
+Pacific/Noumea	Noumea	New Caledonia	-22.27	166.45	Pacific/Noumea	Central Pacific Standard Time	39600	0
+Pacific/Pago_Pago	Pago Pago	Samoa (American)	-14.27	-170.70	Pacific/Pago_Pago	UTC-11	-39600	1
+Pacific/Palau	Palau	Palau	7.33	134.48	Pacific/Palau	UTC+9	32400	0
+Pacific/Pitcairn	Pitcairn	Pitcairn	-25.07	-130.08	Pacific/Pitcairn	UTC-8	-28800	0
+Pacific/Port_Moresby	Port Moresby	Papua New Guinea	-9.50	147.17	Pacific/Port_Moresby	West Pacific Standard Time	36000	0
+Pacific/Rarotonga	Rarotonga	Cook Islands	-21.23	-159.77	Pacific/Rarotonga	UTC-10	-36000	0
+Pacific/Tahiti	Tahiti	French Polynesia	-17.53	-149.57	Pacific/Tahiti	UTC-10	-36000	0
+Pacific/Tarawa	Tarawa	Kiribati	1.42	173.00	Pacific/Tarawa	UTC+12	43200	0
+Pacific/Tongatapu	Tongatapu	Tonga	-21.13	-175.20	Pacific/Tongatapu	Tonga Standard Time	46800	0
+Pacific/Wellington	Wellington	New Zealand	-41.29	174.78	Pacific/Auckland	New Zealand Standard Time	43200	0
+UTC	UTC	Universal Time	51.48	0.00	UTC	UTC	0	1

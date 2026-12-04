@@ -1,0 +1,41 @@
+<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ocean" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b7de9"/>
+      <stop offset="100%" stop-color="#15478a"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#90caf9" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#0d2b57" stop-opacity="0.7"/>
+    </linearGradient>
+    <clipPath id="globeClip">
+      <circle cx="24" cy="24" r="20"/>
+    </clipPath>
+  </defs>
+  <circle cx="24" cy="24" r="21" fill="url(#rim)"/>
+  <circle cx="24" cy="24" r="20" fill="url(#ocean)"/>
+  <g clip-path="url(#globeClip)">
+    <!-- Subtle latitude & longitude grid -->
+    <ellipse cx="24" cy="24" rx="10" ry="20" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+    <line x1="24" y1="4" x2="24" y2="44" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+    <line x1="4" y1="24" x2="44" y2="24" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1"/>
+    <path d="M 6 15 Q 24 18 42 15" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1"/>
+    <path d="M 6 33 Q 24 30 42 33" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1"/>
+    <!-- Americas -->
+    <path d="M 8 10 L 16 9 L 19 14 L 15 19 L 13 22 L 16 25 L 20 29 L 18 37 L 14 40 L 12 33 L 10 26 L 7 18 Z" fill="#5fd08c" fill-opacity="0.92"/>
+    <!-- Europe & Africa -->
+    <path d="M 22 10 L 31 10 L 33 15 L 28 18 L 23 17 Z" fill="#5fd08c" fill-opacity="0.92"/>
+    <path d="M 23 19 L 31 19 L 35 25 L 32 34 L 28 38 L 25 32 L 22 25 Z" fill="#5fd08c" fill-opacity="0.92"/>
+    <!-- Asia & Oceania -->
+    <path d="M 31 11 L 42 13 L 43 22 L 37 25 L 33 21 Z" fill="#5fd08c" fill-opacity="0.92"/>
+    <path d="M 36 29 L 43 30 L 42 36 L 36 35 Z" fill="#5fd08c" fill-opacity="0.92"/>
+    <!-- Night terminator shadow -->
+    <path d="M 28 3 C 34 14 34 34 28 45 L 46 45 L 46 3 Z" fill="#071630" fill-opacity="0.34"/>
+  </g>
+  <!-- Crisp mini clock badge bottom-right -->
+  <circle cx="35.5" cy="35.5" r="9.5" fill="#1e2229" stroke="#ffffff" stroke-width="1.6"/>
+  <circle cx="35.5" cy="35.5" r="7.4" fill="#f7f9fc"/>
+  <line x1="35.5" y1="35.5" x2="35.5" y2="30.8" stroke="#1e2229" stroke-width="1.7" stroke-linecap="round"/>
+  <line x1="35.5" y1="35.5" x2="39.2" y2="37.2" stroke="#e67e22" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="35.5" cy="35.5" r="1.2" fill="#1e2229"/>
+</svg>

@@ -63,7 +63,7 @@ flowchart TD
         direction LR
         ID_CORE["ApplicationIdentity & WindowManager — Single-Pass Identity Lock & Chrome:Profile Tooltips"];
         UI_CORE["DockController • SystemTheme • ApplicationDockItemProvider • DockRenderer • PreferencesWindow"];
-        DOCKLETS_UI["16 Pure Cairo/GTK Docklets — Mpris • Battery • Session • DND • Volume • Brightness • Network • CPU • Trash • Ejector • Screenshot • Weather"];
+        DOCKLETS_UI["18 Pure Cairo/GTK Docklets — Applications • WorldClock • Mpris • Battery • Session • DND • Volume • Brightness • Network • CPU • Trash • Ejector • Screenshot • Weather"];
     end
 
     subgraph ZONE2 ["🔀 ZONE 2: Agnostic Bus, Telemetry & Runtime Translators (hal/Interfaces/ — Frozen v0.7.2)"]
@@ -154,7 +154,7 @@ The Zone 1 Core hooks into Zone 2 exclusively through pure, OS-blind Vala transl
 8. **`IPlatformRuntime` (OS Lifecycle, Desktop Utilities, Safe Argv, HTTP & Archive Translator):**
    - `open_system_utility (DesktopUtilityKind)` where `DesktopUtilityKind = { CALENDAR, SYSTEM_MONITOR, NOTIFICATION_SETTINGS, POWER_SETTINGS, DISPLAY_SETTINGS, NETWORK_SETTINGS, SOUND_SETTINGS }` *(eliminates hardcoded `kcmshell6` / `gnome-control-center` / `xfce4-*` strings across 8 docklets/windows)*.
    - `parse_command_argv (string cmdline) -> string[]` *(preserves Windows `\` path separators unlike POSIX `GLib.Shell.parse_argv`)*.
-   - `http_get_sync (url, timeout_sec)`, `open_uri (uri)`, `extract_archive (archive_path, dest_dir)` *(used by `Weather*` & `ThemeManager`)*.
+   - `http_get_sync (url, timeout_sec)`, `open_uri (uri)`, `extract_archive (archive_path, dest_dir)` *(used by `Weather*`, `WeatherMapWindow`, `WorldClockWindow` multi-server failover & `ThemeManager`)*.
    - `validate_keyfile_isolated (path)` *(isolates `fork()`/`waitpid()` on Linux vs `CreateProcessW("--validate-latch")` on Windows)*.
    - `get/set_autostart_enabled (bool)`, `replace_running_instances ()`, `get_current_pid ()`, `set_process_title (title)`, `termination_requested ()`, `system_resumed ()`.
 9. **`ITrayBus` (System Tray Translator — `hal/Interfaces/ITrayBus.vala`, `MOC-0.7.4-TRAY-002`):**
@@ -279,7 +279,7 @@ On GNOME Shell (Mutter 45–48+), the companion extension **`wayplank-bridge@way
 
 ### 3.5 Windows 7 ⟷ 11+ Data-Path (`v0.7.3`): Pure Baseline `Win32` + Dynamic `GetProcAddress(DWM)` Scene-Graph Bus (`hal/Windows/`)
 
-Because WayPlank renders **100% of its dock graphics, parabolic zoom, 26 visual effects, badges, tooltips, folder drawers, and preview cards in software via Cairo**, `hal/Windows/` requires **zero version-locked UI frameworks** (no WPF, no UWP XAML, no WinUI 3), running a single `wayplank.exe` binary unmodified across **`Windows 7 ⟷ 11+ & Future Windows`** via baseline Win32 APIs + dynamic `GetProcAddress`:
+Because WayPlank renders **100% of its dock graphics, parabolic zoom, 35 visual effects, badges, tooltips, folder drawers, and preview cards in software via Cairo**, `hal/Windows/` requires **zero version-locked UI frameworks** (no WPF, no UWP XAML, no WinUI 3), running a single `wayplank.exe` binary unmodified across **`Windows 7 ⟷ 11+ & Future Windows`** via baseline Win32 APIs + dynamic `GetProcAddress`:
 
 1. **Event-Driven Scene-Graph Push Bus (`SetWinEventHook` with `WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS`):**
    - Subscribes to `EVENT_OBJECT_CREATE`/`DESTROY`/`SHOW`/`HIDE`, `EVENT_SYSTEM_FOREGROUND`, `EVENT_OBJECT_NAMECHANGE`, `EVENT_SYSTEM_MINIMIZESTART`/`END`, and `EVENT_OBJECT_LOCATIONCHANGE` ($\ge 50\text{ ms}$ debounce).
@@ -312,7 +312,7 @@ flowchart TD
     subgraph ZONE1_CORE ["🎨 ZONE 1: 100% D-Bus/GVFS/POSIX-Free Core (src/ + lib/)"]
         IDENTITY["ApplicationIdentity — Single-Pass Lock"];
         CORE_SVC["DockController • SystemTheme • ApplicationDockItemProvider"];
-        DOCKLETS["16 Pure Cairo/GTK Docklets — Trash, Ejector, Mpris, Battery, Session, DND, Weather"];
+        DOCKLETS["18 Pure Cairo/GTK Docklets — Applications, WorldClock, Trash, Ejector, Mpris, Battery, Session, DND, Weather"];
     end
 
     subgraph ZONE2_TRANS ["🔀 ZONE 2: Agnostic Translator Layer (hal/Interfaces/)"]
@@ -407,7 +407,7 @@ flowchart TD
 | **`EjectorDockItem` (`docklet://ejector`)** | **`IEjectorProvider`** (`RemovableDriveInfo`) | GIO `VolumeMonitor` + `/media` / `/run/media` / `/mnt` filter | `GetLogicalDrives` (`DRIVE_REMOVABLE`) + `CM_Request_Device_EjectW` + `WM_DEVICECHANGE` |
 | **`Session`, `Battery`, `Volume`, `Brightness`, `Network`, `Cpu`, `Screenshot` Docklets** | `ISystemTelemetry` + `DesktopUtilityKind` | `FreedesktopSessionPower`, `LinuxBatteryProvider`/`BsdBatteryProvider`, `LinuxAudioTelemetry`/`BsdAudioTelemetry`, `BrightnessControl`, `NetworkManagerDbusService`, `LinuxCpuMemDiskTelemetry`/`BsdCpuMemDiskTelemetry`, `FreedesktopScreenshotProvider`, `LinuxPlatformRuntime`/`BsdPlatformRuntime` | `ExitWindowsEx`/`PowrProf`, `GetSystemPowerStatus`, CoreAudio, `dxva2.dll`, `iphlpapi`, `GetSystemTimes`, `BitBlt`, `ms-settings:*` |
 | **`TrayManager` & `TrayDockItem`** | **`ITrayBus`** (`TrayItemInfo`, `TrayMenuNode`) | `StatusNotifierHost` (`org.kde.StatusNotifierWatcher` / `StatusNotifierItem` / `com.canonical.dbusmenu`) | `Win32TrayBus` (lightweight background-app tray bridge reusing `Win32AppSystem` + `Hal.Windows`, zero `explorer.exe` hooks) |
-| **`Weather*` & `ThemeManager`** | `IPlatformRuntime` (`http_get_sync`, `open_uri`, `extract_archive`) | `curl` / `/usr/bin/fetch` / `Gtk.show_uri_on_window` / `unzip` & `tar` | Stock `WinHTTP.dll` / `ShellExecuteW` / native static `libz` ZIP & TAR |
+| **`Weather*`, `WeatherMapWindow`, `WorldClockWindow` & `ThemeManager`** | `IPlatformRuntime` (`http_get_sync`, `open_uri`, `extract_archive`) | `curl` / `/usr/bin/fetch` / `Gtk.show_uri_on_window` / `unzip` & `tar` | Stock `WinHTTP.dll` / `ShellExecuteW` / native static `libz` ZIP & TAR |
 
 ---
 

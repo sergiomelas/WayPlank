@@ -10,7 +10,7 @@
 # Build portable Zero-DLL build/windows/wayplank.exe (uses cached deps/win32/sysroot):
 WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildWin.sh
 
-# Build portable build/windows/wayplank.exe + 64-bit NSIS installer build/windows/WayPlank-0.7.4.2-Setup.exe:
+# Build portable build/windows/wayplank.exe + 64-bit NSIS installer build/windows/WayPlank-0.7.5-Setup.exe:
 WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
 
 # Verify Zero-DLL evergreen OS import allowlist manually:
@@ -18,8 +18,8 @@ x86_64-w64-mingw32-objdump -p build/windows/wayplank.exe | grep "DLL Name:"
 ```
 
 ## 2. Installing & Running on Windows 10/11 (Virtual Machine / Bare Metal)
-- **System-Wide Install (Admin):** Run `WayPlank-0.7.4.2-Setup.exe` → installs to `C:\Program Files\WayPlank\wayplank.exe`.
-- **Per-User Install (No Admin):** Run `WayPlank-0.7.4.2-Setup.exe` → select Current User → installs to `%LOCALAPPDATA%\Programs\WayPlank\wayplank.exe`.
+- **System-Wide Install (Admin):** Run `WayPlank-0.7.5-Setup.exe` → installs to `C:\Program Files\WayPlank\wayplank.exe`.
+- **Per-User Install (No Admin):** Run `WayPlank-0.7.5-Setup.exe` → select Current User → installs to `%LOCALAPPDATA%\Programs\WayPlank\wayplank.exe`.
 - **Portable Run:** Copy `wayplank.exe` anywhere and double-click (zero DLLs needed).
 
 ## 3. Windows Runtime Paths

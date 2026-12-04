@@ -1130,7 +1130,7 @@ along with plank.  If not, see <http://www.gnu.org/licenses/>.
                 <property name="hexpand">True</property>
                 <property name="orientation">horizontal</property>
                 <property name="homogeneous">True</property>
-                <property name="spacing">12</property>
+                <property name="spacing">8</property>
                 <child>
                   <object class="GtkBox">
                     <property name="visible">True</property>
@@ -1212,11 +1212,48 @@ along with plank.  If not, see <http://www.gnu.org/licenses/>.
                     <property name="orientation">vertical</property>
                     <property name="spacing">4</property>
                     <child>
+                      <object class="GtkLabel" id="l_pin_animation">
+                        <property name="visible">True</property>
+                        <property name="can_focus">False</property>
+                        <property name="halign">start</property>
+                        <property name="label" translatable="yes">Add Effect:</property>
+                        <property name="tooltip_text" translatable="yes">Animation played when pinning or dropping an icon onto the dock</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkComboBoxText" id="cb_pin_animation">
+                        <property name="visible">True</property>
+                        <property name="can_focus">False</property>
+                        <property name="hexpand">True</property>
+                        <property name="tooltip_text" translatable="yes">Animation played when pinning or dropping an icon onto the dock</property>
+                        <items>
+                          <item id="0" translatable="yes">Poof Appear</item>
+                          <item id="1" translatable="yes">Grow &amp; Fade</item>
+                          <item id="2" translatable="yes">Unwind Spin</item>
+                          <item id="3" translatable="yes">Shard Assemble</item>
+                          <item id="4" translatable="yes">Materialize</item>
+                          <item id="5" translatable="yes">3D Flip In</item>
+                          <item id="6" translatable="yes">Pulse Converge</item>
+                          <item id="7" translatable="yes">Pixel Assemble</item>
+                          <item id="8" translatable="yes">None</item>
+                        </items>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="visible">True</property>
+                    <property name="can_focus">False</property>
+                    <property name="hexpand">True</property>
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">4</property>
+                    <child>
                       <object class="GtkLabel" id="l_unpin_animation">
                         <property name="visible">True</property>
                         <property name="can_focus">False</property>
                         <property name="halign">start</property>
-                        <property name="label" translatable="yes">Unpin Effect:</property>
+                        <property name="label" translatable="yes">Remove Effect:</property>
                         <property name="tooltip_text" translatable="yes">Animation played when removing or unpinning an icon from the dock</property>
                       </object>
                     </child>
@@ -2691,6 +2728,58 @@ along with plank.  If not, see <http://www.gnu.org/licenses/>.
               </object>
               <packing>
                 <property name="left_attach">0</property>
+                <property name="top_attach">8</property>
+              </packing>
+            </child>
+            <!-- Row 8 Col 1: World Clock (completes 8x2 = 16 Docklets grid) -->
+            <child>
+              <object class="GtkBox" id="box_docklet_worldclock">
+                <property name="visible">True</property>
+                <property name="can_focus">False</property>
+                <property name="orientation">horizontal</property>
+                <property name="spacing">10</property>
+                <child>
+                  <object class="GtkImage" id="img_docklet_worldclock">
+                    <property name="visible">True</property>
+                    <property name="icon_name">preferences-system-time</property>
+                    <property name="pixel_size">35</property>
+                    <property name="valign">center</property>
+                  </object>
+                  <packing>
+                    <property name="expand">False</property>
+                    <property name="fill">False</property>
+                    <property name="position">0</property>
+                  </packing>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="l_docklet_worldclock">
+                    <property name="visible">True</property>
+                    <property name="halign">start</property>
+                    <property name="hexpand">True</property>
+                    <property name="label" translatable="yes">World Clock</property>
+                  </object>
+                  <packing>
+                    <property name="expand">True</property>
+                    <property name="fill">True</property>
+                    <property name="position">1</property>
+                  </packing>
+                </child>
+                <child>
+                  <object class="GtkSwitch" id="sw_docklet_worldclock">
+                    <property name="visible">True</property>
+                    <property name="halign">end</property>
+                    <property name="valign">center</property>
+                    <property name="margin_right">10</property>
+                  </object>
+                  <packing>
+                    <property name="expand">False</property>
+                    <property name="fill">False</property>
+                    <property name="position">2</property>
+                  </packing>
+                </child>
+              </object>
+              <packing>
+                <property name="left_attach">1</property>
                 <property name="top_attach">8</property>
               </packing>
             </child>

@@ -336,12 +336,15 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
           °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
           SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
-        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
-          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
-          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
-          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
-          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
-          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
+        - 'City Chooser / Weather Map' chains WeatherMapWindow (closing 3-day
+          popup and reopening on close; strict multi-dock singleton + maximized
+          Intellihide/Dodge): Conformal Web Mercator (EPSG:3857), 2x overzone
+          cache, offline SRTM 1080x540 3D Relief + 10,229 highways/shields +
+          90m DEM, Triple-Agency V5 Satellite IR (NOAA 2K + SSEC + EUMETSAT)
+          with 6-Gate/Byzantine consensus, 78h (-6h..+72h) 3-Day adaptive
+          timeline (221 KB 1-shot, 45-min disk cache, 2-stage baker, 20 FPS
+          1x/2x/4x + auto-pause), Centripetal Catmull-Rom isobars, +/-2 ring
+          H/L, hybrid Ekman+10m wind, and 2x multilingual HUD legend.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -436,13 +439,14 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           completing symmetrical 8x2 = 16 Docklets grid) or right-click
           '_Docklets' submenu; verify live Cairo globe icon, Change Icon
           override, and multi-timezone hover tooltip.
-        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
-          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
-          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
-          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
-          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
-          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
-          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
+        - Left-click opens WorldClockWindow (strict multi-dock singleton +
+          maximized Intellihide/Dodge): Conformal Web Mercator (EPSG:3857) 2x
+          overzone map, offline SRTM 1080x540 3D Relief + Relief & A/SS
+          highway toggles, permanent disk-cached 90m DEM, live solar Day/Night
+          terminator + NOAA sunrise/sunset, 491 offline cities + multi-server
+          geocoding (Open-Meteo -> Photon -> Nominatim), mini day/night analog
+          clocks, 24h/Sec/Reset, Copy Time, cross-OS DST (IANA + Win), and
+          ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -1171,12 +1175,15 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
           °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
           SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
-        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
-          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
-          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
-          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
-          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
-          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
+        - 'City Chooser / Weather Map' chains WeatherMapWindow (closing 3-day
+          popup and reopening on close; strict multi-dock singleton + maximized
+          Intellihide/Dodge): Conformal Web Mercator (EPSG:3857), 2x overzone
+          cache, offline SRTM 1080x540 3D Relief + 10,229 highways/shields +
+          90m DEM, Triple-Agency V5 Satellite IR (NOAA 2K + SSEC + EUMETSAT)
+          with 6-Gate/Byzantine consensus, 78h (-6h..+72h) 3-Day adaptive
+          timeline (221 KB 1-shot, 45-min disk cache, 2-stage baker, 20 FPS
+          1x/2x/4x + auto-pause), Centripetal Catmull-Rom isobars, +/-2 ring
+          H/L, hybrid Ekman+10m wind, and 2x multilingual HUD legend.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -1271,13 +1278,14 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           completing symmetrical 8x2 = 16 Docklets grid) or right-click
           '_Docklets' submenu; verify live Cairo globe icon, Change Icon
           override, and multi-timezone hover tooltip.
-        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
-          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
-          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
-          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
-          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
-          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
-          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
+        - Left-click opens WorldClockWindow (strict multi-dock singleton +
+          maximized Intellihide/Dodge): Conformal Web Mercator (EPSG:3857) 2x
+          overzone map, offline SRTM 1080x540 3D Relief + Relief & A/SS
+          highway toggles, permanent disk-cached 90m DEM, live solar Day/Night
+          terminator + NOAA sunrise/sunset, 491 offline cities + multi-server
+          geocoding (Open-Meteo -> Photon -> Nominatim), mini day/night analog
+          clocks, 24h/Sec/Reset, Copy Time, cross-OS DST (IANA + Win), and
+          ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -2006,12 +2014,15 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
           °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
           SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
-        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
-          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
-          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
-          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
-          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
-          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
+        - 'City Chooser / Weather Map' chains WeatherMapWindow (closing 3-day
+          popup and reopening on close; strict multi-dock singleton + maximized
+          Intellihide/Dodge): Conformal Web Mercator (EPSG:3857), 2x overzone
+          cache, offline SRTM 1080x540 3D Relief + 10,229 highways/shields +
+          90m DEM, Triple-Agency V5 Satellite IR (NOAA 2K + SSEC + EUMETSAT)
+          with 6-Gate/Byzantine consensus, 78h (-6h..+72h) 3-Day adaptive
+          timeline (221 KB 1-shot, 45-min disk cache, 2-stage baker, 20 FPS
+          1x/2x/4x + auto-pause), Centripetal Catmull-Rom isobars, +/-2 ring
+          H/L, hybrid Ekman+10m wind, and 2x multilingual HUD legend.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -2106,13 +2117,14 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           completing symmetrical 8x2 = 16 Docklets grid) or right-click
           '_Docklets' submenu; verify live Cairo globe icon, Change Icon
           override, and multi-timezone hover tooltip.
-        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
-          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
-          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
-          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
-          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
-          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
-          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
+        - Left-click opens WorldClockWindow (strict multi-dock singleton +
+          maximized Intellihide/Dodge): Conformal Web Mercator (EPSG:3857) 2x
+          overzone map, offline SRTM 1080x540 3D Relief + Relief & A/SS
+          highway toggles, permanent disk-cached 90m DEM, live solar Day/Night
+          terminator + NOAA sunrise/sunset, 491 offline cities + multi-server
+          geocoding (Open-Meteo -> Photon -> Nominatim), mini day/night analog
+          clocks, 24h/Sec/Reset, Copy Time, cross-OS DST (IANA + Win), and
+          ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -2851,12 +2863,15 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
           °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
           SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
-        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
-          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
-          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
-          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
-          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
-          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
+        - 'City Chooser / Weather Map' chains WeatherMapWindow (closing 3-day
+          popup and reopening on close; strict multi-dock singleton + maximized
+          Intellihide/Dodge): Conformal Web Mercator (EPSG:3857), 2x overzone
+          cache, offline SRTM 1080x540 3D Relief + 10,229 highways/shields +
+          90m DEM, Triple-Agency V5 Satellite IR (NOAA 2K + SSEC + EUMETSAT)
+          with 6-Gate/Byzantine consensus, 78h (-6h..+72h) 3-Day adaptive
+          timeline (221 KB 1-shot, 45-min disk cache, 2-stage baker, 20 FPS
+          1x/2x/4x + auto-pause), Centripetal Catmull-Rom isobars, +/-2 ring
+          H/L, hybrid Ekman+10m wind, and 2x multilingual HUD legend.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -2951,13 +2966,14 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           completing symmetrical 8x2 = 16 Docklets grid) or right-click
           '_Docklets' submenu; verify live Cairo globe icon, Change Icon
           override, and multi-timezone hover tooltip.
-        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
-          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
-          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
-          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
-          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
-          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
-          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
+        - Left-click opens WorldClockWindow (strict multi-dock singleton +
+          maximized Intellihide/Dodge): Conformal Web Mercator (EPSG:3857) 2x
+          overzone map, offline SRTM 1080x540 3D Relief + Relief & A/SS
+          highway toggles, permanent disk-cached 90m DEM, live solar Day/Night
+          terminator + NOAA sunrise/sunset, 491 offline cities + multi-server
+          geocoding (Open-Meteo -> Photon -> Nominatim), mini day/night analog
+          clocks, 24h/Sec/Reset, Copy Time, cross-OS DST (IANA + Win), and
+          ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -3690,12 +3706,15 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
           °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
           SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
-        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
-          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
-          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
-          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
-          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
-          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
+        - 'City Chooser / Weather Map' chains WeatherMapWindow (closing 3-day
+          popup and reopening on close; strict multi-dock singleton + maximized
+          Intellihide/Dodge): Conformal Web Mercator (EPSG:3857), 2x overzone
+          cache, offline SRTM 1080x540 3D Relief + 10,229 highways/shields +
+          90m DEM, Triple-Agency V5 Satellite IR (NOAA 2K + SSEC + EUMETSAT)
+          with 6-Gate/Byzantine consensus, 78h (-6h..+72h) 3-Day adaptive
+          timeline (221 KB 1-shot, 45-min disk cache, 2-stage baker, 20 FPS
+          1x/2x/4x + auto-pause), Centripetal Catmull-Rom isobars, +/-2 ring
+          H/L, hybrid Ekman+10m wind, and 2x multilingual HUD legend.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -3790,13 +3809,14 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           completing symmetrical 8x2 = 16 Docklets grid) or right-click
           '_Docklets' submenu; verify live Cairo globe icon, Change Icon
           override, and multi-timezone hover tooltip.
-        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
-          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
-          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
-          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
-          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
-          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
-          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
+        - Left-click opens WorldClockWindow (strict multi-dock singleton +
+          maximized Intellihide/Dodge): Conformal Web Mercator (EPSG:3857) 2x
+          overzone map, offline SRTM 1080x540 3D Relief + Relief & A/SS
+          highway toggles, permanent disk-cached 90m DEM, live solar Day/Night
+          terminator + NOAA sunrise/sunset, 491 offline cities + multi-server
+          geocoding (Open-Meteo -> Photon -> Nominatim), mini day/night analog
+          clocks, 24h/Sec/Reset, Copy Time, cross-OS DST (IANA + Win), and
+          ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -4500,12 +4520,15 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
           °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
           SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
-        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
-          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
-          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
-          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
-          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
-          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
+        - 'City Chooser / Weather Map' chains WeatherMapWindow (closing 3-day
+          popup and reopening on close; strict multi-dock singleton + maximized
+          Intellihide/Dodge): Conformal Web Mercator (EPSG:3857), 2x overzone
+          cache, offline SRTM 1080x540 3D Relief + 10,229 highways/shields +
+          90m DEM, Triple-Agency V5 Satellite IR (NOAA 2K + SSEC + EUMETSAT)
+          with 6-Gate/Byzantine consensus, 78h (-6h..+72h) 3-Day adaptive
+          timeline (221 KB 1-shot, 45-min disk cache, 2-stage baker, 20 FPS
+          1x/2x/4x + auto-pause), Centripetal Catmull-Rom isobars, +/-2 ring
+          H/L, hybrid Ekman+10m wind, and 2x multilingual HUD legend.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -4600,13 +4623,14 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           completing symmetrical 8x2 = 16 Docklets grid) or right-click
           '_Docklets' submenu; verify live Cairo globe icon, Change Icon
           override, and multi-timezone hover tooltip.
-        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
-          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
-          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
-          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
-          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
-          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
-          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
+        - Left-click opens WorldClockWindow (strict multi-dock singleton +
+          maximized Intellihide/Dodge): Conformal Web Mercator (EPSG:3857) 2x
+          overzone map, offline SRTM 1080x540 3D Relief + Relief & A/SS
+          highway toggles, permanent disk-cached 90m DEM, live solar Day/Night
+          terminator + NOAA sunrise/sunset, 491 offline cities + multi-server
+          geocoding (Open-Meteo -> Photon -> Nominatim), mini day/night analog
+          clocks, 24h/Sec/Reset, Copy Time, cross-OS DST (IANA + Win), and
+          ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:
@@ -5324,12 +5348,15 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           humidity, wind, pressure, localized 3-day cards (linking to Yr.no),
           °C/°F badge, IP geolocation + MET Norway fallback, crisp GResource
           SVGs, and 60s-debounced Refresh button (anti-ban quota protection).
-        - 'Weather Map...' opens WeatherMapWindow (100% Zone 1 Core): 2x
-          overzone offscreen cache, embedded offline SRTM 1080x540 3D Relief,
-          10,229 highways/shields (A/SS) & rivers/lakes, adaptive 90m DEM
-          with permanent disk cache, Radar/Temp/None + Relief + A/SS + H/L +
-          Wind + optional TZ layers, 45-min disk-cached global synoptic grid
-          with automatic Open-Meteo -> MET Norway failover, and 60s Refresh.
+        - 'City Chooser / Weather Map' chains WeatherMapWindow (closing 3-day
+          popup and reopening on close; strict multi-dock singleton + maximized
+          Intellihide/Dodge): Conformal Web Mercator (EPSG:3857), 2x overzone
+          cache, offline SRTM 1080x540 3D Relief + 10,229 highways/shields +
+          90m DEM, Triple-Agency V5 Satellite IR (NOAA 2K + SSEC + EUMETSAT)
+          with 6-Gate/Byzantine consensus, 78h (-6h..+72h) 3-Day adaptive
+          timeline (221 KB 1-shot, 45-min disk cache, 2-stage baker, 20 FPS
+          1x/2x/4x + auto-pause), Centripetal Catmull-Rom isobars, +/-2 ring
+          H/L, hybrid Ekman+10m wind, and 2x multilingual HUD legend.
    [  ] 6.12 Docklet Right-Click Context Menu Consistency & Multi-Choice
         'Docklets' Submenu:
         - Verify docklets (Trash, CPU, Clock, Desktop, Digital Clock,
@@ -5424,13 +5451,14 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           completing symmetrical 8x2 = 16 Docklets grid) or right-click
           '_Docklets' submenu; verify live Cairo globe icon, Change Icon
           override, and multi-timezone hover tooltip.
-        - Left-click opens WorldClockWindow: 2x overzone offscreen map with
-          aspect-ratio clamp, embedded SRTM 1080x540 3D Relief + Relief &
-          A/SS highway toggles, permanent disk-cached 90m DEM, live solar
-          Day/Night terminator + NOAA sunrise/sunset, 491 offline cities +
-          multi-server geocoding (Open-Meteo -> Photon -> Nominatim), mini
-          day/night analog clocks, 24h/Sec/Reset, Copy Time, cross-OS DST
-          (IANA + Win), and ~/.config/wayplank/world-clocks.ini persistence.
+        - Left-click opens WorldClockWindow (strict multi-dock singleton +
+          maximized Intellihide/Dodge): Conformal Web Mercator (EPSG:3857) 2x
+          overzone map, offline SRTM 1080x540 3D Relief + Relief & A/SS
+          highway toggles, permanent disk-cached 90m DEM, live solar Day/Night
+          terminator + NOAA sunrise/sunset, 491 offline cities + multi-server
+          geocoding (Open-Meteo -> Photon -> Nominatim), mini day/night analog
+          clocks, 24h/Sec/Reset, Copy Time, cross-OS DST (IANA + Win), and
+          ~/.config/wayplank/world-clocks.ini persistence.
 7. PREFERENCES & CONFIGURATION
    (Ctrl + Right-Click -> Preferences or via docklet://preferences)
    [  ] 7.1 Window Opening & Foreground Raising:

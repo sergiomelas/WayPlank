@@ -26,6 +26,7 @@ set -e
 
 SRC="$1"
 DST="$2"
+QUAL="${3:-20}"
 
 if [ -z "$SRC" ] || [ -z "$DST" ] || [ ! -f "$SRC" ]; then
     exit 1
@@ -35,7 +36,7 @@ rm -f "$DST"
 
 # 1. ImageMagick 7 (magick)
 if command -v magick >/dev/null 2>&1; then
-    if magick "$SRC" -strip -resize '960x>' -quality 20 -sampling-factor 4:2:0 "$DST" 2>/dev/null && [ -s "$DST" ]; then
+    if magick "$SRC" -strip -resize '960x>' -quality "$QUAL" -sampling-factor 4:2:0 "$DST" 2>/dev/null && [ -s "$DST" ]; then
         exit 0
     fi
     rm -f "$DST"
@@ -43,7 +44,7 @@ fi
 
 # 2. ImageMagick 6 (convert)
 if command -v convert >/dev/null 2>&1; then
-    if convert "$SRC" -strip -resize '960x>' -quality 20 -sampling-factor 4:2:0 "$DST" 2>/dev/null && [ -s "$DST" ]; then
+    if convert "$SRC" -strip -resize '960x>' -quality "$QUAL" -sampling-factor 4:2:0 "$DST" 2>/dev/null && [ -s "$DST" ]; then
         exit 0
     fi
     rm -f "$DST"
@@ -51,11 +52,12 @@ fi
 
 # 3. Zero-extra-dependency fallback via GdkPixbuf (always installed on Linux/FreeBSD build hosts)
 if command -v python3 >/dev/null 2>&1; then
-    if python3 - "$SRC" "$DST" <<'PY' 2>/dev/null
+    if python3 - "$SRC" "$DST" "$QUAL" <<'PY' 2>/dev/null
 import ctypes, sys
 
 src = sys.argv[1].encode("utf-8")
 dst = sys.argv[2].encode("utf-8")
+qual = sys.argv[3].encode("utf-8")
 
 lib = None
 for name in ("libgdk_pixbuf-2.0.so.0", "libgdk_pixbuf-2.0.so"):
@@ -92,7 +94,7 @@ if not pb:
     sys.exit(1)
 
 keys = (ctypes.c_char_p * 2)(b"quality", None)
-vals = (ctypes.c_char_p * 2)(b"20", None)
+vals = (ctypes.c_char_p * 2)(qual, None)
 ok = lib.gdk_pixbuf_savev(pb, dst, b"jpeg", keys, vals, None)
 if gobj is not None:
     gobj.g_object_unref.argtypes = [ctypes.c_void_p]

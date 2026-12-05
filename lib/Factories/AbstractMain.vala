@@ -246,6 +246,14 @@ namespace Plank
 			}
 		}
 
+		public static void sync_hide_all_docks ()
+		{
+			if (app_instance != null) {
+				foreach (var dock in app_instance.docks)
+					dock.hide_manager?.notify_own_window_state_changed ();
+			}
+		}
+
 		Gtk.Window? about_dlg;
 		Gtk.Box? about_content_box;
 		Gtk.Stack? about_top_stack;
@@ -2362,6 +2370,33 @@ namespace Plank
 				} catch (GLib.Error e2) { }
 			}
 
+			var guide_imgs_json = new StringBuilder ("{");
+			bool first_gimg = true;
+			try {
+				string[] img_children = GLib.resources_enumerate_children (
+					"/net/launchpad/plank/doc/images", GLib.ResourceLookupFlags.NONE);
+				foreach (unowned string fname in img_children) {
+					try {
+						var ibytes = GLib.resources_lookup_data (
+							"/net/launchpad/plank/doc/images/" + fname, GLib.ResourceLookupFlags.NONE);
+						if (ibytes == null)
+							continue;
+						unowned uint8[] idata = ibytes.get_data ();
+						string ib64 = GLib.Base64.encode (idata);
+						string mime = fname.has_suffix (".png") ? "image/png" : "image/jpeg";
+						string stem = fname.has_suffix (".jpg")
+							? fname.substring (0, fname.length - 4)
+							: (fname.has_suffix (".png") ? fname.substring (0, fname.length - 4) : fname);
+						if (!first_gimg)
+							guide_imgs_json.append (",");
+						first_gimg = false;
+						guide_imgs_json.append_printf ("\"%s.png\":\"data:%s;base64,%s\",\"%s.jpg\":\"data:%s;base64,%s\"",
+							stem, mime, ib64, stem, mime, ib64);
+					} catch (GLib.Error e_img) { }
+				}
+			} catch (GLib.Error e_dir) { }
+			guide_imgs_json.append ("}");
+
 			string cache_dir = Path.build_filename (Environment.get_user_cache_dir (), "wayplank");
 			DirUtils.create_with_parents (cache_dir, 0755);
 			string html_path = Path.build_filename (cache_dir, "wayplank_user_guide.html");
@@ -2515,6 +2550,9 @@ namespace Plank
     const bannerMime = '""");
 			builder.append (banner_mime);
 			builder.append ("""';
+    const guideImages = """);
+			builder.append (guide_imgs_json.str);
+			builder.append (""";
     const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
     const md = new TextDecoder().decode(bytes);
 
@@ -2551,6 +2589,20 @@ namespace Plank
         marked.setOptions({ renderer: renderer });
         const contentDiv = document.getElementById('content');
         contentDiv.innerHTML = marked.parse(md);
+
+        contentDiv.querySelectorAll('img').forEach(img => {
+          const src = img.getAttribute('src') || '';
+          const m = src.match(/(?:^|\/)images\/([^\/?#]+)$/);
+          if (m && guideImages[m[1]]) {
+            img.src = guideImages[m[1]];
+            img.style.maxWidth = '100%';
+            img.style.height = 'auto';
+            img.style.borderRadius = '8px';
+            img.style.boxShadow = '0 4px 16px rgba(0,0,0,0.22)';
+            img.style.border = '1px solid rgba(128,128,128,0.22)';
+            img.style.margin = '12px 0';
+          }
+        });
 
         contentDiv.querySelectorAll('pre, code, .mermaid, kbd, tt').forEach(el => {
           el.classList.add('notranslate');

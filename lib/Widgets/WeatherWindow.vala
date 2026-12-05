@@ -31,8 +31,14 @@ namespace Plank
 		public static void toggle_window (WeatherDockItem item, uint32 event_time = 0)
 		{
 			uint32 click_time = event_time != 0 ? event_time : Gtk.get_current_event_time ();
+			// Strict single-instance Weather UI across all docks: toggle if active on same dock, else raise & focus!
+			if (WeatherMapWindow.is_open ()) {
+				WeatherMapWindow.toggle_or_raise_for_item (item, click_time);
+				return;
+			}
 			if (active_instance != null) {
-				if (active_instance.is_active || active_instance.has_toplevel_focus) {
+				bool same_item = (active_instance.get_weather_item () == item);
+				if (same_item && (active_instance.is_active || active_instance.has_toplevel_focus)) {
 					active_instance.destroy ();
 					active_instance = null;
 					return;
@@ -44,6 +50,28 @@ namespace Plank
 			var win = new WeatherWindow (item);
 			active_instance = win;
 			raise_and_focus_instance (win, click_time);
+		}
+
+		public static void open_for_item (WeatherDockItem item, uint32 event_time = 0)
+		{
+			uint32 click_time = event_time != 0 ? event_time : Gtk.get_current_event_time ();
+			if (active_instance != null) {
+				active_instance.update_ui ();
+				raise_and_focus_instance (active_instance, click_time);
+				return;
+			}
+			var win = new WeatherWindow (item);
+			active_instance = win;
+			raise_and_focus_instance (win, click_time);
+		}
+
+		public static void close_if_open ()
+		{
+			if (active_instance != null) {
+				var inst = active_instance;
+				active_instance = null;
+				inst.destroy ();
+			}
 		}
 
 		static void raise_and_focus_instance (Gtk.Window window, uint32 event_time = 0)
@@ -83,11 +111,13 @@ namespace Plank
 			}
 		}
 
-		public static void update_if_open ()
+		public static void update_if_open (WeatherDockItem? source_item = null)
 		{
-			if (active_instance != null) {
-				active_instance.update_ui ();
-			}
+			if (active_instance == null)
+				return;
+			if (source_item != null && active_instance.get_weather_item () != source_item)
+				return;
+			active_instance.update_ui ();
 		}
 
 		public static void detach_item (WeatherDockItem item)
@@ -172,11 +202,7 @@ namespace Plank
 				}
 				if (active_instance == this)
 					active_instance = null;
-				var w_item = get_weather_item ();
-				if (w_item != null)
-					w_item.get_dock ()?.check_collapse_after_interaction (this);
-				else
-					AbstractMain.check_collapse_all_docks (this);
+				AbstractMain.check_collapse_all_docks (this);
 			});
 
 			hide.connect (() => {
@@ -186,11 +212,7 @@ namespace Plank
 				}
 				if (active_instance == this)
 					active_instance = null;
-				var w_item = get_weather_item ();
-				if (w_item != null)
-					w_item.get_dock ()?.check_collapse_after_interaction (this);
-				else
-					AbstractMain.check_collapse_all_docks (this);
+				AbstractMain.check_collapse_all_docks (this);
 			});
 
 			var main_vbox = new Gtk.Box (Gtk.Orientation.VERTICAL, 14);
@@ -294,7 +316,7 @@ namespace Plank
 			btn_box.pack_start (refresh_btn, false, false, 0);
 			sync_refresh_cooldown ();
 
-			var location_btn = new Gtk.Button.with_label (_("🌍 Weather Map..."));
+			var location_btn = new Gtk.Button.with_label (_("🌍 City Chooser / Weather Map"));
 			location_btn.tooltip_text = _("Open Interactive Weather Map (H/L Pressure, Radar, Wind & Location)");
 			location_btn.clicked.connect (() => {
 				var w_item = get_weather_item ();

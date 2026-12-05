@@ -194,12 +194,12 @@ Wayplank v0.5.2 introduces major user-facing docklets, an advanced categorized l
 ### 14. 📦 100% Self-Contained Binary Fallback Icons Architecture
 - **Pure Binary GResource Encapsulation**: All 14 docklets are backed by 33 high-definition vector SVG assets compiled directly into the `wayplank` executable ELF binary under `/net/launchpad/plank/docklets/`.
 - **Dynamic Volume Scale**: Full multi-state scale embedded into binary resources:
-  - `volume-high.svg` (High volume $\ge 75\%$)
-  - `volume-medium.svg` (Medium volume $35\% - 74\%$)
-  - `volume-low.svg` (Low volume $1\% - 34\%$)
-  - `volume-muted.svg` (Muted / $0\%$)
+  - `volume-high.svg` (High volume ≥ 75%)
+  - `volume-medium.svg` (Medium volume 35% - 74%)
+  - `volume-low.svg` (Low volume 1% - 34%)
+  - `volume-muted.svg` (Muted / 0%)
 - **Dynamic Battery Scale**: Complete 12-state vector battery scale embedded into binary resources:
-  - Discharge levels: `battery-full.svg` ($\ge 90\%$), `battery-good.svg` ($65\% - 89\%$), `battery-low.svg` ($35\% - 64\%$), `battery-caution.svg` ($15\% - 34\%$), `battery-empty.svg` ($< 15\%$)
+  - Discharge levels: `battery-full.svg` (≥ 90%), `battery-good.svg` (65% - 89%), `battery-low.svg` (35% - 64%), `battery-caution.svg` (15% - 34%), `battery-empty.svg` (< 15%)
   - Charging states: `battery-full-charging.svg`, `battery-good-charging.svg`, `battery-low-charging.svg`, `battery-caution-charging.svg`, `battery-empty-charging.svg`
   - Fixed / VM power: `battery-ac-adapter.svg` (AC power connection), `battery-missing.svg` (no battery present)
 - **Dynamic Trash & MPRIS States**:

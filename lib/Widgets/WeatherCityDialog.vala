@@ -208,11 +208,7 @@ namespace Plank
 					GLib.Source.remove (search_timer_id);
 					search_timer_id = 0;
 				}
-				var w_item = get_weather_item ();
-				if (w_item != null)
-					w_item.get_dock ()?.check_collapse_after_interaction (this);
-				else
-					AbstractMain.check_collapse_all_docks (this);
+				AbstractMain.check_collapse_all_docks (this);
 			});
 		}
 

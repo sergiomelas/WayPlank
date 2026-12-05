@@ -1115,11 +1115,7 @@ namespace Plank
 				return true;
 			if (CalendarWindow.is_open () && (closing_win == null || !(closing_win is CalendarWindow)))
 				return true;
-			if (WorldClockWindow.is_open () && (closing_win == null || !(closing_win is WorldClockWindow)))
-				return true;
 			if (WeatherWindow.is_open () && (closing_win == null || !(closing_win is WeatherWindow)))
-				return true;
-			if (WeatherMapWindow.is_open () && (closing_win == null || !(closing_win is WeatherMapWindow)))
 				return true;
 			if (SessionWindow.is_open () && (closing_win == null || !(closing_win is SessionWindow)))
 				return true;
@@ -1138,7 +1134,7 @@ namespace Plank
 				if (app_provider.has_drag_expansion ()) {
 					if (!is_interaction_active (closing_win)) {
 						app_provider.cancel_collapse_timer ();
-						app_provider.schedule_collapse_docklets (uint.min (prefs.AccordionDelay, 800U));
+						app_provider.schedule_collapse_docklets (uint.min (prefs.AccordionDelay, 800U), closing_win);
 					}
 				} else if (prefs.AccordionClickToExpand) {
 					if (!is_interaction_active (closing_win)) {
@@ -1149,7 +1145,7 @@ namespace Plank
 					app_provider.cancel_collapse_timer ();
 				} else if (!is_interaction_active (closing_win)) {
 					app_provider.cancel_collapse_timer ();
-					app_provider.schedule_collapse_docklets (prefs.AccordionDelay);
+					app_provider.schedule_collapse_docklets (prefs.AccordionDelay, closing_win);
 				}
 			}
 		}

@@ -776,6 +776,14 @@ if sh "${BASE_DIR}/builders/prepare_guide_banner.sh" "${BASE_DIR}/Beta Release P
     USE_JPG_BANNER=1
     EXTRA_XML_ENTRIES="${EXTRA_XML_ENTRIES}		<file alias=\"doc/banner.jpg\" compressed=\"true\">.guide-banner.jpg</file>\n"
 fi
+mkdir -p "${BASE_DIR}/data/.guide-images"
+for img in "${BASE_DIR}/Documentation/images/"*.png; do
+    [ -f "$img" ] || continue
+    stem="$(basename "$img" .png)"
+    if sh "${BASE_DIR}/builders/prepare_guide_banner.sh" "$img" "${BASE_DIR}/data/.guide-images/${stem}.jpg" 45; then
+        EXTRA_XML_ENTRIES="${EXTRA_XML_ENTRIES}		<file alias=\"doc/images/${stem}.jpg\" compressed=\"true\">.guide-images/${stem}.jpg</file>\n"
+    fi
+done
 
 awk -v entries="$EXTRA_XML_ENTRIES" -v use_jpg="$USE_JPG_BANNER" '
     use_jpg == 1 && /alias="doc\/banner\.png"/ { next }
@@ -791,7 +799,7 @@ glib-compile-resources \
     --target="${WIN_C_DIR}/resources.c" \
     --generate-source \
     "$BUILD_GRESOURCE_XML"
-rm -rf "${BASE_DIR}/data/locale" "${BASE_DIR}/data/.guide-banner.jpg"
+rm -rf "${BASE_DIR}/data/locale" "${BASE_DIR}/data/.guide-banner.jpg" "${BASE_DIR}/data/.guide-images"
 
 echo "🏗️ Transpiling Zone 1 + Zone 2 + hal/Windows/ Vala sources to portable C..."
 mapfile -t VALA_FILES < <(find "${BASE_DIR}/hal/Interfaces" "${BASE_DIR}/hal/Windows" "${BASE_DIR}/lib" "${BASE_DIR}/src" -name "*.vala" | sort)

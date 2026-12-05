@@ -539,7 +539,7 @@ namespace Plank
 			dlg.destroy.connect (() => {
 				if (active_item_dialogs != null && active_item_dialogs.get (item) == dlg)
 					active_item_dialogs.unset (item);
-				item.get_dock ()?.check_collapse_after_interaction (dlg);
+				AbstractMain.check_collapse_all_docks (dlg);
 			});
 			dlg.present ();
 		}
@@ -605,7 +605,6 @@ namespace Plank
 			string initial_icon = (current_icon != null && current_icon != "") ? current_icon : "application-x-executable";
 			string title_label = (display_title != null && display_title != "") ? display_title : clean_uri;
 			var dlg = new IconChooserDialog (initial_icon, title_label);
-			var ctrl_ref = GLib.WeakRef (controller);
 			active_uri_dialogs.set (key, dlg);
 			dlg.response.connect ((resp) => {
 				if (resp == Gtk.ResponseType.OK && dlg.selected_icon != null) {
@@ -618,9 +617,7 @@ namespace Plank
 			dlg.destroy.connect (() => {
 				if (active_uri_dialogs != null && active_uri_dialogs.get (key) == dlg)
 					active_uri_dialogs.unset (key);
-				var ctrl = ctrl_ref.get () as DockController;
-				if (ctrl != null)
-					ctrl.check_collapse_after_interaction (dlg);
+				AbstractMain.check_collapse_all_docks (dlg);
 			});
 			dlg.present ();
 		}
@@ -650,7 +647,7 @@ namespace Plank
 			dlg.destroy.connect (() => {
 				if (active_item_dialogs != null && active_item_dialogs.get (item) == dlg)
 					active_item_dialogs.unset (item);
-				item.get_dock ()?.check_collapse_after_interaction (dlg);
+				AbstractMain.check_collapse_all_docks (dlg);
 			});
 			dlg.present ();
 		}

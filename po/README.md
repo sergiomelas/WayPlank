@@ -13,29 +13,29 @@ WayPlank will **NEVER** be distributed as a multi-file bundle requiring external
 
 ---
 
-## 1. 🗣️ Supported Languages & Status (659 / 659 Strings Qualified — 100%)
+## 1. 🗣️ Supported Languages & Status (671 / 671 Strings Qualified — 100%)
 
 | # | Language | Locale | Contributor & Reviewer | Status |
 | :---: | :--- | :---: | :--- | :---: |
-| 1 | **简体中文** (Simplified Chinese) | `zh_CN` | 史有虎 (IFtiger-hu) `<2212363803@qq.com>` | **100% Translated** (659/659) |
-| 2 | **Italiano** (Italian) | `it` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (659/659) |
-| 3 | **Español** (Spanish) | `es` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (659/659) |
-| 4 | **Français** (French) | `fr` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (659/659) |
-| 5 | **Català** (Catalan) | `ca` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (659/659) |
-| 6 | **Deutsch** (German) | `de` | Renate Schwiedernoch `<renate.schwiedernoch@gmail.com>` | **100% Translated** (659/659) |
-| 7 | **Українська** (Ukrainian) | `uk` | Michailo Buchko `<mixabuchko@gmail.com>` | **100% Translated** (659/659) |
-| 8 | **Русский** (Russian) | `ru` | sfs `<sfslinux@gmail.com>` | **100% Translated** (659/659) |
+| 1 | **简体中文** (Simplified Chinese) | `zh_CN` | 史有虎 (IFtiger-hu) `<2212363803@qq.com>` | **100% Translated** (671/671) |
+| 2 | **Italiano** (Italian) | `it` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (671/671) |
+| 3 | **Español** (Spanish) | `es` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (671/671) |
+| 4 | **Français** (French) | `fr` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (671/671) |
+| 5 | **Català** (Catalan) | `ca` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (671/671) |
+| 6 | **Deutsch** (German) | `de` | Renate Schwiedernoch `<renate.schwiedernoch@gmail.com>` | **100% Translated** (671/671) |
+| 7 | **Українська** (Ukrainian) | `uk` | Michailo Buchko `<mixabuchko@gmail.com>` | **100% Translated** (671/671) |
+| 8 | **Русский** (Russian) | `ru` | sfs `<sfslinux@gmail.com>` | **100% Translated** (671/671) |
 | 9 | **English** | `en` | Native in-source fallback language | **100% Native** (Zero files needed) |
 
 ---
 
 ## 2. 🗺️ Monolithic Integration Architecture & Step-by-Step Implementation (Public Beta 6 `V0.7.5`)
 
-In **WayPlank Public Beta 6 (`V0.7.5`)**, all 8 translation catalogs (`659/659` strings — 100%, plus native English = **9 languages**) and generation tools are maintained in the `po/` directory for monolithic in-memory `GResource` integration across Linux (`build/linux/wayplank`), FreeBSD (`build/bsd/wayplank`), and Windows (`build/windows/wayplank.exe`).
+In **WayPlank Public Beta 6 (`V0.7.5`)**, all 8 translation catalogs (`671/671` strings — 100%, plus native English = **9 languages**) and generation tools are maintained in the `po/` directory for monolithic in-memory `GResource` integration across Linux (`build/linux/wayplank`), FreeBSD (`build/bsd/wayplank`), and Windows (`build/windows/wayplank.exe`).
 
 The 100% monolithic embedded localization engine follows these exact technical steps:
 
-### Step 1: Single Entry Point & Automatic Build-Time Discovery (`po/generate_translations.py` $\rightarrow$ `builders/{linux,bsd,windows}/`)
+### Step 1: Single Entry Point & Automatic Build-Time Discovery (`po/generate_translations.py` → `builders/{linux,bsd,windows}/`)
 `po/generate_translations.py` is the **sole and exclusive entry point** for defining or adding languages. When `builders/linux/BuildBin.sh`, `builders/bsd/BuildBsd.sh`, or `builders/windows/BuildWin.sh` runs:
 1. It executes `python3 po/generate_translations.py` to generate `po/wayplank.pot` and all `po/<lang>.po` catalogs.
 2. It automatically scans all available `po/*.po` files, compiles each into `data/locale/<lang>/wayplank.mo` via `msgfmt`, dynamically injects `<file compressed="true">locale/<lang>/wayplank.mo</file>` into the build `GResource` XML, and passes the discovered list of embedded languages to the compiler via `-DWAYPLANK_EMBEDDED_LANGS="<lang1>:<lang2>:..."`:
@@ -102,7 +102,7 @@ python3 po/generate_translations.py
 ```
 
 This script guarantees:
-- **100% message coverage** (`659/659` messages across all 8 languages).
+- **100% message coverage** (`671/671` messages across all 8 languages).
 - **Validation** with GNU `msgfmt -c -v`.
 - **Consistent ordering and validation** across all catalogs.
 

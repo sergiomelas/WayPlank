@@ -13,21 +13,31 @@ This manual provides an in-depth reference for all features, configuration optio
 ## Table of Contents
 1. [Introduction](#1-introduction)
 2. [Quick Start & Interface Layout](#2-quick-start--interface-layout)
+   - [First-Run Onboarding (`WayPlank Classic` vs. `WayPlank Explorer`) & Legacy Plank Migration](#first-run-onboarding-wayplank-classic-vs-wayplank-explorer--legacy-plank-migration)
    - [Multi-Window Navigation & Cairo Preview Cards](#multi-window-navigation--cairo-preview-cards)
-3. [Folder Launchers (App Drawer Menus)](#3-folder-launchers-app-drawer-menus)
+3. [Preferences Complete Visual Reference (Dock Chooser, Global vs. Per-Dock & All 4 Tabs)](#3-preferences-complete-visual-reference-dock-chooser-global-vs-per-dock--all-4-tabs)
+   - [Multi-Dock Chooser Bar (`Dock 1` – `Dock 4`)](#multi-dock-chooser-bar-dock-1--dock-4)
+   - [What Is Global vs. What Is Per-Dock?](#what-is-global-vs-what-is-per-dock)
+   - [Tab 1: Appearance (Every Control Explained)](#tab-1-appearance-every-control-explained)
+   - [Tab 2: Behaviour & 4-Card Icons Visual Effects](#tab-2-behaviour--4-card-icons-visual-effects)
+   - [Tab 3: Apps & Layout (Window Management & Smart Accordions)](#tab-3-apps--layout-window-management--smart-accordions)
+   - [Tab 4: Docklets (`8×2` Grid & System Tray)](#tab-4-docklets-82-grid--system-tray)
+4. [Folder Launchers (App Drawer Menus)](#4-folder-launchers-app-drawer-menus)
    - [How Folder Launchers Work](#how-folder-launchers-work)
    - [Default First-Run Folders](#default-first-run-folders)
    - [Creating Custom Folders](#creating-custom-folders)
    - [Adding and Managing Applications](#adding-and-managing-applications)
    - [Folder Running Dots & Wheel Window Cycling](#folder-running-dots--wheel-window-cycling)
    - [Customizing Icons (Launchers, Folders & Docklets)](#customizing-icons-launchers-folders--docklets)
-4. [Built-in Docklets & Accordion Mode](#4-built-in-docklets--accordion-mode)
-   - [Complete List of 16 Docklets](#complete-list-of-16-docklets)
+5. [Built-in Docklets, System Tray & Accordion Mode](#5-built-in-docklets-system-tray--accordion-mode)
+   - [Complete List of 18 Built-in Docklets](#complete-list-of-18-built-in-docklets)
+   - [Interactive Solar World Clock (`docklet://worldclock`)](#interactive-solar-world-clock-dockletworldclock)
    - [Choosing Docklet Position (Left vs. Right System Tray Style)](#choosing-docklet-position-left-vs-right-system-tray-style)
    - [Accordion Mode (Symmetric Smart Accordions for Pinned Items & Docklets)](#accordion-mode-symmetric-smart-accordions-for-pinned-items--docklets)
    - [3×3 Session & Power Control Center](#33-session--power-control-center)
-   - [Configuring the Weather Docklet](#configuring-the-weather-docklet)
-5. [Categorization, Dynamic Separators & System Menu Access](#5-categorization-dynamic-separators--system-menu-access)
+   - [Configuring the Weather Docklet & Interactive Synoptic Weather Map](#configuring-the-weather-docklet--interactive-synoptic-weather-map)
+   - [Complete Right-Click Context Menus Reference (Apps, Folders, System Menu & All 18 Docklets)](#complete-right-click-context-menus-reference-apps-folders-system-menu--all-18-docklets)
+6. [Categorization, Dynamic Separators & System Menu Access](#6-categorization-dynamic-separators--system-menu-access)
    - [Categorized Layout Order & Custom Category Positioning](#categorized-layout-order--custom-category-positioning)
    - [Permanent Trash Anchoring, WayPlank Far-Left Anchor & Persistent SR Latch Memory](#permanent-trash-anchoring-wayplank-far-left-anchor--persistent-sr-latch-memory)
    - [Dynamic Separators](#dynamic-separators)
@@ -35,18 +45,19 @@ This manual provides an in-depth reference for all features, configuration optio
    - [Minimalist Dock Setup & Emergency Settings Access](#minimalist-dock-setup--emergency-settings-access)
    - [Dynamic Scale Capacity Redline Teardrop & Topology Auto-Shrink](#dynamic-scale-capacity-redline-teardrop--topology-auto-shrink)
    - [Launcher Deduplication & Item Reuse](#launcher-deduplication--item-reuse)
-6. [CLI Virtual Machines & Multi-VM Independent Tracking](#6-cli-virtual-machines--multi-vm-independent-tracking-issue-14)
+7. [CLI Virtual Machines & Multi-VM Independent Tracking](#7-cli-virtual-machines--multi-vm-independent-tracking-issue-14)
    - [Automatic CLI QEMU Window Detection](#automatic-cli-qemu-window-detection)
    - [Multi-Instance Isolation & Independent Dock Items](#multi-instance-isolation--independent-dock-items)
    - [Independent Pinning & Cold Relaunch](#independent-pinning--cold-relaunch)
    - [Chromium PWA & Web App Matching](#chromium-pwa--web-app-matching)
    - [Multi-Profile Browser Isolation (`<Browser>:<Profile>` & `BrowserProfile`)](#multi-profile-browser-isolation-browserprofile--browserprofile)
-7. [Mouse Gestures & Shortcuts](#7-mouse-gestures--shortcuts)
+8. [Mouse Gestures, Shortcuts & Non-Obvious Power Features](#8-mouse-gestures-shortcuts--non-obvious-power-features)
    - [Click Actions](#click-actions)
    - [Scroll Gestures](#scroll-gestures)
    - [Drag & Drop Interactions](#drag--drop-interactions)
+   - [Non-Obvious & Hidden Productivity Features](#non-obvious--hidden-productivity-features)
    - [Quick Settings Access & In-App Help](#quick-settings-access--in-app-help)
-8. [Multi-Monitor Setup, Multi-Dock Engine & Screen Ergonomics](#8-multi-monitor-setup-multi-dock-engine--screen-ergonomics)
+9. [Multi-Monitor Setup, Multi-Dock Engine & Screen Ergonomics](#9-multi-monitor-setup-multi-dock-engine--screen-ergonomics)
    - [Single-Process Multi-Dock Engine (`dock1`–`dock4`)](#single-process-multi-dock-engine-dock1dock4)
    - [Monitor Selection & Alignment](#monitor-selection--alignment)
    - [Intelligent Hide & Edge Pressure](#intelligent-hide--edge-pressure)
@@ -54,20 +65,26 @@ This manual provides an in-depth reference for all features, configuration optio
    - [Multi-Monitor Topology & DPMS Wake Stability](#multi-monitor-topology--dpms-wake-stability)
    - [Layer-Shell Input Passthrough & Transparent Window Clipping](#layer-shell-input-passthrough--transparent-window-clipping)
    - [Multi-Monitor Hardware Brightness Control (SP/PV Decoupling)](#multi-monitor-hardware-brightness-control-sppv-decoupling)
-9. [Hardware Abstraction Layer (HAL) & Compositor Architecture](#9-hardware-abstraction-layer-hal--compositor-architecture)
-   - [What Users Get Out of the Box (Zero Configuration)](#what-users-get-out-of-the-box-zero-configuration)
-10. [Themes & Visual Customization](#10-themes--visual-customization)
-   - [Built-in Themes & Classic Suite](#built-in-themes--classic-suite)
-   - [True Dynamic Real-Time Light/Dark System Theming](#true-dynamic-real-time-lightdark-system-theming)
-   - [Interactive Theme Manager (One-Click Archive Install & Removal)](#interactive-theme-manager-one-click-archive-install--removal)
-   - [Dock Size, Zoom Level & Icons Visual Effects](#dock-size-zoom-level--icons-visual-effects)
-11. [Command Line Usage, Localization & Packaging](#11-command-line-usage-localization--packaging)
-   - [CLI Commands](#cli-commands)
-   - [Multi-Language Translation Catalogs (Public Beta `V0.7.5`)](#multi-language-translation-catalogs-public-beta-v075)
-   - [Automated Packaging (Linux `.deb`/`.rpm`, FreeBSD `.pkg` & Windows)](#automated-packaging-linux-debrpm-freebsd-pkg--windows)
-   - [Configuration File Paths](#configuration-file-paths)
-   - [GSettings Database Keys](#gsettings-database-keys)
-12. [Troubleshooting & FAQ](#12-troubleshooting--faq)
+10. [Hardware Abstraction Layer (HAL) & Compositor Architecture](#10-hardware-abstraction-layer-hal--compositor-architecture)
+    - [What Users Get Out of the Box (Zero Configuration)](#what-users-get-out-of-the-box-zero-configuration)
+11. [Themes & Visual Customization](#11-themes--visual-customization)
+    - [Built-in Themes & Classic Suite](#built-in-themes--classic-suite)
+    - [True Dynamic Real-Time Light/Dark System Theming](#true-dynamic-real-time-lightdark-system-theming)
+    - [Interactive Theme Manager (One-Click Archive Install & Removal)](#interactive-theme-manager-one-click-archive-install--removal)
+    - [Dock Size, Zoom Level & Icons Visual Effects](#dock-size-zoom-level--icons-visual-effects)
+12. [About WayPlank & The Captain's Hidden Challenge (Easter Egg)](#12-about-wayplank--the-captains-hidden-challenge-easter-egg)
+13. [Developer Tools & Debugging](#13-developer-tools--debugging)
+    - [How to Invoke the Developer Tools Menu](#how-to-invoke-the-developer-tools-menu)
+    - [Dock-Level Developer Actions](#dock-level-developer-actions)
+    - [Item-Level Developer Actions](#item-level-developer-actions)
+    - [Diagnostic CLI Flags & Environment Recovery](#diagnostic-cli-flags--environment-recovery)
+14. [Command Line Usage, Localization & Packaging](#14-command-line-usage-localization--packaging)
+    - [CLI Commands](#cli-commands)
+    - [Multi-Language Translation Catalogs (Public Beta `V0.7.5`)](#multi-language-translation-catalogs-public-beta-v075)
+    - [Automated Packaging (Linux `.deb`/`.rpm`, FreeBSD `.pkg` & Windows)](#automated-packaging-linux-debrpm-freebsd-pkg--windows)
+    - [Configuration File Paths](#configuration-file-paths)
+    - [GSettings Database Keys](#gsettings-database-keys)
+15. [Troubleshooting & FAQ](#15-troubleshooting--faq)
 
 ---
 
@@ -95,6 +112,8 @@ When WayPlank starts for the very first time (when `~/.config/wayplank/dock1/lau
   1. **🏛️ WayPlank Classic** (*"Start classical near old Plank and discover at your pace"*): Keeps your dock minimal in Free Mode (`CategorizeItems = false`, `AnchorAlwaysLeft = false`, `DockletAccordionMode = 0`, `PinnedAccordionMode = 0`) with your existing/migrated launchers and folders (or core pinned apps + Trash on a fresh install) without auto-adding category folders or accordion drawers.
   2. **🚀 WayPlank Explorer** (*"Start modern with all new features in the best experience spot"*): Preserves all existing items and adds the 4 Smart Application Folder Drawers (`Internet`, `Office`, `Media`, `Games/Utilities`), System Tray Docklets with Smart Docklet Accordion (`Top Most Used`, `N = 1`), Smart Pinned Apps Accordion (`Top Most Used`, `N = 6`), WayPlank Always on Left, and Multi-Window Preview Cards (`CategorizeItems = true`, `AnchorAlwaysLeft = true`, `DockletsOnRight = true`, `DockletAccordionMode = 2`, `DockletAccordionCount = 1`, `PinnedAccordionMode = 2`, `PinnedAccordionCount = 6`, `ShowWindowCards = true`).
 
+![WayPlank First-Run Onboarding (Classic vs Explorer)](images/first-run-onboarding.png)
+
 When running in **WayPlank Explorer** (or Categorized Mode), the dock is arranged into clean, logical visual sections separated by dynamic dividers (**Default System Tray Layout — `Docklets on Right = ON`**):
 
 ```mermaid
@@ -105,7 +124,7 @@ flowchart LR
     D --- T["🗑️ Trash"]
 ```
 
-In **Preferences $\rightarrow$ Apps & Layout**, you can also place the **Docklets** group on the left after Folders (`Docklets on Right = OFF`) or anchor the **WayPlank** icon permanently at the far left (`WayPlank Always Left`):
+In **Preferences → Apps & Layout**, you can also place the **Docklets** group on the left after Folders (`Docklets on Right = OFF`) or anchor the **WayPlank** icon permanently at the far left (`WayPlank Always Left`):
 
 ```mermaid
 flowchart LR
@@ -120,7 +139,7 @@ flowchart LR
 - **Folders (Left):** Categorized application menus for fast access to your software library.
 - **Pinned Applications & Smart Pinned Accordion (`›|` / `«|`):** Direct single-click access to your pinned daily tools (with optional **Auto-Fit Capacity** or **Top Most Used** (`1..20`, default `6`) frecency collapsing onto a half-slot separator-chevron expander `›|` / `«|`) followed immediately by temporary running windows (`[Pinned Apps] ›| [Open Apps]`), keeping drag-to-pin and drag-to-unpin across their separator 100% seamless in both layouts.
 - **Docklets (Default on Right — Configurable Left or Right with Smart `Accordion (Docklets)` `›|` / `«|`):** Interactive system widgets with full symmetric accordion modes (**Off**, **Auto-Fit Capacity**, or **Top Most Used** `1..14`, default `1`) ranked by live usage with outer-edge tie-break (collapsing onto the rightmost docklet when on the right, and onto the leftmost docklet when on the left), placed by default on the right immediately before the Trash (`Docklets on Right = ON`, System Tray style) or on the left after Folders (`Docklets on Right = OFF`).
-- **Trash (Far-Right Anchor — `Show Trash`):** Anchored permanently at the far end of the dock (toggled via **Show Trash** at the bottom-center of **Preferences $\rightarrow$ Docklets**).
+- **Trash (Far-Right Anchor — `Show Trash`):** Anchored permanently at the far end of the dock (toggled via **Show Trash** at the bottom-center of **Preferences → Docklets**).
 
 ### Multi-Window Navigation & Cairo Preview Cards
 Starting in **v0.6.2.3**, WayPlank provides modern elevated Cairo preview cards when clicking applications with multiple open windows (while hovering displays the application tooltip):
@@ -133,13 +152,102 @@ Starting in **v0.6.2.3**, WayPlank provides modern elevated Cairo preview cards 
   - **Left-Click Card**: Activates and raises the target window to the foreground (`WindowManager.activate()`).
   - **Close Button (X)** or **Middle-Click**: Closes that specific window instance directly (`WindowManager.close_window()`).
 - **Preferences Toggle**:
-  - In **Preferences $\rightarrow$ Behaviour**, you can toggle **Window Preview Cards** between visual window preview cards and classic cyclic window switching, and enable capability-driven **Workspace Only** filtering on **KWin**, **Mutter**, and **Windows 10/11+** (`IVirtualDesktopManager`, automatically disabled with an explanatory tooltip on **Labwc** and **Windows 7/8**).
+  - In **Preferences → Behaviour**, you can toggle **Window Preview Cards** between visual window preview cards and classic cyclic window switching, and enable capability-driven **Workspace Only** filtering on **KWin**, **Mutter**, and **Windows 10/11+** (`IVirtualDesktopManager`, automatically disabled with an explanatory tooltip on **Labwc** and **Windows 7/8**).
 - **Recent Files Jump List**:
   - Right-clicking compatible applications reveals a "Recent Files" submenu powered by FreeDesktop `Gtk.RecentManager` on Linux/FreeBSD and native COM `IApplicationDocumentLists` (Taskbar Jump Lists) on Windows, allowing one-click reopening of recently accessed documents.
 
 ---
 
-## 3. Folder Launchers (App Drawer Menus)
+## 3. Preferences Complete Visual Reference (Dock Chooser, Global vs. Per-Dock & All 4 Tabs)
+
+WayPlank's Preferences dialog is organized into **4 dedicated tabs** (**Appearance**, **Behaviour**, **Apps & Layout**, and **Docklets**) plus an automatic **Multi-Dock Chooser Bar** at the top whenever you run more than one dock (`dock1`–`dock4`).
+
+### Multi-Dock Chooser Bar (`Dock 1` – `Dock 4`)
+When you open a second dock via right-click **`Open Dock...`**, a full-width **Dock Selector** bar appears at the top of Preferences so you can switch live between `Dock 1`, `Dock 2`, `Dock 3`, and `Dock 4` without closing the window:
+- **Dock Selector Dropdown:** Shows each active dock with its screen and edge (e.g. `Dock 1 — Screen 1 — Bottom`, `Dock 2 — Screen 1 — Right`). Selecting any dock immediately reloads all Per-Dock controls for that dock while keeping your current tab open.
+- **Collision-Aware Placement:** Edges/monitors already occupied by another active dock are automatically greyed out and labeled with the occupying dock's name (e.g. `Bottom (Dock1)`) so two docks can never collide on the same `(Screen, Edge)`.
+- **Secondary Dock Lifecycle Buttons (bottom-left on `Dock 2`–`Dock 4`):**
+  - **`Close This Dock`:** Hides the secondary dock (`Enabled=false`) while preserving all its pinned apps, folders, and docklets on disk for later reopening.
+  - **`Delete This Dock...`:** Permanently deletes the secondary dock and its configuration folder (`Dock 1` is permanently protected against accidental deletion).
+
+### What Is Global vs. What Is Per-Dock?
+Because every tab shows both shared and per-dock controls cleanly side-by-side, it is not immediately obvious from the UI alone which settings apply to **all docks simultaneously** versus **only the selected dock**. The exact architectural split (`AbstractMain.is_per_dock_property()`) is:
+
+| Scope | Settings | Practical Effect |
+| :--- | :--- | :--- |
+| **Per-Dock** *(Independent for `Dock 1`–`Dock 4`)* | **Position** (`Bottom`/`Top`/`Left`/`Right`), **Monitor** (`On Primary Display` / pinned display), **Pinned Items / Folders / Docklets** (`dock-items`, `free-dock-items`, `categorized-dock-items`), **Accordion (Pinned / All) Mode & Count**, **Accordion (Docklets) Mode & Count**, **System Tray (`Show Tray`)**, and **Dock Enabled/Disabled slot** | Changing any of these affects **only** the dock currently selected in the Dock Chooser bar. Example: keep `Dock 1` on the bottom with `Pinned Top 6` + `Docklets Top 1` and `Dock 2` on the right as a dedicated Tray/Docklets bar! |
+| **Global** *(Auto-Synced Across ALL Active Docks)* | **Theme**, **Alignment & Offset**, **Icon Alignment**, **Icon Size**, **Scroll on Overflow**, **Icon Tooltips**, **Preferences & System Menu**, **WayPlank Always Left**, **Show Trash**, **Hide Dock / Hide Mode / Delays / Pressure Reveal**, **Reserve Screen Space**, **Icon Zoom & Anticipate Zoom**, **Lock Icons**, **Start on Login**, all **4 Icons Visual Effects & Effect Duration**, **Click Behavior**, **Window Preview Cards**, **Restore Minimized**, **Show Unpinned** *(locked OFF on `Dock 2–4`)*, **Workspace Only**, **Show Running / Attention Indicators**, **Categorize Items**, **Collapse Delay**, **Click to Expand/Compress**, **Docklets on Right**, and **Tray Icon Size (%)** | Changing any of these on any dock immediately propagates to every active dock (`dock1`–`dock4`) so your desktop keeps one cohesive visual identity and ergonomic rhythm. |
+
+---
+
+### Tab 1: Appearance (Every Control Explained)
+
+![WayPlank Preferences — Appearance Tab](images/preferences-appearance.png)
+
+- **Theme** *(Global)* + **`+` (Install Theme)** + **Trash (Delete Theme):** Selects one of the 6 embedded themes (`Default`, `Arian Theme Light/Dark`, `IFtiger Theme Light/Dark`, `Transparent`) or any installed user theme. Click **`+`** to install `.zip`, `.tar.gz`, `.tar.xz`, `.tar.bz2`, or `.theme` archives (including multi-theme packs); click the **Trash** icon to delete a user-installed theme (built-in themes are protected).
+- **Position** *(Per-Dock)*: Places the selected dock on `Bottom`, `Top`, `Left`, or `Right`.
+- **On Primary Display** + **Monitor Dropdown** *(Per-Dock)*: When ON, automatically tracks the desktop's primary display in real time (KWin, Mutter, Windows); turn OFF to pin the dock to a specific monitor connector. *(On Labwc/wlroots, Honest UI disables `On Primary Display` and keeps the monitor dropdown directly active.)*
+- **Alignment** + **Offset (`-100%..+100%`)** *(Global)*: Anchors the dock to `Center`, `Start`, `End`, or `Fill` (panel-width bar) along its edge, with fine percentage offset.
+- **Icon Alignment** *(Global)*: Active when Alignment is set to `Fill` — aligns icons `Center`, `Start`, or `End` inside the full-edge bar.
+- **Icon Size (`24px..128px`)** *(Global)*: Sets base icon size. If the chosen size exceeds the physical monitor width/height, the slider turns into a **redline gradient with a red teardrop marker** and shows `"⚠️ Limited to XXpx by screen space (auto-shrunk)"`.
+- **Scroll on Overflow** *(Global)*: When icons exceed screen width/height, enables smooth mouse-wheel panning along the dock instead of shrinking icons.
+- **Icon Tooltips** *(Global)*: Toggles floating name tooltips (`HoverWindow`) on icon hover.
+- **Preferences & System Menu (`1..4`)** *(Global)*: Controls where the WayPlank system menu appears (`Docklets Only`, `Docklets Only with fallback`, `All Icons integrated`, or `Dedicated Icon on dock`).
+- **WayPlank Always Left** *(Global)*: Pins the WayPlank icon permanently at slot `0` (far left) with its own vertical separator (`MONLMIP Rank 1` SR latch with Mode 4).
+- **Show Trash** *(Global)*: Toggles the permanent far-right Trash icon (`docklet://trash`).
+
+---
+
+### Tab 2: Behaviour & 4-Card Icons Visual Effects
+
+![WayPlank Preferences — Behaviour Tab](images/preferences-behaviour.png)
+
+- **Hide Dock** *(Global)* + **Hide Mode** *(Global)*: Enables auto-hiding using `Intellihide` (dodges overlapping active app family), `Autohide` (always hides on pointer leave), `Dodge Maximized`, `Window Dodge` (dodges any overlapping window), or `Dodge Active`. *(Clickable SR Flip-Flop: enabling Hide Dock automatically clears `Reserve Screen Space`.)*
+- **Hide Delay (ms)** & **Unhide Delay (ms)** *(Global)*: Fine-tune hide/reveal timing (`0–2500 ms`).
+- **Pressure Reveal** *(Global)*: When ON, requires hitting the `1 px` physical screen edge to reveal a hidden dock (prevents accidental triggers near screen edges or between monitors); when OFF, uses a `10 px` hover strip.
+- **Reserve Screen Space** *(Global)*: Converts the dock into a stationary Panel Mode bar reserving exclusive screen struts so maximized windows stop flush against the dock. *(Clickable SR Flip-Flop: automatically clears `Hide Dock` and `Icon Zoom`, and remembers your prior state in `latch-state.ini`.)*
+- **Icon Zoom** + **Zoom Percent (`100%..200%`)** *(Global)*: Enables smooth parabolic hover magnification. *(Clickable SR Flip-Flop with `Reserve Screen Space`.)*
+- **Anticipate Icon Zoom** *(Global)*: When ON, begins magnifying icons as the pointer approaches above the dock (classic Plank feel); when OFF, clamps the input mask strictly to the visible dock pill until an icon is hovered (100% click passthrough to underlying editor scrollbars/windows).
+- **Lock Icons** *(Global)*: Locks every icon against accidental drag-off removal, reordering, renaming, or `Keep Always Visible` edits.
+- **Start on Login** *(Global)*: Registers/unregisters WayPlank autostart (`~/.config/autostart/wayplank.desktop` with KDE `ScreenShot2` D-Bus whitelist on Linux/FreeBSD, or `HKCU\...\Run` on Windows).
+- **Icons Visual Effects (Homogeneous 4-Card Bar — 35 Styles) & Effect Duration (`300–1500 ms`)** *(Global)*:
+  1. **Launch Effect (9 styles):** `Bounce`, `Elastic`, `Pulse`, `Spring`, `Ripple`, `Flip`, `Swing`, `Flash`, `None`.
+  2. **Focused App (8 styles):** `Classic Box`, `Icon Glow`, `Spotlight`, `Rounded Card`, `Accent Bar`, `Rim Halo`, `Floor Reflection`, `None`.
+  3. **Add Effect (9 constructive arrival styles):** `Poof Appear`, `Grow & Fade`, `Unwind Spin`, `Shard Assemble`, `Materialize`, `3D Flip In`, `Pulse Converge`, `Pixel Assemble`, `None` — rendered live at 60 FPS inside the zoomed dock slot on explicit pin/drop actions.
+  4. **Remove Effect (9 styles):** `Poof Cloud`, `Shrink & Fade`, `Implode Spin`, `Shatter Burst`, `Vaporize`, `3D Tumble`, `Shockwave`, `Pixel Dissolve`, `None`.
+  - **Effect Duration:** Unified `300–1500 ms` speed slider (default `600 ms`; automatically hidden when all four choosers are set to `None`).
+
+---
+
+### Tab 3: Apps & Layout (Window Management & Smart Accordions)
+
+![WayPlank Preferences — Apps & Layout Tab](images/preferences-apps-layout.png)
+
+- **Click Behavior** *(Global)*: Choose how clicking a running app behaves — `Smart: Focus, toggle or cycle windows` (focuses unfocused app, minimizes active single window, or opens cards/cycles multi-window), `Focus or Cycle` (never minimizes), or `Cycle Windows`.
+- **Window Preview Cards** *(Global)*: Toggles live floating Cairo preview cards (`WindowCardsWindow`) when clicking multi-window applications.
+- **Restore Minimized** *(Global)*: Automatically unminimizes minimized windows when clicking their dock icon.
+- **Show Unpinned** *(Global — `Dock 1` Exclusive)*: Shows temporary icons for running unpinned apps on `Dock 1` (automatically locked OFF on `Dock 2`–`Dock 4` to prevent duplicate running icons).
+- **Workspace Only** *(Global)*: Filters running dots and window lists strictly to the active virtual desktop (supported on KWin, Mutter, and Windows 10/11+; gracefully disabled with tooltip on Labwc and Windows 7/8).
+- **Show Running** & **Show Attention** *(Global)*: Toggle running-app indicator dots and urgent-attention animations/badges.
+- **Categorize Items** *(Global)* + **`Align by Type` Button**: When ON, automatically separates `[Folders] | [Pinned Apps] | [Running Apps] | [Docklets] | [Tray] | [Trash]`. When OFF (**Free Mode**), unlocks the one-shot **`Align by Type`** sort button while allowing arbitrary manual icon ordering.
+- **Accordion (Pinned / All)** *(Per-Dock)* + **Count (`1..20`)**: `Off`, `Auto-Fit Capacity`, or `Top Most Used` ranked by frecency (manages pinned apps in Categorized Mode, or ALL items in Free Mode).
+- **Accordion (Docklets)** *(Per-Dock)* + **Count (`1..14`)**: `Off`, `Auto-Fit Capacity`, or `Top Most Used` for the Docklets group in Categorized Mode (greys out as `Accordion (N/A)` in Free Mode).
+- **Collapse Delay (`0.5s..20.0s`)** *(Global)*: Timeout before hover-expanded accordions auto-collapse after the pointer leaves the dock (greyed out when `Click to Expand/Compress` is ON).
+- **Click to Expand/Compress** *(Global)*: Switches accordions between **Hover-to-expand + timeout collapse** (`OFF`) and **Pure manual click toggle with reboot-persistent latch memory** (`ON`).
+- **Docklets on Right** *(Global)*: Anchors the Docklets group on the right before Trash (`ON`, System Tray style) or on the left after Folders (`OFF`).
+
+---
+
+### Tab 4: Docklets (`8×2` Grid & System Tray)
+
+![WayPlank Preferences — Docklets Tab](images/preferences-docklets.png)
+
+- **Symmetrical `8×2` = 16 Built-in Docklets Grid** *(Per-Dock — adds/removes docklets on the selected dock)*: One-click switches for `CPU & RAM Monitor`, `Do Not Disturb`, `Analog Clock`, `Show Desktop`, `Digital Clock`, `Media Player`, `Battery Monitor`, `Volume Control`, `Screenshot`, `Session / Power`, `Screen Brightness`, `Removable Drives`, `Weather Forecast`, `Network / Wi-Fi`, `Applications Menu`, and `World Clock`.
+- **System Tray** *(Per-Dock)* + **Tray Icon Size (`50%..100%`)** *(Global)*: Enables the dedicated rightmost `[Tray]` zone immediately before Trash on the selected dock (`StatusNotifierItem` + `DBusMenu` on Linux/FreeBSD; background-app bridge on Windows) and scales tray icon + slot tightness compactly.
+
+---
+
+## 4. Folder Launchers (App Drawer Menus)
 
 Folder Launchers provide a clean way to organize dozens of applications into compact menus directly on your dock.
 
@@ -196,11 +304,11 @@ WayPlank provides an integrated, one-click icon personalization system directly 
 
 ---
 
-## 4. Built-in Docklets & Accordion Mode
+## 5. Built-in Docklets, System Tray & Accordion Mode
 
 WayPlank includes **18 built-in docklets** (a symmetrical **8×2 = 16** grid in **Preferences → Docklets** plus Trash and Preferences) that provide live system controls, application launching, world timezones, and status indicators.
 
-### Complete List of 17 Docklets
+### Complete List of 18 Built-in Docklets
 
 | Docklet URI | Description |
 | :--- | :--- |
@@ -223,19 +331,24 @@ WayPlank includes **18 built-in docklets** (a symmetrical **8×2 = 16** grid in 
 | `docklet://session` | 3×3 Session & Power center (Lock Screen, Switch User, Log Out, Suspend, Hibernate, Hybrid Sleep, Restart, UEFI / BIOS firmware setup, Shut Down) with automatic capability detection (`systemd-logind` on Linux, `ConsoleKit2`/`acpiconf`/`shutdown` on FreeBSD, `PowrProf`/`ExitWindowsEx` on Windows). |
 | `docklet://ejector` | Safe removal and unmounting of removable USB drives and volumes. |
 
+### Interactive Solar World Clock (`docklet://worldclock`)
+Clicking the **World Clock** docklet opens the unified **Conformal Web Mercator (`EPSG:3857`) Physical-Political Solar Atlas** with live day/night terminator, offline NOAA sunrise/sunset, 491 embedded offline cities + online geocoding (`Open-Meteo → Photon → Nominatim`), automatic cross-OS DST, mini analog day/night clocks, click-to-copy time buttons, and `~/.config/wayplank/world-clocks.ini` persistence:
+
+![WayPlank Interactive Solar World Clock Atlas](images/world-clock-atlas.png)
+
 ### Choosing Docklet Position (Left vs. Right System Tray Style)
-WayPlank lets you choose where the **Docklets** category block is positioned on the dock (**Preferences $\rightarrow$ Apps & Layout**):
+WayPlank lets you choose where the **Docklets** category block is positioned on the dock (**Preferences → Apps & Layout**):
 - **System Tray Position (`Docklets on Right = ON`, Default)**: Moves the entire Docklets group (Clock, Volume, Battery, CPU/RAM, Brightness, Network, Weather, Do Not Disturb, etc.) to the right side of the dock immediately before the Trash (`[Folders] | [Pinned Apps] | [Running Apps] | [Docklets] | [Trash]`), mimicking a traditional desktop system tray while keeping Folders and Applications on the left. When Accordion Mode is active with `Docklets on Right = ON`, the accordion collapses symmetrically onto the **rightmost** docklet icon.
 - **Left Position (`Docklets on Right = OFF`)**: Places the Docklets group on the left side immediately after Folder Drawers and before Pinned Applications (`[Folders] | [Docklets] | [Pinned Apps] | [Running Apps] | [Trash]`), collapsing the accordion onto the **leftmost** docklet icon.
-- **Symmetric Left & Right Edge Anchors (`WayPlank Always Left` & `Show Trash`)**: In **Preferences $\rightarrow$ Apps & Layout**, you can toggle **WayPlank Always Left** (pinning the WayPlank icon at position `0` on the far left with its own separator, backed by `MONLMIP Rank 1` and a persistent SR latch in `~/.config/wayplank/latch-state.ini`), and at the bottom-center of **Preferences $\rightarrow$ Docklets** you can toggle **Show Trash** (anchoring the Trash bin at the far right). Even when `Docklets on Right` is enabled alongside `WayPlank Always Left`, the accordion hover/collapse zone strictly bounds only the right-hand Docklets group.
+- **Symmetric Left & Right Edge Anchors (`WayPlank Always Left` & `Show Trash`)**: In **Preferences → Apps & Layout**, you can toggle **WayPlank Always Left** (pinning the WayPlank icon at position `0` on the far left with its own separator, backed by `MONLMIP Rank 1` and a persistent SR latch in `~/.config/wayplank/latch-state.ini`), and at the bottom-center of **Preferences → Docklets** you can toggle **Show Trash** (anchoring the Trash bin at the far right). Even when `Docklets on Right` is enabled alongside `WayPlank Always Left`, the accordion hover/collapse zone strictly bounds only the right-hand Docklets group.
 
 ### Accordion Mode (Symmetric Smart Accordions for Pinned Items & Docklets)
-In **Preferences $\rightarrow$ Apps & Layout**, WayPlank provides two **100% symmetric, independent, per-dock** smart accordions that share the unified **`›|` / `«|`** half-slot separator-chevron expander, the **Click to Expand/Compress** switch, and the **Collapse Delay** slider (`0.5s` to `20.0s`, plus **Reset App Usage Counter**), alongside the **Icon Tooltips** switch (`tooltips-enabled` in **Preferences $\rightarrow$ Behaviour**):
+In **Preferences → Apps & Layout**, WayPlank provides two **100% symmetric, independent, per-dock** smart accordions that share the unified **`›|` / `«|`** half-slot separator-chevron expander, the **Click to Expand/Compress** switch, and the **Collapse Delay** slider (`0.5s` to `20.0s`, plus **Reset App Usage Counter**), alongside the **Icon Tooltips** switch (`tooltips-enabled` in **Preferences → Behaviour**):
 
 1. **`Accordion (Pinned)` / `Accordion (All)` (`pinned-accordion-mode`: `Off`, `Auto-Fit Capacity`, `Top Most Used` + SpinButton `1..20`, default `6` — Independent Per Dock, Works in Both Categorized & Free Mode)**:
-   - **Per-Dock Independence (`dock1`–`dock4`)**: Each dock maintains its own **Mode** and **Top Most Used Count (`1..20`)** (`Dock1..4PinnedAccordionMode` & `Dock1..4PinnedAccordionCount` in `[MultiDock]`), letting you keep more visible icons on your main dock and a compact Top-$N$ on secondary docks.
+   - **Per-Dock Independence (`dock1`–`dock4`)**: Each dock maintains its own **Mode** and **Top Most Used Count (`1..20`)** (`Dock1..4PinnedAccordionMode` & `Dock1..4PinnedAccordionCount` in `[MultiDock]`), letting you keep more visible icons on your main dock and a compact Top-N on secondary docks.
    - **Auto-Fit Capacity (`1`)**: Automatically calculates how many candidate icons fit cleanly on your monitor without overflowing or shrinking icons, collapsing the least-used overflow items behind the compact half-slot **`›|`** expander.
-   - **Top Most Used (`2`)**: Keeps your top $N$ (`pinned-accordion-count`, configurable via the inline numeric SpinButton from `1` to `20`, default `6`, shown only in `Top Most Used` mode) most frequently and recently used items visible on the dock and collapses the rest behind **`›|`**.
+   - **Top Most Used (`2`)**: Keeps your top N (`pinned-accordion-count`, configurable via the inline numeric SpinButton from `1` to `20`, default `6`, shown only in `Top Most Used` mode) most frequently and recently used items visible on the dock and collapses the rest behind **`›|`**.
    - **Categorized Mode vs. Free Mode**: In **Categorized Mode**, the row is labeled **`Accordion (Pinned)`** and manages pinned applications while **`Accordion (Docklets)`** independently manages docklets. In **Free Mode** (`Categorize Items = OFF`), the label automatically switches to **`Accordion (All)`** (while the second row greys out cleanly as **`Accordion (N/A)`**) and ranks **pinned applications, folder drawers, and docklets together in one unified global pool** behind a single **`›|` / `«|`** expander (with tooltips `Hidden items: N` / `Collapse hidden items`).
 2. **`Accordion (Docklets)` / `Accordion (N/A)` (`docklet-accordion-mode`: `Off`, `Auto-Fit Capacity`, `Top Most Used` + SpinButton `1..14`, default `1` — Independent Per Dock, Categorized Mode)**:
    - **Full Feature Symmetry**: Uses the exact same **Off**, **Auto-Fit Capacity**, and **Top Most Used (`1..14`)** engine as `Accordion (Pinned)`—each dock (`dock1`–`dock4`) keeps its own mode and count (`Dock1..4DockletAccordionMode` & `Dock1..4DockletAccordionCount`), with silent backward-compatible migration from legacy `AccordionDocklets` profiles and downgrade-safe mirroring on save.
@@ -243,7 +356,7 @@ In **Preferences $\rightarrow$ Apps & Layout**, WayPlank provides two **100% sym
    - **Deterministic Coexistence with `Auto-Fit Capacity`**: When both accordions use `Auto-Fit Capacity`, pinned apps compress first and docklets compress only for any remaining overflow in a single deterministic pass with zero oscillation.
    - **Keep Always Visible for Docklets**: Right-clicking any docklet while its accordion is active reveals **Keep Always Visible** (`KeepVisible=true`), exempting that docklet from hiding in both `Auto-Fit Capacity` and `Top Most Used` modes.
 3. **Shared Engine, Active Indicator (`›|` / `«|`) & Hover / Click Ergonomics**:
-   - **Event-Driven Frecency & Damped-$L^2$ Folder Engine (`AppUsageService`)**: Modelled on GNOME Shell's `shell-app-usage.c` (with read-only import of `~/.local/share/gnome-shell/application_state` on GNOME), tracking application launches ($+1.0$), active focus sessions ($\ge 5\text{s}$ threshold ignoring `Alt+Tab` sweeps, up to $+3.0/\text{session}$, rescaled to `SCORE_MAX = 100.0`), docklet clicks/scrolls, and folder scores via a **per-app damped Euclidean ($L^2$) norm** over contained apps ($S_{\text{apps}}(F) = \sqrt{\sum (0.5^{j-1} s_{(j)})^2}$, with automatic click-count fallback for pure-file folders) with a 14-day lazy exponential half-life ($\tau = 14\text{ days}$) persisted in `~/.local/share/wayplank/app_usage.json` and zero background timers. Inspect any icon's live score via `Ctrl + Alt + Shift + Right-Click` ➔ **Print usage score**.
+   - **Event-Driven Frecency & Damped-L² Folder Engine (`AppUsageService`)**: Modelled on GNOME Shell's `shell-app-usage.c` (with read-only import of `~/.local/share/gnome-shell/application_state` on GNOME), tracking application launches (+1.0), active focus sessions (≥ 5s threshold ignoring `Alt+Tab` sweeps, up to `+3.0/session`, rescaled to `SCORE_MAX = 100.0`), docklet clicks/scrolls, and folder scores via a **per-app damped Euclidean (L²) norm** over contained apps (`S_apps(F) = √(∑ (0.5^(j-1) s_((j)))²)`, with automatic click-count fallback for pure-file folders) with a 14-day lazy exponential half-life (τ = 14 days) persisted in `~/.local/share/wayplank/app_usage.json` and zero background timers. Inspect any icon's live score via `Ctrl + Alt + Shift + Right-Click` ➔ **Print usage score**.
    - **Smart Visibility Exemptions**: Running applications, applications requesting urgent attention, **folders containing running or urgent applications**, `Trash`, `Preferences`, transient unpinned apps, and any app, folder, or docklet with **Keep Always Visible** (`KeepVisible=true`) checked in its right-click context menu are **never** hidden.
    - **Half-Slot Interactive Separator-Expander (`›|` / `«|`), Active Indicator & Fixed `1.0` Zoom**: Both accordions use `PinnedExpanderDockItem` (`›|` when collapsed, `«|` when expanded) with a crisp vertical separator bar on its right edge matching standard dock separators. It occupies **half an icon slot (`0.5` width)**, maintains a **fixed `1.0` scale during icon zoom**, **automatically suppresses any adjacent `SeparatorDockItem` (`|`)** to avoid double spacing, and **remains visible as `›|` even when `0` items are currently hidden** (`Hidden ...: 0`) so you can always see at a glance that the accordion is active (disappearing only when set to `Off`, when the group is empty, or for Docklets in Free Mode).
    - **Hover Mode (`Click to Expand/Compress = OFF`) with Early Manual Close**: Moving the pointer over **any icon in the group** (or over its `›|`) automatically expands that accordion when hidden items exist, and collapses both accordions after **Collapse Delay** when leaving the dock. Clicking **`«|`** while expanded immediately collapses that group ahead of the timeout and suppresses accidental hover re-opening until the pointer leaves that group's zone.
@@ -251,7 +364,7 @@ In **Preferences $\rightarrow$ Apps & Layout**, WayPlank provides two **100% sym
    - **Live Responsiveness, Popups & Drag-and-Drop Retention**: Both accordions remain 100% live while the **Preferences** window is open, stay expanded while context menus, Folder Drawers, Window Preview Cards, Icon Chooser, Weather, Calendar, or Session popups are open, and automatically unfold on zone-matched drag-and-drop.
 
 ### System Tray (Dedicated Rightmost Zone, Per-Dock Toggle & Compact Scaling)
-WayPlank includes a built-in, opt-in **System Tray** (`ShowTray = false` by default, zero idle CPU when disabled) configurable independently **per dock (`dock1`–`dock4`)** from **Preferences $\rightarrow$ Docklets** (bottom row: **System Tray** toggle + **Tray Icon Size (%)** compact slider `50%`–`100%`) or from the right-click **Docklets** submenu (**System Tray**, below the Trash separator):
+WayPlank includes a built-in, opt-in **System Tray** (`ShowTray = false` by default, zero idle CPU when disabled) configurable independently **per dock (`dock1`–`dock4`)** from **Preferences → Docklets** (bottom row: **System Tray** toggle + **Tray Icon Size (%)** compact slider `50%`–`100%`) or from the right-click **Docklets** submenu (**System Tray**, below the Trash separator):
 - **Dedicated Rightmost `[Tray]` Zone**: Live tray icons are kept in their own separate `[Tray]` group anchored on the **right side immediately before Trash** in both Categorized Mode and Free Mode (`... | [Docklets] | [Tray] | [Trash]`), never mixed with regular docklets or application launchers.
 - **Compact Scaled Slot Geometry & Zoom**: Lowering **Tray Icon Size (%)** (`50%`–`100%`) tightens both the rendered tray icon and its horizontal/vertical slot spacing proportionally while keeping hitboxes non-overlapping during parabolic icon zoom.
 - **Independent Collapsible Tray Accordion (`›|` / `«|`)**: On a mixed dock with more than 1 tray icon, WayPlank collapses the `[Tray]` group down to **1 visible icon** (automatically promoting any icon requesting `NeedsAttention`) plus a dedicated half-slot **`›|` / `«|`** expander that opens on hover or click (respecting **Click to Expand/Compress** and **Collapse Delay**). On a **dedicated Tray-only dock** (for example `dock2` with `ShowTray = ON` and zero launchers/docklets, which survives restarts cleanly), all tray icons are displayed side-by-side when `Docklet Accordion` is `Off`.
@@ -278,12 +391,72 @@ Clicking the **Session / Power** docklet (`docklet://session`) opens a centered 
 
 ### Configuring the Weather Docklet & Interactive Synoptic Weather Map
 The Weather docklet (`docklet://weather`) fetches live local meteorological forecasts (`Open-Meteo` with automatic `MET Norway` failover) and includes a full **Interactive Physical & Synoptic Weather Map** (`WeatherMapWindow`, `100%` Zone 1 Core):
-1. **Weather Forecast Popup (`Left-Click`):** Displays current temperature, high/low, feels-like, humidity, wind, sea-level pressure (`hPa`), localized 3-day cards (linking to Yr.no), a **`🔄 Refresh`** button protected by a **60-second anti-ban cooldown**, and the **`🌍 Weather Map...`** launcher button.
-2. **Interactive Synoptic Weather Map (`Weather Map...` or Right-Click menu):**
-   - **Shared `2×` Overzone Offscreen Atlas:** Embedded offline **NASA SRTM `1080×540` 3D Relief**, **`10,229` motorways/highways (`A`/`E`/`I`/`SS`) + `4,097` route shields**, rivers & lakes (works 100% offline up to `5.5×`), progressive HD `50m`/`10m` coastlines & `140k+` towns, and zoom-adaptive **`90m` DEM** cached permanently on disk (`Open-Meteo → OpenTopoData` failover).
-   - **Meteorological & Cartographic Layers:** Mutually-exclusive **`Radar` / `Temp` / `None`** dropdown (**Hybrid Real-Time Global Satellite IR + Numerical Synoptic Clouds** with 3D NW sunlight relief + cellular Doppler rain OR bicubic thermal heatmap + isotherms), independent **`Relief`**, **`A/SS`** (highways), **`H/L`** (Catmull-Rom isobars & pressure centers), **`Wind`** (Beaufort arrows + barbs + speed pills), and optional **`TZ`** (timezones & solar Day/Night terminator) toggles, plus `−`/`+`/`⌂`/`°C`/`Auto` and the **`↻` manual Refresh** button (shared **60-second cooldown** across both Weather windows to prevent server rate-limiting).
-   - **Multi-Agency Self-Healing Satellite IR & Zero-Ban Synoptic Cache:** Combines live global geostationary infrared satellite imagery (**SSEC RealEarth `globalir`** primary ➔ **EUMETSAT `mumi:worldcloudmap_ir108`** failover ➔ validated `< 6 h` stale cache ➔ **100% pure `36×15` $C^2$ cubic B-spline numerical model** fallback) with **per-opening 5-Gate integrity & 3-Fold Round-Robin Cross-Validation**, persistent Last-Known-Good calibration (`sat_calibration.ini`), and **`45-minute`** disk-cached synoptic grids (`Open-Meteo → MET Norway` failover, `0` API calls during zoom-in, zoom-out, pan, or reopen).
-   - **Click-to-Select Location & Online Search:** Click any city or point on the map (or search worldwide via `Open-Meteo → Photon → Nominatim`) to set your Weather docklet location immediately.
+1. **Weather Forecast Popup (`Left-Click`) & Chained Window Navigation:**
+   - Displays current temperature, high/low, feels-like, humidity, wind, sea-level pressure (`hPa`), localized 3-day cards (linking to Yr.no), a **`🔄 Refresh`** button protected by a **60-second anti-ban cooldown**, and the **`🌍 City Chooser / Weather Map`** button.
+   - **Clean Window Chaining & Multi-Dock Single-Instance:** Clicking **`🌍 City Chooser / Weather Map`** inside the 3-day popup automatically closes the 3-day window while opening the Weather Map; closing the Weather Map automatically reopens the 3-day forecast (already synced to any new city chosen on the map). Across multi-dock setups, all docklet windows (`Weather`, `Weather Map`, `World Clock`, `Calendar`, `Session`) remain strictly single-instance — clicking the docklet on another dock raises and focuses the active window rather than spawning duplicates.
+
+![WayPlank 3-Day Weather Forecast Popup](images/weather-forecast-popup.png)
+
+2. **Interactive Synoptic Weather Map (`City Chooser / Weather Map` or Right-Click `Set Location...`):**
+   - **Band-Parallel Off-Thread 60 FPS Engine:** Heavy `V5` volumetric satellite cloud rendering (`1440×900` pixels) runs off the GTK main thread across `min(4, CPU cores)` disjoint row-band worker threads (`terrain_overzone_cache` separated from meteo updates + `60 ms` startup coalescing + `< 2 ms` cooperative `BakeCancelToken` exit on close), keeping the WayPlank dock permanently locked at **60 FPS** even while the map is maximized with all layers enabled!
+
+![WayPlank Interactive Weather Map — Radar V5 Satellite IR, Isobars, Wind & 78h Timeline](images/weather-map-radar.png)
+
+![WayPlank Interactive Weather Map — Temperature Layer & Isotherms](images/weather-map-temp.png)
+   - **Conformal Web Mercator (`EPSG:3857`) & Offline Physical Atlas:** Embedded offline **NASA SRTM `1080×540` 3D Relief**, **`10,229` motorways/highways (`A`/`E`/`I`/`SS`) + `4,097` route shields**, rivers & lakes (works 100% offline up to `5.5×`), progressive HD `50m`/`10m` coastlines & `140k+` towns, and zoom-adaptive **`90m` DEM** cached permanently on disk (`Open-Meteo → OpenTopoData` failover).
+   - **Triple-Agency Self-Healing Satellite IR (`V5` Volumetric Clouds) & Zero-Ban Cache:** Fuses live geostationary infrared imagery from three independent agencies (**NOAA/NWS `nowCOAST` 2K** + **UW-Madison SSEC `globalir`** + **EUMETSAT `worldcloudmap_ir108`**) via **6-Gate Integrity, 3-Fold Round-Robin Cross-Validation & Byzantine Outlier Rejection**, with persistent Last-Known-Good calibration (`sat_calibration.ini`), smooth degradation down to a pure `36×15` C² cubic B-spline numerical model, and **`45-minute`** disk-cached synoptic grids (`Open-Meteo → MET Norway` failover, `0` extra API calls during zoom, pan, or reopen).
+   - **78-Hour (`-6h → Live → +72h`) 3-Day Animated Weather Timeline:**
+     - Click **`▶`** to cycle playback speed (**`▶` Paused → `▶ 1×` → `▶ 2×` → `▶ 4×` → `▶` Paused** at smooth `20 FPS`), press **`Spacebar`** to start/pause, scrub the slider smoothly at **60 FPS** (`-6h | Live | +6h | +1d | +2d | +3d`), or click **`● Live`** to jump back to current time. Any map click, scroll, slider move, or keypress automatically pauses playback.
+     - **Past (`-6h .. -0.5h` — Blue `Satellite (6/6)` badge):** Real observed hourly satellite IR imagery (`NOAA + SSEC + EUMETSAT`) smoothly morphed across 30-minute steps along `500 hPa` steering winds.
+     - **Live (`0h` — Green `● Live` badge):** Current 3-agency fused geostationary clouds, radar precipitation, isobars, pressure centers, and wind field.
+     - **Near Future (`+0.5h .. +6h` — Amber `Forecast` badge):** Live `2K` satellite cloud systems advected forward along `500 hPa` jet streams (`RK2` back-trajectory) and smoothly cross-morphed with the Open-Meteo forecast.
+     - **3-Day Synoptic Forecast (`+6h .. +72h` — `+1d / +2d / +3d` with weekday clock):** Full hourly Open-Meteo forecast for isobars, `H/L` pressure centers, hybrid Ekman + `10m` wind vectors, temperatures, Doppler rain, solar Day/Night terminator, and wind-drifted `V5` 3D volumetric clouds — baked **on-demand in the background** only when you press Play or scrub beyond `+6h`.
+     - **100% Offline After Initial Load:** All **79 hours (`-6h .. +72h`)** download in **1 single `~221 KB` call** cached on disk for `45 min` (`0` repeated network calls when reopening), and historical satellite frames cache for `12 h`.
+   - **Reading the Weather Map & Multilingual Bottom Legend:**
+     The bottom-center HUD legend adapts automatically to your active layers and system language (`9` languages):
+     - **Rain Intensity (`mm/h` — `Radar` layer):** White-to-slate-blue textured cloud systems show real satellite cloud cover and vertical thickness (3D NW sunlight relief). Colored cells inside clouds indicate **precipitation intensity**: **Cyan (`0.1–1 mm/h`)** = drizzle / light rain; **Green (`1–3 mm/h`)** = moderate rain; **Yellow (`3–7 mm/h`)** = heavy rain; **Orange / Red / Magenta (`7–12+ mm/h`)** = intense downpour / thunderstorm.
+     - **Temperature (`°C` or `°F` — `Temp` layer):** Smooth thermal gradient from freezing violet/blue (`-15°C` / `5°F`) through cyan (`0°C` / `32°F`) and mild green/yellow (`+20°C` / `68°F`) to hot red (`+40°C` / `104°F`), paired with temperature pills and isotherms.
+     - **Elevation (`m` — `Relief` layer):** Hypsometric terrain relief from lowland green (`0 m`) through foothills/plateaus (`1000–2000 m`) to alpine peaks (`3000+ m`).
+     - **Wind Vectors (`km/h` or `mph` — `Wind` toggle):** Arrows point in the direction the wind is **blowing toward**. Arrow **length**, **color**, and **tail barbs** match the legend's 4 Beaufort tiers: **short teal (`<12 km/h` / `<7 mph`)** = light breeze; **medium cyan (`12–25 km/h` / `7–15 mph`)** = moderate wind; **long amber + 1 barb (`26–47 km/h` / `16–29 mph`)** = strong wind; **bold red + 2 barbs (`48+ km/h` / `30+ mph`)** = gale-force wind. On global views, surface arrows follow **Ekman-Geostrophic circulation** (spiraling clockwise outward from `H` and counterclockwise inward toward `L` in the Northern Hemisphere; reversed in the Southern Hemisphere).
+     - **Isobars & Pressure Centers (`H / L (hPa)` — `H/L` toggle):** Smooth Centripetal Catmull-Rom lines of equal sea-level pressure (`2/4 hPa` steps). Blue **`H`** (**High**) marks an anticyclone (higher pressure, typically calmer/clearer weather); red **`L`** (**Low**) marks a cyclone/depression (lower pressure, fronts, clouds, stronger winds, and rain).
+     - **Hover Inspector & Safe One-Shot `📍 Pick on Map` City Selection:** Hover anywhere on the map to read exact coordinates, elevation, temperature, pressure, wind speed/compass direction, cloud cover, and rain rate. By default, the map is in **Explore Mode** (drag to pan, scroll/pinch to zoom, double-click to recenter on Home, click while playing to pause) so accidental clicks never overwrite your saved city. To change location, either search worldwide in the search bar (`Open-Meteo → Photon → Nominatim`) or toggle **`📍 Pick on Map`** (cursor turns into a crosshair → click any city or point on the map → location updates and `Pick on Map` automatically turns OFF; press **`Esc`** to cancel pick mode without closing the window).
+
+### Complete Right-Click Context Menus Reference (Apps, Folders, System Menu & All 18 Docklets)
+
+Every element on WayPlank exposes a tailored **Right-Click** context menu (with WayPlank's System Menu automatically appended per your **System Menu Access** mode, or forced unconditionally via **`Ctrl + Right-Click`**):
+
+#### A. Applications, Folders, Files, System Menu & System Tray
+| Target | Right-Click Context Menu Items |
+| :--- | :--- |
+| **Pinned / Running Application** | Open window list (jump to window), **`Close`** / **`Close All`**, native `.desktop` **Desktop Actions / Quicklists** (e.g. *New Private Window*), **Recent Files** submenu (`Gtk.RecentManager` / Windows COM Jump Lists), **`Keep in Dock`**, **`Keep Always Visible`** *(when Smart Accordion is active)*, **`Move to Folder`** *(choose any pinned folder drawer)*, **`Change Icon...`**, **`Rename Shortcut...`** *(non-destructive)* |
+| **Folder Drawer (`FileDockItem` directory)** | **`Keep in Dock`**, **`Keep Always Visible`** *(when Free Mode Accordion is active)*, **`Open in File Browser`**, **`Change Icon...`** *(note: right-clicking an individual app inside an open folder popup offers `Move to Dock`, `Rename Shortcut...`, `Change Icon...`, and `Open`)* |
+| **Pinned File** | **`Keep in Dock`**, **`Open`**, **`Open Containing Folder`**, **`Change Icon...`** |
+| **WayPlank Icon / Empty Space / Separator / `Ctrl + Right-Click`** *(Full System Menu)* | **`Docklets ▸`** *(persistent multi-choice checkbox submenu for all 16 docklets + Trash + System Tray with batched **`Apply`** button!)*, **`Add Folder...`**, **`Open Dock...`** *(multi-dock creator)*, **`Preferences...`** *(plus direct tab shortcuts: `Appearance...`, `Behaviour...`, `Applications...`, `Docklets...`)*, **`Shortcuts & Gestures...`**, **`User Guide...`** *(auto-translated HTML manual)*, **`Report a Bug Online...`**, **`About`**, **`Close This Dock`** *(on `Dock 2`–`Dock 4`)*, **`Quit`** |
+| **System Tray Item (`[Tray]`)** | Native application **`DBusMenu`** hierarchy (checkmarks, radio items, submenus, icons) on Linux/FreeBSD; **`Open`** on Windows |
+
+#### B. All 18 Built-in Docklets Right-Click Menus
+*(When `Accordion (Docklets)` is active and `Lock Icons` is OFF, every docklet below also includes **`Keep Always Visible`**!)*
+
+| Docklet | Right-Click Menu Actions |
+| :--- | :--- |
+| **Applications Menu** (`applications`) | *Left-click* opens categorized 11-category app menu; *Right-click*: **`Remove from Dock`** (+ System Menu) |
+| **World Clock** (`worldclock`) | **`Open World Clock & Map...`**, **`24-Hour Format`** toggle, **`Show Seconds`** toggle, **`Change Icon...`**, **`Remove from Dock`** |
+| **Weather Forecast** (`weather`) | **`Refresh Weather`** *(60s cooldown)*, **`Set Location...`** *(opens Weather Map)*, **`Switch to °F / °C`**, **`Remove from Dock`** |
+| **Analog Clock** (`clock`) | **`Copy Time`** *(copies formatted time to clipboard)*, **`Remove from Dock`** |
+| **Digital Clock** (`digital-clock`) | **`Copy Time`**, **`Remove from Dock`** |
+| **Volume Control** (`volume`) | **`Mute`** / **`Unmute`**, **`Audio Settings...`**, **`Remove from Dock`** *(scroll wheel adjusts up to `150%`)* |
+| **Screen Brightness** (`brightness`) | Read-only **`Brightness: XX% (Maximum/Minimum)`** readout, **`Display Settings...`**, **`Remove from Dock`** *(scroll wheel adjusts `±5%`)* |
+| **Battery Monitor** (`battery`) | **`Power Settings...`**, **`Remove from Dock`** |
+| **CPU & RAM Monitor** (`cpu`) | **`System Monitor...`** *(launches desktop system monitor)*, **`Remove from Dock`** |
+| **Network / Wi-Fi** (`network`) | Live status header (`Wi-Fi SSID (%)` / `Ethernet` / `Virtual` / `Disconnected` + `Gateway` + live `↓ RX / ↑ TX`), per-interface **`IP: ...`** items, **`Copy IP Address`** *(also Middle-Click!)*, **`Network Settings...`**, **`Remove from Dock`** |
+| **Do Not Disturb** (`dnd`) | Status header (`Do Not Disturb`), **`Resume Notifications`** / **`Silence Notifications`**, **`Notification Settings...`**, **`Remove from Dock`** |
+| **Media Player** (`mpris`) | Playback state header (`Playing` / `Paused` / `Stopped`), active player selector radio items *(when multiple players run)*, **`Play / Pause`** *(also Middle-Click!)*, **`Next Track`**, **`Previous Track`** *(also Scroll Wheel!)*, **`Remove from Dock`** |
+| **Screenshot** (`screenshot`) | **`Capture Area / Rectangular...`**, **`Capture Entire Screen`**, **`Capture Active Window`**, **`Open Screenshots Folder`**, **`Change Icon...`**, **`Remove from Dock`** *(all captures auto-conceal `dock1–4` cleanly!)* |
+| **Session / Power** (`session`) | **`Lock Screen`**, **`Switch User...`**, **`Log Out...`**, **`Suspend`**, **`Hibernate`**, **`Hybrid Sleep`**, **`Restart...`**, **`UEFI / BIOS...`**, **`Shut Down...`**, **`Session Dialog...`** *(3×3 center)*, **`Change Icon...`**, **`Remove from Dock`** *(unsupported OS actions auto-disabled)* |
+| **Show Desktop** (`desktop`) | **`Show / Hide Desktop`**, **`Change Icon...`**, **`Remove from Dock`** |
+| **Removable Drives** (`ejector`) | **`Eject '<Drive>'`** *(one entry per mounted removable volume)*, **`Eject All Devices`** *(or `No Removable Devices`)*, **`Change Icon...`**, **`Remove from Dock`** |
+| **Trash** (`trash`) | **`Open Trash`**, **`Empty Trash`**, **`Remove from Dock`** |
+| **Preferences / WayPlank** (`preferences`) | Full System Menu (see Section A above) + **`Change Icon...`**, **`Remove from Dock`** *(safely switches to Mode 2/3 so settings are never lost)* |
 3. **Manual File Configuration (`~/.config/wayplank/dock1/launchers/weather.dockitem`):**
    ```ini
    [PlankDockItemPreferences]
@@ -299,26 +472,26 @@ The Weather docklet (`docklet://weather`) fetches live local meteorological fore
 
 ---
 
-## 5. Categorization, Dynamic Separators & System Menu Access
+## 6. Categorization, Dynamic Separators & System Menu Access
 
 WayPlank features a smart sorting engine that eliminates dock clutter.
 
 ### Categorized Layout Order & Custom Category Positioning
-When **Categorize Items** is enabled (`categorize-items = true` in **Preferences $\rightarrow$ Apps & Layout**), WayPlank automatically arranges all items into clean, non-overlapping compartments while keeping **Pinned Apps** and **Running Unpinned Apps** strictly adjacent so drag-to-pin and drag-to-unpin across their divider always work effortlessly:
+When **Categorize Items** is enabled (`categorize-items = true` in **Preferences → Apps & Layout**), WayPlank automatically arranges all items into clean, non-overlapping compartments while keeping **Pinned Apps** and **Running Unpinned Apps** strictly adjacent so drag-to-pin and drag-to-unpin across their divider always work effortlessly:
 
 1. **Default System Tray Layout (`Docklets on Right = ON` / `docklets-on-right = true`)**:
-   $$\text{Folders} \longrightarrow \text{Pinned Apps} \longrightarrow \text{Running Apps} \longrightarrow \text{Docklets} \longrightarrow \text{Trash}$$
+   **Folders → Pinned Apps → Running Apps → Docklets → Trash**
    - Places all system docklets (Clock, Battery, CPU/RAM, Volume, Weather, Network, Do Not Disturb, Preferences) on the right side immediately before the Trash, mimicking a classic desktop system tray while keeping Folders and Applications up front on the left. When Accordion Mode is enabled, the group collapses symmetrically onto the **rightmost** docklet icon.
 
 2. **Left Docklets Layout (`Docklets on Right = OFF` / `docklets-on-right = false`)**:
-   $$\text{Folders} \longrightarrow \text{Docklets} \longrightarrow \text{Pinned Apps} \longrightarrow \text{Running Apps} \longrightarrow \text{Trash}$$
+   **Folders → Docklets → Pinned Apps → Running Apps → Trash**
    - Places the Docklets group on the left after Folders, collapsing the accordion onto the **leftmost** docklet icon.
 
 - You can freely reorder items *within* their category group.
 - Items are never mixed across categories accidentally.
 
 ### Permanent Trash Anchoring, WayPlank Far-Left Anchor & Persistent SR Latch Memory
-WayPlank's 4-tab Preferences dialog (**Appearance**, **Behaviour**, **Apps & Layout**, **Docklets**) is engineered via Multi-Objective Mixed-Integer Nonlinear Programming (**MONLMIP Rank 1**) for **zero cross-tab side effects ($J_{\text{cross}} = 0.0$)** and **full fault-tolerant profile & SR Flip-Flop disk persistence across reboots (`~/.config/wayplank/latch-state.ini`)**:
+WayPlank's 4-tab Preferences dialog (**Appearance**, **Behaviour**, **Apps & Layout**, **Docklets**) is engineered via Multi-Objective Mixed-Integer Nonlinear Programming (**MONLMIP Rank 1**) for **zero cross-tab side effects (`J_cross = 0.0`)** and **full fault-tolerant profile & SR Flip-Flop disk persistence across reboots (`~/.config/wayplank/latch-state.ini`)**:
 - **WayPlank Always Left (`anchor-always-left = true`, in `Preferences -> Apps & Layout`)**: Permanently pins the dedicated WayPlank icon at position `0` (far left of the dock) with its own dedicated vertical separator (`[WayPlank] | [Folders] | ...`). Powered by **`MONLMIP Rank 1`**, `WayPlank Always Left` remains clickable at all times: toggling it ON while in Free Mode (`Categorize Items = OFF`) automatically promotes `Categorize Items = ON` and sets `System Menu Access` to **Mode 4 (`Dedicated Icon`)**; switching `System Menu Access` away from Mode 4 saves the `WayPlank Always Left` state into `~/.config/wayplank/latch-state.ini` and automatically restores it when you return to Mode 4—even after rebooting your PC.
 - **Reserve Screen Space SR Latch (`reserve-space = true`, in `Preferences -> Appearance`)**: Co-located in the **Appearance** tab alongside **Hide Dock** and **Icon Zoom**. Enabling **Reserve Screen Space** saves your current **Hide Dock** mode and **Icon Zoom** state into `~/.config/wayplank/latch-state.ini` and turns both off for Panel Mode; unchecking **Reserve Screen Space** automatically restores your previous **Hide Dock** and **Icon Zoom** settings across reboots.
 - **Full Profile Persistence & Startup Validation (`~/.config/wayplank/latch-state.ini`, `FAT 7.17`)**: All **48 dock preferences (`[DockPreferences]`, including `PinAnimation` with silent backward-compatible upgrade migration from `UnpinAnimation`, per-dock `Dock1..4ShowTray` in `[MultiDock]`, and `TrayIconScale`)** and **7 latch/accordion states (`[LatchState]`, including `DockletsExpanded` and `PinnedExpanded`)** are persisted in `~/.config/wayplank/latch-state.ini`. On startup, WayPlank probes `latch-state.ini` in an isolated child process, validates every setting against schema ranges and path/theme/monitor invariants, quarantines corrupted or path-traversal `.dockitem` files, and presents a localized `"Load environment failed"` dialog listing any settings defaulted or `.dockitem` files discarded (testable with `FAT/Test Files/Freedesktop/Environment/Test environments.sh`).
@@ -331,7 +504,7 @@ WayPlank automatically inserts subtle vertical separator lines between adjacent,
 - When the application closes, the separator cleanly vanishes without animation stutter.
 
 ### 4-Position System Menu Access Hierarchy
-Starting in **v0.6.2.3**, WayPlank introduces an ergonomic **System Menu Access** hierarchy (**Preferences $\rightarrow$ Apps & Layout**), allowing complete control over where WayPlank system options (*Preferences*, *About*, *Shortcuts & Gestures*, *Quit*) appear:
+Starting in **v0.6.2.3**, WayPlank introduces an ergonomic **System Menu Access** hierarchy (**Preferences → Apps & Layout**), allowing complete control over where WayPlank system options (*Preferences*, *About*, *Shortcuts & Gestures*, *Quit*) appear:
 1. **Mode 1: Docklets Only**:
    - The dedicated Preferences gear icon is completely hidden from the dock.
    - Right-clicking on any docklet displays the full WayPlank system menu.
@@ -349,14 +522,14 @@ Starting in **v0.6.2.3**, WayPlank introduces an ergonomic **System Menu Access*
 ### Minimalist Dock Setup & Emergency Settings Access
 - **One-Click Preferences Removal**: In Mode 4, simply right-click the Preferences gear icon and select **Remove from Dock**. The icon is removed immediately with a cartoon poof animation, and WayPlank automatically transitions to **Mode 2** (or **Mode 3** in Free Mode) so you are never locked out of settings.
 - **Universal Emergency Access**: If you ever hide all docklets or need immediate access to settings, **`Ctrl + Right Click`** on **any** icon or dock surface unconditionally opens the complete WayPlank system menu at all times.
-- **Free Mode (Uncategorized) Protection & Align by Type**: When **Categorize Items** is toggled off (Free Mode), docklet-only options are dynamically hidden from Preferences, and WayPlank automatically migrates to **Mode 3 (All Icons)**. In Free Mode, an **Align by Type** button becomes available in **Preferences $\rightarrow$ Apps & Layout** to perform a one-shot sort following your last chosen category layout (`[Folders] -> [Docklets] -> [Apps] -> [Trash]` or `[Folders] -> [Apps] -> [Docklets] -> [Trash]` when `Docklets on Right` was enabled) while retaining free manual drag reordering.
+- **Free Mode (Uncategorized) Protection & Align by Type**: When **Categorize Items** is toggled off (Free Mode), docklet-only options are dynamically hidden from Preferences, and WayPlank automatically migrates to **Mode 3 (All Icons)**. In Free Mode, an **Align by Type** button becomes available in **Preferences → Apps & Layout** to perform a one-shot sort following your last chosen category layout (`[Folders] -> [Docklets] -> [Apps] -> [Trash]` or `[Folders] -> [Apps] -> [Docklets] -> [Trash]` when `Docklets on Right` was enabled) while retaining free manual drag reordering.
 
 ### Dynamic Scale Capacity Redline Teardrop & Topology Auto-Shrink
 When pinning a high number of applications or operating on compact displays, dock items may approach or exceed the monitor's physical boundary:
-- **Dynamic CSS Redline Gradient**: In the Preferences dialog (**Appearance $\rightarrow$ Icon Size**), if the selected icon size exceeds the screen's maximum physical capacity, the slider track dynamically illuminates with a warning CSS redline gradient for all values beyond safe capacity.
+- **Dynamic CSS Redline Gradient**: In the Preferences dialog (**Appearance → Icon Size**), if the selected icon size exceeds the screen's maximum physical capacity, the slider track dynamically illuminates with a warning CSS redline gradient for all values beyond safe capacity.
 - **Vector Teardrop Badge & Dual-Color Split**: Dragging the slider into the exceeded zone displays a red warning teardrop indicator badge and splits the track highlight (blue in the safe zone, red in the exceeded zone) with a clear notification: `"⚠️ Limited to XXpx by screen space (auto-shrunk)"`.
 - **Display Topology Real-Time Auto-Shrink**: When switching between displays or reconfiguring monitor layouts, WayPlank recalculates physical screen limits in real time and automatically scales down icon sizes to guarantee that the dock always fits within the active screen geometry without clipping.
-- **Boundary Clamping & Smooth Mouse Wheel Panning**: WayPlank automatically clamps its background rendering strictly to the monitor's visible dimensions (`int.min(monitor_geo.width, background_width)`). With **Scroll on Overflow** enabled (**Preferences $\rightarrow$ Behaviour**), rotating your mouse wheel over the dock surface shifts items smoothly with interpolated motion (`scroll_offset += (target_scroll_offset - scroll_offset) * 0.35`). Scrolling specifically over the Volume docklet continues to adjust audio volume without triggering overflow dock pan.
+- **Boundary Clamping & Smooth Mouse Wheel Panning**: WayPlank automatically clamps its background rendering strictly to the monitor's visible dimensions (`int.min(monitor_geo.width, background_width)`). With **Scroll on Overflow** enabled (**Preferences → Behaviour**), rotating your mouse wheel over the dock surface shifts items smoothly with interpolated motion (`scroll_offset += (target_scroll_offset - scroll_offset) * 0.35`). Scrolling specifically over the Volume docklet continues to adjust audio volume without triggering overflow dock pan.
 
 ### Launcher Deduplication & Item Reuse
 To maintain a clean and reliable configuration:
@@ -366,7 +539,7 @@ To maintain a clean and reliable configuration:
 
 ---
 
-## 6. CLI Virtual Machines & Multi-VM Independent Tracking (Issue #14)
+## 7. CLI Virtual Machines & Multi-VM Independent Tracking (Issue #14)
 
 Starting in **v0.6.2.3**, WayPlank provides full first-class support for command-line spawned virtual machines (e.g. QEMU `qemu-system-x86_64`), complex terminal applications, and Chromium Progressive Web Apps (PWAs).
 
@@ -398,18 +571,22 @@ Even when multiple Google Chrome, Microsoft Edge, Brave, Vivaldi, Opera, or Chro
 
 ---
 
-## 7. Mouse Gestures & Shortcuts
+## 8. Mouse Gestures, Shortcuts & Non-Obvious Power Features
 
 WayPlank offers an extensive set of mouse gestures and keyboard shortcuts designed for maximum productivity:
 
 ### Click Actions
 - **Left Click**: Launch an application, or bring its existing window(s) to the foreground (or open floating Cairo Window Preview Cards when 2+ windows are open).
+- **Long-Press (Left Click Held)**: Opens the item's right-click context menu automatically — ideal for touchscreens and trackpads!
 - **Middle Click** (or **Ctrl + Left Click**): Force launch a **NEW** instance of the application.
 - **Middle Click on Window Preview Card**: Directly close that specific window instance.
-- **Middle Click on MPRIS Docklet**: Directly toggle media playback (Play / Pause).
-- **Right Click**: Open the application's context menu (displaying Desktop Actions / Quicklists, Recent Documents, and "Keep in Dock").
-- **Ctrl + Right Click (Any Icon or Dock Surface)**: Unconditionally opens the full WayPlank System Menu at all times, guaranteeing instant access to *Preferences*, *Shortcuts & Gestures*, *About*, and *Quit*.
-- **Shift + Left Click**: Cycle focus to the next open window of that specific application.
+- **Middle Click on Folder Drawer**: Opens that folder directly in your system file manager.
+- **Middle Click on Network Docklet**: Copies your active IP address straight to the clipboard.
+- **Middle Click on MPRIS Docklet**: Directly toggles media playback (Play / Pause).
+- **Middle Click on System Tray Item**: Triggers the app's native SNI Secondary Activate action.
+- **Right Click**: Open the application's or docklet's tailored context menu.
+- **Ctrl + Right Click (Any Icon or Dock Surface)**: Unconditionally opens the full WayPlank System Menu at all times, guaranteeing instant access to *Preferences*, *Shortcuts & Gestures*, *User Guide*, *About*, and *Quit* even in minimalist modes.
+- **Shift + Left Click**: Cycle focus in reverse through open windows of that application.
 
 ### Scroll Gestures
 - **Mouse Scroll on App Icon**: Smoothly cycle through all open windows of that application.
@@ -434,18 +611,27 @@ WayPlank offers an extensive set of mouse gestures and keyboard shortcuts design
 - **Drop folder onto a folder or directory-aware application**: Drops into a folder drawer to copy files, or onto a code editor/file manager (like Kate, Dolphin, VSCode) to open the project folder.
 - **Drop onto empty dock space**: Pins files or folders as new dock items, or adds new application launchers from `.desktop` files.
 
+### Non-Obvious & Hidden Productivity Features
+Several high-value capabilities work quietly behind the scenes without cluttering the UI:
+- **Batched Multi-Select `_Docklets` Submenu:** Right-clicking the System Menu ➔ **Docklets** opens a persistent checkbox menu — tick or untick as many docklets (plus Trash and System Tray) as you want, then press **`Apply`** once to update the dock atomically!
+- **Cross-Separator Drag Pin/Unpin:** In Categorized Mode, dragging a running unpinned app across the divider into `[Pinned Apps]` pins it in place; dragging a pinned running app across into `[Running Apps]` unpins it without closing the app.
+- **`Keep Always Visible` Accordion Exemption:** Right-click any pinned app, folder, or docklet while Smart Accordion is active and tick **`Keep Always Visible`** so that specific icon stays permanently outside the collapsed drawer.
+- **Smart Scroll Exemption:** Even when **Scroll on Overflow** is enabled, scrolling over a **multi-window app**, **Volume** (supports up to `150%` over-amplification), **Brightness**, or **MPRIS** automatically prioritizes that item's native scroll action instead of panning the dock.
+- **Multi-Dock Screenshot Auto-Conceal:** Triggering any capture from the **Screenshot** docklet transparently conceals all active docks (`dock1`–`dock4`) and hover tooltips (`alpha = 0`) during the shot without shifting windows or Panel Mode struts, restoring them seamlessly afterward.
+- **Weather Map Keyboard Shortcuts:** **`Space`** plays/pauses the 78-hour timeline; **`Esc`** first disarms `📍 Pick on Map`, then clears the search box, then closes the window (reopening the 3-day popup automatically); **double-click** recenters on your Home city; clicking the map while playing strictly pauses playback.
+- **Fault-Tolerant Profile Recovery:** Every startup validates `~/.config/wayplank/latch-state.ini` in an isolated subprocess (`--validate-latch`) and quarantines malformed `.dockitem` files without ever deleting broken user data, allowing safe inspection and recovery.
+
 ### Quick Settings Access & In-App Help
-- **Right Click (Docklets, Empty Dock Space, or All Icons in Mode 3)**: Access to **Shortcuts & Gestures...**, **Preferences...**, **About**, and **Quit** according to your configured **System Menu Access** mode.
-- **Ctrl + Right Click (Anywhere)**: Unconditionally opens the full WayPlank System Menu (**Preferences...**, **Shortcuts & Gestures...**, **About**, and **Quit**), even when clicking over an active application icon in Mode 1 or Mode 2.
+- **Right Click (Docklets, Empty Dock Space, or All Icons in Mode 3)**: Access to **Shortcuts & Gestures...**, **Preferences...**, **User Guide...**, **About**, and **Quit** according to your configured **System Menu Access** mode.
+- **Ctrl + Right Click (Anywhere)**: Unconditionally opens the full WayPlank System Menu, even when clicking over an active application icon in Mode 1 or Mode 2.
 - **Shortcuts & Gestures Dialog**: Visual reference dialog (`HelpWindow`) with categorized tabs explaining dock operations, gestures, and keyboard combinations.
-- **Terminal CLI Cheatsheet**: Run `wayplank --help` in the terminal for a full, colorized quick-reference guide.
-- **Right Click on empty dock space**: Opens the dock context menu.
-- **Ctrl + Alt + Shift + Right Click (Developer Tools)**: Opens the **Developer Tools** submenu on any dock item (`Print info to stdout`, `Open dockitem file`, `Open launcher file` in your system text editor, and `Print usage score`, plus global theme/config debug actions).
-- **🥚 Hidden Easter Egg Treasure Hunt**: Try combining that same 3-modifier developer chord (`Ctrl + Alt + Shift`) with a **Left Click** on a very special WayPlank emblem inside one of the dialogs... *(For the exact treasure-hunt procedure, inspect the `V0.7.1: Added Fun and Structure` commit message in the [GitHub Commit History](https://github.com/sergiomelas/WayPlank/commits/main))!*
+- **Terminal CLI Cheatsheet**: Run `wayplank --help` or `wayplank --shortcuts` in the terminal for a full quick-reference guide.
+- **Developer Tools (`Ctrl + Alt + Shift + Right-Click`)**: See [Chapter 13: Developer Tools & Debugging](#13-developer-tools--debugging).
+- **Hidden Easter Egg Challenge**: See [Chapter 12: About WayPlank & The Captain's Hidden Challenge](#12-about-wayplank--the-captains-hidden-challenge-easter-egg).
 
 ---
 
-## 8. Multi-Monitor Setup, Multi-Dock Engine & Screen Ergonomics
+## 9. Multi-Monitor Setup, Multi-Dock Engine & Screen Ergonomics
 
 WayPlank is architected from the ground up for modern multi-monitor Wayland workstations, whether utilizing homogeneous 4K displays, heterogeneous multi-output setups with mixed fractional scaling, or up to **4 simultaneous docks** inside a single lightweight process.
 
@@ -461,7 +647,7 @@ WayPlank supports up to **4 concurrent, independently positioned docks (`dock1`�
 - **2D `(Screen, Edge)` Collision Prevention & Multi-Seat Arbitration:**
   - Two active docks **can** share the same edge on **different** screens (for example, `Dock1` on `Screen 1 - Bottom` and `Dock2` on `Screen 2 - Bottom`), and can **never** occupy the same `(Screen, Edge)` location.
   - Occupied edges in **Position**, occupied screens in **Screen**, and **On Primary Display** (whenever toggling ON would collide on `Screen 1`) are automatically **grayed out** with the occupying dock's name (e.g. `Bottom (Dock1)`, `Screen 2 (Dock2)`) across both **Preferences** and **Open Dock...**.
-  - **Lowest-Index Hotplug Arbitration (`dock1` $\rightarrow$ `dock4`):** If an external monitor is unplugged and a secondary dock would clamp onto an edge already held by a lower-index dock, the colliding higher-index dock suspends non-destructively and automatically returns when the monitor is reconnected.
+  - **Lowest-Index Hotplug Arbitration (`dock1` → `dock4`):** If an external monitor is unplugged and a secondary dock would clamp onto an edge already held by a lower-index dock, the colliding higher-index dock suspends non-destructively and automatically returns when the monitor is reconnected.
 - **Primary (`dock1`) Exclusivity & Cross-Dock Drag / Pinning:**
   - Both the **WayPlank anchor icon** and **unpinned running applications (`Show Unpinned`)** belong exclusively to **`dock1`** (`Show Unpinned` is automatically OFF and locked on `dock2`–`dock4`), eliminating duplicate running icons across docks.
   - **Direct Cross-Dock Drag (`dockA <-> dockB`):** Drag Folders, Pinned Apps, Unpinned Running Apps, Docklets, or Folder-Drawer apps directly from one dock onto another (preserving custom icons and browser profile configs). Any running app pinned on a visible secondary dock suppresses duplicate unpinned icons on `dock1`; unpinning a running app off `dock2`–`dock4` automatically returns its running icon to `dock1`.
@@ -470,7 +656,7 @@ WayPlank supports up to **4 concurrent, independently positioned docks (`dock1`�
 ### Monitor Selection & Alignment
 - **Position**: Place the dock on the `Bottom`, `Top`, `Left`, or `Right` edge of your screen.
 - **Alignment**: Align the dock to `Center`, `Start` (Left/Top), or `End` (Right/Bottom).
-- **On Primary Display & Monitor Pinning**: In the Preferences dialog (**Preferences $\rightarrow$ Appearance**):
+- **On Primary Display & Monitor Pinning**: In the Preferences dialog (**Preferences → Appearance**):
   - **GNOME Shell (Mutter) & KDE Plasma 6 (KWin)**: The **On Primary Display** switch is enabled and dynamically tracks your desktop's designated Primary Display (and primary desktop panel) in real time via the compositor HAL bridge. Turning the switch OFF unlocks the output monitor dropdown so you can pin WayPlank to any specific monitor (e.g., `eDP-1`, `DP-1`, `HDMI-A-1`).
   - **Labwc (wlroots)**: Because the pure Wayland / wlroots protocol has no native concept of a "Primary Display" (unlike Mutter and KWin), WayPlank's **Honest UI** disables the **On Primary Display** switch on Labwc with the universal tooltip `"Not supported by this compositor"` and leaves the output monitor dropdown immediately active so you can directly select whichever physical screen you want the dock anchored to. Because `wlroots-0.20` omits legacy `wl_output` `make`/`model` strings (`"Unknown"`), WayPlank automatically normalizes fallback monitor labels to `Monitor [WxH @ X,Y]` (or `Monitor (1)`, `Monitor (2)`, `Monitor (3)` across multiple displays).
 
@@ -486,7 +672,7 @@ WayPlank supports up to **4 concurrent, independently positioned docks (`dock1`�
   - The Cairo input mask (`get_cursor_region()`) shrinks to `{ 0, 0, 0, 0 }`, disabling the `10px`/`1px` edge reveal zone so moving the mouse to the screen edge never unhides the dock during fullscreen sessions and 100% of `0px` screen-edge clicks pass directly through to the fullscreen application.
 
 ### Option to Reserve Screen Space (Panel Mode - Issues #9, #17)
-WayPlank supports a configurable **Reserve Screen Space** mode (**Preferences $\rightarrow$ Behaviour $\rightarrow$ Reserve Screen Space** or GSettings key `reserve-space`), converting the dock into a stationary system panel:
+WayPlank supports a configurable **Reserve Screen Space** mode (**Preferences → Behaviour → Reserve Screen Space** or GSettings key `reserve-space`), converting the dock into a stationary system panel:
 - **Maximized Window Tiling**: When enabled, the dock negotiates an exclusive screen boundary matching its exact calculated visual thickness. Maximized and tiled windows (browsers, terminals, IDEs) stop flush against the edge of the dock without overlapping or obscuring any icons.
 - **Clickable Edge-Triggered SR Flip-Flop**: Panel mode requires a permanent dock without icon clipping, while keeping **Reserve Screen Space**, **Hide Dock**, and **Icon Zoom** 100% clickable at all times (never grayed out): enabling **Reserve Screen Space** automatically switches off **Hide Dock** and **Icon Zoom**, and enabling **Hide Dock** or **Icon Zoom** automatically switches off **Reserve Screen Space**—working identically in the Preferences dialog and via CLI `gsettings set`.
 - **Cross-Compositor Architecture**:
@@ -503,7 +689,7 @@ In complex multi-monitor environments, dynamic display changes—such as hotplug
 On Wayland compositors supporting `gtk-layer-shell` (KDE Plasma, Labwc) and GNOME Shell (Mutter):
 - **Zero Desktop Panel Displacement**: When Reserve Screen Space is disabled (default), WayPlank maintains `exclusive_zone` at 0 even when Hide Mode is `None`. This guarantees the dock never collides with or displaces system panels (such as KDE Plasma top/bottom panels or Labwc bars). When Reserve Screen Space is enabled, it claims exclusive desktop boundaries without disturbing existing system bars.
 - **Cairo Input Shape Pass-Through**: WayPlank dynamically clips its Cairo input region (`window.input_shape_combine_region`) strictly to the visible dock pill during realization and mapping. Transparent areas outside the dock items pass mouse clicks directly through to underlying desktop windows and icons via `wl_surface.set_input_region`, eliminating the classic Wayland issue where transparent layer-shell window margins block clicks.
-- **Dynamic Hysteresis Flip-Flop & Anticipate Icon Zoom (Issue #12)**: In classic Plank tradition, an anticipatory runway begins expanding icon magnification as the cursor approaches the dock. In Wayland environments, this invisible runway could intercept pointer events intended for overlapping windows placed behind or immediately above the dock (such as text editor scrollbars, terminal buffers, or Kate line selections). WayPlank implements a two-stage hysteresis flip-flop and an **Anticipate Icon Zoom** toggle in **Preferences $\rightarrow$ Behaviour**:
+- **Dynamic Hysteresis Flip-Flop & Anticipate Icon Zoom (Issue #12)**: In classic Plank tradition, an anticipatory runway begins expanding icon magnification as the cursor approaches the dock. In Wayland environments, this invisible runway could intercept pointer events intended for overlapping windows placed behind or immediately above the dock (such as text editor scrollbars, terminal buffers, or Kate line selections). WayPlank implements a two-stage hysteresis flip-flop and an **Anticipate Icon Zoom** toggle in **Preferences → Behaviour**:
   - **Enabled (`true`, Default)**: Preserves 100% of classic Plank's smooth anticipatory approach feel out of the box.
   - **Disabled (`false`)**: Strictly clamps the layer-shell input region to the 60px visual dock pill when the mouse is at rest, dynamically expanding the input mask upward only while an icon is actively hovered and collapsing it immediately upon pointer leave. This provides 100% transparent click passthrough (I-beam selection, button clicks, status bar interaction) to underlying windows.
 
@@ -517,7 +703,7 @@ WayPlank's integrated Screen Brightness docklet features per-monitor hardware ba
 
 ---
 
-## 9. Hardware Abstraction Layer (HAL) & Compositor Architecture
+## 10. Hardware Abstraction Layer (HAL) & Compositor Architecture
 
 Unlike legacy X11—where any client could inspect global window lists and coordinates—the **Wayland security model** isolates applications from one another. To deliver running indicators, window activation, live preview cards, Dodge/Intellihide overlap tracking, and multi-monitor brightness sync with **zero user configuration** across **Linux**, **FreeBSD**, and **Windows**, WayPlank routes all OS, compositor, and system bus communication through a unified **Hardware & Bus Abstraction Layer (`hal/Interfaces/`)**.
 
@@ -572,7 +758,7 @@ flowchart TD
 
 ---
 
-## 10. Themes & Visual Customization
+## 11. Themes & Visual Customization
 
 ### Built-in Themes & Classic Suite
 WayPlank ships with 6 built-in themes and an adaptive dynamic GTK theme engine:
@@ -588,10 +774,10 @@ Starting in **v0.6.2.3**, WayPlank features multi-bus and filesystem convergence
 - **FreeDesktop Settings Portal**: Intercepts `color-scheme` key changes over D-Bus (`org.freedesktop.portal.Settings`).
 - **GNOME Shell GSettings**: Directly tracks `org.gnome.desktop.interface.color-scheme`.
 - **KDE Plasma Inotify Monitoring**: Monitors `~/.config/kdeglobals` for immediate color changes under KDE Plasma 6.
-- **Dynamic Counterpart Swapping & Live Popup Sync**: When the desktop toggles between Dark and Light mode (Linux Portal/GSettings/KDE or Windows `AppsUseLightTheme`), WayPlank automatically switches between paired counterpart themes (*Arian Theme Light* $\longleftrightarrow$ *Arian Theme Dark*, *IFtiger Theme Light* $\longleftrightarrow$ *IFtiger Theme Dark*), updates the adaptive `Default` theme, and live-synchronizes `HoverWindow`, `FolderMenuWindow`, and `WindowCardsWindow` with zero dock restarts required.
+- **Dynamic Counterpart Swapping & Live Popup Sync**: When the desktop toggles between Dark and Light mode (Linux Portal/GSettings/KDE or Windows `AppsUseLightTheme`), WayPlank automatically switches between paired counterpart themes (*Arian Theme Light* ↔ *Arian Theme Dark*, *IFtiger Theme Light* ↔ *IFtiger Theme Dark*), updates the adaptive `Default` theme, and live-synchronizes `HoverWindow`, `FolderMenuWindow`, and `WindowCardsWindow` with zero dock restarts required.
 
 ### Interactive Theme Manager (One-Click Archive Install & Removal)
-Starting in **v0.6.2.2**, WayPlank includes an integrated Theme Manager directly within the Preferences dialog (**Preferences $\rightarrow$ Appearance**):
+Starting in **v0.6.2.2**, WayPlank includes an integrated Theme Manager directly within the Preferences dialog (**Preferences → Appearance**):
 - **Install Theme (`+` Button)**: Opens a native file chooser dialog (`Gtk.FileChooserNative`). Select any theme archive (`.zip`, `.tar.gz`, `.tar.xz`, `.tar.bz2`) or standalone `.theme` file. WayPlank automatically unpacks, verifies the `dock.theme` structure, presents an interactive multi-theme selection checklist if multiple themes are packaged together, installs it into `~/.local/share/wayplank/themes/`, and applies it instantaneously!
 - **Delete Theme (Trash Button)**: Select any user-installed theme from the dropdown menu and click the trash button to permanently delete it. Built-in system themes are protected against accidental deletion.
 - **Manual Installation (100% Plank Compatibility)**: You can also manually drop folders containing `dock.theme` into:
@@ -602,13 +788,13 @@ Starting in **v0.6.2.2**, WayPlank includes an integrated Theme Manager directly
 /usr/share/wayplank/themes/<ThemeName>/dock.theme
 /usr/share/plank/themes/<ThemeName>/dock.theme
 ```
-They will instantly appear in the **Preferences $\rightarrow$ Theme** dropdown menu.
+They will instantly appear in the **Preferences → Theme** dropdown menu.
 
 ### Dock Size, Zoom Level & Icons Visual Effects
-- **Icon Size**: Adjustable from 24px up to 128px in Preferences $\rightarrow$ Appearance.
+- **Icon Size**: Adjustable from 24px up to 128px in Preferences → Appearance.
 - **Icon Zoom (Magnification)**: When enabled, icons smoothly magnify up to 200% under the mouse cursor, with physics-based smooth interpolation.
-- **Anticipate Icon Zoom Toggle**: Located in **Preferences $\rightarrow$ Behaviour**. Controls whether the zoom engine claims an anticipatory approach runway above the dock (`true`, classic Plank behavior) or operates via an on-demand hysteresis flip-flop (`false`, maximum click passthrough for overlapping windows behind the dock).
-- **Icons Visual Effects & Effect Duration**: At the bottom of **Preferences $\rightarrow$ Behaviour**, configure **35 independent visual effect styles** across four homogeneous choosers plus a unified speed slider:
+- **Anticipate Icon Zoom Toggle**: Located in **Preferences → Behaviour**. Controls whether the zoom engine claims an anticipatory approach runway above the dock (`true`, classic Plank behavior) or operates via an on-demand hysteresis flip-flop (`false`, maximum click passthrough for overlapping windows behind the dock).
+- **Icons Visual Effects & Effect Duration**: At the bottom of **Preferences → Behaviour**, configure **35 independent visual effect styles** across four homogeneous choosers plus a unified speed slider:
   - **Launch Effect** (`launch-animation`): `Bounce` *(default)*, `Elastic`, `Pulse`, `Spring`, `Ripple`, `Flip`, `Swing`, `Flash`, or `None`.
   - **Focused App** (`active-highlight`): `Classic Box` *(default)*, `Icon Glow`, `Spotlight`, `Rounded Card`, `Accent Bar`, `Rim Halo`, `Floor Reflection`, or `None`.
   - **Add Effect** (`pin-animation`): `Poof Appear` *(default)*, `Grow & Fade`, `Unwind Spin`, `Shard Assemble`, `Materialize`, `3D Flip In`, `Pulse Converge`, `Pixel Assemble`, or `None` — constructive arrival animations rendered live at 60 FPS inside the dock slot (tracking live Icon Zoom scale with zero jump). Fires exclusively on explicit user pin/drop actions (never on startup, transient windows, or accordion expand/collapse). On upgrades from older profiles, automatically initializes to mirror your configured `Remove Effect` with zero error popups.
@@ -617,7 +803,60 @@ They will instantly appear in the **Preferences $\rightarrow$ Theme** dropdown m
 
 ---
 
-## 11. Command Line Usage, Localization & Packaging
+## 12. About WayPlank & The Captain's Hidden Challenge (Easter Egg)
+
+Open **System Menu ➔ About** to view the **About WayPlank** dialog, organized into three top cards:
+- **About:** Displays the active release metadata (version, supported operating systems & compositors, homepage link, and GPLv3 license notice).
+- **Credits:** Lists WayPlank's maintainer, community contributors, translators, and historic upstream Plank authors.
+- **License:** Renders the complete embedded GNU General Public License v3.0 text offline from `GResource`.
+
+![About WayPlank Dialog](images/about-dialog.png)
+
+### 🏴‍☠️ The Captain's Hidden Challenge (Can You Find the Easter Egg?)
+Hidden right inside the **About WayPlank** window is a full-dock interactive **Disco & Ocean Anchor Choreography** that wakes up every icon, cycles all launch animations and focus halos in rhythm, and turns your entire dock into a live show!
+
+We won't spoil it directly — here is your **Captain's Clue**:
+> *Read [Chapter 13 (Developer Tools)](#13-developer-tools--debugging) below to see the **secret 3-modifier keyboard chord** used by WayPlank developers. Now open **About WayPlank**, hold that **exact same developer chord**, and use the **opposite mouse button** right on the **WayPlank anchor logo**!*
+> *(Press any key or click anywhere at any time to stop the show cleanly.)*
+
+---
+
+## 13. Developer Tools & Debugging
+
+WayPlank embeds a lightweight, zero-overhead **Developer Tools** inspector directly into the dock so theme authors, power users, and contributors can inspect live `.dockitem` bindings, launcher files, themes, and Smart Accordion frecency scores without hunting through hidden directories.
+
+### How to Invoke the Developer Tools Menu
+Hold all **three** modifier keys together and right-click:
+
+> **`Ctrl + Alt + Shift + Right-Click`**
+
+*(Note the difference: **`Ctrl + Right-Click`** alone forces the standard System Menu; adding **`Alt + Shift`** appends the **`Developer Tools ▸`** submenu at the bottom.)*
+
+### Dock-Level Developer Actions
+Invoke **`Ctrl + Alt + Shift + Right-Click`** on **empty dock space, a separator, a placeholder, or an accordion expander (`›|` / `«|`)**:
+- **`Open config folder`:** Opens the active dock's configuration directory (`~/.config/wayplank/<dock>/` on Linux/FreeBSD or `%LOCALAPPDATA%\wayplank\<dock>\` on Windows) directly in your file manager.
+- **`Open current theme file`:** Opens the active theme's `dock.theme` file directly in your default text editor for live inspection/tweaking.
+- **`Print app usage ranking`:** Prints the live Top-20 **Smart Accordion frecency ranking** (14-day half-life scores) to `stdout` *(run `wayplank` from a terminal to view the live table)*.
+
+### Item-Level Developer Actions
+Invoke **`Ctrl + Alt + Shift + Right-Click`** on **any application launcher, folder drawer, or docklet**:
+- **`Print info to stdout`:** Prints the item's live runtime properties (`DockItemFile`, `Text`, `Icon`, `Launcher`, `CustomIcon`, `BrowserProfile`, and `KeepVisible`) to `stdout`.
+- **`Open dockitem file`:** Opens that item's `.dockitem` INI file in your default text editor.
+- **`Open launcher file`:** Opens the underlying `.desktop` / `.lnk` launcher file in your default text editor.
+- **`Print usage score`:** Prints that single item's exact Smart Accordion frecency score breakdown to `stdout`.
+
+### Diagnostic CLI Flags & Environment Recovery
+When debugging from a terminal, launch WayPlank with:
+```bash
+wayplank --replace --debug      # Structured debug logs (HAL detection, window matching, IPC)
+wayplank --replace --verbose    # Full verbose trace (including per-event scoring & geometry)
+wayplank --shortcuts            # Print full keyboard & mouse cheatsheet in terminal
+wayplank --validate-latch PATH  # Run isolated syntax validation on a latch-state.ini profile
+```
+
+---
+
+## 14. Command Line Usage, Localization & Packaging
 
 ### CLI Commands
 ```bash
@@ -650,7 +889,7 @@ wayplank -v
 
 ### Multi-Language Translation Catalogs (Public Beta `V0.7.5`)
 WayPlank ships with complete multi-language translation catalogs and an automated translation framework via `po/generate_translations.py`:
-- **Complete String Catalogs Ready**: All **659** user-facing strings, tooltips, onboarding cards, settings labels, rename dialogs, visual effect names, map layers, and docklet strings have been fully translated across **8 community languages** (plus native English `en` = **9 languages total**):
+- **Complete String Catalogs Ready**: All **671** user-facing strings, tooltips, onboarding cards, settings labels, rename dialogs, visual effect names, map layers, `📍 Pick on Map`, and docklet strings have been fully translated across **8 community languages** (plus native English `en` = **9 languages total**):
   1. **Simplified Chinese (`zh_CN`)** — Community contribution by 史有虎 (IFtiger-hu).
   2. **Italian (`it`)**
   3. **Spanish (`es`)**
@@ -659,8 +898,8 @@ WayPlank ships with complete multi-language translation catalogs and an automate
   6. **German (`de`)** — Community contribution by Renate Schwiedernoch.
   7. **Ukrainian (`uk`)** — Community contribution by Michailo Buchko.
   8. **Russian (`ru`)** — Community contribution by sfs (`@sfs-pra`).
-- **Monolithic Embedded Localization Architecture**: All 8 language catalogs (`659/659` strings — 100%) are designed for monolithic in-memory `GResource` resolution with **Zero Host Pollution** (`0` external files installed in `/usr/share/locale/`), dynamically rendering the dock UI in the user's desktop language based on `LANG` / `LC_MESSAGES` on Linux/FreeBSD and Windows UI locale on Windows.
-- **Automatic Browser Translation of the User Guide (`wayplank_user_guide.html`, `FAT 2.6`)**: Opening the User Guide from **Shortcuts & Gestures $\rightarrow$ Open Complete User Guide (Browser)** extracts `wayplank_user_guide.html` and automatically translates the manual into your active WayPlank locale (`LANGUAGE` / `LC_ALL` / `LC_MESSAGES` / `LANG`, 100% compatible with `"FAT/Test Files/Freedesktop/Localization/switch_lang.sh"` and `switch_lang.ps1` without changing the OS language), complete with a floating top-right language selector (`#wp-lang-select`), mainland China fallback (`res.zvo.cn/translate/translate.js`), and `notranslate` protection for code blocks and Mermaid diagrams.
+- **Monolithic Embedded Localization Architecture**: All 8 language catalogs (`671/671` strings — 100%) are designed for monolithic in-memory `GResource` resolution with **Zero Host Pollution** (`0` external files installed in `/usr/share/locale/`), dynamically rendering the dock UI in the user's desktop language based on `LANG` / `LC_MESSAGES` on Linux/FreeBSD and Windows UI locale on Windows.
+- **Automatic Browser Translation of the User Guide (`wayplank_user_guide.html`, `FAT 2.6`)**: Opening the User Guide from **Shortcuts & Gestures → Open Complete User Guide (Browser)** extracts `wayplank_user_guide.html` and automatically translates the manual into your active WayPlank locale (`LANGUAGE` / `LC_ALL` / `LC_MESSAGES` / `LANG`, 100% compatible with `"FAT/Test Files/Freedesktop/Localization/switch_lang.sh"` and `switch_lang.ps1` without changing the OS language), complete with a floating top-right language selector (`#wp-lang-select`), mainland China fallback (`res.zvo.cn/translate/translate.js`), and `notranslate` protection for code blocks and Mermaid diagrams.
 - **Balanced 600×520 Preferences Geometry**: The Preferences window layout is engineered with compact 600×520 constraints to guarantee that all localized strings fit cleanly with zero horizontal label truncation.
 - **Call for Translators**: Contributors can easily add new languages or refine existing strings directly in `po/generate_translations.py`.
 
@@ -823,7 +1062,7 @@ gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1
 
 ---
 
-## 12. Troubleshooting & FAQ
+## 15. Troubleshooting & FAQ
 
 #### Q: How do I open Preferences if the preferences icon is missing?
 **A:** Press **`Ctrl + Right-Click`** on **any** application icon, folder drawer, docklet, or empty dock surface to open the WayPlank System Menu unconditionally. You can also run `wayplank --preferences` in a terminal.

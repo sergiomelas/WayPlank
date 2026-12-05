@@ -581,8 +581,16 @@ namespace Plank
 			if (controller.drag_manager.InternalDragActive || controller.drag_manager.ExternalDragActive)
 				return Gdk.EVENT_PROPAGATE;
 
-			if (event.detail == Gdk.NotifyType.INFERIOR || event.mode != Gdk.CrossingMode.NORMAL)
+			if (event.detail == Gdk.NotifyType.INFERIOR)
 				return Gdk.EVENT_PROPAGATE;
+
+			if (event.mode != Gdk.CrossingMode.NORMAL) {
+				if ((event.mode == Gdk.CrossingMode.GRAB || event.mode == Gdk.CrossingMode.GTK_GRAB)
+					&& !menu_is_visible () && !controller.is_interaction_active ()) {
+					controller.hide_manager.schedule_interaction_sync ();
+				}
+				return Gdk.EVENT_PROPAGATE;
+			}
 
 			cancel_long_press ();
 			if ((event.state & Gdk.ModifierType.BUTTON1_MASK) == 0)
@@ -763,41 +771,52 @@ namespace Plank
 			controller.hide_manager.update_hovered_with_coords ((int) event.x, (int) event.y);
 
 			if (!controller.drag_manager.InternalDragActive && !controller.drag_manager.ExternalDragActive) {
-				bool over_docklets = is_hovering_docklets ((int) event.x, (int) event.y);
-				if (!over_docklets)
-					suppress_docklets_hover_open = false;
-				if (controller.app_provider != null && controller.app_provider.is_docklets_accordion_enabled ()) {
-					if (controller.app_provider.docklets_expanded) {
-						if (!controller.app_provider.has_drag_expansion ())
+				if (!controller.hide_manager.Hovered) {
+					if (controller.is_interaction_active ()) {
+						if (controller.app_provider != null)
 							controller.app_provider.cancel_collapse_timer ();
-					} else if (!controller.prefs.AccordionClickToExpand && over_docklets && !suppress_docklets_hover_open) {
-						controller.app_provider.expand_docklets ();
+					} else if (controller.app_provider != null
+						&& controller.app_provider.is_accordion_enabled ()
+						&& !controller.prefs.AccordionClickToExpand) {
+						controller.app_provider.schedule_collapse_docklets (controller.prefs.AccordionDelay);
 					}
-				}
-
-				// Smart Pinned Accordion: hovering any item in the group or the expander expands it (unless "Click to Expand")
-				bool over_pinned = is_hovering_pinned ();
-				if (!over_pinned)
-					suppress_pinned_hover_open = false;
-				if (controller.app_provider != null && controller.app_provider.is_pinned_accordion_enabled ()) {
-					if (controller.app_provider.pinned_expanded) {
-						if (!controller.app_provider.has_drag_expansion ())
-							controller.app_provider.cancel_collapse_timer ();
-					} else if (!controller.prefs.AccordionClickToExpand && over_pinned && !suppress_pinned_hover_open) {
-						controller.app_provider.expand_pinned ();
+				} else {
+					bool over_docklets = is_hovering_docklets ((int) event.x, (int) event.y);
+					if (!over_docklets)
+						suppress_docklets_hover_open = false;
+					if (controller.app_provider != null && controller.app_provider.is_docklets_accordion_enabled ()) {
+						if (controller.app_provider.docklets_expanded) {
+							if (!controller.app_provider.has_drag_expansion ())
+								controller.app_provider.cancel_collapse_timer ();
+						} else if (!controller.prefs.AccordionClickToExpand && over_docklets && !suppress_docklets_hover_open) {
+							controller.app_provider.expand_docklets ();
+						}
 					}
-				}
 
-				// Dedicated System Tray group: hovering the visible icon or tray expander expands it (unless "Click to Expand")
-				bool over_tray = is_hovering_tray ((int) event.x, (int) event.y);
-				if (!over_tray)
-					suppress_tray_hover_open = false;
-				if (controller.app_provider != null && controller.app_provider.is_tray_accordion_enabled ()) {
-					if (controller.app_provider.tray_expanded) {
-						if (!controller.app_provider.has_drag_expansion ())
-							controller.app_provider.cancel_collapse_timer ();
-					} else if (!controller.prefs.AccordionClickToExpand && over_tray && !suppress_tray_hover_open) {
-						controller.app_provider.expand_tray ();
+					// Smart Pinned Accordion: hovering any item in the group or the expander expands it (unless "Click to Expand")
+					bool over_pinned = is_hovering_pinned ();
+					if (!over_pinned)
+						suppress_pinned_hover_open = false;
+					if (controller.app_provider != null && controller.app_provider.is_pinned_accordion_enabled ()) {
+						if (controller.app_provider.pinned_expanded) {
+							if (!controller.app_provider.has_drag_expansion ())
+								controller.app_provider.cancel_collapse_timer ();
+						} else if (!controller.prefs.AccordionClickToExpand && over_pinned && !suppress_pinned_hover_open) {
+							controller.app_provider.expand_pinned ();
+						}
+					}
+
+					// Dedicated System Tray group: hovering the visible icon or tray expander expands it (unless "Click to Expand")
+					bool over_tray = is_hovering_tray ((int) event.x, (int) event.y);
+					if (!over_tray)
+						suppress_tray_hover_open = false;
+					if (controller.app_provider != null && controller.app_provider.is_tray_accordion_enabled ()) {
+						if (controller.app_provider.tray_expanded) {
+							if (!controller.app_provider.has_drag_expansion ())
+								controller.app_provider.cancel_collapse_timer ();
+						} else if (!controller.prefs.AccordionClickToExpand && over_tray && !suppress_tray_hover_open) {
+							controller.app_provider.expand_tray ();
+						}
 					}
 				}
 			}
@@ -844,41 +863,52 @@ namespace Plank
 			controller.hide_manager.update_hovered_with_coords ((int) event.x, (int) event.y);
 
 			if (!controller.drag_manager.InternalDragActive && !controller.drag_manager.ExternalDragActive) {
-				bool over_docklets = is_hovering_docklets ((int) event.x, (int) event.y);
-				if (!over_docklets)
-					suppress_docklets_hover_open = false;
-				if (controller.app_provider != null && controller.app_provider.is_docklets_accordion_enabled ()) {
-					if (controller.app_provider.docklets_expanded) {
-						if (!controller.app_provider.has_drag_expansion ())
+				if (!controller.hide_manager.Hovered) {
+					if (controller.is_interaction_active ()) {
+						if (controller.app_provider != null)
 							controller.app_provider.cancel_collapse_timer ();
-					} else if (!controller.prefs.AccordionClickToExpand && over_docklets && !suppress_docklets_hover_open) {
-						controller.app_provider.expand_docklets ();
+					} else if (controller.app_provider != null
+						&& controller.app_provider.is_accordion_enabled ()
+						&& !controller.prefs.AccordionClickToExpand) {
+						controller.app_provider.schedule_collapse_docklets (controller.prefs.AccordionDelay);
 					}
-				}
-
-				// Smart Pinned Accordion: hovering any item in the group or the expander expands it (unless "Click to Expand")
-				bool over_pinned = is_hovering_pinned ();
-				if (!over_pinned)
-					suppress_pinned_hover_open = false;
-				if (controller.app_provider != null && controller.app_provider.is_pinned_accordion_enabled ()) {
-					if (controller.app_provider.pinned_expanded) {
-						if (!controller.app_provider.has_drag_expansion ())
-							controller.app_provider.cancel_collapse_timer ();
-					} else if (!controller.prefs.AccordionClickToExpand && over_pinned && !suppress_pinned_hover_open) {
-						controller.app_provider.expand_pinned ();
+				} else {
+					bool over_docklets = is_hovering_docklets ((int) event.x, (int) event.y);
+					if (!over_docklets)
+						suppress_docklets_hover_open = false;
+					if (controller.app_provider != null && controller.app_provider.is_docklets_accordion_enabled ()) {
+						if (controller.app_provider.docklets_expanded) {
+							if (!controller.app_provider.has_drag_expansion ())
+								controller.app_provider.cancel_collapse_timer ();
+						} else if (!controller.prefs.AccordionClickToExpand && over_docklets && !suppress_docklets_hover_open) {
+							controller.app_provider.expand_docklets ();
+						}
 					}
-				}
 
-				// Dedicated System Tray group: hovering the visible icon or tray expander expands it (unless "Click to Expand")
-				bool over_tray = is_hovering_tray ((int) event.x, (int) event.y);
-				if (!over_tray)
-					suppress_tray_hover_open = false;
-				if (controller.app_provider != null && controller.app_provider.is_tray_accordion_enabled ()) {
-					if (controller.app_provider.tray_expanded) {
-						if (!controller.app_provider.has_drag_expansion ())
-							controller.app_provider.cancel_collapse_timer ();
-					} else if (!controller.prefs.AccordionClickToExpand && over_tray && !suppress_tray_hover_open) {
-						controller.app_provider.expand_tray ();
+					// Smart Pinned Accordion: hovering any item in the group or the expander expands it (unless "Click to Expand")
+					bool over_pinned = is_hovering_pinned ();
+					if (!over_pinned)
+						suppress_pinned_hover_open = false;
+					if (controller.app_provider != null && controller.app_provider.is_pinned_accordion_enabled ()) {
+						if (controller.app_provider.pinned_expanded) {
+							if (!controller.app_provider.has_drag_expansion ())
+								controller.app_provider.cancel_collapse_timer ();
+						} else if (!controller.prefs.AccordionClickToExpand && over_pinned && !suppress_pinned_hover_open) {
+							controller.app_provider.expand_pinned ();
+						}
+					}
+
+					// Dedicated System Tray group: hovering the visible icon or tray expander expands it (unless "Click to Expand")
+					bool over_tray = is_hovering_tray ((int) event.x, (int) event.y);
+					if (!over_tray)
+						suppress_tray_hover_open = false;
+					if (controller.app_provider != null && controller.app_provider.is_tray_accordion_enabled ()) {
+						if (controller.app_provider.tray_expanded) {
+							if (!controller.app_provider.has_drag_expansion ())
+								controller.app_provider.cancel_collapse_timer ();
+						} else if (!controller.prefs.AccordionClickToExpand && over_tray && !suppress_tray_hover_open) {
+							controller.app_provider.expand_tray ();
+						}
 					}
 				}
 			}

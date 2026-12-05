@@ -3672,7 +3672,7 @@ namespace Plank
 	 */
 	public class WorldClockWindow : Gtk.Window
 	{
-		static WorldClockWindow? active_instance = null;
+		public static WorldClockWindow? active_instance = null;
 
 		WorldMapArea map_area;
 		Gtk.Label local_banner_label;
@@ -3707,25 +3707,44 @@ namespace Plank
 			return (active_instance != null && active_instance.get_visible ());
 		}
 
+		static void raise_active_instance ()
+		{
+			if (active_instance == null)
+				return;
+			active_instance.deiconify ();
+			active_instance.set_keep_above (true);
+			active_instance.present ();
+			var gdk_win = active_instance.get_window ();
+			if (gdk_win != null) {
+				gdk_win.raise ();
+				gdk_win.focus (Gdk.CURRENT_TIME);
+			}
+			active_instance.grab_focus ();
+		}
+
 		public static void toggle_world_clock ()
 		{
 			if (active_instance != null) {
-				active_instance.destroy ();
-				active_instance = null;
+				if (active_instance.is_active || active_instance.has_toplevel_focus) {
+					active_instance.destroy ();
+					active_instance = null;
+					return;
+				}
+				raise_active_instance ();
 				return;
 			}
 			WorldMapData.get_default ().reset_offline_flag ();
 			var win = new WorldClockWindow ();
+			active_instance = win;
 			win.show_all ();
 			win.search_scroll.hide ();
 			win.present ();
-			active_instance = win;
 		}
 
 		public static void show_world_clock ()
 		{
 			if (active_instance != null) {
-				active_instance.present ();
+				raise_active_instance ();
 				return;
 			}
 			toggle_world_clock ();
@@ -3896,6 +3915,10 @@ namespace Plank
 				return Gdk.EVENT_PROPAGATE;
 			});
 
+			notify["is-active"].connect (() => { AbstractMain.sync_hide_all_docks (); });
+			window_state_event.connect ((e) => { AbstractMain.sync_hide_all_docks (); return Gdk.EVENT_PROPAGATE; });
+			configure_event.connect ((e) => { AbstractMain.sync_hide_all_docks (); return Gdk.EVENT_PROPAGATE; });
+			show.connect (() => { AbstractMain.sync_hide_all_docks (); });
 			destroy.connect (on_teardown);
 			hide.connect (on_teardown);
 		}
@@ -3919,6 +3942,7 @@ namespace Plank
 			}
 			if (active_instance == this)
 				active_instance = null;
+			AbstractMain.sync_hide_all_docks ();
 			AbstractMain.check_collapse_all_docks (this);
 		}
 

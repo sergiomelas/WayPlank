@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.5\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-05 03:44+0100\n"
-"PO-Revision-Date: 2026-12-05 03:44+0100\n"
+"POT-Creation-Date: 2026-12-05 13:30+0100\n"
+"PO-Revision-Date: 2026-12-05 13:30+0100\n"
 "Last-Translator: Michailo Buchko <mixabuchko@gmail.com>\n"
 "Language-Team: Ukrainian <uk@li.org>\n"
 "Language: uk\n"
@@ -71,50 +71,50 @@ msgid ""
 msgstr "Не підтримується у Windows 7/8 (віртуальні робочі столи потребують Windows 10 або новішої версії)"
 
 #: lib/DockPreferences.vala:1145 lib/DockPreferences.vala:1156
-#: lib/Factories/AbstractMain.vala:2261
+#: lib/Factories/AbstractMain.vala:2269
 msgid "All settings (corrupted latch-state.ini)"
 msgstr "Усі параметри (latch-state.ini пошкоджено)"
 
-#: lib/Factories/AbstractMain.vala:1154 lib/Factories/AbstractMain.vala:1469
+#: lib/Factories/AbstractMain.vala:1162 lib/Factories/AbstractMain.vala:1477
 msgid "About WayPlank"
 msgstr "Про WayPlank"
 
-#: lib/Factories/AbstractMain.vala:1183
+#: lib/Factories/AbstractMain.vala:1191
 msgid "Fully supported compositors: none"
 msgstr "Повністю підтримувані композитори: немає"
 
-#: lib/Factories/AbstractMain.vala:1184
+#: lib/Factories/AbstractMain.vala:1192
 #, c-format
 msgid "Fully supported compositors: %s"
 msgstr "Повністю підтримувані композитори: %s"
 
-#: lib/Factories/AbstractMain.vala:1189
+#: lib/Factories/AbstractMain.vala:1197
 msgid "Partially supported compositors: none"
 msgstr "Частково підтримувані композитори: немає"
 
-#: lib/Factories/AbstractMain.vala:1190
+#: lib/Factories/AbstractMain.vala:1198
 #, c-format
 msgid "Partially supported compositors: %s"
 msgstr "Частково підтримувані композитори: %s"
 
-#: lib/Factories/AbstractMain.vala:1194
+#: lib/Factories/AbstractMain.vala:1202
 #, c-format
 msgid "Supported operating systems: %s"
 msgstr "Підтримувані операційні системи: %s"
 
-#: lib/Factories/AbstractMain.vala:1249
+#: lib/Factories/AbstractMain.vala:1257
 msgid "Website"
 msgstr "Вебсайт"
 
-#: lib/Factories/AbstractMain.vala:2252 lib/Factories/AbstractMain.vala:2262
+#: lib/Factories/AbstractMain.vala:2260 lib/Factories/AbstractMain.vala:2270
 msgid "Defaulting partially to default config for:"
 msgstr "Часткове скидання до типової конфігурації для:"
 
-#: lib/Factories/AbstractMain.vala:2254 lib/Factories/AbstractMain.vala:2258
+#: lib/Factories/AbstractMain.vala:2262 lib/Factories/AbstractMain.vala:2266
 msgid "Discarded corrupted or invalid dockitem:"
 msgstr "Відхилено пошкоджений або недійсний елемент dockitem:"
 
-#: lib/Factories/AbstractMain.vala:2281 lib/Factories/AbstractMain.vala:2284
+#: lib/Factories/AbstractMain.vala:2289 lib/Factories/AbstractMain.vala:2292
 msgid "Load environment failed"
 msgstr "Помилка завантаження середовища"
 
@@ -133,7 +133,7 @@ msgstr "_Закрити"
 msgid "_Keep in Dock"
 msgstr "_Залишити в доку"
 
-#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1420
+#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1450
 msgid "Keep Always _Visible"
 msgstr "Завжди _видима"
 
@@ -142,7 +142,7 @@ msgid "Move to _Folder"
 msgstr "Перемістити до _теки"
 
 #: lib/Items/ApplicationDockItem.vala:393 lib/Widgets/DockFolderDialogs.vala:65
-#: lib/Widgets/DockWindow.vala:1105
+#: lib/Widgets/DockWindow.vala:1135
 msgid "Folder"
 msgstr "Тека"
 
@@ -220,7 +220,7 @@ msgstr "Немає доступних програм"
 #: lib/Items/MprisDockItem.vala:498 lib/Items/NetworkDockItem.vala:618
 #: lib/Items/ScreenshotDockItem.vala:139 lib/Items/SessionDockItem.vala:121
 #: lib/Items/ShowDesktopDockItem.vala:75 lib/Items/TrashDockItem.vala:154
-#: lib/Items/VolumeDockItem.vala:270 lib/Items/WeatherDockItem.vala:753
+#: lib/Items/VolumeDockItem.vala:270 lib/Items/WeatherDockItem.vala:764
 #: lib/Items/WorldClockDockItem.vala:363
 msgid "_Remove from Dock"
 msgstr "_Вилучити з дока"
@@ -573,7 +573,7 @@ msgid "Report a _Bug Online..."
 msgstr "Повідомити про _помилку в мережі..."
 
 #: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:406
-#: lib/Widgets/DockWindow.vala:1553
+#: lib/Widgets/DockWindow.vala:1583
 msgid "_Shortcuts & Gestures..."
 msgstr "_Скорочення та жести..."
 
@@ -603,7 +603,7 @@ msgid "_Close This Dock"
 msgstr "_Закрити цю панель"
 
 #: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:436
-#: lib/Widgets/DockWindow.vala:1569
+#: lib/Widgets/DockWindow.vala:1599
 msgid "_Quit"
 msgstr "_Завершити"
 
@@ -687,7 +687,7 @@ msgstr "Світовий _годинник"
 msgid "_Apply"
 msgstr "_Застосувати"
 
-#: lib/Items/PreferencesDockItem.vala:361 lib/Widgets/DockWindow.vala:1559
+#: lib/Items/PreferencesDockItem.vala:361 lib/Widgets/DockWindow.vala:1589
 msgid "_Preferences..."
 msgstr "_Параметри..."
 
@@ -887,7 +887,7 @@ msgid "_Audio Settings..."
 msgstr "_Параметри звуку..."
 
 #: lib/Items/WeatherDockItem.vala:72 lib/Items/WeatherDockItem.vala:260
-#: lib/Items/WeatherDockItem.vala:654
+#: lib/Items/WeatherDockItem.vala:665
 msgid "Checking weather..."
 msgstr "Перевірка погоди..."
 
@@ -896,8 +896,8 @@ msgid "Weather"
 msgstr "Погода"
 
 #: lib/Items/WeatherDockItem.vala:205 lib/Items/WeatherDockItem.vala:260
-#: lib/Items/WeatherDockItem.vala:654 lib/Widgets/WeatherMapWindow.vala:6462
-#: lib/Widgets/WeatherWindow.vala:334
+#: lib/Items/WeatherDockItem.vala:665 lib/Widgets/WeatherMapWindow.vala:9426
+#: lib/Widgets/WeatherWindow.vala:356
 msgid "Detecting location..."
 msgstr "Визначення місцезнаходження..."
 
@@ -905,113 +905,113 @@ msgstr "Визначення місцезнаходження..."
 msgid "Updating weather..."
 msgstr "Оновлення погоди..."
 
-#: lib/Items/WeatherDockItem.vala:260 lib/Items/WeatherDockItem.vala:447
-#: lib/Items/WeatherDockItem.vala:634 lib/Items/WeatherDockItem.vala:654
-#: lib/Widgets/WeatherMapWindow.vala:6005
-#: lib/Widgets/WeatherMapWindow.vala:6016
+#: lib/Items/WeatherDockItem.vala:260 lib/Items/WeatherDockItem.vala:458
+#: lib/Items/WeatherDockItem.vala:645 lib/Items/WeatherDockItem.vala:665
+#: lib/Widgets/WeatherMapWindow.vala:8507
+#: lib/Widgets/WeatherMapWindow.vala:8518
 #: lib/Widgets/WorldClockWindow.vala:3547
 msgid "Offline"
 msgstr "Не в мережі"
 
-#: lib/Items/WeatherDockItem.vala:413
+#: lib/Items/WeatherDockItem.vala:424
 msgid "Location not found"
 msgstr "Місцезнаходження не знайдено"
 
-#: lib/Items/WeatherDockItem.vala:449 lib/Items/WeatherDockItem.vala:636
+#: lib/Items/WeatherDockItem.vala:460 lib/Items/WeatherDockItem.vala:647
 msgid "No internet connection"
 msgstr "Немає з'єднання з інтернетом"
 
-#: lib/Items/WeatherDockItem.vala:730 lib/Widgets/WeatherMapWindow.vala:6301
-#: lib/Widgets/WeatherWindow.vala:282
+#: lib/Items/WeatherDockItem.vala:741 lib/Widgets/WeatherMapWindow.vala:9121
+#: lib/Widgets/WeatherWindow.vala:304
 msgid "Refresh Weather"
 msgstr "Оновити погоду"
 
-#: lib/Items/WeatherDockItem.vala:736
+#: lib/Items/WeatherDockItem.vala:747
 msgid "Set Location..."
 msgstr "Указати місцезнаходження..."
 
-#: lib/Items/WeatherDockItem.vala:742
+#: lib/Items/WeatherDockItem.vala:753
 msgid "Switch to Fahrenheit (°F)"
 msgstr "Перемкнути на градуси Фаренгейта (°F)"
 
-#: lib/Items/WeatherDockItem.vala:742
+#: lib/Items/WeatherDockItem.vala:753
 msgid "Switch to Celsius (°C)"
 msgstr "Перемкнути на градуси Цельсія (°C)"
 
-#: lib/Items/WeatherDockItem.vala:783
+#: lib/Items/WeatherDockItem.vala:794
 msgid "Clear sky"
 msgstr "Ясно"
 
-#: lib/Items/WeatherDockItem.vala:784
+#: lib/Items/WeatherDockItem.vala:795
 msgid "Mainly clear"
 msgstr "Переважно ясно"
 
-#: lib/Items/WeatherDockItem.vala:785 lib/Items/WeatherDockItem.vala:811
+#: lib/Items/WeatherDockItem.vala:796 lib/Items/WeatherDockItem.vala:822
 msgid "Partly cloudy"
 msgstr "Мінлива хмарність"
 
-#: lib/Items/WeatherDockItem.vala:786
+#: lib/Items/WeatherDockItem.vala:797
 msgid "Overcast"
 msgstr "Похмуро"
 
-#: lib/Items/WeatherDockItem.vala:788
+#: lib/Items/WeatherDockItem.vala:799
 msgid "Foggy"
 msgstr "Туман"
 
-#: lib/Items/WeatherDockItem.vala:791
+#: lib/Items/WeatherDockItem.vala:802
 msgid "Drizzle"
 msgstr "Мряка"
 
-#: lib/Items/WeatherDockItem.vala:793
+#: lib/Items/WeatherDockItem.vala:804
 msgid "Freezing drizzle"
 msgstr "Крижана мряка"
 
-#: lib/Items/WeatherDockItem.vala:795
+#: lib/Items/WeatherDockItem.vala:806
 msgid "Rain"
 msgstr "Дощ"
 
-#: lib/Items/WeatherDockItem.vala:796
+#: lib/Items/WeatherDockItem.vala:807
 msgid "Heavy rain"
 msgstr "Сильний дощ"
 
-#: lib/Items/WeatherDockItem.vala:798
+#: lib/Items/WeatherDockItem.vala:809
 msgid "Freezing rain"
 msgstr "Крижаний дощ"
 
-#: lib/Items/WeatherDockItem.vala:800
+#: lib/Items/WeatherDockItem.vala:811
 msgid "Snow"
 msgstr "Сніг"
 
-#: lib/Items/WeatherDockItem.vala:801
+#: lib/Items/WeatherDockItem.vala:812
 msgid "Heavy snow"
 msgstr "Сильний снігопад"
 
-#: lib/Items/WeatherDockItem.vala:802
+#: lib/Items/WeatherDockItem.vala:813
 msgid "Snow grains"
 msgstr "Снігова крупа"
 
-#: lib/Items/WeatherDockItem.vala:804
+#: lib/Items/WeatherDockItem.vala:815
 msgid "Rain showers"
 msgstr "Короткочасні дощі"
 
-#: lib/Items/WeatherDockItem.vala:805
+#: lib/Items/WeatherDockItem.vala:816
 msgid "Violent rain showers"
 msgstr "Сильні зливи"
 
-#: lib/Items/WeatherDockItem.vala:807
+#: lib/Items/WeatherDockItem.vala:818
 msgid "Snow showers"
 msgstr "Короткочасний сніг"
 
-#: lib/Items/WeatherDockItem.vala:808
+#: lib/Items/WeatherDockItem.vala:819
 msgid "Thunderstorm"
 msgstr "Гроза"
 
-#: lib/Items/WeatherDockItem.vala:810
+#: lib/Items/WeatherDockItem.vala:821
 msgid "Thunderstorm with hail"
 msgstr "Гроза з градом"
 
 #: lib/Items/WorldClockDockItem.vala:47 lib/Items/WorldClockDockItem.vala:130
-#: lib/Widgets/WorldClockWindow.vala:3741 data/ui/preferences.ui:2759
+#: lib/Widgets/WorldClockWindow.vala:3760 data/ui/preferences.ui:2759
 msgid "World Clock"
 msgstr "Світовий годинник"
 
@@ -1023,11 +1023,11 @@ msgstr "Натисніть, щоб відкрити карту світу"
 msgid "Open World Clock & Map..."
 msgstr "Відкрити світовий годинник і карту..."
 
-#: lib/Items/WorldClockDockItem.vala:347 lib/Widgets/WorldClockWindow.vala:3798
+#: lib/Items/WorldClockDockItem.vala:347 lib/Widgets/WorldClockWindow.vala:3817
 msgid "24-Hour Format"
 msgstr "24-годинний формат"
 
-#: lib/Items/WorldClockDockItem.vala:354 lib/Widgets/WorldClockWindow.vala:3807
+#: lib/Items/WorldClockDockItem.vala:354 lib/Widgets/WorldClockWindow.vala:3826
 msgid "Show Seconds"
 msgstr "Показувати секунди"
 
@@ -1049,7 +1049,7 @@ msgstr "Екран %d (%s %dx%d)"
 msgid "Recent Files"
 msgstr "Нещодавні файли"
 
-#: lib/Widgets/CalendarWindow.vala:58
+#: lib/Widgets/CalendarWindow.vala:70
 msgid "Calendar"
 msgstr "Календар"
 
@@ -1226,43 +1226,43 @@ msgstr "Скинути до _типового"
 msgid "_Rename"
 msgstr "_Перейменувати"
 
-#: lib/Widgets/DockWindow.vala:1107
+#: lib/Widgets/DockWindow.vala:1137
 msgid "Running"
 msgstr "Запущено"
 
-#: lib/Widgets/DockWindow.vala:1109
+#: lib/Widgets/DockWindow.vala:1139
 msgid "Docklet"
 msgstr "Докліт"
 
-#: lib/Widgets/DockWindow.vala:1599 lib/Widgets/DockWindow.vala:1641
+#: lib/Widgets/DockWindow.vala:1629 lib/Widgets/DockWindow.vala:1671
 msgid "Developer _Tools"
 msgstr "_Засоби розробника"
 
-#: lib/Widgets/DockWindow.vala:1606
+#: lib/Widgets/DockWindow.vala:1636
 msgid "Open config folder"
 msgstr "Відкрити теку конфігурації"
 
-#: lib/Widgets/DockWindow.vala:1615
+#: lib/Widgets/DockWindow.vala:1645
 msgid "Open current theme file"
 msgstr "Відкрити файл поточної теми"
 
-#: lib/Widgets/DockWindow.vala:1622
+#: lib/Widgets/DockWindow.vala:1652
 msgid "Print app usage ranking"
 msgstr "Вивести рейтинг використання програм"
 
-#: lib/Widgets/DockWindow.vala:1648
+#: lib/Widgets/DockWindow.vala:1678
 msgid "Print info to stdout"
 msgstr "Вивести інформацію в stdout"
 
-#: lib/Widgets/DockWindow.vala:1658
+#: lib/Widgets/DockWindow.vala:1688
 msgid "Open dockitem file"
 msgstr "Відкрити файл dockitem"
 
-#: lib/Widgets/DockWindow.vala:1667
+#: lib/Widgets/DockWindow.vala:1697
 msgid "Open launcher file"
 msgstr "Відкрити файл запускача"
 
-#: lib/Widgets/DockWindow.vala:1674
+#: lib/Widgets/DockWindow.vala:1704
 msgid "Print usage score"
 msgstr "Вивести оцінку використання"
 
@@ -2036,7 +2036,7 @@ msgid "e.g. Rome, London, New York..."
 msgstr "напр. Київ, Львів, Одеса..."
 
 #: lib/Widgets/WeatherCityDialog.vala:115
-#: lib/Widgets/WeatherMapWindow.vala:6332
+#: lib/Widgets/WeatherMapWindow.vala:9152
 msgid "Clear location (re-detect via IP)"
 msgstr "Очистити місцезнаходження (визначити повторно за IP)"
 
@@ -2061,157 +2061,209 @@ msgstr "°F (Фаренгейт)"
 msgid "Save & Apply"
 msgstr "Зберегти й застосувати"
 
-#: lib/Widgets/WeatherCityDialog.vala:423
+#: lib/Widgets/WeatherCityDialog.vala:419
 msgid "Location not found. Please choose from suggestions or leave blank."
 msgstr "Місцезнаходження не знайдено. Виберіть із запропонованих або залиште поле порожнім."
 
-#: lib/Widgets/WeatherMapWindow.vala:6003
+#: lib/Widgets/WeatherMapWindow.vala:8505
 msgid "Loading radar..."
 msgstr "Завантаження радара..."
 
-#: lib/Widgets/WeatherMapWindow.vala:6007
+#: lib/Widgets/WeatherMapWindow.vala:8509
 #: lib/Widgets/WorldClockWindow.vala:3536
 msgid "Loading HD..."
 msgstr "Завантаження HD..."
 
-#: lib/Widgets/WeatherMapWindow.vala:6010
+#: lib/Widgets/WeatherMapWindow.vala:8512
 #: lib/Widgets/WorldClockWindow.vala:3539
 msgid "Loading Cities..."
 msgstr "Завантаження міст..."
 
-#: lib/Widgets/WeatherMapWindow.vala:6202
+#: lib/Widgets/WeatherMapWindow.vala:8573
+msgid "Temperature"
+msgstr "Температура"
+
+#: lib/Widgets/WeatherMapWindow.vala:8575
+msgid "Rain Intensity"
+msgstr "Інтенсивність дощу"
+
+#: lib/Widgets/WeatherMapWindow.vala:8577
+msgid "Elevation"
+msgstr "Висота"
+
+#: lib/Widgets/WeatherMapWindow.vala:8583
+#: lib/Widgets/WeatherMapWindow.vala:9087
+msgid "Wind"
+msgstr "Вітер"
+
+#: lib/Widgets/WeatherMapWindow.vala:8592
+msgid "High"
+msgstr "Високий"
+
+#: lib/Widgets/WeatherMapWindow.vala:8593
+msgid "Low"
+msgstr "Низький"
+
+#: lib/Widgets/WeatherMapWindow.vala:9022
 msgid "Weather Map"
 msgstr "Карта погоди"
 
-#: lib/Widgets/WeatherMapWindow.vala:6227
+#: lib/Widgets/WeatherMapWindow.vala:9047
 msgid "Radar"
 msgstr "Радар"
 
-#: lib/Widgets/WeatherMapWindow.vala:6228
+#: lib/Widgets/WeatherMapWindow.vala:9048
 msgid "Temp"
 msgstr "Темп"
 
-#: lib/Widgets/WeatherMapWindow.vala:6229 data/ui/preferences.ui:1165
+#: lib/Widgets/WeatherMapWindow.vala:9049 data/ui/preferences.ui:1165
 #: data/ui/preferences.ui:1201 data/ui/preferences.ui:1238
 #: data/ui/preferences.ui:1275
 msgid "None"
 msgstr "Немає"
 
-#: lib/Widgets/WeatherMapWindow.vala:6231
+#: lib/Widgets/WeatherMapWindow.vala:9051
 msgid "Precipitation Radar & Clouds"
 msgstr "Радар опадів та хмарність"
 
-#: lib/Widgets/WeatherMapWindow.vala:6240
-#: lib/Widgets/WorldClockWindow.vala:3764
+#: lib/Widgets/WeatherMapWindow.vala:9060
+#: lib/Widgets/WorldClockWindow.vala:3783
 msgid "Relief"
 msgstr "Рельєф"
 
-#: lib/Widgets/WeatherMapWindow.vala:6241
-#: lib/Widgets/WorldClockWindow.vala:3765
+#: lib/Widgets/WeatherMapWindow.vala:9061
+#: lib/Widgets/WorldClockWindow.vala:3784
 msgid "Physical Elevation & 3D Hillshade"
 msgstr "Фізичний рельєф та 3D-тіні"
 
-#: lib/Widgets/WeatherMapWindow.vala:6250
-#: lib/Widgets/WorldClockWindow.vala:3774
+#: lib/Widgets/WeatherMapWindow.vala:9070
+#: lib/Widgets/WorldClockWindow.vala:3793
 msgid "Highways & Major Roads"
 msgstr "Автомагістралі та головні дороги"
 
-#: lib/Widgets/WeatherMapWindow.vala:6259
+#: lib/Widgets/WeatherMapWindow.vala:9079
 msgid "Isobars & Pressure (H/L)"
 msgstr "Ізобари та тиск (H/L)"
 
-#: lib/Widgets/WeatherMapWindow.vala:6267
-msgid "Wind"
-msgstr "Вітер"
-
-#: lib/Widgets/WeatherMapWindow.vala:6268
+#: lib/Widgets/WeatherMapWindow.vala:9088
 msgid "Wind Vectors"
 msgstr "Вектори вітру"
 
-#: lib/Widgets/WeatherMapWindow.vala:6277
+#: lib/Widgets/WeatherMapWindow.vala:9097
 msgid "Timezones & Day/Night"
 msgstr "Часові пояси та День/Ніч"
 
-#: lib/Widgets/WeatherMapWindow.vala:6286
-#: lib/Widgets/WorldClockWindow.vala:3783
+#: lib/Widgets/WeatherMapWindow.vala:9106
+#: lib/Widgets/WorldClockWindow.vala:3802
 msgid "Zoom Out"
 msgstr "Зменшити"
 
-#: lib/Widgets/WeatherMapWindow.vala:6291
-#: lib/Widgets/WorldClockWindow.vala:3788
+#: lib/Widgets/WeatherMapWindow.vala:9111
+#: lib/Widgets/WorldClockWindow.vala:3807
 msgid "Zoom In"
 msgstr "Збільшити"
 
-#: lib/Widgets/WeatherMapWindow.vala:6296
-#: lib/Widgets/WorldClockWindow.vala:3793
+#: lib/Widgets/WeatherMapWindow.vala:9116
+#: lib/Widgets/WorldClockWindow.vala:3812
 msgid "Center on Home"
 msgstr "Центрувати на домі"
 
-#: lib/Widgets/WeatherMapWindow.vala:6317
+#: lib/Widgets/WeatherMapWindow.vala:9137
 msgid "Switch Temperature Units (°C / °F)"
 msgstr "Перемкнути одиниці температури (°C / °F)"
 
-#: lib/Widgets/WeatherMapWindow.vala:6331
+#: lib/Widgets/WeatherMapWindow.vala:9151
 msgid "Auto"
 msgstr "Авто"
 
-#: lib/Widgets/WeatherMapWindow.vala:6345
+#: lib/Widgets/WeatherMapWindow.vala:9165
 msgid "Search any city or town worldwide online..."
 msgstr "Пошук будь-якого міста чи селища у світі онлайн..."
 
-#: lib/Widgets/WeatherMapWindow.vala:6353
-#: lib/Widgets/WorldClockWindow.vala:3848
+#: lib/Widgets/WeatherMapWindow.vala:9173
+#: lib/Widgets/WorldClockWindow.vala:3867
 msgid "Search Online"
 msgstr "Шукати онлайн"
 
-#: lib/Widgets/WeatherMapWindow.vala:6380
-msgid ""
-"Click any city or point on the map to set your weather location • Scroll/"
-"Pinch to zoom"
-msgstr "Натисніть на будь-яке місто чи точку на карті, щоб встановити місце погоди • Прокручування/щипок для масштабування"
+#: lib/Widgets/WeatherMapWindow.vala:9180
+msgid "📍 Pick on Map"
+msgstr "📍 Обрати на карті"
 
-#: lib/Widgets/WeatherWindow.vala:146 data/ui/preferences.ui:2604
+#: lib/Widgets/WeatherMapWindow.vala:9181
+msgid "Click the map to choose your weather city"
+msgstr "Натисніть на карту, щоб обрати місто для погоди"
+
+#: lib/Widgets/WeatherMapWindow.vala:9223
+msgid "Play / Pause 12-hour weather timeline (-6h Satellite to +6h Forecast)"
+msgstr "Відтворити / Призупинити 12-годинну шкалу погоди (-6 год Супутник до +6 год Прогноз)"
+
+#: lib/Widgets/WeatherMapWindow.vala:9232
+#: lib/Widgets/WeatherMapWindow.vala:9243
+#: lib/Widgets/WeatherMapWindow.vala:9328
+msgid "Live"
+msgstr "Наживо"
+
+#: lib/Widgets/WeatherMapWindow.vala:9244
+msgid "Jump back to Live weather"
+msgstr "Повернутися до поточної погоди"
+
+#: lib/Widgets/WeatherMapWindow.vala:9258
+msgid ""
+"Drag to pan • Scroll/Pinch to zoom • Click 📍 Pick on Map or search to "
+"change city"
+msgstr "Перетягніть для переміщення • Колесо/щипок для масштабу • Натисніть 📍 Обрати на карті або пошук"
+
+#: lib/Widgets/WeatherMapWindow.vala:9335
+msgid "Satellite"
+msgstr "Супутник"
+
+#: lib/Widgets/WeatherMapWindow.vala:9352
+#: lib/Widgets/WeatherMapWindow.vala:9359
+msgid "Forecast"
+msgstr "Прогноз"
+
+#: lib/Widgets/WeatherWindow.vala:176 data/ui/preferences.ui:2604
 msgid "Weather Forecast"
 msgstr "Прогноз погоди"
 
-#: lib/Widgets/WeatherWindow.vala:202
+#: lib/Widgets/WeatherWindow.vala:224
 msgid "Loading weather..."
 msgstr "Завантаження погоди..."
 
-#: lib/Widgets/WeatherWindow.vala:268
+#: lib/Widgets/WeatherWindow.vala:290
 msgid "3-Day Forecast"
 msgstr "Прогноз на 3 дні"
 
-#: lib/Widgets/WeatherWindow.vala:281
+#: lib/Widgets/WeatherWindow.vala:303
 msgid "🔄 Refresh"
 msgstr "🔄 Оновити"
 
-#: lib/Widgets/WeatherWindow.vala:297
-msgid "🌍 Weather Map..."
-msgstr "🌍 Карта погоди..."
+#: lib/Widgets/WeatherWindow.vala:319
+msgid "🌍 City Chooser / Weather Map"
+msgstr "🌍 Вибір міста / Карта погоди"
 
-#: lib/Widgets/WeatherWindow.vala:298
+#: lib/Widgets/WeatherWindow.vala:320
 msgid "Open Interactive Weather Map (H/L Pressure, Radar, Wind & Location)"
 msgstr "Відкрити інтерактивну карту погоди (тиск H/L, радар, вітер і місце)"
 
-#: lib/Widgets/WeatherWindow.vala:306
+#: lib/Widgets/WeatherWindow.vala:328
 msgid "Close"
 msgstr "Закрити"
 
-#: lib/Widgets/WeatherWindow.vala:344
+#: lib/Widgets/WeatherWindow.vala:366
 msgid "Please verify internet connection or location in Settings."
 msgstr "Перевірте з'єднання з інтернетом або місцезнаходження в параметрах."
 
-#: lib/Widgets/WeatherWindow.vala:357 lib/Widgets/WorldClockWindow.vala:1683
+#: lib/Widgets/WeatherWindow.vala:379 lib/Widgets/WorldClockWindow.vala:1683
 msgid "Today"
 msgstr "Сьогодні"
 
-#: lib/Widgets/WeatherWindow.vala:361
+#: lib/Widgets/WeatherWindow.vala:383
 #, c-format
 msgid "Feels like %d%s"
 msgstr "Відчувається як %d%s"
 
-#: lib/Widgets/WeatherWindow.vala:457
+#: lib/Widgets/WeatherWindow.vala:479
 msgid "No forecast data available"
 msgstr "Немає даних прогнозу"
 
@@ -2232,60 +2284,60 @@ msgid "Yesterday"
 msgstr "Вчора"
 
 #: lib/Widgets/WorldClockWindow.vala:1690
-#: lib/Widgets/WorldClockWindow.vala:4079
+#: lib/Widgets/WorldClockWindow.vala:4103
 msgid "Local"
 msgstr "Місцевий"
 
-#: lib/Widgets/WorldClockWindow.vala:3797
+#: lib/Widgets/WorldClockWindow.vala:3816
 msgid "24h"
 msgstr "24г"
 
-#: lib/Widgets/WorldClockWindow.vala:3806
+#: lib/Widgets/WorldClockWindow.vala:3825
 msgid "Sec"
 msgstr "Сек"
 
-#: lib/Widgets/WorldClockWindow.vala:3815
+#: lib/Widgets/WorldClockWindow.vala:3834
 msgid "Reset"
 msgstr "Скинути"
 
-#: lib/Widgets/WorldClockWindow.vala:3816
+#: lib/Widgets/WorldClockWindow.vala:3835
 msgid "Reset Defaults"
 msgstr "Скинути до типових"
 
-#: lib/Widgets/WorldClockWindow.vala:3831
+#: lib/Widgets/WorldClockWindow.vala:3850
 msgid "Click any city on the map to add or remove it, or search below:"
 msgstr "Натисніть будь-яке місто на карті, щоб додати або вилучити його, або шукайте нижче:"
 
-#: lib/Widgets/WorldClockWindow.vala:3839
+#: lib/Widgets/WorldClockWindow.vala:3858
 msgid "Search city, country, or timezone (e.g. Tokyo, UTC+9, New York)..."
 msgstr "Пошук міста, країни або часового поясу (напр. Tokyo, UTC+9, New York)..."
 
-#: lib/Widgets/WorldClockWindow.vala:3849
+#: lib/Widgets/WorldClockWindow.vala:3868
 msgid "Search any city or town worldwide online"
 msgstr "Шукати онлайн будь-яке місто світу"
 
-#: lib/Widgets/WorldClockWindow.vala:3983
+#: lib/Widgets/WorldClockWindow.vala:4007
 msgid "No world clocks selected. Click any city on the map above to add one."
 msgstr "Світові годинники не вибрано. Натисніть на будь-яке місто на карті вище, щоб додати."
 
-#: lib/Widgets/WorldClockWindow.vala:4042
+#: lib/Widgets/WorldClockWindow.vala:4066
 msgid "Copy Time"
 msgstr "Копіювати час"
 
-#: lib/Widgets/WorldClockWindow.vala:4051
-#: lib/Widgets/WorldClockWindow.vala:4193
+#: lib/Widgets/WorldClockWindow.vala:4075
+#: lib/Widgets/WorldClockWindow.vala:4217
 msgid "Remove"
 msgstr "Вилучити"
 
-#: lib/Widgets/WorldClockWindow.vala:4193
+#: lib/Widgets/WorldClockWindow.vala:4217
 msgid "Add"
 msgstr "Додати"
 
-#: lib/Widgets/WorldClockWindow.vala:4266
+#: lib/Widgets/WorldClockWindow.vala:4290
 msgid "Searching online..."
 msgstr "Пошук онлайн..."
 
-#: lib/Widgets/WorldClockWindow.vala:4271
+#: lib/Widgets/WorldClockWindow.vala:4295
 msgid "No matching city found."
 msgstr "Відповідних міст не знайдено."
 

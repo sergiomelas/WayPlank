@@ -48,7 +48,7 @@ BUILD_GRESOURCE_XML="${BASE_DIR}/data/.plank.build.gresource.xml"
 TMP_ISO_DIR=""
 
 cleanup_build_artifacts() {
-    rm -rf "${BASE_DIR}/data/locale" "${BASE_DIR}/lib/resources.c" "$BUILD_GRESOURCE_XML" "${BASE_DIR}/data/.guide-banner.jpg"
+    rm -rf "${BASE_DIR}/data/locale" "${BASE_DIR}/lib/resources.c" "$BUILD_GRESOURCE_XML" "${BASE_DIR}/data/.guide-banner.jpg" "${BASE_DIR}/data/.guide-images"
     if [ -n "$TMP_ISO_DIR" ] && [ -d "$TMP_ISO_DIR" ]; then
         rm -rf "$TMP_ISO_DIR"
     fi
@@ -180,6 +180,14 @@ if sh "${BASE_DIR}/builders/prepare_guide_banner.sh" "${BASE_DIR}/Beta Release P
     USE_JPG_BANNER=1
     LOCALE_XML_ENTRIES="${LOCALE_XML_ENTRIES}		<file alias=\"doc/banner.jpg\" compressed=\"true\">.guide-banner.jpg</file>\n"
 fi
+mkdir -p "${BASE_DIR}/data/.guide-images"
+for img in "${BASE_DIR}/Documentation/images/"*.png; do
+    [ -f "$img" ] || continue
+    stem="$(basename "$img" .png)"
+    if sh "${BASE_DIR}/builders/prepare_guide_banner.sh" "$img" "${BASE_DIR}/data/.guide-images/${stem}.jpg" 45; then
+        LOCALE_XML_ENTRIES="${LOCALE_XML_ENTRIES}		<file alias=\"doc/images/${stem}.jpg\" compressed=\"true\">.guide-images/${stem}.jpg</file>\n"
+    fi
+done
 
 awk -v entries="$LOCALE_XML_ENTRIES" -v use_jpg="$USE_JPG_BANNER" '
     use_jpg == 1 && /alias="doc\/banner\.png"/ { next }
@@ -196,7 +204,7 @@ glib-compile-resources \
     --target="${BASE_DIR}/lib/resources.c" \
     --generate-source \
     "$BUILD_GRESOURCE_XML"
-rm -rf "${BASE_DIR}/data/locale" "${BASE_DIR}/data/.guide-banner.jpg"
+rm -rf "${BASE_DIR}/data/locale" "${BASE_DIR}/data/.guide-banner.jpg" "${BASE_DIR}/data/.guide-images"
 
 echo "🏗️ Compiling Vala & C sources to native FreeBSD binary..."
 ALL_VALA_FILES="$(find hal/Interfaces hal/Freedesktop hal/BSD lib src -name "*.vala" | sort)"

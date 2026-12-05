@@ -1,16 +1,16 @@
 # 🗺️ WayPlank — Public Next Steps & Upcoming Roadmap (`V0.7.5` ➔ `V0.8.x` RC)
 
 > **Maintainer:** Sergio Melas (sergiomelas@gmail.com)  
-> **Last Updated:** `2026-12-04`  
-> **Hotfix Versioning Law:** Base release (`0.7.5`) is implicitly `.1` (unwritten). Hotfixes **always** start at `.2` (`0.7.5.2` = Hotfix 1, `0.7.5.3` = Hotfix 2, … — **never** `.1`).  
-> **Master Architecture Specs:** [Documentation/Architecture/README.md](Documentation/Architecture/README.md) • [HAL_COMPOSITORS.md](Documentation/Architecture/HAL_COMPOSITORS.md) • [HAL_BUSES.md](Documentation/Architecture/HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](Documentation/Architecture/APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](Documentation/Architecture/HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](Documentation/Architecture/HAL_BSD_BACKEND.md) • [HAL_WINDOWS_BACKEND.md](Documentation/Architecture/HAL_WINDOWS_BACKEND.md)
+> **Last Updated:** `2026-12-05`  
+> **Hotfix Versioning Law:** Base release (`0.7.5`) is implicitly `.1` (unwritten). Hotfixes **always** start at `.2` (`0.7.5.2` = Hotfix 1, `0.7.5.3` = Hotfix 2, … — **never** `.1`). *(Note: `V0.7.5` Public Beta 6 is permanently feature-closed with no `V0.7.5.x` hotfix — all December feedback & hardening items land directly in `V0.8.0` RC1 in January 2027.)*  
+> **Master Architecture Specs:** [Documentation/Architecture/README.md](Documentation/Architecture/README.md) • [HAL_COMPOSITORS.md](Documentation/Architecture/HAL_COMPOSITORS.md) • [HAL_BUSES.md](Documentation/Architecture/HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](Documentation/Architecture/APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](Documentation/Architecture/HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](Documentation/Architecture/HAL_BSD_BACKEND.md) • [HAL_WINDOWS_BACKEND.md](Documentation/Architecture/HAL_WINDOWS_BACKEND.md) • [WEATHER_ATLAS_ENGINE.md](Documentation/Architecture/WEATHER_ATLAS_ENGINE.md)
 
 ---
 
 ## 📌 1. Current Baseline (`V0.7.5` Public Beta 6 & Frozen `V0.7.4.2`)
 
 - **Prior Qualified Baseline (`V0.7.4.2` — `CONCLUDED & FROZEN`):** [`FAT/2026-12-01 FAT 0.7.4.txt`](FAT/2026-12-01%20FAT%200.7.4.txt) — **`970 / 970` (`100.0%`)**, `0 [ko]`, `0 [  ]` across **3 Linux Wayland compositors** (`KWin`, `Mutter`, `Labwc`), **3 FreeBSD Wayland compositors** (`KWin`, `Mutter`, `Labwc`), and **Windows `7 ⟷ 11+`**.
-- **Active Milestone (`V0.7.5` Public Beta 6 — Gate 1 Built / Open Gate 2):** [`FAT/2026-12-04 FAT 0.7.5.txt`](FAT/2026-12-04%20FAT%200.7.5.txt) — **`938 / 984` (`95.3%`, `1,000` defined)**, `46 [  ]` pending live Gate 2 across 7 platforms (`1.4`, `1.14`, `7.17` `[ko->ok]` pre-verified on Linux KDE Plasma 6), `0 [ko]`.
+- **Active Milestone (`V0.7.5` Public Beta 6 — Gate 1 Built / Open Gate 2):** [`FAT/2026-12-04 FAT 0.7.5.txt`](FAT/2026-12-04%20FAT%200.7.5.txt) — **`938 / 984` (`95.3%`, `1,000` defined)**, `7 [ko->test]` (`6.14` across 7 platforms) + `39 [  ]` pending live Gate 2 across 7 platforms (`6.11` & `6.22` `[ok]` across 7 platforms; `1.4`, `1.14`, `7.17` `[ko->ok]` pre-verified on Linux KDE Plasma 6), `0 [ko]`.
 - **Recently Integrated & Qualified (`V0.7.4.2` ➔ `V0.7.5`):**
   - **Mirrored `Add Effect` Pin/Drop Arrival Engine & Pre-Drop Pinned Accordion (`V0.7.5` — Gate 1 Built / Linux KDE Pre-Verified):** Independent `Add Effect` (`pin-animation` `0..8`) + `Remove Effect` (`unpin-animation` `0..8`) in a homogeneous 4-card Icons Visual Effects bar (`35` styles), 60 FPS live zoomed in-dock arrival rendering (`DockRenderer.pin_anims` sharing `PoofWindow.render_effect_frame()`), pre-drop Smart Pinned Accordion auto-unfold, silent `PinAnimation = UnpinAnimation` upgrade migration, and `48` GSettings keys.
   - **Interactive Cairo Solar World Clock Docklet (`docklet://worldclock`, `V0.7.5` — Gate 1 Built):** Completes the symmetrical **`8×2` = 16 Docklets** grid (`18` total built-in docklets, `108` SVGs) with a live Cairo globe icon, equirectangular vector world map with real-time solar Day/Night terminator, 491 offline cities + live online geocoding with cross-OS DST, day/night mini analog clocks, instant search, click-to-copy, and `world-clocks.ini` persistence.
@@ -18,7 +18,7 @@
   - **Applications Menu Docklet (`docklet://applications`, `PR #46` / `#45` by `@sfs-pra` — Qualified `7/7` in `V0.7.4.2`):** Plank-style categorized Applications Menu with Windows category parity, embedded SVG fallback, and Wayland `xdg_popup.grab` hardening.
   - **Cross-OS Deadlock & Performance Hardening (`FAT 11.9` — Qualified `7/7` in `V0.7.4.2`):** Non-blocking async dialogs/overlays across all 3 OSes, `HideManager` `GTK_GRAB`/`UNGRAB` recovery, `KWinBridge` resume guard, and `WindowEvalCache` O(1) elimination of main-thread CPU stalls during Desktop DnD and focus changes.
   - **Live Window Previews on all 4 compositors:** KWin (`ScreenShot2`), Mutter (`v074_bridge_8`), Labwc / wlroots `0.20+` (`ext-image-copy-capture-v1`, `#43`), and Windows DWM (`PrintWindow`).
-  - **9 Languages (`637/637`, `100%` In-RAM):** `zh_CN`, `it`, `es`, `fr`, `ca`, `de`, `uk`, `ru` (`PR #40`), and `en`.
+  - **9 Languages (`671/671`, `100%` In-RAM):** `zh_CN`, `it`, `es`, `fr`, `ca`, `de`, `uk`, `ru` (`PR #40`), and `en`.
 
 ---
 
@@ -26,7 +26,7 @@
 
 | Status | Item | Contributor | Scope & Qualification Notes |
 | :---: | :---: | :---: | :--- |
-| **In Gate 2 Test** | **Mirrored `Add Effect` Arrival & Solar World Clock (`V0.7.5`)** | Maintainer | Complete remaining `46 [  ]` live Gate 2 verifications across FreeBSD, Windows 11, Linux GNOME, Linux KDE (`6.22`, `11.8`, `13.8`), and Linux Labwc (`FAT/2026-12-04 FAT 0.7.5.txt`). |
+| **In Gate 2 Test** | **Mirrored `Add Effect` Arrival, Weather Atlas (`6.11`), World Clock (`6.22`) & Accordion Auto-Collapse (`6.14`) (`V0.7.5`)** | Maintainer | Complete remaining `39 [  ]` + `7 [ko->test]` live Gate 2 verifications across FreeBSD, Windows 11, Linux GNOME, Linux KDE, and Linux Labwc (`FAT/2026-12-04 FAT 0.7.5.txt`). |
 | **Parked** | **[#36](https://github.com/sergiomelas/WayPlank/issues/36)** | Community | **`Reserve Screen Space` + `Icon Zoom` coexistence:** parked due to Wayland layer-shell geometry / input-mask constraints unless a clean, non-regressing approach emerges. |
 
 ---
@@ -50,7 +50,7 @@ Evolve System Tray from Option A (inline rightmost `[Tray]` zone with `1` visibl
 Shipped in **`V0.7.5`** (`100%` Zone 1 Core, `0` HAL edits — see [`Changelogs/CHANGELOG_v0.7.5.md`](Changelogs/CHANGELOG_v0.7.5.md)):
 1. **Live 60 FPS In-Dock Reversed Rendering (`DockRenderer.pin_anims` + `PoofWindow.render_effect_frame()`):** Mirrors all 8 constructive arrival styles (`Add Effect` / `pin-animation` `0..8`) directly inside the zoomed dock slot with zero jump under `Icon Zoom` and zero 1-frame flash.
 2. **Strict Trigger Scope & Pre-Drop Accordion:** Fires exclusively on explicit user pin/drop actions, unfolds collapsed Smart Pinned Accordion before external drop, and migrates legacy profiles silently (`PinAnimation = UnpinAnimation`).
-3. **Shared `EffectDuration` (`300–1500 ms`) & 4-Card Bar:** Integrated alongside `Launch Effect`, `Focused App`, and `Remove Effect` (`35` total styles, `637/637` strings across 9 languages).
+3. **Shared `EffectDuration` (`300–1500 ms`) & 4-Card Bar:** Integrated alongside `Launch Effect`, `Focused App`, and `Remove Effect` (`35` total styles, `671/671` strings across 9 languages).
 
 ### 3.3 Community Fork Candidates (Under Review — Pending 3-Zone HAL Adaptation)
 Evaluated from community forks and issues; each candidate requires full 3-Zone HAL compliance and 7-platform verification before integration:
@@ -63,10 +63,22 @@ Evaluated from community forks and issues; each candidate requires full 3-Zone H
 | **C4 — Cross-Theme Icon Picker & `Shift+Left-Click` Window Cycle** | 🟡 Medium (`Zone 1`) | Allow `IconChooserDialog` to browse icons across all installed icon themes and add `Shift+Left-Click` window cycling. |
 | **C5 — Dual Overflow Viewports** | 🔴 High (`Zone 1`) | Deferred unless specifically needed due to interaction complexity with Smart Accordions (`#31`) and `AnticipateZoom` input masks (`#34`). |
 
+### 3.4 🛡️ Strongly Suggested Stability & Hardening Improvements for `V0.8.0` RC1 (January 2027)
+Pre-RC code-audit backlog queued for the opening of **`V0.8.0` RC1** *(any item reproduced live during `V0.7.5` Gate 2 FAT is immediately promoted to a blocking defect and fixed inline)*:
+
+| Priority | Area & Location | Technical Summary & Planned Fix |
+| :---: | :--- | :--- |
+| **P0 — Strongly Suggested** | **Off-Thread Widget Finalization Guard** (`WeatherMapWindow.vala` ×8 + `WorldClockWindow.vala` ×2) | Move all `new Thread<int>` spawners inside `WeatherSynopticMapArea`, `WeatherMapWindow`, `WorldMapArea`, and `WorldClockWindow` into `private static` helpers (matching `WeatherDockItem.spawn_weather_worker`) so Vala `BlockNData` never holds a strong `g_object_ref(self)` that could drop refcount `1 → 0` (`gtk_widget_finalize`) off the GTK main thread when closing a map mid-load. |
+| **P0 — Strongly Suggested** | **Weather `LiveRadarJob` Quality Governor Hysteresis** (`WeatherMapWindow.vala:6192, 6356-6368`) | Prevent `quality_tier` `0 ↔ 1` oscillation on VMs/laptops where Tier 0 exceeds `480 ms` while Tier 1 completes under `140 ms` (`5×–8×` speedup): avoid re-triggering an immediate job on tier adjustment (unidirectional per-session downgrade or apply tier change only on next user pan/zoom). |
+| **P0 — Strongly Suggested** | **`PinAnimationActive` Completion Guard** (`DockRenderer.vala:587-592, 620-626` + `DockController.vala:75`) | In `clear_pin_animations()`, if `pin_anims.size == 0` and `pin_done_idle_id > 0U`, cancel `pin_done_idle_id` **and** emit `pin_animations_changed (false)` so `HideManager` / accordions can never stay locked; also clear `pin_anims` before the `new_items.size <= 0` early return in `initialize_frame()` and call `drag_manager.flush_active_pin ()` in `set_arbitration_suspended (true)`. |
+| **P1 — Recommended** | **Cross-OS `http_get_file_sync` Download Hardening** (`win32-sys-bridge.c:1979, 2025, 2073` + `LinuxPlatformRuntime.vala:97` + `BsdPlatformRuntime.vala:117`) | On Windows WinHTTP: guard `LoadLibraryW(L"winhttp.dll")` with `g_once_init_enter`/`leave`, track `WinHttpQueryDataAvailable`/`WinHttpReadData` errors explicitly so mid-stream drops never overwrite valid `< 6 h` stale cache PNGs as EOF, and NUL-terminate `full_path[2047]`. On Linux/FreeBSD: use unique per-call `.tmp.<pid>.<time>` staging filenames + `curl -L` + `st_size > 0` check before `rename()`. |
+| **P1 — Recommended** | **Weather Offline Retry & Geocoder Locking** (`WeatherMapWindow.vala:5214, 5251` + `WorldClockWindow.vala:174`) | Track the `15 s / 45 s` offline retry `Timeout.add_seconds` ID in `cleanup_signals()` (and check `torn_down`), allow `force_refresh_weather()` to supersede an in-flight non-forced global fetch, and snapshot/lock `WorldClockConfig.all_cities` during worker geocoder fallback. |
+| **P2 — Polish** | **Builder Hygiene** (`BuildWin.sh:99`, `Build{Bin,Bsd,Win}.sh`) | Add `data/.guide-banner.jpg`, `data/.guide-images`, and `${WIN_C_DIR}_schemas` to `BuildWin.sh`'s `cleanup_win_temps()` trap, and add a PNG fallback warning if `prepare_guide_banner.sh` fails on a minimal build host. |
+
 ---
 
 ## 🔭 4. Release Horizon (`2027+`)
 
-- **December 2026 (`V0.7.5` ➔ `V0.7.x`):** Close `V0.7.5` 7-platform Gate 2 (`Add Effect` + Pre-Drop Accordion), evaluate System Tray Option B (2×2 live mosaic + popup) and selected community polish before the year-end feature freeze.
-- **January 2027 (`V0.8.x` RC):** **Strict Feature Freeze** — hotfixes, stability, and polish only (no new features).
+- **December 2026 (`V0.7.5` Public Beta 6 — Feature-Closed):** Close `V0.7.5` 7-platform Gate 2 FAT; collect community bug reports and high-value improvement proposals during the **December 6 – December 31, 2026** final window (**no `V0.7.5.x` Beta 6 hotfix** — all verified fixes roll directly into `V0.8.0` RC1).
+- **January 2027 (`V0.8.0` RC1 ➔ `V0.8.x` RC):** **Strict Bug-Fix-Only Feature Freeze** — integrate the §3.4 hardening improvements and all December community bug fixes into `V0.8.0` RC1, followed by 6 months dedicated exclusively to stability and multi-OS hardening (outstanding, HAL-compliant, FAT-verified community PRs remain welcome forever).
 - **Mid-2027 (`V0.9.x` LTS ➔ `V1.0.0`):** 6-month LTS stabilization cadence leading to `V1.0.0`.

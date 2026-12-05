@@ -208,8 +208,8 @@ namespace Plank
 			yr_location_id = "";
 			fetch_generation++;
 			is_fetching = false;
-			WeatherWindow.update_if_open ();
-			WeatherMapWindow.update_if_open ();
+			WeatherWindow.update_if_open (this);
+			WeatherMapWindow.update_if_open (this);
 			refresh_weather ();
 		}
 
@@ -228,14 +228,14 @@ namespace Plank
 			yr_location_id = "";
 			fetch_generation++;
 			is_fetching = false;
-			WeatherWindow.update_if_open ();
-			WeatherMapWindow.update_if_open ();
+			WeatherWindow.update_if_open (this);
+			WeatherMapWindow.update_if_open (this);
 			refresh_weather ();
 		}
 
 		public void open_location_dialog (Gtk.Window? parent = null)
 		{
-			WeatherMapWindow.show_for_item (this);
+			WeatherMapWindow.show_for_item (this, parent is WeatherWindow);
 		}
 
 		public string get_current_icon_name ()
@@ -320,8 +320,8 @@ namespace Plank
 				Text = "%s: %s".printf (city_name, condition_desc);
 				Icon = "dialog-warning;;weather-severe-alert;;weather-few-clouds";
 				reset_icon_buffer ();
-				WeatherWindow.update_if_open ();
-				WeatherMapWindow.update_if_open ();
+				WeatherWindow.update_if_open (this);
+				WeatherMapWindow.update_if_open (this);
 				return;
 			}
 
@@ -332,8 +332,8 @@ namespace Plank
 				Text = "%s: %s".printf (city_name, condition_desc);
 				Icon = "weather-few-clouds;;weather";
 				reset_icon_buffer ();
-				WeatherWindow.update_if_open ();
-				WeatherMapWindow.update_if_open ();
+				WeatherWindow.update_if_open (this);
+				WeatherMapWindow.update_if_open (this);
 				return;
 			}
 
@@ -374,34 +374,45 @@ namespace Plank
 					}
 				}
 			} else if (configured_city.length > 0) {
-				string geo_url = "https://geocoding-api.open-meteo.com/v1/search?name=%s&count=1&language=en&format=json".printf (GLib.Uri.escape_string (configured_city));
-				string geo_out;
-				try {
-					if (Hal.Runtime.http_get_sync (geo_url, 5, out geo_out)) {
-						var parser = new Json.Parser ();
-						parser.load_from_data (geo_out);
-						var root = parser.get_root ();
-						if (root != null && root.get_node_type () == Json.NodeType.OBJECT) {
-							var obj = root.get_object ();
-							if (obj.has_member ("results") && !obj.get_null_member ("results")) {
-								var results = obj.get_array_member ("results");
-								if (results != null && results.get_length () > 0) {
-									var first = results.get_object_element (0);
-									if (first != null) {
-										if (first.has_member ("latitude") && !first.get_null_member ("latitude"))
-											lat = first.get_double_member ("latitude");
-										if (first.has_member ("longitude") && !first.get_null_member ("longitude"))
-											lon = first.get_double_member ("longitude");
-										if (first.has_member ("name") && !first.get_null_member ("name"))
-											resolved_city = first.get_string_member ("name") ?? "";
-										if (first.has_member ("country") && !first.get_null_member ("country"))
-											resolved_country = first.get_string_member ("country") ?? "";
+				string[] queries = { configured_city };
+				int comma = configured_city.index_of_char (',');
+				if (comma > 0) {
+					string primary = configured_city.substring (0, comma).strip ();
+					if (primary.length > 0)
+						queries = { configured_city, primary };
+				}
+				foreach (string q_city in queries) {
+					string geo_url = "https://geocoding-api.open-meteo.com/v1/search?name=%s&count=1&language=en&format=json".printf (GLib.Uri.escape_string (q_city));
+					string geo_out;
+					try {
+						if (Hal.Runtime.http_get_sync (geo_url, 5, out geo_out)) {
+							var parser = new Json.Parser ();
+							parser.load_from_data (geo_out);
+							var root = parser.get_root ();
+							if (root != null && root.get_node_type () == Json.NodeType.OBJECT) {
+								var obj = root.get_object ();
+								if (obj.has_member ("results") && !obj.get_null_member ("results")) {
+									var results = obj.get_array_member ("results");
+									if (results != null && results.get_length () > 0) {
+										var first = results.get_object_element (0);
+										if (first != null) {
+											if (first.has_member ("latitude") && !first.get_null_member ("latitude"))
+												lat = first.get_double_member ("latitude");
+											if (first.has_member ("longitude") && !first.get_null_member ("longitude"))
+												lon = first.get_double_member ("longitude");
+											if (first.has_member ("name") && !first.get_null_member ("name"))
+												resolved_city = first.get_string_member ("name") ?? "";
+											if (first.has_member ("country") && !first.get_null_member ("country"))
+												resolved_country = first.get_string_member ("country") ?? "";
+										}
 									}
 								}
 							}
 						}
-					}
-				} catch (GLib.Error e) { }
+					} catch (GLib.Error e) { }
+					if (lat != 0.0 || lon != 0.0)
+						break;
+				}
 			}
 
 			// 1b. Handle Geocoding resolution result
@@ -709,8 +720,8 @@ namespace Plank
 			Text = "%s: %d°%s, %s".printf (city_name, (int) Math.round (current_temp), units, condition_desc);
 			Icon = get_current_icon_name ();
 			reset_icon_buffer ();
-			WeatherWindow.update_if_open ();
-			WeatherMapWindow.update_if_open ();
+			WeatherWindow.update_if_open (this);
+			WeatherMapWindow.update_if_open (this);
 		}
 
 		protected override AnimationType on_clicked (PopupButton button, Gdk.ModifierType mod, uint32 event_time)

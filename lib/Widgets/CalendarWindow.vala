@@ -31,8 +31,20 @@ namespace Plank
 		public static void toggle_calendar ()
 		{
 			if (active_instance != null) {
-				active_instance.destroy ();
-				active_instance = null;
+				if (active_instance.is_active || active_instance.has_toplevel_focus) {
+					active_instance.destroy ();
+					active_instance = null;
+					return;
+				}
+				active_instance.deiconify ();
+				active_instance.set_keep_above (true);
+				active_instance.present ();
+				var gdk_win = active_instance.get_window ();
+				if (gdk_win != null) {
+					gdk_win.raise ();
+					gdk_win.focus (Gdk.CURRENT_TIME);
+				}
+				active_instance.grab_focus ();
 				return;
 			}
 
@@ -43,9 +55,9 @@ namespace Plank
 
 			// 2. Fallback: Display native embedded GTK calendar popup
 			var win = new CalendarWindow ();
+			active_instance = win;
 			win.show_all ();
 			win.present ();
-			active_instance = win;
 		}
 
 		public CalendarWindow ()

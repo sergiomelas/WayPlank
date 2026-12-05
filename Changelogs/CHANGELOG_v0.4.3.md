@@ -95,7 +95,7 @@ FAT Protocol: [`FAT/2026-10-06 FAT 0.4.3.txt`](../FAT/2026-10-06%20FAT%200.4.3.t
 ## 5. 🛡️ (Labwc / wlroots) Wayland Security Isolation & wlroots Intellihide Strategy
 
 - **Security Model Context**:
-  - Under the Wayland security architecture, unprivileged client applications (including docks, panels, and taskbars) are strictly prohibited from inspecting the global coordinates ($x, y, \text{width}, \text{height}$) of other client windows to prevent keylogging and screen layout snooping.
+  - Under the Wayland security architecture, unprivileged client applications (including docks, panels, and taskbars) are strictly prohibited from inspecting the global coordinates (x, y, width, height) of other client windows to prevent keylogging and screen layout snooping.
   - The `wlr-foreign-toplevel-management-unstable-v1` protocol intentionally omits coordinate attributes. Upstream Labwc maintainers explicitly decline implementing private IPC protocols (such as Sway's tree IPC).
 - **Intelligent State-Based Dodge Implementation & Honest UI Matrix**:
   - For wlroots/Labwc sessions, Wayplank implements a robust, privacy-compliant hide architecture:

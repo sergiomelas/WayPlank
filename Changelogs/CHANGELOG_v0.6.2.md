@@ -221,7 +221,7 @@ This milestone exemplifies collaborative open-source synergy:
      - Hovering a card highlights it with theme-aware rounded card borders and active elevation.
      - Left-clicking activates and raises the target window (`WindowManager.activate()`).
      - Clicking the top-right close icon (X) terminates the window via `WindowManager.close_window()`.
-   - **User-Configurable Window Navigation**: Toggle switch in **Preferences $\rightarrow$ Behaviour** ("Window Preview Cards") allowing users to choose between modern visual cards on click or traditional rapid cyclic window switching.
+   - **User-Configurable Window Navigation**: Toggle switch in **Preferences → Behaviour** ("Window Preview Cards") allowing users to choose between modern visual cards on click or traditional rapid cyclic window switching.
    - **60 FPS Zoom Follower Synchronization**: Zoom animations on the underlying dock remain synchronized at 60 FPS while the preview window is displayed.
 
 2. **True Dynamic System Theme Switching (`lib/Services/SystemTheme.vala`, `lib/DockRenderer.vala`)**:
@@ -231,8 +231,8 @@ This milestone exemplifies collaborative open-source synergy:
      - KDE Plasma Inotify File Monitor: Monitors `~/.config/kdeglobals` for instantaneous color scheme modifications under Plasma 6.
    - **Dynamic Counterpart Theme Swapping**:
      - When the system switches between Dark and Light mode, WayPlank automatically swaps active counterpart themes:
-       - *Arian Theme Light* $\longleftrightarrow$ *Arian Theme Dark*
-       - *IFtiger Theme Light* $\longleftrightarrow$ *IFtiger Theme Dark*
+       - *Arian Theme Light* ↔ *Arian Theme Dark*
+       - *IFtiger Theme Light* ↔ *IFtiger Theme Dark*
      - If the `Default` dynamic theme is active, it immediately calls `reset_buffers()` and re-renders adaptive GTK+ translucent glass styles in real time without restarting the dock.
 
 3. **Recent Files Jump List (`lib/Services/RecentFilesService.vala`, `lib/Items/ApplicationDockItem.vala`)**:
@@ -332,7 +332,7 @@ Following community testing, multi-window workflow feedback, and bug reports fro
 
 * 🧹 **Pure FreeDesktop Exec-Less Template Guard, Labwc `/proc` Resolver & Synthetic Launcher Garbage Collector (Issue #14 / FAT Point 2.15)**:
   - Restricted `synthesize_fallback_desktop_file()` in `ApplicationDiscovery.vala` strictly to windows matching an installed Exec-less desktop template (`matched_exec_less_desktop`), preventing transient CLI dialog utilities (such as `zenity`) from spawning dock icons without hardcoding app names.
-  - Added `resolve_toplevel_process()` in `LabwcBackend.vala` ($O(1)$-cached `/proc` PID and command-line resolution matching `ResourceClass` and window title tokens) and self-healing of existing `wayplank-app-*.desktop` launchers in `ApplicationDiscovery.vala`, enabling 100% cold relaunch of pinned CLI QEMU VMs on Labwc (`zwlr_foreign_toplevel_management_v1`).
+  - Added `resolve_toplevel_process()` in `LabwcBackend.vala` (`O(1)`-cached `/proc` PID and command-line resolution matching `ResourceClass` and window title tokens) and self-healing of existing `wayplank-app-*.desktop` launchers in `ApplicationDiscovery.vala`, enabling 100% cold relaunch of pinned CLI QEMU VMs on Labwc (`zwlr_foreign_toplevel_management_v1`).
   - Added `gc_synthetic_launchers()` to automatically purge unpinned `wayplank-app-*.desktop` files from `~/.local/share/applications/` once their windows close.
 
 * 💬 **HoverWindow Popup Standardization & GNOME Mutter Exact Classification Guard (FAT Points 5.1 & 0.4)**:
@@ -344,7 +344,7 @@ Following community testing, multi-window workflow feedback, and bug reports fro
   - **The Architectural Remedy**: Implemented a two-stage hysteresis flip-flop in `PositionManager.vala` (`get_cursor_region()`) and `DockWindow.vala` (`set_hovered()`):
     - When `AnticipateZoom` is disabled (or zoom is off), the layer-shell input mask strictly clamps to the 60px visual dock pill (`static_dock_region + background_rect`) at rest, passing 100% of clicks through to underlying windows.
     - When an icon is hovered under active zoom, the flip-flop dynamically expands the input mask upward by `hover_region` to prevent edge chattering, resetting instantly upon pointer leave.
-  - **User-Configurable Toggle**: Added an **Anticipate Icon Zoom** (`anticipate-zoom`) toggle in **Preferences $\rightarrow$ Behaviour** (Row 6) alongside *Workspace Only*, relocating *Start on Login* to Row 7 alongside *Scroll on Overflow*.
+  - **User-Configurable Toggle**: Added an **Anticipate Icon Zoom** (`anticipate-zoom`) toggle in **Preferences → Behaviour** (Row 6) alongside *Workspace Only*, relocating *Start on Login* to Row 7 alongside *Scroll on Overflow*.
   - **Plank Spirit Compliance**: `anticipate-zoom` is set to `true` by default in both schema and memory model, preserving 100% classic Plank feel out of the box while empowering power users with overlapping windows to disable it.
 
 * 🏆 **Historic Landmark: 107 Squashed Bugs & Source-Debugged New Features**:
@@ -352,7 +352,7 @@ Following community testing, multi-window workflow feedback, and bug reports fro
   - Reached the milestone of **107 unique functional & architectural bugs squashed** across WayPlank lifetime and **145 multi-compositor verification instances**, alongside new architectural features debugged directly at the source.
 
 * 🪟 **Option to Reserve Screen Space / Panel Mode (Issue #9) & GNOME Mutter Overhaul**:
-  - **The Feature**: Configurable `ReserveSpace` setting in **Preferences $\rightarrow$ Behaviour** (`reserve-space` GSettings key), enabling stationary dock panel mode so maximized windows tile cleanly without overlapping the dock.
+  - **The Feature**: Configurable `ReserveSpace` setting in **Preferences → Behaviour** (`reserve-space` GSettings key), enabling stationary dock panel mode so maximized windows tile cleanly without overlapping the dock.
   - **Mutual Exclusivity Guard**: Automatically disables and grays out if `HideMode != NONE` or `ZoomEnabled == true`, guaranteeing magnified icons never clip against tiled application windows, and automatically turns OFF if either is activated by the user.
   - **Layer-Shell Implementation**: On KDE Plasma 6 (KWin) and Labwc (wlroots), dynamically sets `GtkLayerShell.set_exclusive_zone` matching visual dock thickness and sets surface layer to `Layer.BOTTOM`.
   - **GNOME Shell (Mutter) Bridge Overhaul**:
@@ -390,7 +390,7 @@ Following community testing, multi-window workflow feedback, and bug reports fro
   - **v0.9.x (Long-Term Production Stabilization)**: The battle-tested production milestone and daily driver release for the Linux desktop community.
   - **v1.0.0 (Grand Milestone Horizon — ~2 Years)**: Definitive landmark release celebrating multi-year proven stability and mature Wayland protocol standards.
 
-### 🏛️ Historic Epilogue: Official Closure of the Alpha & Pre-Beta Era (`v0.1.0` $\longrightarrow$ `v0.6.2.3`)
+### 🏛️ Historic Epilogue: Official Closure of the Alpha & Pre-Beta Era (`v0.1.0` → `v0.6.2.3`)
 
 With the completion and **100% FAT sign-off** of **WayPlank `v0.6.2.3`** on **November 1, 2026**, the **Alpha & Pre-Beta development cycle is officially closed**. What began on September 19, 2026 (`v0.1.0`) as an ambitious effort to rescue Plank from X11 obsolescence has culminated—after **15 releases**, **107 squashed bugs**, **145 multi-compositor verifications**, and **368/368 passed qualification points** across **KDE Plasma 6 (KWin)**, **GNOME Shell (Mutter)**, and **Labwc (wlroots)**—in a rock-solid, self-contained native Wayland dock. The foundational engineering phase is complete: **the doors are now officially open for the WayPlank Public Beta (`v0.7.0`)!** 🥂🚀
 

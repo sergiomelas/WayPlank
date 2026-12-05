@@ -10,8 +10,8 @@ Author & Maintainer: Sergio Melas (sergiomelas@gmail.com)
 
 Wayplank **V0.6.1** represents a comprehensive stability and visual polish release focusing on four core areas:
 1. **Multi-Monitor Hardware Brightness Synchronization under KDE Plasma (KWin)**: Resolves an issue where external secondary displays (DDC/CI monitors on DisplayPort/HDMI) were not synchronized by user-space D-Bus interfaces.
-2. **Unified Global System Pressure Engine**: Replaces the custom CPU/RAM dual-gauge card with a scientifically balanced multi-resource metric combining CPU, RAM, and Disk I/O utilization into a single holistic system pressure score ($0–100\%$) displayed cleanly on Plank's native numeric badge over standard system theme icons.
-3. **Docklet Icon Standardization & Two-Tier Resolution Architecture**: Transitions all 14 docklets away from ad-hoc custom Cairo rendering hacks (such as custom drawn battery capsules and volume cones) in favor of the unified two-tier resolution model: **System Theme Graded Icons First $\to$ High-Definition GResource Fallback Vectors Second**.
+2. **Unified Global System Pressure Engine**: Replaces the custom CPU/RAM dual-gauge card with a scientifically balanced multi-resource metric combining CPU, RAM, and Disk I/O utilization into a single holistic system pressure score (0–100%) displayed cleanly on Plank's native numeric badge over standard system theme icons.
+3. **Docklet Icon Standardization & Two-Tier Resolution Architecture**: Transitions all 14 docklets away from ad-hoc custom Cairo rendering hacks (such as custom drawn battery capsules and volume cones) in favor of the unified two-tier resolution model: **System Theme Graded Icons First → High-Definition GResource Fallback Vectors Second**.
 4. **100% Visual Parity Between Dock & Preferences**: Ensures every docklet icon displayed in the dock matches its counterpart in the Preferences *Docklets* tab under any desktop theme.
 
 ---
@@ -44,16 +44,16 @@ Previously, the CPU & RAM docklet relied on a custom Cairo drawing override (`dr
 ### Multi-Resource Pressure Formulation
 To provide a holistic view of system stress without visual clutter, Wayplank v0.6.1 adopts a **bottleneck-dominant combined pressure metric** incorporating CPU, Memory, and Disk I/O utilization:
 
-$$\text{Pressure} = 0.60 \times \max(\text{CPU}, \text{RAM}, \text{Disk}) + 0.40 \times \text{mean}(\text{CPU}, \text{RAM}, \text{Disk})$$
+`Pressure = 0.60 × max(CPU, RAM, Disk) + 0.40 × mean(CPU, RAM, Disk)`
 
 Where:
-- $\text{CPU} \in [0, 100\%]$: Sampled from `/proc/stat` active vs. idle jiffies delta.
-- $\text{RAM} \in [0, 100\%]$: Sampled from `/proc/meminfo` via $\frac{\text{MemTotal} - \text{MemAvailable}}{\text{MemTotal}} \times 100$.
-- $\text{Disk} \in [0, 100\%]$: Real-time `%util` calculated from `/proc/diskstats` active device sectors read/written across physical drives (`nvme*`, `sd*`) over sample intervals.
+- CPU ∈ [0, 100%]: Sampled from `/proc/stat` active vs. idle jiffies delta.
+- RAM ∈ [0, 100%]: Sampled from `/proc/meminfo` via `(MemTotal - MemAvailable) / MemTotal × 100`.
+- Disk ∈ [0, 100%]: Real-time `%util` calculated from `/proc/diskstats` active device sectors read/written across physical drives (`nvme*`, `sd*`) over sample intervals.
 
 ### Characteristics & Benefits
-- **Strictly Bounded**: Guaranteed mathematically to remain strictly within $[0, 100\%]$.
-- **Bottleneck Sensitivity**: If any single resource saturates (e.g. intensive disk paging, compile storm, or memory leak), the pressure metric spikes appropriately (at least $60\% + 0.40 \times \text{mean}$), alerting the user immediately.
+- **Strictly Bounded**: Guaranteed mathematically to remain strictly within [0, 100%].
+- **Bottleneck Sensitivity**: If any single resource saturates (e.g. intensive disk paging, compile storm, or memory leak), the pressure metric spikes appropriately (at least 60% + 0.40 × mean), alerting the user immediately.
 - **Native Plank Numeric Badge Integration**: Displayed directly on Plank's native badge counter (`Count = pressure; CountVisible = true;`), rendered cleanly in vector typography by `DockRenderer.vala`.
 - **Standard Themed Icon**: Uses standard theme icon `utilities-system-monitor;;cpu`, adapting seamlessly to the user's active desktop icon theme.
 - **Informative Multi-Line Tooltip**: Hovering displays exact per-resource breakdown:
@@ -130,7 +130,7 @@ Wayplank v0.6.1 standardizes all 14 docklets onto a uniform two-tier icon resolu
 
 ### Prioritized Multi-Specifier Resolution
 In `PreferencesWindow.vala`, `ensure_docklet_icon()` was updated to parse prioritized semicolon-delimited icon specifications (`;;`). This matches the dock item's runtime icon resolution chain:
-- When a user opens Preferences $\to$ Docklets tab, the 7×2 grid entries resolve using the exact same prioritized icon names and fallback SVGs as the running dock items.
+- When a user opens Preferences → Docklets tab, the 7×2 grid entries resolve using the exact same prioritized icon names and fallback SVGs as the running dock items.
 - Trash displays identical empty trashcan artwork in both Preferences and Dock.
 - Media Player displays identical media player artwork in both Preferences and Dock.
 - Screen Brightness displays identical monitor-with-sun artwork in both Preferences and Dock.
@@ -181,7 +181,7 @@ In `PreferencesWindow.vala`, `ensure_docklet_icon()` was updated to parse priori
 
 ### 6.5. Adaptive Dynamic Gtk+ Theme Engine & 100% Plank Compatibility
 - **Adaptive In-Memory GTK Style Context Synthesis (`Theme.vala`)**: Transformed the legacy static `"Gtk+"` theme option into an adaptive dynamic theme engine. Interrogates active `Gtk.StyleContext` for live color tokens (`theme_bg_color`, `window_bg_color`, `theme_fg_color`, `borders`, `theme_selected_bg_color`).
-- **Dark/Light Mode Detection & Live Hot-Reloading**: Automatically distinguishes Dark vs. Light mode via ITU-R luminance ($Y = 0.299R + 0.587G + 0.114B$) and desktop preferences (`gtk_application_prefer_dark_theme`). Synthesizes translucent dark glass (`rgba` ~0.80) or crisp light glass (`rgba` ~0.84) with live signal listening on `notify["gtk-application-prefer-dark-theme"]` and `notify["gtk-theme-name"]` in `DockRenderer.vala` for instant live recalculation without dock restart.
+- **Dark/Light Mode Detection & Live Hot-Reloading**: Automatically distinguishes Dark vs. Light mode via ITU-R luminance (Y = 0.299R + 0.587G + 0.114B) and desktop preferences (`gtk_application_prefer_dark_theme`). Synthesizes translucent dark glass (`rgba` ~0.80) or crisp light glass (`rgba` ~0.84) with live signal listening on `notify["gtk-application-prefer-dark-theme"]` and `notify["gtk-theme-name"]` in `DockRenderer.vala` for instant live recalculation without dock restart.
 - **Desktop Accent Color Wiring (`DockTheme.vala`)**: Set `BadgeColor` to transparent in dynamic GTK mode, directing `DockRenderer.vala` to render docklet badges and urgency indicators with the system's active desktop accent color.
 - **Comprehensive Plank Legacy Discovery**: Multi-tier directory scan across `~/.local/share/wayplank/themes`, `~/.local/share/plank/themes`, `~/.themes`, `/usr/share/wayplank/themes`, and system `/usr/share/plank/themes` with 100% parser fidelity for `dock.theme` and `hover.theme`.
 
@@ -224,7 +224,7 @@ In `PreferencesWindow.vala`, `ensure_docklet_icon()` was updated to parse priori
 | `lib/DragManager.vala` | Isolated `accept_external_drop` so hovering over an existing item never falls back to dock pinning, and allowed directory-aware applications to accept folder drops. |
 | `lib/Items/ApplicationDockItem.vala` | Added `accepts_payload` property (`%f`, `%F`, `%u`, `%U`), 0-byte `application/x-zerosize` filename MIME guessing fallback, `can_accept_directory()`, icon bounce feedback, and window activation upon payload drop. |
 | `lib/Items/BrightnessDockItem.vala` | Implemented `refresh_kscreen_outputs()` with `kscreen-doctor -j` JSON parsing, connected `Gdk.Display.monitor_added` and `monitor_removed` signals, and added atomic multi-output `kscreen-doctor` execution in `apply_hardware_brightness()`. |
-| `lib/Items/CpuDockItem.vala` | Implemented Disk I/O sampling via `/proc/diskstats` and multi-resource pressure metric: $0.60 \times \max + 0.40 \times \text{mean}$. Removed custom Cairo dual-gauge card override (`draw_icon`); wired up native numeric badge (`Count = system_pressure`) over theme icon `utilities-system-monitor;;cpu`. |
+| `lib/Items/CpuDockItem.vala` | Implemented Disk I/O sampling via `/proc/diskstats` and multi-resource pressure metric: 0.60 × max + 0.40 × mean. Removed custom Cairo dual-gauge card override (`draw_icon`); wired up native numeric badge (`Count = system_pressure`) over theme icon `utilities-system-monitor;;cpu`. |
 | `lib/Items/BatteryDockItem.vala` | Removed custom Cairo capsule override (`draw_icon`). Wired up native badge counter (`Count = percentage`) over standard theme/fallback battery icons, and eliminated flat preemption fallbacks in charging/discharging states. |
 | `lib/Items/VolumeDockItem.vala` | Removed custom Cairo cone override (`draw_icon`). Standardized display on theme icons (`audio-volume-*`) and high-definition fallback SVGs, added overamplified tier (>100% up to 150%) with warning fallback SVG, and wired up native numeric badge (`Count = volume`). |
 | `lib/Items/MprisDockItem.vala` | Prioritized `"gnome-mplayer;;applications-multimedia;;audio-player;;multimedia-player"` to eliminate iPod/phone icon mismatch, and cleaned play/pause state queries from preemption overrides. |

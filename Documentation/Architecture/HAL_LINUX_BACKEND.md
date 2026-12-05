@@ -54,7 +54,7 @@ flowchart TD
 
     subgraph ZONE3B ["🐧 ZONE 3B: Linux Kernel-Only Drivers (hal/Linux/ — 8 Files, 2,042 LOC)"]
         KBOOT["LinuxKernelBootstrap (16 wayplank_hal_kernel_* C link-seam exports)"]
-        PROC["ProcFs/: LinuxProcessInspector (/proc/<pid>) • LinuxCpuMemDiskTelemetry (/proc/{stat,meminfo,diskstats})"]
+        PROC["ProcFs/: LinuxProcessInspector (/proc/{pid}) • LinuxCpuMemDiskTelemetry (/proc/{stat,meminfo,diskstats})"]
         SYS["SysFs/: LinuxBatteryProvider (/sys/class/power_supply) • LinuxSysfsBacklight (/sys/class/backlight + /sys/class/drm) • LinuxNetworkTelemetry (/sys/class/net + getifaddrs)"]
         RT["LinuxPlatformRuntime (prctl, fork, SIGWINCH /proc/self/exe, pidof) • LinuxAudioTelemetry (wpctl/pactl/amixer)"]
         KBOOT --> PROC
@@ -101,9 +101,9 @@ flowchart TD
 ### 3.1 `hal/Linux/ProcFs/LinuxProcessInspector.vala` (`543` LOC)
 - **Kernel Sources:** `/proc/<pid>/{cmdline,comm,cwd,exe,environ,fd,children,task/<pid>/children}` + `Posix.stat("/proc/<pid>")` (`st_uid == Posix.getuid()`).
 - **Concurrency & Bounded Caches:** Protected by `static GLib.Mutex cache_mutex`. Maintains 5 bounded `Gee.HashMap` caches (`MAX_PID_CACHE_ENTRIES = 512` hard cap to prevent long-session RAM growth): `pid_cmdline_cache`, `pid_comm_cache`, `pid_cwd_cache`, `pid_exe_cache`, and `pid_snapshot_cache` (mandated by [`APPLICATION_IDENTITY_ENGINE.md §2.3`](APPLICATION_IDENTITY_ENGINE.md)).
-- **Live vs. Cached Snapshots:** When `include_children_and_fds == false`, returns cached `ProcessSnapshot` after an $O(1)$ `is_process_alive(pid)` guard (invalidating stale entries if the PID exited). When `include_children_and_fds == true`, reads live child PIDs + open FD symlink targets (used for terminal-hosted children and browser profile lock files).
+- **Live vs. Cached Snapshots:** When `include_children_and_fds == false`, returns cached `ProcessSnapshot` after an `O(1)` `is_process_alive(pid)` guard (invalidating stale entries if the PID exited). When `include_children_and_fds == true`, reads live child PIDs + open FD symlink targets (used for terminal-hosted children and browser profile lock files).
 - **Environment & Portable Bundles:** Parses `NUL`-delimited `/proc/<pid>/environ` to populate `env_appimage` (`APPIMAGE=` verified with `FileUtils.test(..., EXISTS)`) and `env_wineprefix` (`WINEPREFIX=`). Strips `" (deleted)"` suffix from `/proc/<pid>/exe` readlinks.
-- **Reverse-DNS PID Resolution (`find_pid_by_app_hint`):** Used by `LabwcBackend` (where `zwlr_foreign_toplevel` does not expose PID). Matches both full `app_id` (respecting Linux's 15-byte `TASK_COMM_LEN` truncation) and reverse-DNS tail segments (e.g. `org.kde.kate` $\rightarrow$ `kate`, `chrome-*` $\rightarrow$ `chrome`), boosting main processes (`!contains("--type=") && !contains("crashpad")`) and caption token hits (`+50` per token for multi-VM QEMU isolation).
+- **Reverse-DNS PID Resolution (`find_pid_by_app_hint`):** Used by `LabwcBackend` (where `zwlr_foreign_toplevel` does not expose PID). Matches both full `app_id` (respecting Linux's 15-byte `TASK_COMM_LEN` truncation) and reverse-DNS tail segments (e.g. `org.kde.kate` → `kate`, `chrome-*` → `chrome`), boosting main processes (`!contains("--type=") && !contains("crashpad")`) and caption token hits (`+50` per token for multi-VM QEMU isolation).
 
 ### 3.2 `hal/Linux/ProcFs/LinuxCpuMemDiskTelemetry.vala` (`172` LOC)
 - **CPU (`cpu_pct`):** Differential sampling of first `cpu ` aggregate line in `/proc/stat` (`user + nice + system + idle + iowait + irq + softirq + steal`, with `idle_all = idle + iowait`).
@@ -133,7 +133,7 @@ flowchart TD
 ### 3.7 `hal/Linux/LinuxPlatformRuntime.vala` (`496` LOC)
 - **Process Identity & Signals:** `getpid()`, `set_process_title()` (`prctl(PR_SET_NAME)` when `HAVE_SYS_PRCTL_H`, else `setproctitle()` via [`vapi/freedesktop/unix-compat.vapi`](../../vapi/freedesktop/unix-compat.vapi)), `Posix.utsname().release`, and `GLib.Unix.signal_add` handlers for `SIGINT`, `SIGTERM`, `SIGHUP` (cleaned up on `cleanup()`).
 - **Instance Replacement (`--replace`):** Enumerates `wayplank`/`plank` PIDs via `pidof`, filters strictly by `st_uid == Posix.getuid()` and matching `-n`/`--name` dock argument parsed from `/proc/<pid>/cmdline`, sends `SIGTERM` (200 ms grace) then `SIGKILL`.
-- **Hot-Reload on Package Upgrade (`SIGWINCH`):** Records initial `FileUtils.read_link("/proc/self/exe")` at startup; on `SIGWINCH`, checks if `/proc/self/exe` now ends with `" (deleted)"` while `startup_exe_path` exists and is executable, emitting `binary_upgrade_detected()` $\rightarrow$ `reexec_self_on_upgrade()`.
+- **Hot-Reload on Package Upgrade (`SIGWINCH`):** Records initial `FileUtils.read_link("/proc/self/exe")` at startup; on `SIGWINCH`, checks if `/proc/self/exe` now ends with `" (deleted)"` while `startup_exe_path` exists and is executable, emitting `binary_upgrade_detected()` → `reexec_self_on_upgrade()`.
 - **Fault-Tolerant KeyFile Probe (`validate_keyfile_isolated`):** Uses `Posix.fork()` + `Posix.waitpid()` (`EINTR`-safe) to parse `latch-state.ini` in a disposable child process so corrupt files can never crash the parent dock.
 - **Process Environment & Utilities:** Sets `GTK_USE_PORTAL=0` inside WayPlank's own GTK3 process (preventing 25 s portal freezes on Labwc/minimal desktops), implements `Posix.realpath()` canonicalization, `$HOME`/`$XDG_*`/`~` variable expansion, `curl` HTTPS GET, `unzip`/`tar` archive extraction, `Gtk.show_uri_on_window` / `xdg-open` URI launch, and POSIX `Shell.parse_argv()` tokenization.
 

@@ -663,6 +663,57 @@ namespace Plank
 			return false;
 		}
 
+		bool own_atlas_window_intersects (Gdk.Rectangle dock_rect, bool only_active, bool only_maximized)
+		{
+			Gtk.Window?[] wins = { WeatherMapWindow.active_instance, WorldClockWindow.active_instance };
+			var display = Gdk.Display.get_default ();
+			var dock_mon = (display != null)
+				? display.get_monitor_at_point (dock_rect.x + dock_rect.width / 2, dock_rect.y + dock_rect.height / 2)
+				: null;
+
+			foreach (unowned Gtk.Window? win in wins) {
+				if (win == null || !win.get_visible ())
+					continue;
+				var gdk_win = win.get_window ();
+				bool is_max = win.is_maximized;
+				if (gdk_win != null) {
+					var st = gdk_win.get_state ();
+					if ((st & Gdk.WindowState.ICONIFIED) != 0)
+						continue;
+					if ((st & Gdk.WindowState.MAXIMIZED) != 0)
+						is_max = true;
+					if (display != null && dock_mon != null) {
+						var win_mon = display.get_monitor_at_window (gdk_win);
+						if (win_mon != null && win_mon != dock_mon)
+							continue;
+					}
+				}
+				if (only_active && !(win.is_active || win.has_toplevel_focus))
+					continue;
+				if (only_maximized && !is_max)
+					continue;
+				if (is_max)
+					return true;
+
+				int wx = 0, wy = 0, ww = 0, wh = 0;
+				win.get_position (out wx, out wy);
+				win.get_size (out ww, out wh);
+				if (wx != 0 || wy != 0) {
+					Gdk.Rectangle wr = { wx, wy, ww, wh };
+					if (wr.intersect (dock_rect, null))
+						return true;
+				}
+			}
+			return false;
+		}
+
+		public void notify_own_window_state_changed ()
+		{
+			if (is_cleaned_up || controller == null || controller.window == null)
+				return;
+			update_window_intersect ();
+		}
+
 		void update_window_intersect ()
 		{
 			var dock_rect = controller.position_manager.get_static_dock_region ();
@@ -675,18 +726,22 @@ namespace Plank
 			} else {
 				switch (get_effective_hide_mode ()) {
 				case HideType.INTELLIGENT:
-					active_application_intersect = active_family_intersects (dock_rect, true);
+					active_application_intersect = active_family_intersects (dock_rect, true)
+						|| own_atlas_window_intersects (dock_rect, true, false);
 					active_window_intersect = active_application_intersect;
 					break;
 				case HideType.DODGE_ACTIVE:
-					active_window_intersect = active_family_intersects (dock_rect, false);
+					active_window_intersect = active_family_intersects (dock_rect, false)
+						|| own_atlas_window_intersects (dock_rect, true, false);
 					active_application_intersect = active_window_intersect;
 					break;
 				case HideType.DODGE_MAXIMIZED:
-					active_maximized_window_intersect = Hal.Windows.maximized_window_intersects (dock_rect);
+					active_maximized_window_intersect = Hal.Windows.maximized_window_intersects (dock_rect)
+						|| own_atlas_window_intersects (dock_rect, false, true);
 					break;
 				case HideType.WINDOW_DODGE:
-					window_intersect = Hal.Windows.any_window_intersects (dock_rect);
+					window_intersect = Hal.Windows.any_window_intersects (dock_rect)
+						|| own_atlas_window_intersects (dock_rect, false, false);
 					break;
 				default:
 					break;

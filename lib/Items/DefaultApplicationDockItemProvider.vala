@@ -530,7 +530,7 @@ namespace Plank
 			}
 		}
 
-		public void schedule_collapse_docklets (uint delay_ms = 0U)
+		public void schedule_collapse_docklets (uint delay_ms = 0U, Gtk.Window? closing_win = null)
 		{
 			if (!is_accordion_enabled () || (Prefs != null && Prefs.AccordionClickToExpand && !has_drag_expansion ())) {
 				cancel_collapse_timer ();
@@ -539,7 +539,7 @@ namespace Plank
 			unowned DockController? dock = get_dock ();
 			if (dock != null && (dock.drag_manager.InternalDragActive || dock.drag_manager.ExternalDragActive))
 				return;
-			if (dock != null && dock.is_interaction_active ())
+			if (dock != null && dock.is_interaction_active (closing_win))
 				return;
 			if (!docklets_expanded && !pinned_expanded && !tray_expanded)
 				return;

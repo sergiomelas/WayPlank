@@ -137,7 +137,7 @@ To preserve linear versioning, eliminate ambiguity, and provide clean standalone
      - When total icons exceed screen span, clamp background and enable horizontal/vertical scroll offset.
      - Intercept mouse wheel events on dock surface (with volume & brightness docklet bypass) to smoothly shift icons.
      - Smooth interpolation formula: `scroll_offset += (target_scroll_offset - scroll_offset) * 0.35`.
-   - Added user setting **`Scroll on Overflow`** toggle switch in **Preferences $\rightarrow$ Behaviour** under Item Management (`scroll-overflow` GSettings key).
+   - Added user setting **`Scroll on Overflow`** toggle switch in **Preferences → Behaviour** under Item Management (`scroll-overflow` GSettings key).
    - Added dynamic **Screen Space Capacity Indicator & Auto-Shrink Warning** to Appearance Icon Size slider (Tachometer Redline styling with exact pixel tick marks and explicative tooltips).
    - Preserved Accordion Docklets drawer architecture and prevented docklet scroll event hijacking.
 2. **DND Remote URL Delivery & Hover Window Raising (`lib/Services/System.vala`, `lib/DragManager.vala`, `lib/Items/ApplicationDockItem.vala`)** — ✅ **COMPLETED (v0.6.2.2)**:
@@ -170,7 +170,7 @@ To preserve linear versioning, eliminate ambiguity, and provide clean standalone
    - Retained adaptive `Default` dynamic translucent glass engine as the flagship default.
 2. **True Dynamic System Theme Switching (`lib/Services/SystemTheme.vala`, `lib/DockRenderer.vala`)** — ✅ **COMPLETED (v0.6.2.3)**:
    - Synchronized across FreeDesktop Settings Portal (`key == "color-scheme"`), GNOME GSettings (`org.gnome.desktop.interface.color-scheme`), and KDE Plasma `~/.config/kdeglobals` inotify file monitoring.
-   - Dynamic counterpart swapping: automatically toggles between Dark and Light paired themes (e.g. *Arian Theme Light* $\leftrightarrow$ *Arian Theme Dark*, *IFtiger Theme Light* $\leftrightarrow$ *IFtiger Theme Dark*) and dynamically resets buffers on `Default`.
+   - Dynamic counterpart swapping: automatically toggles between Dark and Light paired themes (e.g. *Arian Theme Light* ↔ *Arian Theme Dark*, *IFtiger Theme Light* ↔ *IFtiger Theme Dark*) and dynamically resets buffers on `Default`.
 3. **Recent Files Jump List (`lib/Services/RecentFilesService.vala`, `lib/Items/ApplicationDockItem.vala`)** — ✅ **COMPLETED (v0.6.2.3)**:
    - Integrated `RecentFilesService` querying `Gtk.RecentManager`.
    - Added "Recent Documents" submenu to application right-click context menus with application desktop ID and MIME validation.
@@ -182,7 +182,7 @@ To preserve linear versioning, eliminate ambiguity, and provide clean standalone
         - Live thumbnails on **KDE Plasma 6** via `org.kde.KWin.ScreenShot2` D-Bus pipe capture.
         - Live thumbnails on **GNOME Shell (Mutter)** via internal extension D-Bus bridge (`/mutter/screen/preview`).
         - Elegant high-contrast blank cards with vector application icons and window titles on **Labwc / wlroots**.
-     4. *Configurable Activation*: User toggle switch in **Preferences $\rightarrow$ Behaviour** ("Window Preview Cards") to seamlessly switch between modern preview cards on click and classic cyclic window switching.
+     4. *Configurable Activation*: User toggle switch in **Preferences → Behaviour** ("Window Preview Cards") to seamlessly switch between modern preview cards on click and classic cyclic window switching.
      5. *60 FPS Zoom Follower*: Maintained 60 FPS zoom tracking on the underlying dock items while cards are open.
 5. **Folder Running Indicator Dots & Drawer UX Parity (`FileDockItem.vala`, `FolderMenuWindow.vala`)** — ✅ **COMPLETED (v0.6.2.3)**:
    - Illuminated running indicator dots on pinned folder items (single dot for 1 active app, dual dots for 2+ active apps).
@@ -209,10 +209,10 @@ Every phase was validated against our standard **Multi-Compositor FAT Matrix** (
 3. **Overflow Scrolling FAT Point**:
    - Pinned 35+ applications on a 1080p display; verified dock clamps to screen edges, renders cleanly, and mouse wheel scrolls fluidly through the entire launcher sequence without glitching.
 4. **Compositor Regression Shield (FAT 0.6.2.3 Final Scoreboard, FAT 0.7.0 Public Beta 1 & FAT 0.7.1 Public Beta 2)**:
-   - **Session 1 (GNOME Shell / Mutter)**: 128 tests in `v0.7.0` (108 `[ok]` + 14 `[ko->ok]` + 6 `[ko]`) | 95.3% PASS $\rightarrow$ 129 tests in `v0.7.1` (`116 [ok]` + `1 [ko->ok]` + `6 [ko->test]` + `6 [  ]` | `0 [ko]`)
-   - **Session 2 (KDE Plasma 6 / KWin)**: 126 tests in `v0.7.0` (106 `[ok]` + 14 `[ko->ok]` + 6 `[ko]`) | 95.2% PASS $\rightarrow$ 127 tests in `v0.7.1` (`114 [ok]` + `1 [ko->ok]` + `6 [ko->test]` + `6 [  ]` | `0 [ko]`)
-   - **Session 3 (Labwc / wlroots)**: 125 tests in `v0.7.0` (103 `[ok]` + 14 `[ko->ok]` + 2 `[NA]` + 6 `[ko]`) | 95.1% PASS $\rightarrow$ 126 tests in `v0.7.1` (`111 [ok]` + `1 [ko->ok]` + `6 [ko->test]` + `6 [  ]` + `2 [NA]` | `0 [ko]`)
-   - **Total Verification (`FAT/2026-11-05 FAT 0.7.0.txt` $\rightarrow$ `FAT/2026-11-13 FAT 0.7.1.txt`)**: 379 Tests Defined in `v0.7.0` (`359/377` Applicable Passed = `95.2% PASS`, with 18 open `[ko]` transferred to `v0.7.1`) $\rightarrow$ 377 Tests Defined in `v0.7.1` (`375/375` Applicable Passed = `100.0% PASS`: `344 [ok]` baseline + `31 [ko->ok]` squashed + `2 [NA]` + `0 [ko]` open defects).
+   - **Session 1 (GNOME Shell / Mutter)**: 128 tests in `v0.7.0` (108 `[ok]` + 14 `[ko->ok]` + 6 `[ko]`) | 95.3% PASS → 129 tests in `v0.7.1` (`116 [ok]` + `1 [ko->ok]` + `6 [ko->test]` + `6 [  ]` | `0 [ko]`)
+   - **Session 2 (KDE Plasma 6 / KWin)**: 126 tests in `v0.7.0` (106 `[ok]` + 14 `[ko->ok]` + 6 `[ko]`) | 95.2% PASS → 127 tests in `v0.7.1` (`114 [ok]` + `1 [ko->ok]` + `6 [ko->test]` + `6 [  ]` | `0 [ko]`)
+   - **Session 3 (Labwc / wlroots)**: 125 tests in `v0.7.0` (103 `[ok]` + 14 `[ko->ok]` + 2 `[NA]` + 6 `[ko]`) | 95.1% PASS → 126 tests in `v0.7.1` (`111 [ok]` + `1 [ko->ok]` + `6 [ko->test]` + `6 [  ]` + `2 [NA]` | `0 [ko]`)
+   - **Total Verification (`FAT/2026-11-05 FAT 0.7.0.txt` → `FAT/2026-11-13 FAT 0.7.1.txt`)**: 379 Tests Defined in `v0.7.0` (`359/377` Applicable Passed = `95.2% PASS`, with 18 open `[ko]` transferred to `v0.7.1`) → 377 Tests Defined in `v0.7.1` (`375/375` Applicable Passed = `100.0% PASS`: `344 [ok]` baseline + `31 [ko->ok]` squashed + `2 [NA]` + `0 [ko]` open defects).
 
 ---
 

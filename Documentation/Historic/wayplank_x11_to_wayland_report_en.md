@@ -1,7 +1,7 @@
 # Exhaustive Technical Report: Architectural & Function-by-Function Migration from Plank X11 (0.1_X11) to WayPlank Wayland
 
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **Document Status:** **Archived Historical Engineering Reference** (Frozen at `v0.1.0` $\longrightarrow$ `v0.6.2.3` Pre-Beta Closure / `v0.7.0` Launch)
+> **Document Status:** **Archived Historical Engineering Reference** (Frozen at `v0.1.0` → `v0.6.2.3` Pre-Beta Closure / `v0.7.0` Launch)
 
 > [!NOTE]
 > **Historical Archive Notice:** The architectural migration from legacy X11 (`libwnck-3.0`, `libbamf3`, XFixes/XI2, Autotools) to 100% native multi-compositor Wayland concluded permanently with **`v0.6.2.3`** on November 1, 2026 and the launch of **Public Beta 1 (`v0.7.0`)**. This report is preserved as a frozen engineering reference and is no longer updated on ongoing `v0.7.x+` release cycles. For live HAL architecture, features, and active ISA-88 FAT qualification status, see [Architecture/README.md](../Architecture/README.md), [HAL_COMPOSITORS.md](../Architecture/HAL_COMPOSITORS.md), [HAL_BUSES.md](../Architecture/HAL_BUSES.md), [USER_GUIDE.md](../USER_GUIDE.md), [WAYPLANK_LIFETIME_BUG_REGISTER.md](../../FAT/WAYPLANK_LIFETIME_BUG_REGISTER.md), and [FAT/](../../FAT/).
@@ -622,8 +622,8 @@ The following section covers every modified file across the codebase, documentin
 
 ### 8.6. Version 0.6.1: Multi-Monitor KWin Brightness Synchronization, Global System Pressure Engine & Docklet Icon Parity Suite
 - **KWin Multi-Monitor Brightness Synchronization**: Dynamically discovers all active display outputs (`DP-*`, `eDP-*`, `HDMI-*`) via `kscreen-doctor -j` and executes atomic multi-output brightness adjustments, eliminating user-space DDC/CI permission drops.
-- **Global System Pressure Metric**: Replaced the custom CPU/RAM dual-gauge card with a scientifically balanced multi-resource metric ($0.60 \times \max + 0.40 \times \text{mean}$) combining CPU, RAM, and Disk I/O (`/proc/diskstats`), rendered on Plank's native numeric badge over standard system theme icons.
-- **Docklet Icon Standardization Suite**: Removed all custom Cairo vector drawing overrides across Volume, Battery, and System Monitor docklets; standardized all 14 docklets on a unified two-tier architecture: Theme-graded icons first $\to$ embedded high-definition GResource vector fallbacks second.
+- **Global System Pressure Metric**: Replaced the custom CPU/RAM dual-gauge card with a scientifically balanced multi-resource metric (0.60 × max + 0.40 × mean) combining CPU, RAM, and Disk I/O (`/proc/diskstats`), rendered on Plank's native numeric badge over standard system theme icons.
+- **Docklet Icon Standardization Suite**: Removed all custom Cairo vector drawing overrides across Volume, Battery, and System Monitor docklets; standardized all 14 docklets on a unified two-tier architecture: Theme-graded icons first → embedded high-definition GResource vector fallbacks second.
 - **100% Visual Parity Across Preferences and Dock**: Updated `PreferencesWindow` icon resolution to handle prioritized semicolon-separated icon specifications (`;;`), guaranteeing identical visual appearance between the Preferences *Docklets* tab and the running dock under any icon theme.
 - **Zero HAL Touches**: All backend and abstraction layers in `lib/Services/*` remained 100% untouched and protected.
 
@@ -645,7 +645,7 @@ The following section covers every modified file across the codebase, documentin
 ### 8.9. Version 0.6.2.3: Universal Multi-Window Preview Cards, Dynamic Theming & Pre-Beta Closure (Round 3)
 - **Universal Cairo Multi-Window Preview Cards**: Clicking multi-window applications opens an elevated floating Cairo window (`WindowCardsWindow`) anchored over the dock item (while hovering displays the application tooltip).
 - **Live Compositor Thumbnails**: Live capture on KDE Plasma 6 via `org.kde.KWin.ScreenShot2` D-Bus pipe and on GNOME Shell Mutter via internal extension bridge (`/mutter/screen/preview`), with clean high-contrast vector blank cards on Labwc / wlroots.
-- **True Dynamic Light/Dark System Theming**: Intercepts `color-scheme` across FreeDesktop portal, direct GNOME GSettings, and KDE Plasma `kdeglobals`, dynamically swapping counterpart themes (*Arian Light* $\leftrightarrow$ *Arian Dark*, *IFtiger Light* $\leftrightarrow$ *IFtiger Dark*) and re-rendering `Default` in real time.
+- **True Dynamic Light/Dark System Theming**: Intercepts `color-scheme` across FreeDesktop portal, direct GNOME GSettings, and KDE Plasma `kdeglobals`, dynamically swapping counterpart themes (*Arian Light* ↔ *Arian Dark*, *IFtiger Light* ↔ *IFtiger Dark*) and re-rendering `Default` in real time.
 - **Recent Files Jump List (`RecentFilesService`)**: FreeDesktop `Gtk.RecentManager` integration inside application right-click context menus.
 - **Packaged Stock Themes Suite**: Bundled `Default` (adaptive GTK), `Arian Theme Dark/Light`, `IFtiger Theme Dark/Light`, and `Transparent` themes.
 - **100% FAT Qualification**: 370 tests defined across KDE Plasma 6, GNOME Mutter, and Labwc with a 100% pass rate (368/368 applicable passed: 324 `[ok]` baseline + 44 `[ko->ok]` squashed, 2 NA, 0 open defects), permanently closing the Alpha & Pre-Beta development cycle.
@@ -719,7 +719,7 @@ The following section covers every modified file across the codebase, documentin
 
 ### 9.7. Wayland Security Isolation, Window Coordinates & Intellihide Strategy
 - **The Wayland Security Boundary:**
-  - Wayland intentionally enforces strict client isolation: unprivileged clients cannot query global surface coordinates $(x, y, \text{width}, \text{height})$ or window placement of other applications.
+  - Wayland intentionally enforces strict client isolation: unprivileged clients cannot query global surface coordinates (x, y, width, height) or window placement of other applications.
   - The `wlr-foreign-toplevel-management` protocol explicitly excludes coordinate data to uphold this security model. Upstream Labwc maintainers intentionally decline supporting private tree IPCs (such as Sway IPC).
 - **Wayplank's Adaptive Solution & Honest UI Matrix:**
   - On **KWin**: Wayplank utilizes the internal KWin scripting bridge (`workspace.windowList()`) to obtain exact window bounding boxes and geometry intersections across all 5 hide modes.
@@ -948,11 +948,11 @@ Wayplank v0.6.1 solidifies docklet architecture, system monitoring, and hardware
 ### 17.2. Bottleneck-Dominant Global System Pressure Metric (`CpuDockItem.vala`)
 - **Limitation of Legacy Gauge:** The previous CPU docklet used a custom Cairo override rendering two micro-bars for CPU and RAM. This ignored storage I/O bottlenecks and broke visual theme consistency.
 - **Bottleneck-Dominant Formulation:** Wayplank v0.6.1 implements a composite multi-resource metric combining CPU, RAM, and Disk I/O:
-  $$\text{Pressure} = 0.60 \times \max(\text{CPU}, \text{RAM}, \text{Disk}) + 0.40 \times \text{mean}(\text{CPU}, \text{RAM}, \text{Disk})$$
+  `Pressure = 0.60 × max(CPU, RAM, Disk) + 0.40 × mean(CPU, RAM, Disk)`
   - **CPU Utilization:** Delta calculation between active and idle jiffies in `/proc/stat`.
-  - **Memory Utilization:** Evaluated from `/proc/meminfo` as $(\text{MemTotal} - \text{MemAvailable}) / \text{MemTotal} \times 100$.
+  - **Memory Utilization:** Evaluated from `/proc/meminfo` as `(MemTotal - MemAvailable) / MemTotal × 100`.
   - **Disk I/O Utilization (`%util`):** Evaluated from `/proc/diskstats` by measuring sector read/write activity across physical storage devices (`sd*`, `nvme*`) over sampling windows.
-- **Mathematical Bounding:** The metric is mathematically bounded in $[0, 100\%]$. When any single subsystem reaches peak capacity, the score spikes appropriately to reflect system strain.
+- **Mathematical Bounding:** The metric is mathematically bounded in [0, 100%]. When any single subsystem reaches peak capacity, the score spikes appropriately to reflect system strain.
 - **Native Numeric Badge Integration:** Replaced the custom Cairo dual-gauge card with Plank's native vector typography badge (`Count = system_pressure; CountVisible = true;`), rendered cleanly over standard system theme icons (`utilities-system-monitor;;cpu`).
 
 ### 17.3. Docklet Icon Standardization & Two-Tier Resolution Architecture
@@ -967,7 +967,7 @@ Wayplank v0.6.1 standardizes all 14 docklets onto a clean two-tier resolution mo
 
 ### 17.4. Preferences Window & Docklet Grid Visual Parity
 - **Prioritized Multi-Specifier Resolution:** Enhanced `ensure_docklet_icon()` in `PreferencesWindow.vala` to parse prioritized semicolon-separated icon lists (`;;`).
-- **Identical Artwork:** Guaranteed 100% visual parity between the 7×2 grid in Preferences $\to$ Docklets and the dock runtime. Trash, Media Player, Volume, Brightness, and System Monitor icons match identically regardless of whether the user is on default Adwaita, Breeze, Haptic-SML, or custom themes.
+- **Identical Artwork:** Guaranteed 100% visual parity between the 7×2 grid in Preferences → Docklets and the dock runtime. Trash, Media Player, Volume, Brightness, and System Monitor icons match identically regardless of whether the user is on default Adwaita, Breeze, Haptic-SML, or custom themes.
 - **Pressure Reveal Edge Trigger & Semantics Calibration:** Inverted the `PressureReveal` layer-shell edge barrier mapping in `PositionManager.vala`. When enabled (`true`), requires touching the physical 1px screen edge to unhide the dock, providing true pressure resistance against accidental triggers while working in full-screen applications or scrollbars. When disabled (`false`, default), provides a comfortable 10px unhide zone so the dock reveals fluidly before reaching the bezel.
 - **Comprehensive Preferences Switch Tooltips:** Added descriptive, consistent tooltips across all 14 switches and their corresponding labels in Appearance, Behaviour, and Windows tabs (`data/ui/preferences.ui`, `PreferencesWindow.vala`), providing instant user guidance.
 - **Workspace Only Wayland Dormancy:** Explicitly set `sw_workspace_only` to insensitive (`sensitive = false`) and attached an informative tooltip (`"Workspace filtering is not yet supported under Wayland"`) across both the switch and label, preventing placebo toggling until universal cross-compositor workspace tracking is integrated in v0.7.0.
@@ -994,7 +994,7 @@ Wayplank v0.6.1 standardizes all 14 docklets onto a clean two-tier resolution mo
 ### 17.8. Adaptive Dynamic Gtk+ Theme Engine & Legacy Plank Compatibility
 - **Dynamic GTK Style Context Palette Synthesis (`lib/Drawing/Theme.vala`, `DockTheme.vala`)**:
   - Transformed the legacy static/non-functioning `"Gtk+"` theme into an adaptive dynamic theme engine. WayPlank queries the active desktop `Gtk.StyleContext` for real-time color tokens (`theme_bg_color`, `window_bg_color`, `theme_fg_color`, `borders`, `theme_selected_bg_color`).
-  - Computes ITU-R luminance ($Y = 0.299R + 0.587G + 0.114B$) alongside `gtk_application_prefer_dark_theme` to automatically distinguish Dark Mode from Light Mode:
+  - Computes ITU-R luminance (Y = 0.299R + 0.587G + 0.114B) alongside `gtk_application_prefer_dark_theme` to automatically distinguish Dark Mode from Light Mode:
     - **Dark Mode**: Translucent glass background (`rgba` start 0.78, end 0.85), subtle dark border stroke, and top bevel highlight (`rgba(1, 1, 1, 0.18)`).
     - **Light Mode**: Clean translucent light background (`rgba` start 0.82, end 0.88), border matching theme borders, and bright bevel highlight (`rgba(1, 1, 1, 0.65)`).
 - **Desktop Accent Color Wiring**: Overrode `apply_dynamic_gtk_theme()` in `DockTheme.vala` with `BadgeColor = { 0, 0, 0, 0 }`. In `DockRenderer.vala`, `get_styled_color()` automatically routes transparent badge colors to `theme_selected_bg_color`, styling docklet badges and urgency indicators with the user's active desktop accent color.
@@ -1061,12 +1061,12 @@ WayPlank v0.6.2.3 completes the multi-round community integration roadmap with v
    - Hover highlights individual preview cards with active elevation and theme borders.
    - Left-clicking activates and raises the target window (`WindowManager.activate()`).
    - Dedicated top-right close icon (X) terminates windows individually (`WindowManager.close_window()`).
-   - Preferences toggle switch in **Preferences $\rightarrow$ Behaviour** allows users to select between visual window preview cards and classic rapid cyclic switching.
+   - Preferences toggle switch in **Preferences → Behaviour** allows users to select between visual window preview cards and classic rapid cyclic switching.
 4. **True Dynamic Real-Time Light/Dark System Theming (`SystemTheme.vala`)**:
    - **Multi-Bus Convergence**: Intercepts `key == "color-scheme"` across FreeDesktop Settings Portal, direct GNOME GSettings (`org.gnome.desktop.interface.color-scheme`), and KDE Plasma `~/.config/kdeglobals` inotify file monitoring.
    - **Dynamic Counterpart Theme Swapping**: Seamlessly alternates between Dark and Light counterpart themes ending in `" Light"` and `" Dark"`:
-     - *Arian Theme Light* $\longleftrightarrow$ *Arian Theme Dark*
-     - *IFtiger Theme Light* $\longleftrightarrow$ *IFtiger Theme Dark*
+     - *Arian Theme Light* ↔ *Arian Theme Dark*
+     - *IFtiger Theme Light* ↔ *IFtiger Theme Dark*
    - Dynamically re-renders the `Default` dynamic theme with `reset_buffers()` without requiring a dock restart.
 5. **Recent Files Jump List (`RecentFilesService.vala`)**:
    - FreeDesktop `Gtk.RecentManager` jump list in application right-click context menus with application desktop ID and MIME validation.
@@ -1093,7 +1093,7 @@ WayPlank resolves this with an adaptive, two-stage dynamic input mask engine:
 2. **Dynamic Hover Flip-Flop**:
    When the pointer enters an icon under active zoom, `set_hovered()` dynamically expands the layer-shell input region upward by the required icon magnification height (`hover_region`), preventing edge chattering during mouse navigation. Upon pointer departure, the mask instantly resets to the tight boundary.
 3. **Plank Tradition Compliance (`AnticipateZoom`)**:
-   WayPlank adds an `anticipate-zoom` toggle (`AnticipateZoom` in `DockPreferences.vala`, configurable in **Preferences $\rightarrow$ Behaviour**). By default (`true`), it preserves 100% of Plank's legacy anticipatory approach feel out of the box, while allowing users who work with overlapping windows to disable it for pixel-perfect click passthrough.
+   WayPlank adds an `anticipate-zoom` toggle (`AnticipateZoom` in `DockPreferences.vala`, configurable in **Preferences → Behaviour**). By default (`true`), it preserves 100% of Plank's legacy anticipatory approach feel out of the box, while allowing users who work with overlapping windows to disable it for pixel-perfect click passthrough.
 
 ### The 107 Squashed Bugs Landmark, Panel Mode, Fullscreen Inhibit & Multi-VM Isolation
 With the Round 2 community enhancements—including the Two-Stage Hysteresis Flip-Flop (Issue #12), Configurable Screen Space Reservation / Panel Mode (`ReserveSpace`, Issue #9), Direct Unmaximized-to-Fullscreen Auto-Hide with `0px` Edge Click Passthrough (`FullscreenInhibit`, Issue #10), Cross-Compositor Show Desktop Persistence (Issue #13), Workspace Switch Visibility on Labwc/Mutter (Issue #11), Cold-Start HiDPI Fractional Scaling Sync (Issue #5), and QEMU Multi-VM Isolation with Labwc `/proc` Cold-Relaunch Synthesis & Garbage Collection (Issue #14)—qualified live across **KDE Plasma 6 (KWin)**, **GNOME Shell (Mutter)**, and **Labwc (wlroots)** with `[ko->ok]` status in the FAT protocol, WayPlank officially crossed the historic milestone of **107 unique functional and architectural bugs squashed** across its lifetime, supported by **145 multi-compositor verification instances**.
@@ -1115,7 +1115,7 @@ With **WayPlank v0.7.0 (Public Beta 1)**, the transition from legacy X11 Plank t
   - **Long-Term Production Stabilization (v0.9.x)**: The battle-tested production milestone for daily driving across all Linux distros and Windows 10/11+.
   - **Grand Milestone Horizon (v1.0.0 — ~2 Years)**: Definitive landmark release celebrating multi-year proven stability and mature Wayland protocol standards.
 
-> 🏛️ **Historic Epilogue — Official Closure of the Alpha & Pre-Beta Era (`v0.1.0` $\longrightarrow$ `v0.6.2.3`) & Launch of Public Beta 1 (`v0.7.0`):**  
+> 🏛️ **Historic Epilogue — Official Closure of the Alpha & Pre-Beta Era (`v0.1.0` → `v0.6.2.3`) & Launch of Public Beta 1 (`v0.7.0`):**  
 > With the completion and 100% FAT sign-off of WayPlank `v0.6.2.3` on November 1, 2026, the foundational Alpha & Pre-Beta engineering cycle (15 releases, 112,000+ lines of X11 purged, 107 bugs squashed across 2,037+ formal test executions) is permanently closed, and **WayPlank Public Beta 1 (`v0.7.0`)** is officially live! 🚀
 
 

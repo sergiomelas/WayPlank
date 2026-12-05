@@ -124,7 +124,7 @@ All FreeBSD kernel syscalls and struct layouts are encapsulated cleanly in a sin
   - `int *bsd_kernel_get_child_pids (int pid, int *out_len)` — `procstat_getprocs(KERN_PROC_PROC, 0)` filtering `kp[i].ki_ppid == pid`.
   - `char **bsd_kernel_get_open_fd_paths (int pid)` — `procstat_getfiles()` collecting regular-file vnode paths (`PS_FST_TYPE_VNODE`, `fs_path != NULL`).
   - `int *bsd_kernel_list_user_pids (int *out_len)` — `procstat_getprocs(KERN_PROC_UID, getuid())`.
-- **Caching & Concurrency:** `BsdProcessInspector.vala` mirrors `LinuxProcessInspector.vala`'s 5 mutex-guarded 512-entry caches (`pid_cmdline_cache`, `pid_comm_cache`, `pid_cwd_cache`, `pid_exe_cache`, `pid_snapshot_cache`) for $O(1)$ repeat queries and zero idle CPU overhead.
+- **Caching & Concurrency:** `BsdProcessInspector.vala` mirrors `LinuxProcessInspector.vala`'s 5 mutex-guarded 512-entry caches (`pid_cmdline_cache`, `pid_comm_cache`, `pid_cwd_cache`, `pid_exe_cache`, `pid_snapshot_cache`) for `O(1)` repeat queries and zero idle CPU overhead.
 
 ### 3.2 CPU, RAM & Disk I/O Telemetry (`sysctl(3)` & `libdevstat(3)`)
 - **CPU (`kern.cp_time`):** `sysctlbyname("kern.cp_time", cp_time, &sz, NULL, 0)` returning `long[CPUSTATES]` (`CP_USER`, `CP_NICE`, `CP_SYS`, `CP_INTR`, `CP_IDLE`). Differential busy percentage matches Linux formula.
@@ -144,21 +144,21 @@ All FreeBSD kernel syscalls and struct layouts are encapsulated cleanly in a sin
 ### 3.4 Audio Control (`wpctl`/`pactl` + Native FreeBSD OSS `<sys/soundcard.h>`)
 - **Priority 1 — PipeWire (`wpctl`) / PulseAudio (`pactl`):** Reuses the exact `LC_ALL=C` cached probe when a FreeBSD desktop runs PipeWire or PulseAudio (standard on FreeBSD KDE Plasma / GNOME).
 - **Priority 2 — Native FreeBSD OSS (`/dev/mixer` via `<sys/soundcard.h>`):**
-  - `open("/dev/mixer", O_RDWR)` $\rightarrow$ `ioctl(fd, SOUND_MIXER_READ_VOLUME, &vol)` (low byte = left `0..100`, high byte = right `0..100`; average = `volume_percent`; `0` = muted, with `last_nonzero_vol` stored in RAM for clean `toggle_mute()`).
+  - `open("/dev/mixer", O_RDWR)` → `ioctl(fd, SOUND_MIXER_READ_VOLUME, &vol)` (low byte = left `0..100`, high byte = right `0..100`; average = `volume_percent`; `0` = muted, with `last_nonzero_vol` stored in RAM for clean `toggle_mute()`).
   - Writes via `ioctl(fd, SOUND_MIXER_WRITE_VOLUME, &packed)` (clamped to `0..100` on pure OSS; `0..150` on PipeWire/PulseAudio).
 
 ### 3.5 Hardware Backlight (`<sys/backlight.h>` `ioctl` + `hw.acpi.video.*`)
 - **Primary — Official FreeBSD Backlight Subsystem (`/dev/backlight/backlight*`):**
   - Enumerates `/dev/backlight/` for `backlight*` device nodes (e.g. `backlight0` backed by `drm-kmod` `i915kms`/`amdgpu`).
   - `open("/dev/backlight/<dev>", O_RDWR)` (fallback `O_RDONLY` for reads):
-    - `ioctl(fd, BACKLIGHTGETSTATUS, &props)` $\rightarrow$ `props.brightness` (`0..BACKLIGHTMAXLEVELS`, i.e. `0..100`).
-    - `ioctl(fd, BACKLIGHTUPDATESTATUS, &props)` $\rightarrow$ writes brightness `0..100`.
+    - `ioctl(fd, BACKLIGHTGETSTATUS, &props)` → `props.brightness` (`0..BACKLIGHTMAXLEVELS`, i.e. `0..100`).
+    - `ioctl(fd, BACKLIGHTUPDATESTATUS, &props)` → writes brightness `0..100`.
 - **Fallback — ACPI Video (`sysctl hw.acpi.video.lcd0.brightness`):** Read/write integer `0..100` when `acpi_video(4)` is loaded without `drm-kmod` `/dev/backlight`.
 - **Clamshell Guard:** Checks `sysctl hw.acpi.lid_switch_state` if present (`0` = closed).
 
 ### 3.6 Network Fallback (`getifaddrs(3)` + `SIOCGIFMEDIA` + `IEEE80211_IOC_SSID` + `PF_ROUTE`)
 - Invoked by `NetworkManagerDbusService.probe_state_sync()` **only** when `org.freedesktop.NetworkManager` D-Bus is absent (always `false` on Linux where NetworkManager or `GLib.NetworkMonitor` applies; active on FreeBSD!).
-- Enumerates active `IFF_UP | IFF_RUNNING` non-loopback (`!IFF_LOOPBACK`) IPv4 interfaces via `getifaddrs(3)`, extracts IPv4 address via `inet_ntop(AF_INET, ...)`, inspects media type via `ioctl(sock, SIOCGIFMEDIA, &ifmr)` (`IFM_IEEE80211` $\rightarrow$ `"wifi"`, else `"ethernet"`), queries Wi-Fi SSID and RSSI/signal percentage via `ioctl(sock, SIOCG80211, &ireq)` (`IEEE80211_IOC_SSID`, `IEEE80211_IOC_SCAN_RESULTS` / `STA_INFO`), and reads the default IPv4 gateway via `sysctl(CTL_NET, PF_ROUTE, 0, AF_INET, NET_RT_DUMP, 0)` (zero `ifconfig`/`netstat` subprocess spawns!).
+- Enumerates active `IFF_UP | IFF_RUNNING` non-loopback (`!IFF_LOOPBACK`) IPv4 interfaces via `getifaddrs(3)`, extracts IPv4 address via `inet_ntop(AF_INET, ...)`, inspects media type via `ioctl(sock, SIOCGIFMEDIA, &ifmr)` (`IFM_IEEE80211` → `"wifi"`, else `"ethernet"`), queries Wi-Fi SSID and RSSI/signal percentage via `ioctl(sock, SIOCG80211, &ireq)` (`IEEE80211_IOC_SSID`, `IEEE80211_IOC_SCAN_RESULTS` / `STA_INFO`), and reads the default IPv4 gateway via `sysctl(CTL_NET, PF_ROUTE, 0, AF_INET, NET_RT_DUMP, 0)` (zero `ifconfig`/`netstat` subprocess spawns!).
 
 ### 3.7 Platform Runtime (`setproctitle`, `KERN_PROC_PATHNAME`, `fork()`, `SIGWINCH`)
 - **`set_process_title(title)`:** Calls native FreeBSD libc `setproctitle("%s", title)` (safe format string, zero `prctl`).
@@ -238,6 +238,6 @@ sudo pkg install -y \
 - [x] **Milestone `B3` — Hardware Telemetry, OSS Audio, Backlight, Network & ConsoleKit2 Session Power:**
   - Implemented `BsdCpuMemDiskTelemetry` (OpenZFS ARC-aware RAM via `kstat.zfs.misc.arcstats` + `libdevstat`), `BsdBatteryProvider` (ACPI `sysctl`), `BsdAudioTelemetry` (`wpctl`/`pactl` + OSS `/dev/mixer*` `ioctl`), `BsdBacklight` (`/dev/backlight/*` `ioctl` + `hw.acpi.video.*`), `wayplank_hal_kernel_probe_network_fallback` (`getifaddrs`/`SIOCGIFMEDIA`/`IEEE80211_IOC_SSID`/`PF_ROUTE`), and `ConsoleKit2`/`acpiconf`/`shutdown` fallbacks in `FreedesktopSessionPower`; live-verified all primitives on FreeBSD 15.1.
 - [x] **Milestone `B4` — Native FreeBSD `.pkg` Packaging (`builders/bsd/BuildPkg.sh`), `builders/{linux,bsd,windows}/` & `build/{linux,bsd,windows}/` Parity, 5-Pillar Audit:**
-  - Delivered `builders/bsd/BuildPkg.sh` $\rightarrow$ `build/bsd/wayplank-<ver>.pkg` (`ABI FreeBSD:15:amd64`), verified all 7 deliverables across Linux (`BuildDeb.sh` + `BuildRpm.sh`), FreeBSD (`BuildBsd.sh` + `BuildPkg.sh`), and Windows (`BuildWin.sh` + `BuildNsis.sh`) `100% GREEN`, and passed the 5-Pillar Forensic Scan (`0` Pitfall #14 UAFs).
+  - Delivered `builders/bsd/BuildPkg.sh` → `build/bsd/wayplank-<ver>.pkg` (`ABI FreeBSD:15:amd64`), verified all 7 deliverables across Linux (`BuildDeb.sh` + `BuildRpm.sh`), FreeBSD (`BuildBsd.sh` + `BuildPkg.sh`), and Windows (`BuildWin.sh` + `BuildNsis.sh`) `100% GREEN`, and passed the 5-Pillar Forensic Scan (`0` Pitfall #14 UAFs).
 - [x] **Milestone `B5` — Live 7-Platform ISA-88 FAT Qualification (`FAT 0.7.4`) & Release Closeout (`CONCLUDED & FROZEN 2026-11-25`):**
   - Expanded [`FAT/Template/FAT Template.txt`](../../FAT/Template/FAT%20Template.txt) and signed [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt) across all **7 platforms** (**FreeBSD GNOME `138/138`**, **FreeBSD KDE `138/138`**, **FreeBSD Labwc `133/133`**, **Windows 11 `137/137`**, **Linux GNOME `134/134`**, **Linux KDE `134/134`**, **Linux Labwc `128/128`** = **`942/942` `100.0%`**, `0 [ko]`), live-certified dual-monitor `FAT 7.6` on all 7 platforms, and synchronized all release documentation atomically.

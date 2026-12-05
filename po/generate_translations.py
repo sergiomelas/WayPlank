@@ -6806,6 +6806,146 @@ translations = {
         "de": "Temperatur-Heatmap & Werte",
         "uk": "Теплова карта температур і значення",
         "ru": "Тепловая карта температур и значения"
+    },
+    "Live": {
+        "zh_CN": "实时",
+        "it": "Live",
+        "es": "En vivo",
+        "fr": "Direct",
+        "ca": "En directe",
+        "de": "Live",
+        "uk": "Наживо",
+        "ru": "Прямой эфир"
+    },
+    "Satellite": {
+        "zh_CN": "卫星",
+        "it": "Satellite",
+        "es": "Satélite",
+        "fr": "Satellite",
+        "ca": "Satèl·lit",
+        "de": "Satellit",
+        "uk": "Супутник",
+        "ru": "Спутник"
+    },
+    "Forecast": {
+        "zh_CN": "预报",
+        "it": "Previsione",
+        "es": "Pronóstico",
+        "fr": "Prévision",
+        "ca": "Previsió",
+        "de": "Vorhersage",
+        "uk": "Прогноз",
+        "ru": "Прогноз"
+    },
+    "Play / Pause 12-hour weather timeline (-6h Satellite to +6h Forecast)": {
+        "zh_CN": "播放/暂停 12 小时天气时间轴（-6小时卫星至 +6小时预报）",
+        "it": "Riproduci / Pausa timeline meteo 12 ore (-6h Satellite fino a +6h Previsione)",
+        "es": "Reproducir / Pausar línea de tiempo de 12 horas (-6h Satélite a +6h Pronóstico)",
+        "fr": "Lire / Mettre en pause la chronologie météo de 12 h (-6h Satellite à +6h Prévision)",
+        "ca": "Reprodueix / Pausa la línia temporal meteo de 12 h (-6h Satèl·lit a +6h Previsió)",
+        "de": "12-Stunden-Wetterzeitachse wiedergeben / pausieren (-6h Satellit bis +6h Vorhersage)",
+        "uk": "Відтворити / Призупинити 12-годинну шкалу погоди (-6 год Супутник до +6 год Прогноз)",
+        "ru": "Воспроизвести / Пауза 12-часовой шкалы погоды (-6 ч Спутник до +6 ч Прогноз)"
+    },
+    "Jump back to Live weather": {
+        "zh_CN": "返回实时天气",
+        "it": "Torna al meteo Live",
+        "es": "Volver al clima en vivo",
+        "fr": "Revenir à la météo en direct",
+        "ca": "Torna a la meteorologia en directe",
+        "de": "Zurück zum Live-Wetter",
+        "uk": "Повернутися до поточної погоди",
+        "ru": "Вернуться к текущей погоде"
+    },
+    "Rain Intensity": {
+        "zh_CN": "降雨强度",
+        "it": "Intensità pioggia",
+        "es": "Intensidad de lluvia",
+        "fr": "Intensité de pluie",
+        "ca": "Intensitat de pluja",
+        "de": "Regenintensität",
+        "uk": "Інтенсивність дощу",
+        "ru": "Интенсивность дождя"
+    },
+    "Temperature": {
+        "zh_CN": "温度",
+        "it": "Temperatura",
+        "es": "Temperatura",
+        "fr": "Température",
+        "ca": "Temperatura",
+        "de": "Temperatur",
+        "uk": "Температура",
+        "ru": "Температура"
+    },
+    "Elevation": {
+        "zh_CN": "海拔",
+        "it": "Altitudine",
+        "es": "Altitud",
+        "fr": "Altitude",
+        "ca": "Altitud",
+        "de": "Höhe",
+        "uk": "Висота",
+        "ru": "Высота"
+    },
+    "High": {
+        "zh_CN": "高压",
+        "it": "Alta",
+        "es": "Alta",
+        "fr": "Haute",
+        "ca": "Alta",
+        "de": "Hoch",
+        "uk": "Високий",
+        "ru": "Высокое"
+    },
+    "Low": {
+        "zh_CN": "低压",
+        "it": "Bassa",
+        "es": "Baja",
+        "fr": "Basse",
+        "ca": "Baixa",
+        "de": "Tief",
+        "uk": "Низький",
+        "ru": "Низкое"
+    },
+    "🌍 City Chooser / Weather Map": {
+        "zh_CN": "🌍 选择城市 / 天气地图",
+        "it": "🌍 Scegli Città / Mappa Meteo",
+        "es": "🌍 Elegir Ciudad / Mapa del Tiempo",
+        "fr": "🌍 Choisir Ville / Carte Météo",
+        "ca": "🌍 Tria Ciutat / Mapa del Temps",
+        "de": "🌍 Stadt wählen / Wetterkarte",
+        "uk": "🌍 Вибір міста / Карта погоди",
+        "ru": "🌍 Выбор города / Карта погоды"
+    },
+    "📍 Pick on Map": {
+        "zh_CN": "📍 在地图上选择",
+        "it": "📍 Scegli su Mappa",
+        "es": "📍 Elegir en el Mapa",
+        "fr": "📍 Choisir sur Carte",
+        "ca": "📍 Tria al Mapa",
+        "de": "📍 Auf Karte wählen",
+        "uk": "📍 Обрати на карті",
+        "ru": "📍 Выбрать на карте"
+    },
+    "Click the map to choose your weather city": {
+        "zh_CN": "点击地图以选择天气城市",
+        "it": "Clicca sulla mappa per scegliere la città meteo",
+        "es": "Haz clic en el mapa para elegir tu ciudad meteorológica",
+        "fr": "Cliquez sur la carte pour choisir votre ville météo",
+        "ca": "Fes clic al mapa per triar la ciutat meteorològica",
+        "de": "Klicken Sie auf die Karte, um Ihre Wetterstadt zu wählen",
+        "uk": "Натисніть на карту, щоб обрати місто для погоди",
+        "ru": "Нажмите на карту, чтобы выбрать город для погоды"
+    },
+    "Drag to pan • Scroll/Pinch to zoom • Click 📍 Pick on Map or search to change city": {
+        "zh_CN": "拖动平移 • 滚轮/双指缩放 • 点击 📍 在地图上选择 或搜索以更改城市",
+        "it": "Trascina per spostare • Rotella/Pinch per zoom • Clicca 📍 Scegli su Mappa o cerca per cambiare città",
+        "es": "Arrastra para mover • Rueda/Pellizco para zoom • Pulsa 📍 Elegir en el Mapa o busca para cambiar ciudad",
+        "fr": "Glisser pour déplacer • Molette/Pincement pour zoomer • Cliquez sur 📍 Choisir sur Carte ou recherchez",
+        "ca": "Arrossega per moure • Roda/Pessic per zoom • Clica 📍 Tria al Mapa o cerca per canviar ciutat",
+        "de": "Ziehen zum Verschieben • Scrollen/Pinch zum Zoomen • Klick auf 📍 Auf Karte wählen oder suchen",
+        "uk": "Перетягніть для переміщення • Колесо/щипок для масштабу • Натисніть 📍 Обрати на карті або пошук",
+        "ru": "Перетащите для перемещения • Колесо/щипок для масштаба • Нажмите 📍 Выбрать на карте или поиск"
     }
 }
 

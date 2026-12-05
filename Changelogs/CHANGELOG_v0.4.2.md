@@ -98,6 +98,6 @@ Author & Maintainer: Sergio Melas (sergiomelas@gmail.com)
 ## 6. 🧹 (Cross-Compositor / Core) Codebase Health, Deprecation Removal & Clean Build
 
 - **Declaration of Independence from X11 & Native Modernization**: WayPlank has officially severed all ties with legacy X11: purged all remaining X11, XRandR, XInput, and libwnck dependencies, obsolete VAPIs, and build flags. The codebase compiles with **0 warnings and 0 errors**.
-- **AI Slop & Placebo Code Purged**: Removed dead placeholder checks (such as empty `win != null && !win.has_native ()` checks and redundant try/catch blocks on non-throwing methods), eliminating stale prototyping leftovers.
+- **Dead & Placebo Code Purged**: Removed dead placeholder checks (such as empty `win != null && !win.has_native ()` checks and redundant try/catch blocks on non-throwing methods), eliminating stale prototyping leftovers.
 - **Native Hardware Multi-Monitor Discovery**: Reimplemented display querying via `Gdk.Monitor` with automatic name disambiguation for identical models (e.g., `DELL U2720Q (1)`, `DELL U2720Q (2)`).
 - **Clean Build Pipeline**: Modernized `BuildBin.sh` and `BuildDeb.sh` with strict exit-code validation and zero-warning compilation.

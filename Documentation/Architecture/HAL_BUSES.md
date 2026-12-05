@@ -46,7 +46,7 @@
 | Revision | Date | Author | Summary of Architectural Changes (`MOC-0.7.2-HAL-001`) |
 | :---: | :---: | :--- | :--- |
 | **`1.0`** | `2026-11-14` | Sergio Melas | Initial IPC & system bus abstraction specification (`v0.7.1.2` baseline). |
-| **`2.0`** | `2026-11-14` | Sergio Melas | **`MOC-0.7.2-HAL-001`:** Added formal **Wire-to-Domain Payload Translation Matrix (`§2.1`)**; purged Freedesktop naming bias (`IPortalThemeBus` $\rightarrow$ **`IDesktopThemeBus`**, `PortalDbusService` $\rightarrow$ `DesktopThemeDbusService`, `UnityClient` $\rightarrow$ `ILauncherBadgeClient` with `LauncherBadgeState` replacing raw `Variant` `'(sa{sv})'`); detailed full `ITrashProvider` (`trash:///` & `file.trash()` replacement), `IEjectorProvider` (`VolumeMonitor` & `/media` replacement), and `IPlatformRuntime` (`DesktopUtilityKind`, `parse_command_argv`, Unix `<unistd.h>`/`<sys/prctl.h>` removal from `vapi/core/`). |
+| **`2.0`** | `2026-11-14` | Sergio Melas | **`MOC-0.7.2-HAL-001`:** Added formal **Wire-to-Domain Payload Translation Matrix (`§2.1`)**; purged Freedesktop naming bias (`IPortalThemeBus` → **`IDesktopThemeBus`**, `PortalDbusService` → `DesktopThemeDbusService`, `UnityClient` → `ILauncherBadgeClient` with `LauncherBadgeState` replacing raw `Variant` `'(sa{sv})'`); detailed full `ITrashProvider` (`trash:///` & `file.trash()` replacement), `IEjectorProvider` (`VolumeMonitor` & `/media` replacement), and `IPlatformRuntime` (`DesktopUtilityKind`, `parse_command_argv`, Unix `<unistd.h>`/`<sys/prctl.h>` removal from `vapi/core/`). |
 | **`2.1`** | `2026-11-19` | Sergio Melas | **`v0.7.3` Public Beta 4 Closure:** Completed and live-qualified `hal/Windows/{Bus,Telemetry}/` (`Win32BusBroker`, `Win32AppMenuBus`, CoreAudio, `DXVA2`, Recycle Bin, Ejector, `WinHTTP`, `AppsUseLightTheme`, `BitBlt` Screenshot, `PowrProf`) against frozen `v0.7.2` translators (`525/525` qualified). |
 | **`2.2`** | `2026-11-22` | Sergio Melas | **`v0.7.3.2` Public Beta 4 Hotfix Closure (`529/529` `100.0%` Qualified):** Added native WinRT `GSMTC` + CoreAudio/HWND Media Player bridge (`hal/Windows/Bus/win32-media-bridge.{c,h}`), WMI `ROOT\WMI` laptop backlight + async `hw-caps-cache.ini` brightness probe, USB Ejector empty-slot guard & 3 s polling, balanced per-thread `CoInitializeEx`/`RoInitialize` teardown, and bounded session caches across `AppMenuDbusService` and Win32 providers. |
 | **`2.4`** | `2026-11-25` | Sergio Melas | **`v0.7.4` Final Public Beta 5 Closure (`942/942` `100.0%` 7-Platform Qualified):** Unified `FreedesktopSessionPower.vala` (`systemd-logind` + `ConsoleKit2`/`acpiconf`/`shutdown`), plugged native FreeBSD `hal/BSD/` kernel telemetry (`libprocstat`, OpenZFS ARC, `libdevstat`, ACPI, OSS `/dev/mixer*`, `<sys/backlight.h>`, `getifaddrs`/`PF_ROUTE`), added multi-OS priority Network + live 1s RX/TX (`LinuxNetworkTelemetry.vala`, `NetworkManagerDbusService.vala`, `bsd-kernel-bridge.c`, `Win32Telemetry.vala`), and hardened Windows 4-tier brightness (`WMI Active==TRUE` ➔ `\\.\LCD` IOCTL ➔ `DXVA2` High-Level ➔ `VCP 0x10`, `G_LOCK`, async coalesced scroll writer, `ProbeVersion=2` — Issue `#38`). |
@@ -109,7 +109,7 @@ flowchart TD
 In `ApplicationIdentity`, window identity resolution is strictly event-driven on window creation and destruction:
 - **Window Creation (`on_window_opened` / `scan_initial_windows`):** Resolves `window_browser_profiles[window.Id]`, `window_locked_launcher_uris[window.Id]`, and `window_locked_display_names[window.Id]` **once**, locking them for the entire lifetime of `window.Id`.
 - **Window Destruction (`on_window_closed`):** Purges `window.Id` from all identity maps.
-- **Downstream Consumers (`WindowManager`, `ApplicationDiscovery`, `ApplicationDockItem`, `MprisDockItem`):** Read the locked identity in $O(1)$ via `ApplicationIdentity.get_locked_window_launcher_uri()`, `ApplicationIdentity.get_locked_window_display_name()`, and `ApplicationIdentity.get_identity_for_pid_or_bus()`.
+- **Downstream Consumers (`WindowManager`, `ApplicationDiscovery`, `ApplicationDockItem`, `MprisDockItem`):** Read the locked identity in `O(1)` via `ApplicationIdentity.get_locked_window_launcher_uri()`, `ApplicationIdentity.get_locked_window_display_name()`, and `ApplicationIdentity.get_identity_for_pid_or_bus()`.
 
 ### 1.3 Strict Wire-Free Translator Boundary (`Zero D-Bus / Variant / GVFS / POSIX Above hal/Interfaces/`)
 
@@ -244,13 +244,13 @@ On KDE Plasma 6 (Wayland), KWin supports `zwlr_layer_shell_v1` for anchoring `Do
    - At startup, `KWinBridge.vala` writes a compact ECMAScript file and registers it with KWin via `org.kde.kwin.Scripting.loadScript` and `Script.run`, while exporting `org.wayplank.KWinBridge` (`/org/wayplank/KWinBridge`) on `DbusBroker.session`.
 2. **Real-Time Scene-Graph & Coordinate Extraction inside KWin JS:**
    - Inside KWin, the JS script iterates `workspace.windowList()` and reads `client.frameGeometry` (`x, y, width, height`), `client.internalId` (UUID), `client.pid`, `client.resourceClass`, `client.desktopFileName`, `client.caption`, `client.minimized`, `client.fullScreen`, `client.active`, `client.demandsAttention`, and `client.desktops`.
-   - Every window geometry/focus/state signal (`frameGeometryChanged`, `activeChanged`, `minimizedChanged`, `fullScreenChanged`, `demandsAttentionChanged`, `window.captionChanged`) triggers a **$\ge 50\text{ ms}$ debounced** intersection check (`rectsIntersect(client.frameGeometry, dockRect)`) and pushes normalized `WindowInfo` records + intersection booleans (`0.0%` idle CPU polling).
+   - Every window geometry/focus/state signal (`frameGeometryChanged`, `activeChanged`, `minimizedChanged`, `fullScreenChanged`, `demandsAttentionChanged`, `window.captionChanged`) triggers a **≥ 50 ms debounced** intersection check (`rectsIntersect(client.frameGeometry, dockRect)`) and pushes normalized `WindowInfo` records + intersection booleans (`0.0%` idle CPU polling).
 3. **Transient Overlay Positioning (`IDockShell.place_transient_overlay`):**
    - When an icon is unpinned, `LayerShellDockShell` arms a one-shot listener inside KWin JS (`PositionHover("WayPlank Poof", x, y)`) via `SurfaceCoordinateService` so KWin places `PoofWindow` at `(x, y)` before revealing `Opacity = 1.0`.
 4. **KDE Plasma Edit Mode Coexistence (`org.kde.PlasmaShell.editMode` — Issue #27):**
    - Subscribes to `PropertiesChanged` on `org.kde.plasmashell`: on `Super + D` (`editMode == false`), keeps the dock visible; in Desktop/Panel **Edit Mode** (`editMode == true`), sets `fullscreen_window_intersects = true` so `HideManager` hides the dock cleanly.
 5. **Authenticated Raw Pipe Thumbnail Capture (`org.kde.KWin.ScreenShot2`):**
-   - `KWinThumbnailService.vala` passes a pipe write FD (`GLib.UnixFDList`) to `ScreenShot2.CaptureWindow` and converts BGRA $\rightarrow$ RGBA on a worker thread with mandatory `buffer[i + 3] = 255`.
+   - `KWinThumbnailService.vala` passes a pipe write FD (`GLib.UnixFDList`) to `ScreenShot2.CaptureWindow` and converts BGRA → RGBA on a worker thread with mandatory `buffer[i + 3] = 255`.
 
 ---
 
@@ -282,12 +282,12 @@ On GNOME Shell (Mutter 45–48+), the companion extension **`wayplank-bridge@way
 Because WayPlank renders **100% of its dock graphics, parabolic zoom, 35 visual effects, badges, tooltips, folder drawers, and preview cards in software via Cairo**, `hal/Windows/` requires **zero version-locked UI frameworks** (no WPF, no UWP XAML, no WinUI 3), running a single `wayplank.exe` binary unmodified across **`Windows 7 ⟷ 11+ & Future Windows`** via baseline Win32 APIs + dynamic `GetProcAddress`:
 
 1. **Event-Driven Scene-Graph Push Bus (`SetWinEventHook` with `WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS`):**
-   - Subscribes to `EVENT_OBJECT_CREATE`/`DESTROY`/`SHOW`/`HIDE`, `EVENT_SYSTEM_FOREGROUND`, `EVENT_OBJECT_NAMECHANGE`, `EVENT_SYSTEM_MINIMIZESTART`/`END`, and `EVENT_OBJECT_LOCATIONCHANGE` ($\ge 50\text{ ms}$ debounce).
+   - Subscribes to `EVENT_OBJECT_CREATE`/`DESTROY`/`SHOW`/`HIDE`, `EVENT_SYSTEM_FOREGROUND`, `EVENT_OBJECT_NAMECHANGE`, `EVENT_SYSTEM_MINIMIZESTART`/`END`, and `EVENT_OBJECT_LOCATIONCHANGE` (≥ 50 ms debounce).
 2. **Exact Visible Window Bounds (`GetWindowRect` + Dynamic `GetProcAddress("DwmGetWindowAttribute")`):**
-   - Queries `DWMWA_EXTENDED_FRAME_BOUNDS` (`9`) to strip the invisible $7\text{ px}$ DWM shadow border on Windows 8/10/11+, falling back to `GetWindowRect` on classic themes.
-3. **Dock, Input Region & Struts (`Win32Shell` $\rightarrow$ `IDockShell`):**
+   - Queries `DWMWA_EXTENDED_FRAME_BOUNDS` (`9`) to strip the invisible 7 px DWM shadow border on Windows 8/10/11+, falling back to `GetWindowRect` on classic themes.
+3. **Dock, Input Region & Struts (`Win32Shell` → `IDockShell`):**
    - Maps `apply_input_region` to `SetWindowRgn` / `WM_NCHITTEST -> HTTRANSPARENT` on `WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST`, `update_exclusive_zone` to `SHAppBarMessage(ABM_NEW / ABM_SETPOS)` (3-way idempotent), and `position_popup_surface` / `place_transient_overlay` to `SetWindowPos(HWND_TOPMOST, x, y, ..., SWP_NOACTIVATE)`.
-4. **Live Window Thumbnails (`Win32ThumbnailProvider` $\rightarrow$ `IThumbnailProvider`):**
+4. **Live Window Thumbnails (`Win32ThumbnailProvider` → `IThumbnailProvider`):**
    - `PrintWindow(hwnd, hdcMem, PW_RENDERFULLCONTENT)` with fallback to `PrintWindow(..., 0)` / `BitBlt` and `alpha = 255` enforcement.
 
 ---

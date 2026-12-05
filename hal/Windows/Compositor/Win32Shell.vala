@@ -33,7 +33,99 @@ namespace Plank
 		static bool ui_theme_installed = false;
 		static bool deactivate_hooked = false;
 
+		class ActiveAppBar : GLib.Object
+		{
+			public Gtk.PositionType edge;
+			public int thickness;
+			public Gdk.Rectangle mon_geo;
+		}
+
 		Gee.HashSet<Gdk.Window> tracked_appbar_windows = new Gee.HashSet<Gdk.Window> ();
+		Gee.HashMap<Gdk.Window, ActiveAppBar> active_appbars = new Gee.HashMap<Gdk.Window, ActiveAppBar> ();
+		bool display_cb_hooked = false;
+		bool prim_state_valid = false;
+		int last_prim_x = 0;
+		int last_prim_y = 0;
+		int last_prim_w = 0;
+		int last_prim_h = 0;
+		int last_gdk_px = 0;
+		int last_gdk_py = 0;
+		int last_gdk_pw = 0;
+		int last_gdk_ph = 0;
+		string last_prim_sig = "";
+		Gdk.Display? watched_display = null;
+		ulong mon_added_hid = 0UL;
+		ulong mon_removed_hid = 0UL;
+
+		void snapshot_primary_state (out int rx, out int ry, out int rw, out int rh,
+			out int gx, out int gy, out int gw, out int gh, out string sig)
+		{
+			rx = 0; ry = 0; rw = 0; rh = 0;
+			Win32Bridge.get_primary_monitor_rect (out rx, out ry, out rw, out rh);
+			gx = 0; gy = 0; gw = 0; gh = 0;
+			sig = "";
+			var display = Gdk.Display.get_default ();
+			var prim = (display != null) ? display.get_primary_monitor () : null;
+			if (prim != null) {
+				var g = prim.get_geometry ();
+				gx = g.x; gy = g.y; gw = g.width; gh = g.height;
+				sig = "%s|%s|%d".printf (prim.get_manufacturer () ?? "", prim.get_model () ?? "", prim.get_scale_factor ());
+			}
+		}
+
+		void check_primary_monitor_changed ()
+		{
+			int rx, ry, rw, rh, gx, gy, gw, gh;
+			string sig;
+			snapshot_primary_state (out rx, out ry, out rw, out rh, out gx, out gy, out gw, out gh, out sig);
+
+			if (!prim_state_valid) {
+				prim_state_valid = true;
+				last_prim_x = rx; last_prim_y = ry; last_prim_w = rw; last_prim_h = rh;
+				last_gdk_px = gx; last_gdk_py = gy; last_gdk_pw = gw; last_gdk_ph = gh;
+				last_prim_sig = sig;
+				return;
+			}
+
+			bool changed = (rx != last_prim_x || ry != last_prim_y || rw != last_prim_w || rh != last_prim_h
+				|| gx != last_gdk_px || gy != last_gdk_py || gw != last_gdk_pw || gh != last_gdk_ph
+				|| sig != last_prim_sig);
+			if (!changed)
+				return;
+
+			last_prim_x = rx; last_prim_y = ry; last_prim_w = rw; last_prim_h = rh;
+			last_gdk_px = gx; last_gdk_py = gy; last_gdk_pw = gw; last_gdk_ph = gh;
+			last_prim_sig = sig;
+			primary_monitor_changed ();
+		}
+
+		void on_win32_display_changed ()
+		{
+			check_primary_monitor_changed ();
+		}
+
+		void on_gdk_monitors_changed (Gdk.Monitor monitor)
+		{
+			check_primary_monitor_changed ();
+		}
+
+		void ensure_display_hooks ()
+		{
+			if (!prim_state_valid)
+				check_primary_monitor_changed ();
+			if (!display_cb_hooked) {
+				display_cb_hooked = true;
+				Win32Bridge.set_display_callback (on_win32_display_changed);
+			}
+			if (watched_display == null) {
+				var display = Gdk.Display.get_default ();
+				if (display != null) {
+					watched_display = display;
+					mon_added_hid = display.monitor_added.connect (on_gdk_monitors_changed);
+					mon_removed_hid = display.monitor_removed.connect (on_gdk_monitors_changed);
+				}
+			}
+		}
 
 		static void on_app_deactivated ()
 		{
@@ -159,6 +251,7 @@ namespace Plank
 		public void init_dock_surface (Gtk.Window window)
 		{
 			ensure_win32_ui_icons_and_css ();
+			ensure_display_hooks ();
 			if (!deactivate_hooked) {
 				deactivate_hooked = true;
 				Win32Bridge.set_deactivate_callback (on_app_deactivated);
@@ -308,10 +401,17 @@ namespace Plank
 				geo.height * sf
 			);
 
-			if (enabled)
+			if (enabled && thickness > 0) {
 				tracked_appbar_windows.add (gdk_win);
-			else
+				var ab = new ActiveAppBar ();
+				ab.edge = position;
+				ab.thickness = thickness;
+				ab.mon_geo = geo;
+				active_appbars.set (gdk_win, ab);
+			} else {
 				tracked_appbar_windows.remove (gdk_win);
+				active_appbars.unset (gdk_win);
+			}
 		}
 
 		public void commit_dock_geometry (Gtk.Window window, Gdk.Rectangle win_rect)
@@ -514,30 +614,41 @@ namespace Plank
 			int surf_w, int surf_h, bool reserve_space_active, int dock_exclusive_thickness,
 			out double canvas_cx, out double canvas_cy)
 		{
-			canvas_cx = surf_w / 2.0;
-			canvas_cy = surf_h / 2.0;
-
 			Gdk.Rectangle area = get_effective_monitor_geometry (monitor);
-			int wx = area.x;
-			int wy = area.y;
+			int mon_x = area.x;
+			int mon_y = area.y;
+			int mon_w = area.width > 0 ? area.width : 1920;
+			int mon_h = area.height > 0 ? area.height : 1080;
+
+			int clamped_x = int.max (0, int.min (mon_w - surf_w, along_coord - surf_w / 2));
+			int clamped_y = int.max (0, int.min (mon_h - surf_h, along_coord - surf_h / 2));
+			int clamped_perp_h = perp_from_dock_base.clamp (8, int.max (8, surf_h - 8));
+			int clamped_perp_w = perp_from_dock_base.clamp (8, int.max (8, surf_w - 8));
+
+			int wx = mon_x + clamped_x;
+			int wy = mon_y + clamped_y;
 
 			switch (dock_edge) {
 			default:
 			case Gtk.PositionType.BOTTOM:
-				wx = area.x + along_coord - surf_w / 2;
-				wy = area.y + area.height - perp_from_dock_base - surf_h / 2;
+				canvas_cx = (double) (along_coord - clamped_x);
+				canvas_cy = (double) (surf_h - clamped_perp_h);
+				wy = mon_y + mon_h - surf_h;
 				break;
 			case Gtk.PositionType.TOP:
-				wx = area.x + along_coord - surf_w / 2;
-				wy = area.y + perp_from_dock_base - surf_h / 2;
+				canvas_cx = (double) (along_coord - clamped_x);
+				canvas_cy = (double) clamped_perp_h;
+				wy = mon_y;
 				break;
 			case Gtk.PositionType.LEFT:
-				wx = area.x + perp_from_dock_base - surf_w / 2;
-				wy = area.y + along_coord - surf_h / 2;
+				canvas_cx = (double) clamped_perp_w;
+				canvas_cy = (double) (along_coord - clamped_y);
+				wx = mon_x;
 				break;
 			case Gtk.PositionType.RIGHT:
-				wx = area.x + area.width - perp_from_dock_base - surf_w / 2;
-				wy = area.y + along_coord - surf_h / 2;
+				canvas_cx = (double) (surf_w - clamped_perp_w);
+				canvas_cy = (double) (along_coord - clamped_y);
+				wx = mon_x + mon_w - surf_w;
 				break;
 			}
 
@@ -561,13 +672,58 @@ namespace Plank
 
 		public Gdk.Rectangle get_effective_monitor_geometry (Gdk.Monitor? monitor)
 		{
-			if (monitor != null)
-				return monitor.get_workarea ();
-			var display = Gdk.Display.get_default ();
-			var primary = (display != null) ? display.get_primary_monitor () : null;
-			if (primary != null)
-				return primary.get_workarea ();
-			return Gdk.Rectangle ();
+			Gdk.Monitor? mon = monitor;
+			if (mon == null) {
+				var display = Gdk.Display.get_default ();
+				mon = (display != null) ? display.get_primary_monitor () : null;
+			}
+			if (mon == null)
+				return Gdk.Rectangle ();
+
+			Gdk.Rectangle work = mon.get_workarea ();
+			Gdk.Rectangle phys = mon.get_geometry ();
+
+			/* Compensate WayPlank's own active AppBar strut(s) on this monitor so
+			 * get_effective_monitor_geometry() never feeds back into its own workarea
+			 * shrink while still respecting the Windows Taskbar on other edges. */
+			if (active_appbars.size > 0 && phys.width > 0 && phys.height > 0) {
+				var dead_keys = new Gee.ArrayList<Gdk.Window> ();
+				foreach (var entry in active_appbars.entries) {
+					var gw = entry.key;
+					if (gw == null || gw.is_destroyed ()) {
+						dead_keys.add (gw);
+						continue;
+					}
+					var ab = entry.value;
+					if (ab.mon_geo.x != phys.x || ab.mon_geo.y != phys.y
+						|| ab.mon_geo.width != phys.width || ab.mon_geo.height != phys.height)
+						continue;
+					switch (ab.edge) {
+					case Gtk.PositionType.BOTTOM:
+						int max_h = phys.y + phys.height - work.y;
+						work.height = int.min (max_h, work.height + ab.thickness);
+						break;
+					case Gtk.PositionType.TOP:
+						int new_y = int.max (phys.y, work.y - ab.thickness);
+						work.height += (work.y - new_y);
+						work.y = new_y;
+						break;
+					case Gtk.PositionType.RIGHT:
+						int max_w = phys.x + phys.width - work.x;
+						work.width = int.min (max_w, work.width + ab.thickness);
+						break;
+					case Gtk.PositionType.LEFT:
+						int new_x = int.max (phys.x, work.x - ab.thickness);
+						work.width += (work.x - new_x);
+						work.x = new_x;
+						break;
+					}
+				}
+				foreach (var dk in dead_keys)
+					active_appbars.unset (dk);
+			}
+
+			return work;
 		}
 
 		public int get_top_panel_floating_offset (Gdk.Rectangle mon_geom = Gdk.Rectangle ())
@@ -581,6 +737,21 @@ namespace Plank
 
 		public void cleanup ()
 		{
+			if (display_cb_hooked) {
+				Win32Bridge.set_display_callback (null);
+				display_cb_hooked = false;
+			}
+			if (watched_display != null) {
+				if (mon_added_hid != 0UL) {
+					SignalHandler.disconnect (watched_display, mon_added_hid);
+					mon_added_hid = 0UL;
+				}
+				if (mon_removed_hid != 0UL) {
+					SignalHandler.disconnect (watched_display, mon_removed_hid);
+					mon_removed_hid = 0UL;
+				}
+				watched_display = null;
+			}
 			if (deactivate_hooked) {
 				Win32Bridge.set_deactivate_callback (null);
 				deactivate_hooked = false;
@@ -590,6 +761,7 @@ namespace Plank
 					Win32Bridge.remove_appbar_strut (gw);
 			}
 			tracked_appbar_windows.clear ();
+			active_appbars.clear ();
 		}
 	}
 }

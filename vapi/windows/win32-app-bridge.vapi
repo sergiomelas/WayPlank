@@ -67,6 +67,9 @@ namespace Win32AppBridge
 	[CCode (cname = "win32_app_set_thread_low_priority")]
 	public static void set_thread_low_priority ();
 
+	[CCode (cname = "win32_app_set_file_hidden")]
+	public static void set_file_hidden (string path);
+
 	[CCode (cname = "win32_app_resolve_lnk")]
 	public static int resolve_lnk (
 		string lnk_path,
@@ -114,6 +117,9 @@ namespace Win32AppBridge
 
 	[CCode (cname = "win32_app_exe_handles_ext")]
 	public static int exe_handles_ext (string exe_basename, string dot_ext);
+
+	[CCode (cname = "win32_app_query_default_exe")]
+	public static string? query_default_exe (string assoc_key);
 
 	[CCode (cname = "win32_app_enum_jump_list_recent")]
 	public static int enum_jump_list_recent (string app_id, int max_items, EnumRecentDocCallback cb);

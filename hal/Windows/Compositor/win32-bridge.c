@@ -538,6 +538,73 @@ static void *g_theme_user_data = NULL;
 static volatile gint g_theme_pending = 0;
 static guint g_theme_idle_id = 0;
 
+static Win32WindowEventCallback g_display_cb = NULL;
+static void *g_display_user_data = NULL;
+static volatile gint g_display_pending = 0;
+static guint g_display_idle_id = 0;
+
+static Win32WindowEventCallback g_terminate_cb = NULL;
+static void *g_terminate_user_data = NULL;
+static volatile gint g_terminate_pending = 0;
+static guint g_terminate_idle_id = 0;
+static int g_console_ctrl_installed = 0;
+
+static gboolean
+dispatch_terminate_idle (gpointer user_data)
+{
+	(void) user_data;
+	g_terminate_idle_id = 0;
+	g_atomic_int_set (&g_terminate_pending, 0);
+	if (g_terminate_cb != NULL)
+		g_terminate_cb (g_terminate_user_data);
+	return G_SOURCE_REMOVE;
+}
+
+static void
+notify_terminate_async (void)
+{
+	if (g_terminate_cb == NULL)
+		return;
+	if (g_atomic_int_compare_and_exchange (&g_terminate_pending, 0, 1))
+		g_terminate_idle_id = g_idle_add (dispatch_terminate_idle, NULL);
+}
+
+static BOOL WINAPI
+wayplank_console_ctrl_handler (DWORD ctrl_type)
+{
+	switch (ctrl_type) {
+	case CTRL_C_EVENT:
+	case CTRL_BREAK_EVENT:
+	case CTRL_CLOSE_EVENT:
+	case CTRL_LOGOFF_EVENT:
+	case CTRL_SHUTDOWN_EVENT:
+		notify_terminate_async ();
+		return TRUE;
+	default:
+		return FALSE;
+	}
+}
+
+static gboolean
+dispatch_display_idle (gpointer user_data)
+{
+	(void) user_data;
+	g_display_idle_id = 0;
+	g_atomic_int_set (&g_display_pending, 0);
+	if (g_display_cb != NULL)
+		g_display_cb (g_display_user_data);
+	return G_SOURCE_REMOVE;
+}
+
+static void
+notify_display_async (void)
+{
+	if (g_display_cb == NULL)
+		return;
+	if (g_atomic_int_compare_and_exchange (&g_display_pending, 0, 1))
+		g_display_idle_id = g_idle_add (dispatch_display_idle, NULL);
+}
+
 static gboolean
 dispatch_theme_idle (gpointer user_data)
 {
@@ -803,6 +870,54 @@ win32_bridge_set_theme_callback (Win32WindowEventCallback cb, void *user_data)
 	g_theme_cb = cb;
 	g_theme_user_data = user_data;
 	g_atomic_int_set (&g_theme_pending, 0);
+#else
+	(void) cb;
+	(void) user_data;
+#endif
+}
+
+void
+win32_bridge_set_display_callback (Win32WindowEventCallback cb, void *user_data)
+{
+#ifdef _WIN32
+	if (cb == NULL && g_display_idle_id != 0) {
+		g_source_remove (g_display_idle_id);
+		g_display_idle_id = 0;
+	}
+	g_display_cb = cb;
+	g_display_user_data = user_data;
+	g_atomic_int_set (&g_display_pending, 0);
+#else
+	(void) cb;
+	(void) user_data;
+#endif
+}
+
+void
+win32_bridge_set_terminate_callback (Win32WindowEventCallback cb, void *user_data)
+{
+#ifdef _WIN32
+	if (cb == NULL) {
+		if (g_console_ctrl_installed) {
+			SetConsoleCtrlHandler (wayplank_console_ctrl_handler, FALSE);
+			g_console_ctrl_installed = 0;
+		}
+		if (g_terminate_idle_id != 0) {
+			g_source_remove (g_terminate_idle_id);
+			g_terminate_idle_id = 0;
+		}
+		g_terminate_cb = NULL;
+		g_terminate_user_data = NULL;
+		g_atomic_int_set (&g_terminate_pending, 0);
+		return;
+	}
+	g_terminate_cb = cb;
+	g_terminate_user_data = user_data;
+	g_atomic_int_set (&g_terminate_pending, 0);
+	if (!g_console_ctrl_installed) {
+		if (SetConsoleCtrlHandler (wayplank_console_ctrl_handler, TRUE))
+			g_console_ctrl_installed = 1;
+	}
 #else
 	(void) cb;
 	(void) user_data;
@@ -1749,16 +1864,19 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 		return 0;
 	}
 
-	if (msg == WM_ENDSESSION && wParam == TRUE && st != NULL && st->appbar_registered) {
-		HWND tray = FindWindowW (L"Shell_TrayWnd", NULL);
-		if (tray != NULL && !IsHungAppWindow (tray)) {
-			APPBARDATA abd;
-			memset (&abd, 0, sizeof (abd));
-			abd.cbSize = sizeof (abd);
-			abd.hWnd = hwnd;
-			SHAppBarMessage (ABM_REMOVE, &abd);
+	if (msg == WM_ENDSESSION && wParam == TRUE) {
+		if (st != NULL && st->appbar_registered) {
+			HWND tray = FindWindowW (L"Shell_TrayWnd", NULL);
+			if (tray != NULL && !IsHungAppWindow (tray)) {
+				APPBARDATA abd;
+				memset (&abd, 0, sizeof (abd));
+				abd.cbSize = sizeof (abd);
+				abd.hWnd = hwnd;
+				SHAppBarMessage (ABM_REMOVE, &abd);
+			}
+			st->appbar_registered = 0;
 		}
-		st->appbar_registered = 0;
+		notify_terminate_async ();
 	}
 
 	if (msg == WM_MOUSEACTIVATE && st != NULL && st->no_activate) {
@@ -1867,6 +1985,7 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 
 	if (msg == WM_DPICHANGED || (msg == WM_SETTINGCHANGE && wParam == SPI_SETWORKAREA)) {
 		invalidate_monitor_cache ();
+		notify_display_async ();
 	}
 	if (msg == WM_SETTINGCHANGE && wParam == 0 && lParam != 0) {
 		const WCHAR *param_name = (const WCHAR *) lParam;
@@ -1877,6 +1996,8 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	if ((msg == WM_POWERBROADCAST && (wParam == PBT_APMRESUMEAUTOMATIC || wParam == PBT_APMRESUMESUSPEND))
 		|| msg == WM_DISPLAYCHANGE) {
 		invalidate_monitor_cache ();
+		if (msg == WM_DISPLAYCHANGE)
+			notify_display_async ();
 		if (st != NULL) {
 			st->last_thickness = -1;
 			if (!st->no_activate) {

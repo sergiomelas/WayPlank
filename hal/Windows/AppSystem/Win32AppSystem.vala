@@ -68,10 +68,16 @@ namespace Plank
 		Gee.HashSet<string> failed_icon_keys;
 		Gee.HashMap<string, Gdk.Pixbuf> icon_cache;
 		Gee.HashMap<string, string> custom_icon_overrides;
+		Gee.HashMap<int, ProcessSnapshot> pid_snapshot_cache;
+		const int MAX_PID_CACHE_ENTRIES = 512;
 		Gee.HashMap<BrowserFamily, Gee.ArrayList<GLib.FileMonitor>> browser_monitors;
+		Gee.ArrayList<GLib.FileMonitor> dir_monitors;
+		Gee.ArrayList<string> extra_watched_uris;
+		bool dir_monitors_initialized = false;
 		bool disk_cache_initialized = false;
 		bool bg_sync_running = false;
 		bool is_cleaned_up = false;
+		uint dir_change_timer_id = 0U;
 		uint bg_sync_timer_id = 0U;
 		uint save_cache_timer_id = 0U;
 
@@ -84,7 +90,11 @@ namespace Plank
 			failed_icon_keys = new Gee.HashSet<string> ();
 			icon_cache = new Gee.HashMap<string, Gdk.Pixbuf> ();
 			custom_icon_overrides = new Gee.HashMap<string, string> ();
+			pid_snapshot_cache = new Gee.HashMap<int, ProcessSnapshot> ();
 			browser_monitors = new Gee.HashMap<BrowserFamily, Gee.ArrayList<GLib.FileMonitor>> ();
+			dir_monitors = new Gee.ArrayList<GLib.FileMonitor> ();
+			extra_watched_uris = new Gee.ArrayList<string> ();
+			load_custom_icon_overrides ();
 		}
 
 		~Win32AppSystem ()
@@ -127,12 +137,28 @@ namespace Plank
 			return s;
 		}
 
-		static string path_stem (string path)
+		static string basename_win (string path)
 		{
 			int slash = path.last_index_of_char ('\\');
 			int fslash = path.last_index_of_char ('/');
 			int sep = int.max (slash, fslash);
-			string base_name = (sep >= 0) ? path.substring (sep + 1) : path;
+			return (sep >= 0) ? path.substring (sep + 1) : path;
+		}
+
+		static bool is_script_path (string path_or_lower)
+		{
+			string low = path_or_lower.down ();
+			return low.has_suffix (".bat")
+				|| low.has_suffix (".cmd")
+				|| low.has_suffix (".ps1")
+				|| low.has_suffix (".vbs")
+				|| low.has_suffix (".wsf")
+				|| low.has_suffix (".js");
+		}
+
+		static string path_stem (string path)
+		{
+			string base_name = basename_win (path);
 			int dot = base_name.last_index_of_char ('.');
 			if (dot > 0)
 				return base_name.substring (0, dot);
@@ -147,6 +173,15 @@ namespace Plank
 			string dir = Path.build_filename (local, "wayplank", "synthetic-launchers");
 			DirUtils.create_with_parents (dir, 0755);
 			return dir;
+		}
+
+		static bool is_win_terminal_stem (string stem_or_id)
+		{
+			string s = normalize_app_id (stem_or_id);
+			return s == "wt" || s == "windowsterminal" || s == "microsoft.windowsterminal"
+				|| s == "cmd" || s == "powershell" || s == "pwsh"
+				|| s == "mintty" || s == "alacritty" || s == "wezterm" || s == "wezterm-gui"
+				|| s == "conemu" || s == "conemu64" || s == "hyper" || s == "tabby" || s == "kitty";
 		}
 
 		static bool is_uninstaller_name (string lower_name)
@@ -351,18 +386,21 @@ namespace Plank
 
 			bool has_aumid = (rec.aumid.length > 0);
 			string lower_tgt = tgt.down ();
+			bool is_script_target = (tgt.length > 0 && is_script_path (lower_tgt));
 			bool is_exec = has_aumid
 				|| lower_tgt.has_suffix (".exe")
-				|| lower_tgt.has_suffix (".bat")
-				|| lower_tgt.has_suffix (".cmd")
+				|| is_script_target
 				|| lower_tgt.has_suffix (".com")
 				|| lower_tgt.has_suffix (".msc");
 
 			string arg_str = rec.args;
 			string arg_low = arg_str.down ();
-			string tgt_base = (tgt.length > 0) ? Path.get_basename (tgt) : "";
+			string tgt_base = (tgt.length > 0) ? basename_win (tgt) : "";
 			string tgt_base_low = tgt_base.down ();
-			bool is_wrapper_shortcut = (tgt_base.length > 0 && arg_str.length > 0 && is_os_wrapper_binary (tgt_base));
+			bool is_wrapper_shortcut = is_script_target
+				|| (tgt_base.length > 0 && is_os_wrapper_binary (tgt_base)
+					&& (arg_str.length > 0 || tgt_base_low == "rundll32.exe" || tgt_base_low == "mshta.exe"
+						|| tgt_base_low == "wscript.exe" || tgt_base_low == "cscript.exe"));
 			bool is_pwa_or_specialized = (tgt_base_low == "chrome_proxy.exe"
 				|| tgt_base_low == "msedge_proxy.exe"
 				|| tgt_base_low == "brave_proxy.exe"
@@ -396,11 +434,20 @@ namespace Plank
 				d.exec_command = rec.aumid;
 			}
 
+			/* 3-Tier Icon Priority (exact Linux parity):
+			 * 1) Explicit custom icon in .lnk
+			 * 2) First real local .exe invoked inside script/wrapper (nested depth <= 4)
+			 * 3) Target .exe / aumidico: / .lnk / fallback */
 			string chosen_icon = "";
 			if (rec.icon_exists && rec.icon_path.length > 0) {
 				chosen_icon = rec.icon_path.down ().has_suffix (".ico")
 					? ("winico:" + rec.icon_path)
 					: ((rec.icon_idx != 0) ? "%s,%d".printf (rec.icon_path, rec.icon_idx) : rec.icon_path);
+			}
+			if (chosen_icon.length == 0 && (is_script_target || is_wrapper_shortcut) && tgt.length > 0) {
+				string inner_exe = resolve_wrapper_icon_exe (tgt, arg_str, rec.workdir);
+				if (inner_exe.length > 0)
+					chosen_icon = inner_exe;
 			}
 			if (chosen_icon.length == 0 && tgt.length > 0 && rec.tgt_exists)
 				chosen_icon = tgt;
@@ -418,6 +465,8 @@ namespace Plank
 			d.is_launchable = is_exec;
 			d.is_non_app_launcher = !is_exec;
 			d.has_explicit_app_type = is_exec;
+			d.is_terminal_emulator = is_win_terminal_stem (tgt_stem) || is_win_terminal_stem (d.base_id)
+				|| (has_aumid && rec.aumid.down ().contains ("windowsterminal"));
 			d.try_exec_satisfied = rec.tgt_exists;
 			d.supports_files = is_exec;
 			d.supports_uris = is_exec;
@@ -579,6 +628,7 @@ namespace Plank
 				}
 				d.is_launchable = true;
 				d.has_explicit_app_type = true;
+				d.is_terminal_emulator = akey.contains ("windowsterminal") || is_win_terminal_stem (d.base_id);
 				d.try_exec_satisfied = true;
 				d.supports_files = false;
 				d.supports_uris = true;
@@ -827,6 +877,8 @@ namespace Plank
 				scan_all_start_menu_cold_sync ();
 				rebuild_apps_memory_index ();
 			}
+			if (!dir_monitors_initialized)
+				refresh_directory_monitors ();
 		}
 
 		public Gee.ArrayList<AppDescriptor> discover_installed_apps (bool include_nodisplay = true)
@@ -835,15 +887,129 @@ namespace Plank
 			var copy = new Gee.ArrayList<AppDescriptor> ();
 			if (cached_apps != null) {
 				foreach (var a in cached_apps) {
-					if (include_nodisplay || !a.is_nodisplay)
+					if (include_nodisplay || (!a.is_nodisplay && !a.is_hidden && !is_self_launcher (a.uri)))
 						copy.add (a);
 				}
 			}
 			return copy;
 		}
 
+		static void schedule_dir_change_refresh (Win32AppSystem target)
+		{
+			if (target.is_cleaned_up)
+				return;
+			if (target.dir_change_timer_id != 0U) {
+				Source.remove (target.dir_change_timer_id);
+				target.dir_change_timer_id = 0U;
+			}
+			GLib.WeakRef weak_self = GLib.WeakRef (target);
+			target.dir_change_timer_id = GLib.Timeout.add (250, () => {
+				var self = (Win32AppSystem?) weak_self.get ();
+				if (self == null || self.is_cleaned_up)
+					return Source.REMOVE;
+				self.dir_change_timer_id = 0U;
+				self.lnk_cache.clear ();
+				self.failed_icon_keys.clear ();
+				if (self.disk_cache_initialized)
+					self.schedule_bg_delta_sync (250);
+				self.apps_changed ();
+				return Source.REMOVE;
+			});
+		}
+
+		void cancel_directory_monitors ()
+		{
+			foreach (var mon in dir_monitors)
+				mon.cancel ();
+			dir_monitors.clear ();
+		}
+
+		void refresh_directory_monitors ()
+		{
+			if (is_cleaned_up)
+				return;
+			dir_monitors_initialized = true;
+			cancel_directory_monitors ();
+
+			var watch_dirs = new Gee.ArrayList<GLib.File> ();
+			var seen_paths = new Gee.HashSet<string> ();
+
+			foreach (var d in discover_launcher_dirs ()) {
+				string? p = d.get_path ();
+				if (p == null || p.length == 0 || is_network_path (p))
+					continue;
+				if (Win32AppBridge.is_fixed_local_drive (p) == 0 || !FileUtils.test (p, FileTest.IS_DIR))
+					continue;
+				if (seen_paths.add (p.down ()))
+					watch_dirs.add (d);
+			}
+
+			int[] start_roots = {
+				Win32AppBridge.FOLDER_COMMON_STARTMENU,
+				Win32AppBridge.FOLDER_USER_STARTMENU
+			};
+			foreach (int fid in start_roots) {
+				string? p = Win32AppBridge.get_known_folder (fid);
+				if (p == null || p.length == 0 || is_network_path (p))
+					continue;
+				if (Win32AppBridge.is_fixed_local_drive (p) == 0 || !FileUtils.test (p, FileTest.IS_DIR))
+					continue;
+				if (seen_paths.add (p.down ()))
+					watch_dirs.add (File.new_for_path (p));
+			}
+
+			foreach (var extra_uri in extra_watched_uris) {
+				string local_p = to_local_path (extra_uri);
+				if (local_p.length == 0 || is_network_path (local_p))
+					continue;
+				if (Win32AppBridge.is_fixed_local_drive (local_p) == 0 || !FileUtils.test (local_p, FileTest.IS_DIR))
+					continue;
+				if (seen_paths.add (local_p.down ()))
+					watch_dirs.add (File.new_for_path (local_p));
+			}
+
+			GLib.WeakRef weak_self = GLib.WeakRef (this);
+			foreach (var dir in watch_dirs) {
+				try {
+					var mon = dir.monitor_directory (FileMonitorFlags.NONE, null);
+					mon.changed.connect ((f, other, ev) => {
+						if (ev == FileMonitorEvent.CREATED
+							|| ev == FileMonitorEvent.DELETED
+							|| ev == FileMonitorEvent.CHANGED
+							|| ev == FileMonitorEvent.CHANGES_DONE_HINT
+							|| ev == FileMonitorEvent.MOVED_IN
+							|| ev == FileMonitorEvent.MOVED_OUT
+							|| ev == FileMonitorEvent.RENAMED) {
+							var self = (Win32AppSystem?) weak_self.get ();
+							if (self != null && !self.is_cleaned_up)
+								schedule_dir_change_refresh (self);
+						}
+					});
+					dir_monitors.add (mon);
+				} catch (Error e) {}
+			}
+		}
+
 		public void set_extra_watched_directories (string[] folder_uris)
 		{
+			bool changed = (!dir_monitors_initialized || folder_uris.length != extra_watched_uris.size);
+			if (!changed) {
+				for (int i = 0; i < folder_uris.length; i++) {
+					if (!extra_watched_uris.contains (folder_uris[i])) {
+						changed = true;
+						break;
+					}
+				}
+			}
+			if (!changed)
+				return;
+
+			extra_watched_uris.clear ();
+			foreach (unowned string u in folder_uris) {
+				if (u != null && u.length > 0 && !extra_watched_uris.contains (u))
+					extra_watched_uris.add (u);
+			}
+			refresh_directory_monitors ();
 		}
 
 		public void invalidate_cache ()
@@ -919,10 +1085,42 @@ namespace Plank
 			}
 			d.is_launchable = true;
 			d.has_explicit_app_type = true;
+			d.is_terminal_emulator = is_win_terminal_stem (stem);
 			d.try_exec_satisfied = true;
 			d.supports_files = true;
 			d.supports_uris = true;
 			d.is_shown_in_current_desktop = true;
+			return d;
+		}
+
+		AppDescriptor? load_script_descriptor (string path)
+		{
+			if (!FileUtils.test (path, FileTest.IS_REGULAR))
+				return null;
+			string stem = path_stem (path);
+			var d = new AppDescriptor ();
+			d.uri = to_file_uri (path);
+			d.display_name = stem;
+			d.unlocalized_name = stem;
+			d.base_id = normalize_app_id (stem);
+			d.alias_ids.add (normalize_app_id (stem).replace (" ", "-"));
+			d.exec_command = quote_win_arg (path);
+			d.working_dir = Path.get_dirname (path);
+
+			string inner_exe = find_first_invoked_exe_in_script (path);
+			d.icon_token = (inner_exe.length > 0) ? inner_exe : path;
+			if (custom_icon_overrides.has_key (d.uri.down ())) {
+				d.icon_token = custom_icon_overrides.get (d.uri.down ());
+				d.has_custom_icon_override = true;
+			}
+
+			d.is_launchable = true;
+			d.has_explicit_app_type = true;
+			d.try_exec_satisfied = true;
+			d.supports_files = true;
+			d.supports_uris = true;
+			d.is_shown_in_current_desktop = true;
+			populate_windows_categories (d, path);
 			return d;
 		}
 
@@ -969,11 +1167,19 @@ namespace Plank
 				/* Pure fallback: only use aumidico: if no valid native icon exists on disk */
 				if (raw_aumid.length > 0 && !is_win_icon_spec (d.icon_token))
 					d.icon_token = "aumidico:" + raw_aumid;
+				if (kf.has_key ("WayPlankApp", "OriginalIcon"))
+					d.has_custom_icon_override = true;
+				if (custom_icon_overrides.has_key (d.uri.down ())) {
+					d.icon_token = custom_icon_overrides.get (d.uri.down ());
+					d.has_custom_icon_override = true;
+				}
 				d.base_id = normalize_app_id (stem);
 				if (d.startup_wm_class_or_aumid.length > 0 && !d.wm_classes_or_aumids.contains (d.startup_wm_class_or_aumid.down ()))
 					d.wm_classes_or_aumids.add (d.startup_wm_class_or_aumid.down ());
 				d.is_launchable = (d.exec_command.length > 0 || raw_aumid.length > 0);
 				d.has_explicit_app_type = true;
+				d.is_terminal_emulator = is_win_terminal_stem (stem)
+					|| (raw_aumid.length > 0 && raw_aumid.down ().contains ("windowsterminal"));
 				d.is_synthetic = true;
 				d.try_exec_satisfied = true;
 				d.supports_files = true;
@@ -1010,8 +1216,13 @@ namespace Plank
 				d.wm_classes_or_aumids.add (akey);
 				d.exec_command = aumid;
 				d.icon_token = "aumidico:" + aumid;
+				if (custom_icon_overrides.has_key (d.uri.down ())) {
+					d.icon_token = custom_icon_overrides.get (d.uri.down ());
+					d.has_custom_icon_override = true;
+				}
 				d.is_launchable = true;
 				d.has_explicit_app_type = true;
+				d.is_terminal_emulator = akey.contains ("windowsterminal") || is_win_terminal_stem (d.base_id);
 				d.try_exec_satisfied = true;
 				d.is_shown_in_current_desktop = true;
 				return d;
@@ -1028,6 +1239,7 @@ namespace Plank
 				d.unlocalized_name = d.display_name;
 				d.base_id = d.display_name.down ();
 				d.url_target = url ?? "";
+				d.icon_token = extract_url_icon_token (path);
 				d.is_non_app_launcher = true;
 				d.is_launchable = false;
 				return d;
@@ -1041,6 +1253,9 @@ namespace Plank
 
 			if (lower.has_suffix (".exe"))
 				return load_exe_descriptor (path);
+
+			if (is_script_path (lower))
+				return load_script_descriptor (path);
 
 			return null;
 		}
@@ -1092,7 +1307,7 @@ namespace Plank
 			string lower = path.down ();
 			if (lower.has_suffix (".url"))
 				return false;
-			if (lower.has_suffix (".wayplank-app") || lower.has_suffix (".exe"))
+			if (lower.has_suffix (".wayplank-app") || lower.has_suffix (".exe") || is_script_path (lower))
 				return true;
 			if (lower.has_suffix (".lnk")) {
 				var d = load_lnk_descriptor (path);
@@ -1107,9 +1322,26 @@ namespace Plank
 			return stem == "wayplank" || stem == "plank";
 		}
 
+		const string[] DOS_RESERVED_STEMS = {
+			"CON", "PRN", "AUX", "NUL",
+			"COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+			"LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+		};
+
 		public bool launcher_uris_match (string uri_a, string uri_b)
 		{
-			return uri_a.down () == uri_b.down ();
+			if (uri_a.down () == uri_b.down ())
+				return true;
+			if (uri_a.length == 0 || uri_b.length == 0)
+				return false;
+			if (uri_a.down ().has_prefix ("aumid://") || uri_b.down ().has_prefix ("aumid://")
+				|| uri_a.down ().has_prefix ("docklet://") || uri_b.down ().has_prefix ("docklet://"))
+				return false;
+			string pa = to_local_path (uri_a);
+			string pb = to_local_path (uri_b);
+			if (pa.length > 0 && pb.length > 0)
+				return Hal.Runtime.paths_equal (pa, pb);
+			return false;
 		}
 
 		public string strip_launcher_extension (string raw_id)
@@ -1117,8 +1349,12 @@ namespace Plank
 			string lower = raw_id.down ();
 			if (lower.has_suffix (".wayplank-app"))
 				return raw_id.substring (0, raw_id.length - 13);
-			if (lower.has_suffix (".lnk") || lower.has_suffix (".exe") || lower.has_suffix (".url"))
+			if (lower.has_suffix (".lnk") || lower.has_suffix (".exe") || lower.has_suffix (".url")
+				|| lower.has_suffix (".bat") || lower.has_suffix (".cmd") || lower.has_suffix (".ps1")
+				|| lower.has_suffix (".vbs") || lower.has_suffix (".wsf"))
 				return raw_id.substring (0, raw_id.length - 4);
+			if (lower.has_suffix (".js"))
+				return raw_id.substring (0, raw_id.length - 3);
 			return raw_id;
 		}
 
@@ -1139,14 +1375,26 @@ namespace Plank
 			string cleaned = sb.str.strip ();
 			while (cleaned.has_suffix (".") || cleaned.has_suffix (" "))
 				cleaned = cleaned.substring (0, cleaned.length - 1);
+			if (cleaned.length == 0)
+				return "item";
+			string up = cleaned.up ();
+			foreach (unowned string reserved in DOS_RESERVED_STEMS) {
+				if (up == reserved) {
+					cleaned = cleaned + "_app";
+					break;
+				}
+			}
 			return cleaned;
 		}
 
 		public string launcher_id_stem (string uri_or_id)
 		{
-			if (uri_or_id.has_prefix ("aumid://"))
-				return sanitize_filename_stem (uri_or_id.substring (8));
-			string path = to_local_path (uri_or_id);
+			string s = uri_or_id.strip ();
+			if (s.length == 0)
+				return "item";
+			if (s.down ().has_prefix ("aumid://"))
+				return sanitize_filename_stem (s.substring (8));
+			string path = to_local_path (s);
 			return sanitize_filename_stem (strip_launcher_extension (path_stem (path)));
 		}
 
@@ -1198,6 +1446,43 @@ namespace Plank
 			return null;
 		}
 
+		static string extract_url_icon_token (string path)
+		{
+			if (!FileUtils.test (path, FileTest.IS_REGULAR))
+				return "";
+			string icon_file = "";
+			int icon_index = 0;
+			var kf = new KeyFile ();
+			try {
+				kf.load_from_file (path, KeyFileFlags.NONE);
+				if (kf.has_group ("InternetShortcut")) {
+					if (kf.has_key ("InternetShortcut", "IconFile"))
+						icon_file = kf.get_string ("InternetShortcut", "IconFile").strip ();
+					if (kf.has_key ("InternetShortcut", "IconIndex"))
+						icon_index = kf.get_integer ("InternetShortcut", "IconIndex");
+				}
+			} catch (Error e) {
+				try {
+					string content;
+					if (FileUtils.get_contents (path, out content)) {
+						foreach (var line in content.split ("\n")) {
+							string t = line.strip ();
+							string tlow = t.down ();
+							if (tlow.has_prefix ("iconfile="))
+								icon_file = t.substring (9).strip ();
+							else if (tlow.has_prefix ("iconindex="))
+								icon_index = int.parse (t.substring (10).strip ());
+						}
+					}
+				} catch (Error e2) {}
+			}
+			if (icon_file.length == 0)
+				return "";
+			if (icon_file.down ().has_suffix (".ico"))
+				return "winico:" + icon_file;
+			return (icon_index != 0) ? "%s,%d".printf (icon_file, icon_index) : icon_file;
+		}
+
 		public bool can_launcher_accept_uri (string launcher_uri, string candidate_uri)
 		{
 			return is_launcher_uri (launcher_uri) && candidate_uri.length > 0;
@@ -1244,6 +1529,30 @@ namespace Plank
 			return sb.str;
 		}
 
+		static bool launch_powershell_script (string ps1_path, string extra_args, string[] uris, string? working_dir)
+		{
+			string windir = Environment.get_variable ("WINDIR") ?? "C:\\Windows";
+			string ps_exe = Path.build_filename (windir, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+			if (!FileUtils.test (ps_exe, FileTest.IS_REGULAR))
+				ps_exe = "powershell.exe";
+
+			var sb = new StringBuilder ("-NoProfile -ExecutionPolicy Bypass -File ");
+			sb.append (quote_win_arg (ps1_path));
+			if (extra_args.strip ().length > 0) {
+				sb.append_c (' ');
+				sb.append (extra_args.strip ());
+			}
+			string uargs = build_uri_args (uris);
+			if (uargs.length > 0) {
+				sb.append_c (' ');
+				sb.append (uargs);
+			}
+			string wd = (working_dir != null && working_dir.strip ().length > 0)
+				? working_dir.strip ()
+				: Path.get_dirname (ps1_path);
+			return Win32AppBridge.shell_execute (ps_exe, sb.str, wd.length > 0 ? wd : null) != 0;
+		}
+
 		public bool launch_app (string launcher_uri, string[] uris)
 		{
 			if (launcher_uri.length == 0)
@@ -1275,6 +1584,9 @@ namespace Plank
 						if (Win32AppBridge.activate_aumid (aumid.strip (), uargs.length > 0 ? uargs : null) != 0)
 							return true;
 					}
+					if (target != null && target.down ().has_suffix (".ps1")) {
+						return launch_powershell_script (target, args ?? "", uris, workdir);
+					}
 					if (uris.length == 0)
 						return Win32AppBridge.shell_execute (path, null, null) != 0;
 					if (target != null && target.length > 0) {
@@ -1285,7 +1597,10 @@ namespace Plank
 							if (sb.len > 0) sb.append_c (' ');
 							sb.append (quote_win_arg (to_local_path (u)));
 						}
-						return Win32AppBridge.shell_execute (target, sb.str, workdir) != 0;
+						string wd = (workdir != null && workdir.strip ().length > 0)
+							? workdir.strip ()
+							: Path.get_dirname (target);
+						return Win32AppBridge.shell_execute (target, sb.str, wd.length > 0 ? wd : null) != 0;
 					}
 				}
 				return Win32AppBridge.shell_execute (path, null, null) != 0;
@@ -1319,6 +1634,15 @@ namespace Plank
 					sb.append (quote_win_arg (to_local_path (u)));
 				}
 				return launch_command (sb.str, d.working_dir);
+			}
+
+			if (lower.has_suffix (".ps1")) {
+				return launch_powershell_script (path, "", uris, Path.get_dirname (path));
+			}
+
+			if (is_script_path (lower)) {
+				string uargs = build_uri_args (uris);
+				return Win32AppBridge.shell_execute (path, uargs.length > 0 ? uargs : null, Path.get_dirname (path)) != 0;
 			}
 
 			if (lower.has_suffix (".exe")) {
@@ -1359,7 +1683,26 @@ namespace Plank
 				if (i > 1) sb.append_c (' ');
 				sb.append (quote_win_arg (argv[i]));
 			}
+			if (target.down ().has_suffix (".ps1"))
+				return launch_powershell_script (target, sb.str, {}, working_dir);
 			return Win32AppBridge.shell_execute (target, sb.len > 0 ? sb.str : null, working_dir.length > 0 ? working_dir : null) != 0;
+		}
+
+		string resolve_default_exe_to_launcher_uri (string assoc_key)
+		{
+			string? raw_exe = Win32AppBridge.query_default_exe (assoc_key);
+			if (raw_exe == null)
+				return "";
+			string exe = raw_exe.strip ();
+			if (exe.length == 0 || is_network_path (exe) || !FileUtils.test (exe, FileTest.IS_REGULAR))
+				return "";
+			string stem = normalize_app_id (path_stem (exe));
+			if (stem.length > 0) {
+				string by_id = resolve_launcher_uri (stem);
+				if (by_id.length > 0 && launcher_exists (by_id))
+					return by_id;
+			}
+			return to_file_uri (exe);
 		}
 
 		public string get_default_app_for_role (DefaultAppRole role)
@@ -1379,11 +1722,20 @@ namespace Plank
 					return to_file_uri (ps);
 				return to_file_uri (Path.build_filename (windir, "System32", "cmd.exe"));
 			case DefaultAppRole.TEXT_EDITOR:
+				string assoc_ed = resolve_default_exe_to_launcher_uri (".txt");
+				if (assoc_ed.length > 0)
+					return assoc_ed;
 				return to_file_uri (Path.build_filename (windir, "System32", "notepad.exe"));
 			case DefaultAppRole.WEB_BROWSER:
+				string assoc_https = resolve_default_exe_to_launcher_uri ("https");
+				if (assoc_https.length > 0)
+					return assoc_https;
+				string assoc_http = resolve_default_exe_to_launcher_uri ("http");
+				if (assoc_http.length > 0)
+					return assoc_http;
 				BrowserFamily[] fams = {
 					BrowserFamily.CHROME, BrowserFamily.EDGE, BrowserFamily.BRAVE,
-					BrowserFamily.FIREFOX, BrowserFamily.VIVALDI, BrowserFamily.OPERA
+					BrowserFamily.FIREFOX, BrowserFamily.CHROMIUM, BrowserFamily.VIVALDI, BrowserFamily.OPERA
 				};
 				foreach (var fam in fams) {
 					string bin = find_installed_browser_binary (fam);
@@ -1399,12 +1751,17 @@ namespace Plank
 		public Gee.ArrayList<string> discover_default_seed_apps ()
 		{
 			var seeds = new Gee.ArrayList<string> ();
-			string explorer = get_default_app_for_role (DefaultAppRole.FILE_MANAGER);
-			if (explorer.length > 0 && launcher_exists (explorer))
-				seeds.add (explorer);
-			string browser = get_default_app_for_role (DefaultAppRole.WEB_BROWSER);
-			if (browser.length > 0 && launcher_exists (browser))
-				seeds.add (browser);
+			DefaultAppRole[] roles = {
+				DefaultAppRole.FILE_MANAGER,
+				DefaultAppRole.WEB_BROWSER,
+				DefaultAppRole.TERMINAL,
+				DefaultAppRole.TEXT_EDITOR
+			};
+			foreach (var role in roles) {
+				string u = get_default_app_for_role (role);
+				if (u.length > 0 && launcher_exists (u) && !seeds.contains (u))
+					seeds.add (u);
+			}
 			return seeds;
 		}
 
@@ -1478,6 +1835,34 @@ namespace Plank
 			var matched = new Gee.ArrayList<AppDescriptor> ();
 			var seen_names = new Gee.HashSet<string> ();
 
+			/* Pass 1: Honor priority_ids ordering first (exact Linux parity) */
+			foreach (unowned string raw_pid in priority_ids) {
+				if (matched.size >= max_items)
+					break;
+				string pid_norm = normalize_app_id (strip_launcher_extension (raw_pid.strip ()));
+				if (pid_norm.length == 0)
+					continue;
+				int dot = pid_norm.last_index_of_char ('.');
+				string pid_tail = (dot >= 0 && dot + 1 < pid_norm.length) ? pid_norm.substring (dot + 1) : pid_norm;
+
+				foreach (var app in apps) {
+					if (!app.is_launchable || app.is_non_app_launcher || app.is_synthetic)
+						continue;
+					string bid = app.base_id.down ();
+					string dname = normalize_app_id (app.display_name);
+					bool hit = (bid == pid_norm || bid == pid_tail || dname == pid_norm || dname == pid_tail
+						|| app.alias_ids.contains (pid_norm) || app.alias_ids.contains (pid_tail));
+					if (!hit)
+						continue;
+					string nkey = app.display_name.down ();
+					if (nkey.length > 0 && seen_names.add (nkey)) {
+						matched.add (app);
+						break;
+					}
+				}
+			}
+
+			/* Pass 2: Fill remaining slots via category tags */
 			foreach (var app in apps) {
 				if (matched.size >= max_items)
 					break;
@@ -1511,23 +1896,92 @@ namespace Plank
 			return written;
 		}
 
+		const string FOLDER_META_FILENAME = ".wayplank-folder";
+		const string FOLDER_META_GROUP = "WayPlankFolder";
+
+		static string read_folder_meta_key (string folder_path, string key)
+		{
+			if (folder_path.length == 0 || is_network_path (folder_path))
+				return "";
+			string meta_path = Path.build_filename (folder_path, FOLDER_META_FILENAME);
+			if (!FileUtils.test (meta_path, FileTest.IS_REGULAR))
+				return "";
+			var kf = new KeyFile ();
+			try {
+				kf.load_from_file (meta_path, KeyFileFlags.NONE);
+				if (kf.has_group (FOLDER_META_GROUP) && kf.has_key (FOLDER_META_GROUP, key))
+					return kf.get_string (FOLDER_META_GROUP, key).strip ();
+			} catch (Error e) {}
+			return "";
+		}
+
 		public bool ensure_launcher_folder (GLib.File folder, string display_name = "", string icon_token = "")
 		{
 			string? p = folder.get_path ();
 			if (p == null || p.length == 0)
 				return false;
-			return DirUtils.create_with_parents (p, 0755) == 0;
+			if (DirUtils.create_with_parents (p, 0755) != 0 && !FileUtils.test (p, FileTest.IS_DIR))
+				return false;
+
+			string clean_name = display_name.strip ();
+			string clean_icon = icon_token.strip ();
+			if (clean_name.length == 0 && clean_icon.length == 0)
+				return true;
+
+			string meta_path = Path.build_filename (p, FOLDER_META_FILENAME);
+			var kf = new KeyFile ();
+			if (FileUtils.test (meta_path, FileTest.IS_REGULAR)) {
+				try {
+					kf.load_from_file (meta_path, KeyFileFlags.NONE);
+				} catch (Error e) {}
+			}
+
+			if (clean_name.length > 0)
+				kf.set_string (FOLDER_META_GROUP, "Name", clean_name);
+
+			if (clean_icon == "-") {
+				try {
+					if (kf.has_group (FOLDER_META_GROUP) && kf.has_key (FOLDER_META_GROUP, "Icon"))
+						kf.remove_key (FOLDER_META_GROUP, "Icon");
+				} catch (Error e) {}
+			} else if (clean_icon.length > 0) {
+				kf.set_string (FOLDER_META_GROUP, "Icon", clean_icon);
+			}
+
+			bool has_any = false;
+			try {
+				if (kf.has_group (FOLDER_META_GROUP)) {
+					string[] keys = kf.get_keys (FOLDER_META_GROUP);
+					has_any = (keys.length > 0);
+				}
+			} catch (Error e) {}
+
+			if (!has_any) {
+				if (FileUtils.test (meta_path, FileTest.IS_REGULAR))
+					FileUtils.unlink (meta_path);
+				return true;
+			}
+
+			try {
+				FileUtils.set_contents (meta_path, kf.to_data ());
+				Win32AppBridge.set_file_hidden (meta_path);
+			} catch (Error e) {}
+			return true;
 		}
 
 		public string get_folder_display_name (GLib.File folder)
 		{
-			return folder.get_basename () ?? "";
+			string? p = folder.get_path ();
+			if (p == null || p.length == 0)
+				return "";
+			return read_folder_meta_key (p, "Name");
 		}
 
 		public bool is_folder_metadata_file (string filename)
 		{
 			string lower = filename.ascii_down ();
-			return (lower == "desktop.ini" || lower.has_prefix ("desktop.ini.")
+			return (lower == FOLDER_META_FILENAME || lower.has_prefix (FOLDER_META_FILENAME + ".")
+				|| lower == "desktop.ini" || lower.has_prefix ("desktop.ini.")
 				|| lower == "thumbs.db"
 				|| filename == ".directory" || filename.has_prefix (".directory."));
 		}
@@ -1548,11 +2002,12 @@ namespace Plank
 			}
 
 			string? src_path = src_launcher.get_path ();
-			if (src_path != null && src_path.down ().has_suffix (".exe")) {
-				var desc = load_exe_descriptor (src_path);
+			if (src_path != null && (src_path.down ().has_suffix (".exe") || is_script_path (src_path))) {
+				bool is_src_script = is_script_path (src_path);
+				var desc = is_src_script ? load_script_descriptor (src_path) : load_exe_descriptor (src_path);
 				if (desc == null || desc.exec_command.length == 0)
 					return null;
-				string stem = path_stem (src_path).replace ("/", "_").replace ("\\", "_").replace (":", "_");
+				string stem = sanitize_filename_stem (path_stem (src_path));
 				if (stem.length == 0)
 					return null;
 				var dest = dest_dir.get_child (stem + ".wayplank-app");
@@ -1560,7 +2015,9 @@ namespace Plank
 				kf.set_string ("WayPlankApp", "Name", desc.display_name.length > 0 ? desc.display_name : stem);
 				kf.set_string ("WayPlankApp", "Exec", desc.exec_command);
 				kf.set_string ("WayPlankApp", "Icon", desc.icon_token.length > 0 ? desc.icon_token : src_path);
-				if (is_windows_apps_path (src_path)) {
+				if (desc.working_dir.length > 0)
+					kf.set_string ("WayPlankApp", "WorkingDir", desc.working_dir);
+				if (!is_src_script && is_windows_apps_path (src_path)) {
 					string? found_aumid = Win32AppBridge.find_aumid_for_package_path (src_path);
 					if (found_aumid != null && found_aumid.strip ().length > 0)
 						kf.set_string ("WayPlankApp", "Aumid", found_aumid.strip ());
@@ -1589,7 +2046,47 @@ namespace Plank
 
 		public GLib.File? relocate_launcher_for_dock_pin (GLib.File folder_launcher)
 		{
-			return copy_launcher_to_directory (folder_launcher, File.new_for_path (get_synthetic_dir ()));
+			if (!folder_launcher.query_exists ())
+				return null;
+			string? src_path = folder_launcher.get_path ();
+			if (src_path == null || src_path.length == 0)
+				return null;
+
+			string synth_dir = get_synthetic_dir ();
+			string src_parent = Path.get_dirname (src_path);
+			if (Hal.Runtime.paths_equal (src_parent, synth_dir))
+				return folder_launcher;
+
+			foreach (var app_dir in discover_launcher_dirs ()) {
+				string? dp = app_dir.get_path ();
+				if (dp != null && dp.length > 0 && Hal.Runtime.paths_equal (src_parent, dp))
+					return folder_launcher;
+			}
+
+			foreach (var idx_dir in collect_all_index_dirs ()) {
+				if (Hal.Runtime.paths_equal (src_parent, idx_dir))
+					return folder_launcher;
+			}
+
+			var src_desc = load_launcher (src_path);
+			if (src_desc != null && !src_desc.has_custom_icon_override && src_desc.is_launchable) {
+				foreach (var existing in discover_installed_apps (true)) {
+					if (existing.uri.down ().has_prefix ("aumid://"))
+						continue;
+					string ex_path = to_local_path (existing.uri);
+					if (ex_path.length == 0 || Hal.Runtime.paths_equal (ex_path, src_path))
+						continue;
+					if (!FileUtils.test (ex_path, FileTest.IS_REGULAR))
+						continue;
+					if (existing.exec_command.down () == src_desc.exec_command.down ()
+						&& existing.unlocalized_name.down () == src_desc.unlocalized_name.down ()
+						&& existing.icon_token.down () == src_desc.icon_token.down ()) {
+						return File.new_for_path (ex_path);
+					}
+				}
+			}
+
+			return copy_launcher_to_directory (folder_launcher, File.new_for_path (synth_dir));
 		}
 
 		public GLib.File? synthesize_fallback_launcher (string safe_stem, string app_name, string exec_cmd, string icon_token, string wm_class_or_aumid = "", bool preserve_existing_fields = false)
@@ -1728,20 +2225,153 @@ namespace Plank
 			return FileUtils.unlink (path) == 0;
 		}
 
+		static string get_custom_icons_file_path ()
+		{
+			string? local = Win32AppBridge.get_known_folder (Win32AppBridge.FOLDER_LOCAL_APPDATA);
+			if (local == null || local.length == 0)
+				local = Environment.get_user_data_dir ();
+			string dir = Path.build_filename (local, "WayPlank");
+			DirUtils.create_with_parents (dir, 0755);
+			return Path.build_filename (dir, "custom-icons.ini");
+		}
+
+		void load_custom_icon_overrides ()
+		{
+			string path = get_custom_icons_file_path ();
+			if (!FileUtils.test (path, FileTest.IS_REGULAR))
+				return;
+			var kf = new KeyFile ();
+			try {
+				kf.load_from_file (path, KeyFileFlags.NONE);
+				if (!kf.has_group ("CustomIcons") || !kf.has_key ("CustomIcons", "Count"))
+					return;
+				int count = kf.get_integer ("CustomIcons", "Count");
+				for (int i = 0; i < count; i++) {
+					string uk = "Uri%d".printf (i);
+					string ik = "Icon%d".printf (i);
+					if (!kf.has_key ("CustomIcons", uk) || !kf.has_key ("CustomIcons", ik))
+						continue;
+					string uri_key = kf.get_string ("CustomIcons", uk).strip ().down ();
+					string icon_val = kf.get_string ("CustomIcons", ik).strip ();
+					if (uri_key.length > 0 && icon_val.length > 0)
+						custom_icon_overrides.set (uri_key, icon_val);
+				}
+			} catch (Error e) {}
+		}
+
+		void save_custom_icon_overrides ()
+		{
+			string path = get_custom_icons_file_path ();
+			if (custom_icon_overrides.size == 0) {
+				if (FileUtils.test (path, FileTest.IS_REGULAR))
+					FileUtils.unlink (path);
+				return;
+			}
+			var kf = new KeyFile ();
+			int idx = 0;
+			foreach (var entry in custom_icon_overrides.entries) {
+				kf.set_string ("CustomIcons", "Uri%d".printf (idx), entry.key);
+				kf.set_string ("CustomIcons", "Icon%d".printf (idx), entry.value);
+				idx++;
+			}
+			kf.set_integer ("CustomIcons", "Count", idx);
+			try {
+				FileUtils.set_contents (path, kf.to_data ());
+			} catch (Error e) {}
+		}
+
+		void sync_custom_icon_in_caches (string launcher_uri, string? new_icon_token, bool is_override)
+		{
+			string ukey = launcher_uri.down ();
+			string local_path = to_local_path (launcher_uri);
+			if (local_path.length > 0)
+				lnk_cache.unset (local_path.down ());
+			failed_icon_keys.clear ();
+
+			if (ukey.has_prefix ("aumid://")) {
+				string akey = ukey.substring (8).strip ();
+				if (uwp_apps_by_aumid.has_key (akey)) {
+					var ud = uwp_apps_by_aumid.get (akey);
+					ud.icon_token = (new_icon_token != null && new_icon_token.length > 0)
+						? new_icon_token
+						: ("aumidico:" + ud.startup_wm_class_or_aumid);
+					ud.has_custom_icon_override = is_override;
+				}
+			}
+
+			if (cached_apps != null) {
+				var refreshed = (!is_override) ? load_launcher (launcher_uri) : null;
+				for (int i = 0; i < cached_apps.size; i++) {
+					var app = cached_apps.get (i);
+					if (app.uri.down () == ukey) {
+						if (is_override && new_icon_token != null && new_icon_token.length > 0) {
+							app.icon_token = new_icon_token;
+							app.has_custom_icon_override = true;
+						} else if (refreshed != null) {
+							app.icon_token = refreshed.icon_token;
+							app.has_custom_icon_override = false;
+						}
+					}
+				}
+			}
+			apps_changed ();
+		}
+
 		public string apply_custom_launcher_icon (string launcher_uri, string new_icon_token)
 		{
 			if (launcher_uri.length == 0 || new_icon_token.length == 0)
 				return "";
+
+			string local = to_local_path (launcher_uri);
+			if (local.down ().has_suffix (".wayplank-app") && FileUtils.test (local, FileTest.IS_REGULAR)) {
+				var kf = new KeyFile ();
+				try {
+					kf.load_from_file (local, KeyFileFlags.NONE);
+					if (kf.has_group ("WayPlankApp")) {
+						if (!kf.has_key ("WayPlankApp", "OriginalIcon")) {
+							string orig = kf.has_key ("WayPlankApp", "Icon")
+								? kf.get_string ("WayPlankApp", "Icon").strip ()
+								: "";
+							kf.set_string ("WayPlankApp", "OriginalIcon", orig);
+						}
+						kf.set_string ("WayPlankApp", "Icon", new_icon_token);
+						FileUtils.set_contents (local, kf.to_data ());
+					}
+				} catch (Error e) {}
+			}
+
 			custom_icon_overrides.set (launcher_uri.down (), new_icon_token);
-			lnk_cache.unset (to_local_path (launcher_uri).down ());
+			save_custom_icon_overrides ();
+			sync_custom_icon_in_caches (launcher_uri, new_icon_token, true);
 			return launcher_uri;
 		}
 
 		public string reset_custom_launcher_icon (string launcher_uri, out string restored_icon_token)
 		{
 			restored_icon_token = "";
+			if (launcher_uri.length == 0)
+				return "";
+
+			string local = to_local_path (launcher_uri);
+			if (local.down ().has_suffix (".wayplank-app") && FileUtils.test (local, FileTest.IS_REGULAR)) {
+				var kf = new KeyFile ();
+				try {
+					kf.load_from_file (local, KeyFileFlags.NONE);
+					if (kf.has_group ("WayPlankApp") && kf.has_key ("WayPlankApp", "OriginalIcon")) {
+						string orig = kf.get_string ("WayPlankApp", "OriginalIcon").strip ();
+						kf.remove_key ("WayPlankApp", "OriginalIcon");
+						if (orig.length > 0)
+							kf.set_string ("WayPlankApp", "Icon", orig);
+						else if (kf.has_key ("WayPlankApp", "Icon"))
+							kf.remove_key ("WayPlankApp", "Icon");
+						FileUtils.set_contents (local, kf.to_data ());
+					}
+				} catch (Error e) {}
+			}
+
 			custom_icon_overrides.unset (launcher_uri.down ());
-			lnk_cache.unset (to_local_path (launcher_uri).down ());
+			save_custom_icon_overrides ();
+			sync_custom_icon_in_caches (launcher_uri, null, false);
 			var d = load_launcher (launcher_uri);
 			if (d != null)
 				restored_icon_token = d.icon_token;
@@ -1759,6 +2389,9 @@ namespace Plank
 			case BrowserFamily.CHROME:
 				rels = { "Google\\Chrome\\Application\\chrome.exe" };
 				break;
+			case BrowserFamily.CHROMIUM:
+				rels = { "Chromium\\Application\\chrome.exe", "Chromium\\Application\\chromium.exe" };
+				break;
 			case BrowserFamily.EDGE:
 				rels = { "Microsoft\\Edge\\Application\\msedge.exe" };
 				break;
@@ -1772,7 +2405,7 @@ namespace Plank
 				rels = { "Vivaldi\\Application\\vivaldi.exe" };
 				break;
 			case BrowserFamily.OPERA:
-				rels = { "Programs\\Opera\\opera.exe", "Opera\\opera.exe" };
+				rels = { "Programs\\Opera\\opera.exe", "Programs\\Opera GX\\opera.exe", "Opera\\opera.exe" };
 				break;
 			default:
 				break;
@@ -1793,20 +2426,100 @@ namespace Plank
 		public string[] get_browser_local_state_paths (BrowserFamily family)
 		{
 			string? local = Win32AppBridge.get_known_folder (Win32AppBridge.FOLDER_LOCAL_APPDATA);
-			if (local == null || local.length == 0)
-				return {};
+			string? roaming = Win32AppBridge.get_known_folder (Win32AppBridge.FOLDER_ROAMING_APPDATA);
+			var found = new Gee.ArrayList<string> ();
 
-			string rel = "";
 			switch (family) {
-			case BrowserFamily.CHROME:  rel = "Google\\Chrome\\User Data\\Local State"; break;
-			case BrowserFamily.EDGE:    rel = "Microsoft\\Edge\\User Data\\Local State"; break;
-			case BrowserFamily.BRAVE:   rel = "BraveSoftware\\Brave-Browser\\User Data\\Local State"; break;
-			case BrowserFamily.VIVALDI: rel = "Vivaldi\\User Data\\Local State"; break;
-			default: return {};
+			case BrowserFamily.CHROME:
+				if (local != null && local.length > 0)
+					found.add (Path.build_filename (local, "Google", "Chrome", "User Data", "Local State"));
+				break;
+			case BrowserFamily.CHROMIUM:
+				if (local != null && local.length > 0)
+					found.add (Path.build_filename (local, "Chromium", "User Data", "Local State"));
+				break;
+			case BrowserFamily.EDGE:
+				if (local != null && local.length > 0)
+					found.add (Path.build_filename (local, "Microsoft", "Edge", "User Data", "Local State"));
+				break;
+			case BrowserFamily.BRAVE:
+				if (local != null && local.length > 0)
+					found.add (Path.build_filename (local, "BraveSoftware", "Brave-Browser", "User Data", "Local State"));
+				break;
+			case BrowserFamily.VIVALDI:
+				if (local != null && local.length > 0)
+					found.add (Path.build_filename (local, "Vivaldi", "User Data", "Local State"));
+				break;
+			case BrowserFamily.OPERA:
+				if (roaming != null && roaming.length > 0) {
+					found.add (Path.build_filename (roaming, "Opera Software", "Opera Stable", "Local State"));
+					found.add (Path.build_filename (roaming, "Opera Software", "Opera GX Stable", "Local State"));
+				}
+				break;
+			case BrowserFamily.FIREFOX:
+				if (roaming != null && roaming.length > 0)
+					found.add (Path.build_filename (roaming, "Mozilla", "Firefox", "profiles.ini"));
+				break;
+			default:
+				return {};
 			}
 
-			string full = Path.build_filename (local, rel);
-			return FileUtils.test (full, FileTest.IS_REGULAR) ? new string[] { full } : new string[] {};
+			var existing = new Gee.ArrayList<string> ();
+			foreach (var cand in found) {
+				if (FileUtils.test (cand, FileTest.IS_REGULAR))
+					existing.add (cand);
+			}
+			return existing.to_array ();
+		}
+
+		void attach_win32_browser_dir_monitor (BrowserFamily family, string dir_path, int level,
+			Gee.ArrayList<GLib.FileMonitor> list, Gee.HashSet<string> watched_dirs)
+		{
+			if (dir_path.length == 0 || is_network_path (dir_path))
+				return;
+			if (Win32AppBridge.is_fixed_local_drive (dir_path) == 0 || !FileUtils.test (dir_path, FileTest.IS_DIR))
+				return;
+			string dkey = dir_path.down ();
+			if (!watched_dirs.add (dkey))
+				return;
+
+			try {
+				var mon = File.new_for_path (dir_path).monitor_directory (FileMonitorFlags.NONE, null);
+				list.add (mon);
+				GLib.WeakRef weak_self = GLib.WeakRef (this);
+				mon.changed.connect ((f, other, ev) => {
+					var self = (Win32AppSystem?) weak_self.get ();
+					if (self == null || self.is_cleaned_up || !self.browser_monitors.has_key (family))
+						return;
+					string? p = f.get_path ();
+					if (p == null || p.length == 0)
+						return;
+					string bdown = basename_win (p).down ();
+					if (level == 0) {
+						if (bdown == "local state" || bdown == "profiles.ini") {
+							self.browser_sessions_changed ();
+						} else if (bdown == "default" || bdown.has_prefix ("profile ")) {
+							var fam_list = self.browser_monitors.get (family);
+							if (fam_list != null) {
+								self.attach_win32_browser_dir_monitor (family, p, 1, fam_list, watched_dirs);
+								self.attach_win32_browser_dir_monitor (family, Path.build_filename (p, "Sessions"), 2, fam_list, watched_dirs);
+								self.attach_win32_browser_dir_monitor (family, Path.build_filename (p, "Sessions_Encrypted"), 2, fam_list, watched_dirs);
+							}
+							self.browser_sessions_changed ();
+						}
+					} else if (level == 1) {
+						if (bdown == "sessions" || bdown == "sessions_encrypted") {
+							var fam_list = self.browser_monitors.get (family);
+							if (fam_list != null)
+								self.attach_win32_browser_dir_monitor (family, p, 2, fam_list, watched_dirs);
+							self.browser_sessions_changed ();
+						}
+					} else {
+						if (bdown.has_prefix ("session_"))
+							self.browser_sessions_changed ();
+					}
+				});
+			} catch (Error e) {}
 		}
 
 		public void set_browser_session_watch (BrowserFamily family, bool active)
@@ -1829,45 +2542,906 @@ namespace Plank
 				return;
 
 			var list = new Gee.ArrayList<GLib.FileMonitor> ();
-			foreach (var p in paths) {
+			var watched_dirs = new Gee.HashSet<string> ();
+			browser_monitors.set (family, list);
+
+			foreach (unowned string ls_path in paths) {
+				string user_data_dir = Path.get_dirname (ls_path);
+				if (!FileUtils.test (user_data_dir, FileTest.IS_DIR))
+					continue;
+				attach_win32_browser_dir_monitor (family, user_data_dir, 0, list, watched_dirs);
+				if (family == BrowserFamily.FIREFOX)
+					continue;
 				try {
-					var mon = File.new_for_path (p).monitor_file (FileMonitorFlags.NONE);
-					mon.changed.connect ((f, other, ev) => {
-						if (ev == FileMonitorEvent.CHANGES_DONE_HINT
-							|| ev == FileMonitorEvent.CHANGED
-							|| ev == FileMonitorEvent.CREATED
-							|| ev == FileMonitorEvent.MOVED_IN) {
-							browser_sessions_changed ();
+					var d = Dir.open (user_data_dir, 0);
+					unowned string? entry = null;
+					while ((entry = d.read_name ()) != null) {
+						string edown = entry.down ();
+						if (edown == "default" || edown.has_prefix ("profile ")) {
+							string prof_dir = Path.build_filename (user_data_dir, entry);
+							attach_win32_browser_dir_monitor (family, prof_dir, 1, list, watched_dirs);
+							attach_win32_browser_dir_monitor (family, Path.build_filename (prof_dir, "Sessions"), 2, list, watched_dirs);
+							attach_win32_browser_dir_monitor (family, Path.build_filename (prof_dir, "Sessions_Encrypted"), 2, list, watched_dirs);
 						}
-					});
-					list.add (mon);
+					}
 				} catch (Error e) {}
 			}
-			if (list.size > 0)
-				browser_monitors.set (family, list);
+
+			if (list.size == 0)
+				browser_monitors.unset (family);
 		}
 
 		public bool is_os_wrapper_binary (string exe_basename)
 		{
-			string lower = exe_basename.down ();
-			return lower == "cmd.exe" || lower == "powershell.exe" || lower == "pwsh.exe"
-				|| lower == "wscript.exe" || lower == "cscript.exe";
+			string b = basename_win (exe_basename).down ();
+			if (b.has_suffix (".exe"))
+				b = b.substring (0, b.length - 4);
+			return b == "cmd" || b == "powershell" || b == "pwsh"
+				|| b == "wscript" || b == "cscript"
+				|| b == "wt" || b == "rundll32" || b == "mshta" || b == "conhost"
+				|| b == "javaw" || b == "java"
+				|| b == "python" || b == "pythonw" || b == "py"
+				|| b == "node";
+		}
+
+		const int MAX_WRAPPER_SCRIPT_BYTES = 16384;
+		const int MAX_WRAPPER_SCRIPT_DEPTH = 4;
+
+		static string strip_outer_quotes (string s)
+		{
+			string t = s.strip ();
+			if (t.length >= 2 && ((t.has_prefix ("\"") && t.has_suffix ("\""))
+				|| (t.has_prefix ("'") && t.has_suffix ("'")))) {
+				return t.substring (1, t.length - 2);
+			}
+			return t;
+		}
+
+		static string? lookup_win_env_ci (string name)
+		{
+			string? direct = Environment.get_variable (name);
+			if (direct != null)
+				return direct;
+			string needle = name.down ();
+			foreach (unowned string key in Environment.list_variables ()) {
+				if (key.down () == needle)
+					return Environment.get_variable (key);
+			}
+			return null;
+		}
+
+		static string expand_win_script_vars (string raw, Gee.HashMap<string, string>? local_vars)
+		{
+			if (raw.length == 0)
+				return raw;
+
+			string cur = raw;
+			/* Expand %VAR% and %~dp0 / %~f0 / %~dpn0 */
+			if (cur.contains ("%")) {
+				var sb = new StringBuilder.sized (cur.length);
+				int i = 0;
+				while (i < cur.length) {
+					if (cur[i] == '%') {
+						if (i + 4 < cur.length && cur.substring (i, 5).down () == "%~dp0"
+							&& local_vars != null && local_vars.has_key ("~dp0")) {
+							sb.append (local_vars.get ("~dp0"));
+							i += 5;
+							continue;
+						}
+						if (i + 5 < cur.length && cur.substring (i, 6).down () == "%~dpn0"
+							&& local_vars != null && local_vars.has_key ("~dpn0")) {
+							sb.append (local_vars.get ("~dpn0"));
+							i += 6;
+							continue;
+						}
+						if (i + 3 < cur.length && cur.substring (i, 4).down () == "%~f0"
+							&& local_vars != null && local_vars.has_key ("~f0")) {
+							sb.append (local_vars.get ("~f0"));
+							i += 4;
+							continue;
+						}
+						int close = cur.index_of_char ('%', i + 1);
+						if (close > i + 1) {
+							string vname = cur.substring (i + 1, close - i - 1);
+							string vlow = vname.down ();
+							string? val = null;
+							if (local_vars != null && local_vars.has_key (vlow))
+								val = local_vars.get (vlow);
+							else
+								val = lookup_win_env_ci (vname);
+							if (val != null) {
+								sb.append (val);
+								i = close + 1;
+								continue;
+							}
+						}
+					}
+					sb.append_c (cur[i]);
+					i++;
+				}
+				cur = sb.str;
+			}
+
+			/* Expand PowerShell $env:VAR, $PSScriptRoot, ${var}, $var */
+			if (cur.contains ("$")) {
+				var sb = new StringBuilder.sized (cur.length);
+				int i = 0;
+				while (i < cur.length) {
+					if (cur[i] == '$') {
+						if (i + 5 < cur.length && cur.substring (i, 5).down () == "$env:") {
+							int j = i + 5;
+							while (j < cur.length && (cur[j].isalnum () || cur[j] == '_' || cur[j] == '(' || cur[j] == ')'))
+								j++;
+							if (j > i + 5) {
+								string ename = cur.substring (i + 5, j - (i + 5));
+								string? eval = lookup_win_env_ci (ename);
+								if (eval != null) {
+									sb.append (eval);
+									i = j;
+									continue;
+								}
+							}
+						} else if (i + 2 < cur.length && cur[i + 1] == '{') {
+							int close = cur.index_of_char ('}', i + 2);
+							if (close > i + 2) {
+								string vname = cur.substring (i + 2, close - i - 2);
+								string vlow = vname.down ();
+								if (vlow.has_prefix ("env:")) {
+									string? eval = lookup_win_env_ci (vname.substring (4));
+									if (eval != null) {
+										sb.append (eval);
+										i = close + 1;
+										continue;
+									}
+								} else if (local_vars != null && local_vars.has_key (vlow)) {
+									sb.append (local_vars.get (vlow));
+									i = close + 1;
+									continue;
+								}
+							}
+						} else if (i + 1 < cur.length && (cur[i + 1].isalpha () || cur[i + 1] == '_')) {
+							int j = i + 1;
+							while (j < cur.length && (cur[j].isalnum () || cur[j] == '_'))
+								j++;
+							string vname = cur.substring (i + 1, j - i - 1);
+							string vlow = vname.down ();
+							if (local_vars != null && local_vars.has_key (vlow)) {
+								sb.append (local_vars.get (vlow));
+								i = j;
+								continue;
+							}
+						}
+					}
+					sb.append_c (cur[i]);
+					i++;
+				}
+				cur = sb.str;
+			}
+			return cur;
+		}
+
+		static bool is_valid_ident (string s)
+		{
+			if (s.length == 0)
+				return false;
+			for (int i = 0; i < s.length; i++) {
+				char ch = s[i];
+				if (!((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || ch == '_' || (i > 0 && ch >= '0' && ch <= '9')))
+					return false;
+			}
+			return true;
+		}
+
+		static bool test_local_regular_file (string candidate)
+		{
+			if (candidate.length == 0 || is_network_path (candidate))
+				return false;
+			if (Win32AppBridge.is_fixed_local_drive (candidate) == 0)
+				return false;
+			return FileUtils.test (candidate, FileTest.IS_REGULAR);
+		}
+
+		static string try_candidate_with_exts (string base_cand, string[] exts)
+		{
+			string clean = base_cand.replace ("/", "\\");
+			if (clean.length == 0 || is_network_path (clean))
+				return "";
+			string low = clean.down ();
+			bool has_known_ext = false;
+			foreach (unowned string ext in exts) {
+				if (low.has_suffix (ext)) {
+					has_known_ext = true;
+					break;
+				}
+			}
+			if (has_known_ext && test_local_regular_file (clean))
+				return clean;
+			if (!has_known_ext) {
+				string base_name = basename_win (clean);
+				if (!base_name.contains (".")) {
+					foreach (unowned string ext in exts) {
+						string with_ext = clean + ext;
+						if (test_local_regular_file (with_ext))
+							return with_ext;
+					}
+				}
+			}
+			return "";
+		}
+
+		static string resolve_win_file_by_exts (string raw_token, string base_dir, string[] exts)
+		{
+			string tok = strip_outer_quotes (expand_win_script_vars (raw_token, null)).strip ();
+			if (tok.length == 0 || tok.has_prefix ("-") || tok.has_prefix ("/"))
+				return "";
+			string low = tok.down ();
+			if (low.has_prefix ("http://") || low.has_prefix ("https://") || low.has_prefix ("mailto:") || low.has_prefix ("ms-"))
+				return "";
+
+			if (tok.contains ("\\") || tok.contains ("/")) {
+				if (Path.is_absolute (tok))
+					return try_candidate_with_exts (tok, exts);
+				if (base_dir.length > 0)
+					return try_candidate_with_exts (Path.build_filename (base_dir, tok), exts);
+				return "";
+			}
+
+			if (base_dir.length > 0) {
+				string local_hit = try_candidate_with_exts (Path.build_filename (base_dir, tok), exts);
+				if (local_hit.length > 0)
+					return local_hit;
+			}
+
+			string? path_env = lookup_win_env_ci ("PATH");
+			if (path_env != null && path_env.length > 0) {
+				foreach (unowned string dir_part in path_env.split (";")) {
+					string d = strip_outer_quotes (dir_part).strip ();
+					if (d.length == 0 || is_network_path (d))
+						continue;
+					string hit = try_candidate_with_exts (Path.build_filename (d, tok), exts);
+					if (hit.length > 0)
+						return hit;
+				}
+			}
+
+			string windir = lookup_win_env_ci ("WINDIR") ?? "C:\\Windows";
+			string sys32_hit = try_candidate_with_exts (Path.build_filename (windir, "System32", tok), exts);
+			if (sys32_hit.length > 0)
+				return sys32_hit;
+			return try_candidate_with_exts (Path.build_filename (windir, tok), exts);
+		}
+
+		static string read_script_text_safe (string path)
+		{
+			if (!test_local_regular_file (path))
+				return "";
+			int64 mtime = 0, fsz = 0;
+			if (Win32AppBridge.get_file_stamp (path, out mtime, out fsz) == 0 || fsz <= 0 || fsz > MAX_WRAPPER_SCRIPT_BYTES)
+				return "";
+
+			uint8[] raw;
+			try {
+				if (!FileUtils.get_data (path, out raw) || raw.length == 0 || raw.length > MAX_WRAPPER_SCRIPT_BYTES)
+					return "";
+			} catch (Error e) {
+				return "";
+			}
+
+			/* UTF-16LE / UTF-16BE BOM decoding (PowerShell scripts) */
+			if (raw.length >= 2 && ((raw[0] == 0xFF && raw[1] == 0xFE) || (raw[0] == 0xFE && raw[1] == 0xFF))) {
+				bool is_le = (raw[0] == 0xFF && raw[1] == 0xFE);
+				var sb = new StringBuilder.sized (raw.length / 2);
+				int i = 2;
+				while (i + 1 < raw.length) {
+					uint16 u = is_le
+						? ((uint16) raw[i] | ((uint16) raw[i + 1] << 8))
+						: (((uint16) raw[i] << 8) | (uint16) raw[i + 1]);
+					i += 2;
+					if (u == 0)
+						return "";
+					if (u >= 0xD800 && u <= 0xDBFF && i + 1 < raw.length) {
+						uint16 u2 = is_le
+							? ((uint16) raw[i] | ((uint16) raw[i + 1] << 8))
+							: (((uint16) raw[i] << 8) | (uint16) raw[i + 1]);
+						if (u2 >= 0xDC00 && u2 <= 0xDFFF) {
+							i += 2;
+							unichar cp = (unichar) (0x10000 + (((uint32) (u - 0xD800) << 10) | (uint32) (u2 - 0xDC00)));
+							sb.append_unichar (cp);
+							continue;
+						}
+					}
+					sb.append_unichar ((unichar) u);
+				}
+				return sb.str.replace ("\r\n", "\n").replace ("\r", "\n");
+			}
+
+			int offset = 0;
+			if (raw.length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF)
+				offset = 3;
+
+			int check_len = int.min (raw.length, offset + 512);
+			for (int i = offset; i < check_len; i++) {
+				if (raw[i] == 0)
+					return "";
+			}
+
+			int body_len = raw.length - offset;
+			if (body_len <= 0)
+				return "";
+			uint8[] nul_buf = new uint8[body_len + 1];
+			for (int i = 0; i < body_len; i++)
+				nul_buf[i] = raw[offset + i];
+			nul_buf[body_len] = 0;
+
+			string text = (string) nul_buf;
+			if (!text.validate ()) {
+				try {
+					text = GLib.convert ((string) nul_buf, body_len, "UTF-8", "CP1252");
+				} catch (Error e) {
+					var sb = new StringBuilder.sized (body_len);
+					for (int i = 0; i < body_len; i++) {
+						uint8 b = nul_buf[i];
+						if (b == 0)
+							return "";
+						sb.append_unichar ((unichar) b);
+					}
+					text = sb.str;
+				}
+			}
+			return text.replace ("\r\n", "\n").replace ("\r", "\n");
+		}
+
+		static bool is_win_script_boilerplate_cmd (string cmd_low)
+		{
+			return cmd_low == "echo" || cmd_low == "echo." || cmd_low == "echo/" || cmd_low == "title"
+				|| cmd_low == "color" || cmd_low == "chcp" || cmd_low == "cls" || cmd_low == "pause"
+				|| cmd_low == "goto" || cmd_low == "exit" || cmd_low == "setlocal" || cmd_low == "endlocal"
+				|| cmd_low == "pushd" || cmd_low == "popd" || cmd_low == "cd" || cmd_low == "chdir"
+				|| cmd_low == "mkdir" || cmd_low == "md" || cmd_low == "rmdir" || cmd_low == "rd"
+				|| cmd_low == "del" || cmd_low == "erase" || cmd_low == "copy" || cmd_low == "xcopy"
+				|| cmd_low == "robocopy" || cmd_low == "move" || cmd_low == "ren" || cmd_low == "rename"
+				|| cmd_low == "type" || cmd_low == "timeout" || cmd_low == "ping" || cmd_low == "taskkill"
+				|| cmd_low == "tasklist" || cmd_low == "where" || cmd_low == "find" || cmd_low == "findstr"
+				|| cmd_low == "reg" || cmd_low == "attrib" || cmd_low == "icacls" || cmd_low == "net"
+				|| cmd_low == "sc" || cmd_low == "if" || cmd_low == "for" || cmd_low == "else"
+				|| cmd_low == "set" || cmd_low == "rem" || cmd_low == "shift" || cmd_low == "verify"
+				|| cmd_low == "write-host" || cmd_low == "write-output" || cmd_low == "write-warning"
+				|| cmd_low == "write-error" || cmd_low == "import-module" || cmd_low == "set-location"
+				|| cmd_low == "get-location" || cmd_low == "start-sleep" || cmd_low == "new-item"
+				|| cmd_low == "remove-item" || cmd_low == "copy-item" || cmd_low == "move-item"
+				|| cmd_low == "test-path" || cmd_low == "get-content" || cmd_low == "set-content"
+				|| cmd_low == "out-null" || cmd_low == "param" || cmd_low == "function" || cmd_low == "return"
+				|| cmd_low == "foreach" || cmd_low == "while" || cmd_low == "switch" || cmd_low == "try"
+				|| cmd_low == "catch" || cmd_low == "finally" || cmd_low == "throw" || cmd_low == "break"
+				|| cmd_low == "continue";
+		}
+
+		static string join_win_args (string[] tokens, int start_idx)
+		{
+			var sb = new StringBuilder ();
+			for (int i = start_idx; i < tokens.length; i++) {
+				string t = tokens[i].strip ();
+				if (t.length == 0 || t == "%*" || t == "%1" || t == "$args")
+					continue;
+				if (sb.len > 0)
+					sb.append_c (' ');
+				sb.append (quote_win_arg (t));
+			}
+			return sb.str;
+		}
+
+		static bool peel_win_invocation (string raw_cmd, bool is_ps, out string out_target, out string out_args)
+		{
+			out_target = "";
+			out_args = "";
+			string cmd = raw_cmd.strip ();
+			if (cmd.length == 0)
+				return false;
+
+			string[] tokens = Hal.Runtime.parse_command_argv (cmd);
+			if (tokens.length == 0)
+				return false;
+
+			int idx = 0;
+			int peels = 0;
+			while (idx < tokens.length && peels < 6) {
+				peels++;
+				string tok = tokens[idx].strip ();
+				if (tok.length == 0) {
+					idx++;
+					continue;
+				}
+				string base_low = basename_win (tok).down ();
+
+				if (base_low == "call" || tok == "&" || (is_ps && tok == ".")) {
+					idx++;
+					continue;
+				}
+
+				/* PowerShell Start-Process / saps (or start inside .ps1) */
+				if (base_low == "start-process" || base_low == "saps" || (is_ps && base_low == "start")) {
+					string file_path = "";
+					var arg_sb = new StringBuilder ();
+					int pi = idx + 1;
+					while (pi < tokens.length) {
+						string p = tokens[pi].strip ();
+						string plow = p.down ();
+						if ((plow == "-filepath" || plow == "-file") && pi + 1 < tokens.length) {
+							file_path = strip_outer_quotes (tokens[pi + 1]);
+							pi += 2;
+							continue;
+						}
+						if ((plow == "-argumentlist" || plow == "-args") && pi + 1 < tokens.length) {
+							pi++;
+							while (pi < tokens.length && !tokens[pi].has_prefix ("-")) {
+								string a = tokens[pi].strip ();
+								if (a.has_suffix (","))
+									a = a.substring (0, a.length - 1).strip ();
+								a = strip_outer_quotes (a);
+								if (a.length > 0) {
+									if (arg_sb.len > 0) arg_sb.append_c (' ');
+									arg_sb.append (quote_win_arg (a));
+								}
+								pi++;
+							}
+							continue;
+						}
+						if ((plow == "-workingdirectory" || plow == "-windowstyle" || plow == "-verb" || plow == "-credential") && pi + 1 < tokens.length) {
+							pi += 2;
+							continue;
+						}
+						if (plow.has_prefix ("-")) {
+							pi++;
+							continue;
+						}
+						if (file_path.length == 0) {
+							file_path = strip_outer_quotes (p);
+						} else {
+							string a = strip_outer_quotes (p);
+							if (a.length > 0) {
+								if (arg_sb.len > 0) arg_sb.append_c (' ');
+								arg_sb.append (quote_win_arg (a));
+							}
+						}
+						pi++;
+					}
+					if (file_path.length == 0)
+						return false;
+					string next_cmd = (arg_sb.len > 0) ? "%s %s".printf (quote_win_arg (file_path), arg_sb.str) : quote_win_arg (file_path);
+					tokens = Hal.Runtime.parse_command_argv (next_cmd);
+					idx = 0;
+					continue;
+				}
+
+				/* Batch start ["title"] [/flags...] target [args] */
+				if (base_low == "start") {
+					idx++;
+					while (idx < tokens.length && tokens[idx].has_prefix ("/")) {
+						string fl = tokens[idx].down ();
+						if ((fl == "/d" || fl == "/node" || fl == "/affinity") && idx + 1 < tokens.length) {
+							idx += 2;
+							continue;
+						}
+						idx++;
+					}
+					if (idx < tokens.length) {
+						string maybe_title = tokens[idx];
+						if (maybe_title == "" && idx + 1 < tokens.length) {
+							idx++;
+						} else if (idx + 1 < tokens.length) {
+							string mt_low = maybe_title.down ();
+							bool looks_like_target = mt_low.contains ("\\") || mt_low.contains ("/")
+								|| mt_low.has_suffix (".exe") || is_script_path (mt_low) || mt_low.has_suffix (".com");
+							string next_tok = tokens[idx + 1];
+							bool next_looks_like_target = next_tok.length > 0 && !next_tok.has_prefix ("-") && !next_tok.has_prefix ("/");
+							if (!looks_like_target && next_looks_like_target && cmd.contains ("\"" + maybe_title + "\""))
+								idx++;
+						}
+					}
+					continue;
+				}
+
+				/* cmd.exe /c ... or /k ... */
+				if (base_low == "cmd" || base_low == "cmd.exe") {
+					int ci = idx + 1;
+					bool found_ck = false;
+					while (ci < tokens.length) {
+						string fl = tokens[ci].down ();
+						if (fl == "/c" || fl == "/k") {
+							ci++;
+							found_ck = true;
+							break;
+						}
+						if (fl.has_prefix ("/")) {
+							ci++;
+							continue;
+						}
+						break;
+					}
+					if (!found_ck || ci >= tokens.length)
+						break;
+					if (ci == tokens.length - 1 && (tokens[ci].contains (" ") || tokens[ci].contains ("\""))) {
+						tokens = Hal.Runtime.parse_command_argv (tokens[ci]);
+						idx = 0;
+					} else {
+						idx = ci;
+					}
+					continue;
+				}
+
+				/* powershell.exe / pwsh.exe -File / -Command */
+				if (base_low == "powershell" || base_low == "powershell.exe" || base_low == "pwsh" || base_low == "pwsh.exe") {
+					int pi = idx + 1;
+					bool found_target = false;
+					while (pi < tokens.length && tokens[pi].has_prefix ("-")) {
+						string pf = tokens[pi].down ();
+						if ((pf == "-file" || pf == "-f" || pf == "-command" || pf == "-c") && pi + 1 < tokens.length) {
+							pi++;
+							found_target = true;
+							is_ps = true;
+							break;
+						}
+						if ((pf == "-executionpolicy" || pf == "-ep" || pf == "-windowstyle" || pf == "-w"
+							|| pf == "-inputformat" || pf == "-outputformat") && pi + 1 < tokens.length) {
+							pi += 2;
+							continue;
+						}
+						pi++;
+					}
+					if (!found_target) {
+						if (pi < tokens.length && is_script_path (tokens[pi])) {
+							idx = pi;
+							is_ps = true;
+							continue;
+						}
+						break;
+					}
+					if (pi == tokens.length - 1 && (tokens[pi].contains (" ") || tokens[pi].contains ("&") || tokens[pi].contains ("\""))) {
+						tokens = Hal.Runtime.parse_command_argv (tokens[pi]);
+						idx = 0;
+					} else {
+						idx = pi;
+					}
+					continue;
+				}
+
+				/* wscript.exe / cscript.exe */
+				if (base_low == "wscript" || base_low == "wscript.exe" || base_low == "cscript" || base_low == "cscript.exe") {
+					int wi = idx + 1;
+					while (wi < tokens.length && tokens[wi].has_prefix ("/"))
+						wi++;
+					if (wi < tokens.length) {
+						idx = wi;
+						continue;
+					}
+					break;
+				}
+
+				break;
+			}
+
+			if (idx >= tokens.length)
+				return false;
+
+			out_target = strip_outer_quotes (tokens[idx]).strip ();
+			out_args = join_win_args (tokens, idx + 1);
+			return out_target.length > 0;
+		}
+
+		static string extract_vbs_js_run_command (string line)
+		{
+			string low = line.down ();
+			int pos = low.index_of (".run");
+			int skip = 4;
+			if (pos < 0) {
+				pos = low.index_of ("shellexecute");
+				skip = 12;
+			}
+			if (pos < 0)
+				return "";
+			int q1 = line.index_of_char ('"', pos + skip);
+			if (q1 < 0)
+				return "";
+			int q2 = line.index_of_char ('"', q1 + 1);
+			if (q2 <= q1 + 1)
+				return "";
+			return line.substring (q1 + 1, q2 - q1 - 1).strip ();
+		}
+
+		void inspect_script_recursive (string script_path, int depth, Gee.HashSet<string> visited, Gee.ArrayList<string> out_lines, ref string first_exe)
+		{
+			if (depth > MAX_WRAPPER_SCRIPT_DEPTH)
+				return;
+			string vkey = script_path.down ();
+			if (!visited.add (vkey))
+				return;
+
+			string content = read_script_text_safe (script_path);
+			if (content.length == 0)
+				return;
+
+			string lower_path = script_path.down ();
+			bool is_ps = lower_path.has_suffix (".ps1");
+			bool is_vbs_js = lower_path.has_suffix (".vbs") || lower_path.has_suffix (".wsf") || lower_path.has_suffix (".js");
+			string script_dir = Path.get_dirname (script_path);
+			string current_dir = script_dir;
+
+			var local_vars = new Gee.HashMap<string, string> ();
+			string dp0 = script_dir.has_suffix ("\\") ? script_dir : (script_dir + "\\");
+			local_vars.set ("~dp0", dp0);
+			local_vars.set ("~f0", script_path);
+			int dot_pos = script_path.last_index_of_char ('.');
+			local_vars.set ("~dpn0", (dot_pos > 0) ? script_path.substring (0, dot_pos) : script_path);
+			local_vars.set ("psscriptroot", script_dir);
+
+			/* Join line continuations (^ for batch, backtick for PowerShell) */
+			var logical_lines = new Gee.ArrayList<string> ();
+			string pending = "";
+			foreach (unowned string rl in content.split ("\n")) {
+				string t = rl.strip ();
+				if (t.length == 0) {
+					if (pending.length > 0) {
+						logical_lines.add (pending);
+						pending = "";
+					}
+					continue;
+				}
+				bool cont = (!is_ps && !is_vbs_js && t.has_suffix ("^"))
+					|| (is_ps && t.has_suffix ("`"));
+				if (cont) {
+					string piece = t.substring (0, t.length - 1).strip ();
+					pending = (pending.length == 0) ? piece : (pending + " " + piece);
+				} else {
+					string full = (pending.length == 0) ? t : (pending + " " + t);
+					logical_lines.add (full);
+					pending = "";
+				}
+			}
+			if (pending.length > 0)
+				logical_lines.add (pending);
+
+			string[] script_exts = { ".bat", ".cmd", ".ps1", ".vbs", ".wsf", ".js" };
+			string[] exe_exts = { ".exe", ".com" };
+
+			foreach (var raw_line in logical_lines) {
+				string line = raw_line.strip ();
+				if (line.length == 0)
+					continue;
+
+				if (!is_ps && !is_vbs_js) {
+					while (line.has_prefix ("@"))
+						line = line.substring (1).strip ();
+					if (line.length == 0 || line.has_prefix (":"))
+						continue;
+					string llow = line.down ();
+					if (llow == "rem" || llow.has_prefix ("rem ") || llow.has_prefix ("rem\t") || llow.has_prefix ("rem."))
+						continue;
+
+					/* Track cd [/d] or pushd for relative target resolution */
+					if (llow.has_prefix ("cd ") || llow.has_prefix ("chdir ") || llow.has_prefix ("pushd ")) {
+						string exp_cd = expand_win_script_vars (line, local_vars);
+						var cd_argv = Hal.Runtime.parse_command_argv (exp_cd);
+						int ci = 1;
+						if (ci < cd_argv.length && cd_argv[ci].down () == "/d")
+							ci++;
+						if (ci < cd_argv.length) {
+							string cand_dir = strip_outer_quotes (cd_argv[ci]).strip ();
+							if (cand_dir.length > 0) {
+								if (!Path.is_absolute (cand_dir))
+									cand_dir = Path.build_filename (current_dir, cand_dir);
+								if (Win32AppBridge.is_fixed_local_drive (cand_dir) != 0 && FileUtils.test (cand_dir, FileTest.IS_DIR))
+									current_dir = cand_dir;
+							}
+						}
+						continue;
+					}
+
+					/* Batch variable assignment: set VAR=VAL or set "VAR=VAL" */
+					if (llow.has_prefix ("set ")) {
+						string rest = line.substring (4).strip ();
+						string rlow = rest.down ();
+						if (rlow.has_prefix ("/p ") || rlow.has_prefix ("/a "))
+							continue;
+						if (rest.has_prefix ("\"") && rest.has_suffix ("\"") && rest.length >= 2)
+							rest = rest.substring (1, rest.length - 2);
+						int eq = rest.index_of_char ('=');
+						if (eq > 0) {
+							string lhs = rest.substring (0, eq).strip ();
+							string rhs = strip_outer_quotes (expand_win_script_vars (rest.substring (eq + 1).strip (), local_vars));
+							if (is_valid_ident (lhs)) {
+								local_vars.set (lhs.down (), rhs);
+								if (rhs.length > 0)
+									out_lines.add ("%s=%s".printf (lhs, quote_win_arg (rhs)));
+							}
+						}
+						continue;
+					}
+				} else if (is_ps) {
+					if (line.has_prefix ("#"))
+						continue;
+					string llow = line.down ();
+					if (llow.has_prefix ("set-location ") || llow.has_prefix ("cd ")) {
+						string exp_cd = expand_win_script_vars (line, local_vars);
+						var cd_argv = Hal.Runtime.parse_command_argv (exp_cd);
+						if (cd_argv.length >= 2) {
+							string cand_dir = strip_outer_quotes (cd_argv[1]).strip ();
+							if (cand_dir.length > 0) {
+								if (!Path.is_absolute (cand_dir))
+									cand_dir = Path.build_filename (current_dir, cand_dir);
+								if (Win32AppBridge.is_fixed_local_drive (cand_dir) != 0 && FileUtils.test (cand_dir, FileTest.IS_DIR))
+									current_dir = cand_dir;
+							}
+						}
+						continue;
+					}
+
+					/* PowerShell variable assignment: $var = "val" */
+					if (line.has_prefix ("$") && !llow.has_prefix ("$env:")) {
+						int eq = line.index_of_char ('=');
+						if (eq > 1) {
+							string lhs = line.substring (1, eq - 1).strip ();
+							if (is_valid_ident (lhs)) {
+								string rhs = strip_outer_quotes (expand_win_script_vars (line.substring (eq + 1).strip (), local_vars));
+								local_vars.set (lhs.down (), rhs);
+								if (rhs.length > 0)
+									out_lines.add ("%s=%s".printf (lhs, quote_win_arg (rhs)));
+								continue;
+							}
+						}
+					}
+				} else if (is_vbs_js) {
+					if (line.has_prefix ("'") || line.has_prefix ("//") || line.down ().has_prefix ("rem "))
+						continue;
+					string run_cmd = extract_vbs_js_run_command (line);
+					if (run_cmd.length == 0)
+						continue;
+					line = run_cmd;
+				}
+
+				string expanded = expand_win_script_vars (line, local_vars).strip ();
+				if (expanded.length == 0)
+					continue;
+
+				string target_tok, rest_args;
+				if (!peel_win_invocation (expanded, is_ps, out target_tok, out rest_args))
+					continue;
+
+				string cmd_base_low = basename_win (target_tok).down ();
+				if (is_win_script_boilerplate_cmd (cmd_base_low))
+					continue;
+
+				/* Follow nested script invocations recursively (depth <= 4 + cycle guard) */
+				string nested_script = resolve_win_file_by_exts (target_tok, current_dir, script_exts);
+				if (nested_script.length > 0) {
+					inspect_script_recursive (nested_script, depth + 1, visited, out_lines, ref first_exe);
+					continue;
+				}
+
+				/* Resolve concrete executable target for both identity matching and Priority-2 icon */
+				string resolved_exe = resolve_win_file_by_exts (target_tok, current_dir, exe_exts);
+				if (resolved_exe.length > 0) {
+					if (first_exe.length == 0 && !is_os_wrapper_binary (resolved_exe))
+						first_exe = resolved_exe;
+					out_lines.add (rest_args.length > 0
+						? "exec %s %s".printf (quote_win_arg (resolved_exe), rest_args)
+						: "exec %s".printf (quote_win_arg (resolved_exe)));
+				} else if (!target_tok.has_prefix ("-") && !target_tok.has_prefix ("/")
+					&& !target_tok.contains ("=") && !target_tok.contains ("(")) {
+					out_lines.add (rest_args.length > 0
+						? "exec %s %s".printf (quote_win_arg (target_tok), rest_args)
+						: "exec %s".printf (quote_win_arg (target_tok)));
+				}
+			}
+		}
+
+		string find_first_invoked_exe_in_script (string script_path)
+		{
+			string[] script_exts = { ".bat", ".cmd", ".ps1", ".vbs", ".wsf", ".js" };
+			string resolved = resolve_win_file_by_exts (script_path, "", script_exts);
+			if (resolved.length == 0)
+				return "";
+			var visited = new Gee.HashSet<string> ();
+			var lines = new Gee.ArrayList<string> ();
+			string first_exe = "";
+			inspect_script_recursive (resolved, 0, visited, lines, ref first_exe);
+			return first_exe;
+		}
+
+		string resolve_wrapper_icon_exe (string target, string args, string workdir)
+		{
+			string[] script_exts = { ".bat", ".cmd", ".ps1", ".vbs", ".wsf", ".js" };
+			string[] exe_exts = { ".exe", ".com" };
+			string base_dir = (workdir.length > 0) ? workdir : Path.get_dirname (target);
+
+			if (is_script_path (target))
+				return find_first_invoked_exe_in_script (target);
+
+			string full_cmd = (args.length > 0)
+				? "%s %s".printf (quote_win_arg (target), args)
+				: quote_win_arg (target);
+			string tgt_low = basename_win (target).down ();
+			bool is_ps = (tgt_low == "powershell.exe" || tgt_low == "pwsh.exe" || tgt_low == "powershell" || tgt_low == "pwsh");
+
+			string peeled_target, peeled_args;
+			if (!peel_win_invocation (full_cmd, is_ps, out peeled_target, out peeled_args))
+				return "";
+
+			string nested_script = resolve_win_file_by_exts (peeled_target, base_dir, script_exts);
+			if (nested_script.length > 0)
+				return find_first_invoked_exe_in_script (nested_script);
+
+			string inner_exe = resolve_win_file_by_exts (peeled_target, base_dir, exe_exts);
+			if (inner_exe.length > 0 && !is_os_wrapper_binary (inner_exe))
+				return inner_exe;
+
+			return "";
 		}
 
 		public string read_wrapper_script (string exe_or_path, out string resolved_path)
 		{
 			resolved_path = "";
-			return "";
+			if (exe_or_path.strip ().length == 0)
+				return "";
+
+			string[] script_exts = { ".bat", ".cmd", ".ps1", ".vbs", ".wsf", ".js" };
+			string found = resolve_win_file_by_exts (exe_or_path, "", script_exts);
+			if (found.length == 0)
+				return "";
+
+			var visited = new Gee.HashSet<string> ();
+			var lines = new Gee.ArrayList<string> ();
+			string first_exe = "";
+			inspect_script_recursive (found, 0, visited, lines, ref first_exe);
+			if (lines.size == 0)
+				return "";
+
+			var sb = new StringBuilder ();
+			foreach (var l in lines) {
+				if (sb.len + l.length + 1 > MAX_WRAPPER_SCRIPT_BYTES)
+					break;
+				sb.append (l);
+				sb.append_c ('\n');
+			}
+			if (sb.len == 0)
+				return "";
+			resolved_path = found;
+			return sb.str;
+		}
+
+		public void evict_process_cache (int pid)
+		{
+			if (pid <= 0)
+				pid_snapshot_cache.clear ();
+			else
+				pid_snapshot_cache.unset (pid);
 		}
 
 		public ProcessSnapshot inspect_process (int pid, bool include_children_and_fds = false)
 		{
+			if (pid <= 0) {
+				var empty = new ProcessSnapshot ();
+				empty.pid = pid;
+				return empty;
+			}
+
+			bool alive = Win32AppBridge.is_process_alive (pid) != 0;
+			if (!alive) {
+				pid_snapshot_cache.unset (pid);
+				var dead = new ProcessSnapshot ();
+				dead.pid = pid;
+				dead.is_alive = false;
+				return dead;
+			}
+
+			if (!include_children_and_fds && pid_snapshot_cache.has_key (pid)) {
+				var cached = pid_snapshot_cache.get (pid);
+				cached.is_alive = true;
+				return cached;
+			}
+
 			var snap = new ProcessSnapshot ();
 			snap.pid = pid;
-			if (pid <= 0)
-				return snap;
-
-			snap.is_alive = Win32AppBridge.is_process_alive (pid) != 0;
+			snap.is_alive = true;
 			snap.uid_matches_self = true;
 			string? exe = Win32AppBridge.get_process_exe (pid);
 			if (exe != null && exe.length > 0) {
@@ -1875,6 +3449,11 @@ namespace Plank
 				snap.executable_comm = path_stem (exe);
 				snap.full_cmdline = quote_win_arg (exe);
 				snap.cmdline_argv = new string[] { exe };
+			}
+			if (!include_children_and_fds) {
+				if (pid_snapshot_cache.size >= MAX_PID_CACHE_ENTRIES)
+					pid_snapshot_cache.clear ();
+				pid_snapshot_cache.set (pid, snap);
 			}
 			return snap;
 		}
@@ -2545,8 +4124,21 @@ namespace Plank
 		{
 			string? p = file.get_path ();
 			if (p != null && p.length > 0 && !is_network_path (p) && FileUtils.test (p, FileTest.EXISTS)) {
-				if (FileUtils.test (p, FileTest.IS_DIR))
+				if (FileUtils.test (p, FileTest.IS_DIR)) {
+					string custom_icon = read_folder_meta_key (p, "Icon");
+					if (custom_icon.length > 0) {
+						if (custom_icon.has_prefix ("file://") || Path.is_absolute (custom_icon)) {
+							string local = to_local_path (custom_icon);
+							int comma = local.last_index_of_char (',');
+							string check_p = (comma > 0) ? local.substring (0, comma) : local;
+							if (FileUtils.test (check_p, FileTest.EXISTS))
+								return custom_icon;
+						} else {
+							return custom_icon;
+						}
+					}
 					return "inode-directory;;folder";
+				}
 				return p;
 			}
 			return null;
@@ -2564,12 +4156,50 @@ namespace Plank
 				if (uri.length > 0 && !uris.contains (uri))
 					uris.add (uri);
 			});
+			if (uris.size > 0)
+				return uris;
+
+			string[]? raw_uris = selection_data.get_uris ();
+			if (raw_uris != null && raw_uris.length > 0) {
+				foreach (unowned string s in raw_uris) {
+					string cleaned = s.strip ();
+					if (cleaned.length > 0 && !uris.contains (cleaned))
+						uris.add (cleaned);
+				}
+			}
+
+			if (uris.size == 0) {
+				string? raw_text = selection_data.get_text ();
+				if (raw_text != null && raw_text.length > 0) {
+					foreach (unowned string line in raw_text.split ("\n")) {
+						string t = line.strip ();
+						if (t.length == 0)
+							continue;
+						string tlow = t.down ();
+						if (tlow.has_prefix ("http://") || tlow.has_prefix ("https://")
+							|| tlow.has_prefix ("ftp://") || tlow.has_prefix ("file://")
+							|| tlow.has_prefix ("aumid://")) {
+							if (!uris.contains (t))
+								uris.add (t);
+						} else if (Path.is_absolute (t) && FileUtils.test (t, FileTest.EXISTS)) {
+							string furi = to_file_uri (t);
+							if (furi.length > 0 && !uris.contains (furi))
+								uris.add (furi);
+						}
+					}
+				}
+			}
+
 			return uris;
 		}
 
 		public void cleanup ()
 		{
 			is_cleaned_up = true;
+			if (dir_change_timer_id != 0U) {
+				Source.remove (dir_change_timer_id);
+				dir_change_timer_id = 0U;
+			}
 			if (bg_sync_timer_id != 0U) {
 				Source.remove (bg_sync_timer_id);
 				bg_sync_timer_id = 0U;
@@ -2578,6 +4208,8 @@ namespace Plank
 				Source.remove (save_cache_timer_id);
 				save_cache_timer_id = 0U;
 			}
+			cancel_directory_monitors ();
+			extra_watched_uris.clear ();
 			foreach (var list in browser_monitors.values) {
 				foreach (var mon in list)
 					mon.cancel ();
@@ -2586,6 +4218,7 @@ namespace Plank
 			icon_cache.clear ();
 			failed_icon_keys.clear ();
 			lnk_cache.clear ();
+			pid_snapshot_cache.clear ();
 			disk_lnk_records.clear ();
 			apps_by_id.clear ();
 			cached_launcher_dirs = null;

@@ -149,6 +149,15 @@ namespace Win32SysBridge
 	[CCode (cname = "win32_sys_get_screenshots_dir")]
 	public static string? get_screenshots_dir ();
 
+	[CCode (cname = "win32_sys_validate_keyfile_isolated")]
+	public static int validate_keyfile_isolated (string path);
+
+	[CCode (cname = "win32_sys_canonicalize_path")]
+	public static string? canonicalize_path (string path);
+
+	[CCode (cname = "win32_sys_get_os_version")]
+	public static string? get_os_version ();
+
 	[CCode (cname = "win32_sys_acquire_single_instance")]
 	public static int acquire_single_instance (string dock_name);
 

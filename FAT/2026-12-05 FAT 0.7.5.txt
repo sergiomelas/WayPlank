@@ -12,8 +12,8 @@ Platform Validation Status & Qualification Scoreboard (7 Platforms):
       136 [ok] | 0 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 6 [  ] | 1 [NA] | 0 [ko]
   - FREEBSD LABWC (wlroots — FreeBSD 15.1): [IN PROGRESS — 95.0% (132/139)]
       131 [ok] | 0 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 6 [  ] | 6 [NA] | 0 [ko]
-  - WINDOWS (Win32 / DWM — Win 7 <-> 11+): [IN PROGRESS — 95.8% (137/143)]
-      131 [ok] | 4 [ko->ok] | 2 [ko->imp] | 1 [ko->test] | 5 [  ] | 3 [NA] | 0 [ko]
+  - WINDOWS (Win32 / DWM — Win 7 <-> 11+): [IN PROGRESS — 88.8% (127/143)]
+      124 [ok] | 2 [ko->ok] | 1 [ko->imp] | 14 [ko->test] | 2 [  ] | 3 [NA] | 0 [ko]
   - LINUX GNOME (Mutter Backend): [IN PROGRESS — 95.0% (133/140)]
       132 [ok] | 0 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 6 [  ] | 0 [NA] | 0 [ko]
   - LINUX KDE PLASMA 6 (KWin Backend): [IN PROGRESS — 97.1% (136/140)]
@@ -21,11 +21,11 @@ Platform Validation Status & Qualification Scoreboard (7 Platforms):
   - LINUX LABWC (wlroots Backend): [IN PROGRESS — 94.8% (127/134)]
       126 [ok] | 0 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 6 [  ] | 5 [NA] | 0 [ko]
   - TOTAL SCOREBOARD (7 PLATFORMS: 3 FREEBSD + 1 WINDOWS + 3 LINUX):
-      1000 Tests Defined | 984 Applicable | 924 [ok] | 7 [ko->ok] |
-      8 [ko->imp] (1.8 x7 folder contrast; Win 1.4 .lnk->.bat/script) |
-      7 [ko->test] (6.14 across 7 platforms) | 38 Pending [  ] | 16 [NA] |
-      0 [ko]
-      STATUS: OPEN — 95.4% (939/984 PASSED, 0 [ko], 7 [ko->test], 38 PENDING)
+      1000 Tests Defined | 984 Applicable | 917 [ok] | 5 [ko->ok] |
+      7 [ko->imp] (1.8 x7 folder contrast) |
+      20 [ko->test] (6.14 x7; Win P1-01..11: 1.4/5/6/9/10/14, 2.7, 7.12/17,
+      14.6, 15.3/5/6) | 35 Pending [  ] | 16 [NA] | 0 [ko]
+      STATUS: OPEN — 94.4% (929/984 PASSED, 0 [ko], 20 [ko->test], 35 PENDING)
 
 Test Status Legend (ISA-88 Qualification Standard):
   - [ok]        : Compliant / Passed (Phase B.1: {[ok], [ko->ok]} from frozen
@@ -2571,8 +2571,8 @@ SESSION 3 RESULT: (FREEBSD / Labwc-wlroots)
 
 ================================================================================
 SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
-  Status: [IN PROGRESS — 95.8% (137/143)] | 131 [ok] | 4 [ko->ok]
-          2 [ko->imp] | 1 [ko->test] | 5 [  ] | 3 [NA] | 0 [ko]
+  Status: [IN PROGRESS — 88.8% (127/143)] | 124 [ok] | 2 [ko->ok]
+          1 [ko->imp] | 14 [ko->test] | 2 [  ] | 3 [NA] | 0 [ko]
 ================================================================================
 
 0. Crashes during test
@@ -2586,7 +2586,7 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
    [ok] 1.3 Drag & Drop Rearranging: Drag icon along dock to reorder
         - In Free Mode, dragging an app past Trash strictly clamps before
           Trash; Trash is never displaced.
-   [ko->imp] 1.4 Pin via External Drag & Drop:
+   [ko->test] 1.4 Pin via External Drag & Drop:
         Drag .lnk / .exe / Start Menu shortcut onto dock
         - LIVE DEFECT (2026-12-05): Drag and drop of .lnk files onto dock is
           still broken on Windows.
@@ -2594,13 +2594,21 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           in win32-bridge.c before GTK3 resolve_link() strips .lnk paths,
           decode_native_drop_selection() + AUMID-only .lnk in Win32AppSystem.
         - GATE 2 (2026-12-05): Verified .lnk -> .exe drag-in works; .lnk to
-          .bat/script does not pin yet (deferred as minor polish -> V0.8.0).
-   [ok] 1.5 Drag-Off Removal (Poof):
+          .bat/script did not pin yet.
+        - FIX [P1-01] (V0.7.5 Zone 3D): Added .bat/.cmd/.ps1/.vbs/.wsf/.js
+          support, recursive read_wrapper_script() (depth <= 4, UTF-16/UTF-8),
+          3-tier icon priority (1 .lnk -> 2 inner .exe -> 3 fallback), and
+          PowerShell -ExecutionPolicy Bypass -File launch in Win32AppSystem.
+   [ko->test] 1.5 Drag-Off Removal (Poof):
+        - FIX [P1-11] (V0.7.5 Zone 3D): Clamped Win32Shell overlay bounds +
+          exact canvas_cx/cy compensation & AppBar self-strut workarea fix.
         - Drag pinned icon away from dock -> poof animation.
         - Drag a running pinned app off dock (or onto Trash): poof
           animation plays, app unpins and moves to running transient
           section BEFORE Trash (never past Trash or into trash zone).
-   [ok] 1.6 Drag & Drop Onto Icon: Drag compatible file onto app icon to open it
+   [ko->test] 1.6 Drag & Drop Onto Icon: Drag compatible file onto app icon to open it
+        - FIX [P1-09] (V0.7.5 Zone 3D): Added selection_data.get_uris()/text()
+          fallback in decode_native_drop_selection() for browser URL drops.
         - Verified 0-byte files (application/x-zerosize filename fallback),
           payloads with %F/%U, bounce feedback and window activation.
         - Verified dropping an incompatible file onto an icon cleanly rejects
@@ -2621,8 +2629,11 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Right-click opens dock management menu ('Keep in Dock', 'Open in
           File Browser', 'Preferences'); hovering other icons or leaving dock
           auto-dismisses popup.
-   [  ] 1.9 First-Run Onboarding Popup (Classic vs Explorer) & Read-Only Legacy
+   [ko->test] 1.9 First-Run Onboarding Popup (Classic vs Explorer) & Read-Only Legacy
         Plank Migration:
+        - FIX [P1-07] (V0.7.5 Zone 3D): get_folder_display_name() returns ""
+          when no .wayplank-folder override exists (restores Zone 1 category
+          localization on Windows Explorer onboarding folders).
         - On first start without 'onboarding-done', verify 100% read-only
           migration of compatible .dockitem launchers/folders from
           %LOCALAPPDATA%\plank/<dock>/launchers (leaving %LOCALAPPDATA%\plank untouched
@@ -2632,7 +2643,11 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           (Categorized + 4 Smart Drawers + 4 Default Docklets + Trash +
           Accordions + Window Cards) without ever deleting existing user items
           or folders.
-   [ok] 1.10 Universal 'Change Icon...' & Metadata Storage:
+   [ko->test] 1.10 Universal 'Change Icon...' & Metadata Storage:
+        - FIX [P1-07..08] (V0.7.5 Zone 3D): Persisted custom folder Name & Icon
+          in hidden .wayplank-folder INI (get_file_icon_token), plus persisted
+          custom launcher icons in custom-icons.ini + .wayplank-app OriginalIcon
+          with live lnk_cache/uwp_apps_by_aumid/cached_apps sync.
         - Right-click app or folder -> 'Change Icon...': verify instant
           search, custom GIO icon persistence, and 'Restore Default'
           (including automatic fallback if custom theme icon is missing).
@@ -2667,8 +2682,10 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Custom name persists in launcher-names.ini without touching
           .desktop/.lnk files, survives Move to Folder <-> Move to Dock,
           respects LockItems, and 'Reset Default' restores original name.
-   [  ] 1.14 Mirrored 'Add Effect' Pin/Drop Arrival Animation, Live 60 FPS
+   [ko->test] 1.14 Mirrored 'Add Effect' Pin/Drop Arrival Animation, Live 60 FPS
         Zoom Tracking, Silent Migration & Pre-Drop Pinned Accordion:
+        - FIX [P1-11] (V0.7.5 Zone 3D): Clamped Win32Shell overlay bounds +
+          canvas_cx/cy + GetFullPathNameW/RtlGetVersion/AppBar workarea fix.
         - Pin via 'Keep in Dock', external .desktop/file/folder drop, folder
           drawer move, or cross-dock drag: verify configured Add Effect 0..7
           (or instant None = 8) renders live at 60 FPS inside the target slot
@@ -2701,7 +2718,10 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           untranslated <pre>/<code>/.mermaid blocks.
         - Right-click on ANY item or dock background includes
           '_Shortcuts & Gestures...', '_Preferences...', and '_Quit'.
-   [ok] 2.7 Attention / Urgent State:
+   [ko->test] 2.7 Attention / Urgent State:
+        - FIX [P1-10] (V0.7.5 Zone 3D): Added Chromium/Opera/Firefox + 3-level
+          browser session watch, AssocQueryStringW defaults, 4 seeds,
+          priority_ids, is_terminal_emulator, .url IconFile, NoDisplay filter.
         Window requesting attention -> bounce/pulse effect using test_urgency.py
         in FAT folder
    [ok] 2.8 Close All (Multiple Windows):
@@ -3068,7 +3088,10 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Interactive Shortcuts & Gestures window and terminal cheatsheet
           ('wayplank --help') document Accordion controls, directional
           indicators, retention, right-click shortcuts, and icon chooser.
-   [ok] 7.12 Shortcuts & Gestures Centering:
+   [ko->test] 7.12 Shortcuts & Gestures Centering:
+        - FIX [P1-03] (V0.7.5 Zone 3D): Wired win32_bridge_set_display_callback
+          (WM_DISPLAYCHANGE/DPICHANGED/SPI_SETWORKAREA) + Gdk.Display monitors
+          in Win32Shell to emit primary_monitor_changed() on real primary swap.
         - Bug: set_titlebar() cleared window title to NULL ('wayplank'),
           causing Mutter bridge to misclassify dialog as dock.
    [ok] 7.13 Capability-Gated 'Workspace Only' Filtering:
@@ -3095,9 +3118,12 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Open About WayPlank dialog from dock context menu on GNOME Shell.
         - Verify window renders complete HeaderBar, title, and functional Close
           button; verify dialog can be closed with mouse click or Escape.
-   [  ] 7.17 Full Profile Disk Persistence in
+   [ko->test] 7.17 Full Profile Disk Persistence in
         %LOCALAPPDATA%\wayplank\latch-state.ini, Startup Validation & 'Load
         environment failed' Popup:
+        - FIX [P1-04] (V0.7.5 Zone 3D): Implemented real isolated validation in
+          Win32BootstrapRuntime via CreateProcessW(--validate-latch,
+          CREATE_NO_WINDOW, 5000ms timeout) in win32-sys-bridge.c.
         - Configure Theme, Pinned Apps Accordion ('Auto-Fit' vs 'Top N Most
           Used'), Focused App Highlight, Accordion Delay, and layout options,
           then close Preferences: verify all 48 DockPreferences keys + 7
@@ -3380,13 +3406,16 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           & AppImage discovery (#14, #16), folder drawer indicators, and URI/file
           drop launching operate cleanly through Hal.Apps (IAppSystem) with zero
           direct Posix / DesktopAppInfo / /proc leaks in Zone 1.
-   [ko->ok] 14.6 Multi-Dock Engine (dock1..dock4), Empty-Dock Lifecycle, Cross-Dock
+   [ko->test] 14.6 Multi-Dock Engine (dock1..dock4), Empty-Dock Lifecycle, Cross-Dock
         Drag/Pinning, Zone-Matched Accordion Unfold & Folder UX:
         - LIVE DEFECT (2026-12-05): Transferring an app across docks on Windows
           spawns an unpinnable running app item (drag-off / drag-to-trash works).
         - FIX (V0.7.5 Zone 3D): Sanitize Win32-illegal chars in launcher_id_stem
           (aumid://) & support AUMID-only .lnk descriptors in Win32AppSystem.
         - GATE 2 (2026-12-05): Verified cross-dock transfer works on Windows.
+        - FIX [P1-09] (V0.7.5 Zone 3D): Added paths_equal() in
+          launcher_uris_match(), DOS reserved stems + "item" fallback, and
+          relocate_launcher_for_dock_pin() deduplication in Win32AppSystem.
         - Verify single-process Multi-Dock ('Open Dock...', 'Close This Dock'
           preserving config, 'Delete This Dock...' wiping config; 'dock1'
           undeletable/unclosable with 'dock1'-only WayPlank icon, 'dock1'-only
@@ -3419,7 +3448,9 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Verify all 63 embedded WayPlank SVG icons (16 docklets, battery,
           volume, weather, brightness, session, WayPlank anchor, poof) render
           crisply at HiDPI scale with zero external 'loaders.cache' or DLLs.
-   [ok] 15.3 Embedded GSettings Schema Extraction & Portable Double-Click Run:
+   [ko->test] 15.3 Embedded GSettings Schema Extraction & Portable Double-Click Run:
+        - FIX [P1-04] (V0.7.5 Zone 3D): Replaced validate_keyfile_isolated()
+          stub with real CreateProcessW(--validate-latch) child process check.
         - Copy standalone 'wayplank.exe' to a clean Windows 10/11 folder and
           double-click; verify automatic extraction of 'gschemas.compiled' to
           '%LOCALAPPDATA%\WayPlank\glib-2.0\schemas\' and clean dock boot.
@@ -3428,17 +3459,23 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           and Per-User install into '%LOCALAPPDATA%\Programs\WayPlank\',
           Start Menu / Desktop shortcuts, Windows Installed Apps registration,
           and clean 'Uninstall.exe' preserving user dock profiles.
-   [ko->ok] 15.5 Win32Shell Layered Click-Through, AppBar Struts & Per-Monitor V2:
+   [ko->test] 15.5 Win32Shell Layered Click-Through, AppBar Struts & Per-Monitor V2:
         - LIVE DEFECT (2026-12-05): All spawned WayPlank windows (Weather,
           Weather Map, World Clock, etc.) appear in the Windows taskbar.
         - FIX (V0.7.5 Zone 3D): Own-PID EVENT_OBJECT_SHOW hook + TaskbarCreated
           sweep in win32-bridge.c calls ITaskbarList::DeleteTab on all own HWNDs.
         - GATE 2 (2026-12-05): Verified 0 internal WayPlank windows in taskbar.
+        - FIX [P1-03, P1-05] (V0.7.5 Zone 3D): Added display callback + Gdk
+          monitor hooks -> primary_monitor_changed(), plus SetConsoleCtrlHandler
+          + WM_ENDSESSION -> termination_requested(15) clean AppBar teardown.
         - Verify 'WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST',
           'WM_NCHITTEST -> HTTRANSPARENT' click-through outside the dock pill,
           'SHAppBarMessage' ReserveSpace struts, popup/tooltip anchoring, and
           Per-Monitor V2 HiDPI crispness across 100%/125%/150% scaling.
-   [ok] 15.6 Win32AppSystem (.lnk IShellLinkW, aumid://, SHIL_JUMBO & Argv):
+   [ko->test] 15.6 Win32AppSystem (.lnk IShellLinkW, aumid://, SHIL_JUMBO & Argv):
+        - FIX [P1-01..02, P1-06] (V0.7.5 Zone 3D): Implemented read_wrapper_script()
+          nested script unwrapping + 3-tier icon priority, live 250ms FileMonitor
+          directory watching, and per-PID cache + invalidate_process_cache(pid).
         - Verify '.lnk' and UWP 'aumid://' discovery, 256x256 'SHIL_JUMBO' /
           '.ico' / '.exe' icon extraction, '.url' routing (non-pinnable),
           'CommandLineToArgvW' backslash preservation, and 'HKCU\...\Run'

@@ -263,6 +263,24 @@ win32_app_set_thread_low_priority (void)
 #endif
 }
 
+void
+win32_app_set_file_hidden (const char *path)
+{
+#ifdef _WIN32
+	if (path == NULL || path[0] == '\0')
+		return;
+	WCHAR *wpath = utf8_to_wide (path);
+	if (wpath == NULL)
+		return;
+	DWORD attrs = GetFileAttributesW (wpath);
+	if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_HIDDEN) == 0)
+		SetFileAttributesW (wpath, attrs | FILE_ATTRIBUTE_HIDDEN);
+	g_free (wpath);
+#else
+	(void) path;
+#endif
+}
+
 int
 win32_app_resolve_lnk (
 	const char *lnk_path,
@@ -1225,6 +1243,55 @@ win32_app_exe_handles_ext (const char *exe_basename, const char *dot_ext)
 	(void) exe_basename;
 	(void) dot_ext;
 	return 0;
+#endif
+}
+
+char *
+win32_app_query_default_exe (const char *assoc_key)
+{
+#ifdef _WIN32
+	if (assoc_key == NULL || assoc_key[0] == '\0')
+		return g_strdup ("");
+
+	WCHAR *wkey = utf8_to_wide (assoc_key);
+	if (wkey == NULL)
+		return g_strdup ("");
+
+	WCHAR assoc_buf[MAX_PATH * 4];
+	assoc_buf[0] = L'\0';
+
+	/* For URL schemes (e.g. "https", "http"), prefer HKCU UrlAssociations UserChoice ProgId */
+	if (assoc_key[0] != '.') {
+		WCHAR ua_key[512];
+		if (_snwprintf (ua_key, sizeof (ua_key) / sizeof (ua_key[0]),
+			L"Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\%ls\\UserChoice", wkey) > 0) {
+			WCHAR progid[256];
+			DWORD sz = sizeof (progid);
+			if (RegGetValueW (HKEY_CURRENT_USER, ua_key, L"ProgId", RRF_RT_REG_SZ, NULL, progid, &sz) == ERROR_SUCCESS
+				&& progid[0] != L'\0') {
+				DWORD len = (DWORD) (sizeof (assoc_buf) / sizeof (assoc_buf[0]));
+				if (FAILED (AssocQueryStringW (ASSOCF_NONE, ASSOCSTR_EXECUTABLE, progid, L"open", assoc_buf, &len)))
+					assoc_buf[0] = L'\0';
+			}
+		}
+	}
+
+	if (assoc_buf[0] == L'\0') {
+		DWORD len = (DWORD) (sizeof (assoc_buf) / sizeof (assoc_buf[0]));
+		if (FAILED (AssocQueryStringW (ASSOCF_NONE, ASSOCSTR_EXECUTABLE, wkey, L"open", assoc_buf, &len))) {
+			len = (DWORD) (sizeof (assoc_buf) / sizeof (assoc_buf[0]));
+			if (FAILED (AssocQueryStringW (ASSOCF_NONE, ASSOCSTR_EXECUTABLE, wkey, NULL, assoc_buf, &len)))
+				assoc_buf[0] = L'\0';
+		}
+	}
+
+	g_free (wkey);
+	if (assoc_buf[0] == L'\0')
+		return g_strdup ("");
+	return wide_to_utf8 (assoc_buf);
+#else
+	(void) assoc_key;
+	return g_strdup ("");
 #endif
 }
 

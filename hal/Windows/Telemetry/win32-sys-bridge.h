@@ -111,7 +111,10 @@ int win32_sys_set_autostart_enabled (int enabled);
 int win32_sys_capture_screen_rgba (uint8_t **out_rgba, int *out_w, int *out_h);
 char *win32_sys_get_screenshots_dir (void);
 
-/* Single-instance Mutex & --replace process cleanup */
+/* Single-instance Mutex, isolated KeyFile validator, path/OS helpers & --replace process cleanup */
+int win32_sys_validate_keyfile_isolated (const char *path);
+char *win32_sys_canonicalize_path (const char *path);
+char *win32_sys_get_os_version (void);
 int win32_sys_acquire_single_instance (const char *dock_name);
 void win32_sys_replace_running_instances (void);
 

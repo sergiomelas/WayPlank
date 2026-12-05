@@ -30,6 +30,7 @@ namespace Plank
 	{
 		static Win32BootstrapRuntime? instance = null;
 		string? cached_schema_dir = null;
+		bool lifecycle_installed = false;
 
 		public static Win32BootstrapRuntime get_default ()
 		{
@@ -138,7 +139,12 @@ namespace Plank
 				return false;
 			}
 		}
-		public bool validate_keyfile_isolated (string path) { return true; }
+		public bool validate_keyfile_isolated (string path)
+		{
+			if (path.length == 0)
+				return false;
+			return Win32SysBridge.validate_keyfile_isolated (path) != 0;
+		}
 
 		public bool is_autostart_enabled ()
 		{
@@ -202,28 +208,105 @@ namespace Plank
 
 		public string canonicalize_path (string path)
 		{
+			if (path.length == 0)
+				return "";
+			string? canon = Win32SysBridge.canonicalize_path (path);
+			if (canon != null && canon.length > 0)
+				return canon;
 			return path.replace ("/", "\\");
 		}
 
 		public bool paths_equal (string path_a, string path_b)
 		{
+			if (path_a == path_b)
+				return true;
+			if (path_a.length == 0 || path_b.length == 0)
+				return false;
 			return canonicalize_path (path_a).down () == canonicalize_path (path_b).down ();
+		}
+
+		static string? lookup_env_ci (string name)
+		{
+			string? direct = Environment.get_variable (name);
+			if (direct != null)
+				return direct;
+			string needle = name.down ();
+			foreach (unowned string key in Environment.list_variables ()) {
+				if (key.down () == needle)
+					return Environment.get_variable (key);
+			}
+			return null;
 		}
 
 		public string expand_path_variables (string raw, Gee.HashMap<string, string>? extra_vars = null)
 		{
 			if (raw.length == 0)
 				return raw;
-			string result = raw;
-			if (result.has_prefix ("~/") || result.has_prefix ("~\\"))
-				result = Path.build_filename (Environment.get_home_dir (), result.substring (2));
-			if (extra_vars != null) {
-				foreach (var entry in extra_vars.entries) {
-					result = result.replace ("%" + entry.key + "%", entry.value);
-					result = result.replace ("$" + entry.key, entry.value);
+			string s = raw.strip ();
+
+			if (extra_vars != null && extra_vars.size > 0 && (s.contains ("$") || s.contains ("%"))) {
+				var sorted_keys = new Gee.ArrayList<string> ();
+				sorted_keys.add_all (extra_vars.keys);
+				sorted_keys.sort ((a, b) => {
+					if (a.length != b.length)
+						return b.length - a.length;
+					return strcmp (a, b);
+				});
+				foreach (var k in sorted_keys) {
+					var val = extra_vars.get (k) ?? "";
+					s = s.replace ("${" + k + "}", val);
+					s = s.replace ("$" + k, val);
+					s = s.replace ("%" + k + "%", val);
 				}
 			}
-			return result;
+
+			string home = Environment.get_home_dir ();
+			string user = Environment.get_user_name ();
+			string cfg = Environment.get_user_config_dir ();
+			string data = Environment.get_user_data_dir ();
+			if (cfg.length > 0) {
+				if (home.length > 0)
+					s = s.replace ("${XDG_CONFIG_HOME:-$HOME/.config}", cfg).replace ("${XDG_CONFIG_HOME:-${HOME}/.config}", cfg);
+				s = s.replace ("${XDG_CONFIG_HOME}", cfg).replace ("$XDG_CONFIG_HOME", cfg);
+			}
+			if (data.length > 0) {
+				if (home.length > 0)
+					s = s.replace ("${XDG_DATA_HOME:-$HOME/.local/share}", data).replace ("${XDG_DATA_HOME:-${HOME}/.local/share}", data);
+				s = s.replace ("${XDG_DATA_HOME}", data).replace ("$XDG_DATA_HOME", data);
+			}
+			if (home.length > 0) {
+				s = s.replace ("${HOME}", home).replace ("$HOME", home);
+				if (s == "~")
+					s = home;
+				else if (s.has_prefix ("~/") || s.has_prefix ("~\\"))
+					s = Path.build_filename (home, s.substring (2));
+			}
+			if (user.length > 0)
+				s = s.replace ("${USER}", user).replace ("$USER", user);
+
+			/* Expand Windows %ENVVAR% references */
+			if (s.contains ("%")) {
+				var sb = new StringBuilder.sized (s.length);
+				int i = 0;
+				while (i < s.length) {
+					if (s[i] == '%') {
+						int close = s.index_of_char ('%', i + 1);
+						if (close > i + 1) {
+							string vname = s.substring (i + 1, close - i - 1);
+							string? val = lookup_env_ci (vname);
+							if (val != null) {
+								sb.append (val);
+								i = close + 1;
+								continue;
+							}
+						}
+					}
+					sb.append_c (s[i]);
+					i++;
+				}
+				s = sb.str;
+			}
+			return s;
 		}
 
 		public int get_current_pid ()
@@ -235,6 +318,9 @@ namespace Plank
 
 		public string os_release_summary ()
 		{
+			string? ver = Win32SysBridge.get_os_version ();
+			if (ver != null && ver.length > 0)
+				return ver;
 			return "Windows (Win32 HAL)";
 		}
 
@@ -253,7 +339,18 @@ namespace Plank
 			remote_action_requested ("dock1", action);
 		}
 
-		public void install_lifecycle_signals () {}
+		void on_win32_terminate ()
+		{
+			termination_requested (15);
+		}
+
+		public void install_lifecycle_signals ()
+		{
+			if (lifecycle_installed)
+				return;
+			lifecycle_installed = true;
+			Win32Bridge.set_terminate_callback (on_win32_terminate);
+		}
 		public void install_session_and_upgrade_watchers ()
 		{
 			Win32Bridge.set_resume_callback (on_win32_resume);
@@ -330,8 +427,17 @@ namespace Plank
 			return args.to_array ();
 		}
 
+		public void invalidate_process_cache (int pid)
+		{
+			Win32AppSystem.get_default ().evict_process_cache (pid);
+		}
+
 		public void cleanup ()
 		{
+			if (lifecycle_installed) {
+				Win32Bridge.set_terminate_callback (null);
+				lifecycle_installed = false;
+			}
 			Win32Bridge.set_resume_callback (null);
 			Win32Bridge.set_ipc_callback (null);
 		}

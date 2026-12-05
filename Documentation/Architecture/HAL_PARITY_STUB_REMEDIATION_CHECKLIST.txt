@@ -36,7 +36,7 @@ DUAL-STATE ISA-88 TRACKING MODEL (IMPLEMENTATION GATE + LIVE FAT GATE):
        locally.
      - Stage 2 (FAT): Human Maintainer runs the exact Live FAT Checks in
        Section 5 on target OS(es) and signs off `FAT: [ko->test] -> [ko->ok]`
-       (or `[ok]` / `[ko]`). Formal `FAT/2026-12-04 FAT 0.7.5.txt` (and 4-way
+       (or `[ok]` / `[ko]`). Formal `FAT/2026-12-05 FAT 0.7.5.txt` (and 4-way
        FAT template/register/README if new permanent FAT points are promoted)
        is updated ONLY upon explicit Maintainer command.
 
@@ -69,31 +69,31 @@ DUAL-STATE ISA-88 TRACKING MODEL (IMPLEMENTATION GATE + LIVE FAT GATE):
 
   IMPL | FAT  | ID      | Class | FAT Ref(s)     | Scope Summary
   -----+------+---------+-------+----------------+------------------------------
-  [  ] | [  ] | [P1-01] | STUB  | 1.4, 2.x, 15.6 | Win: read_wrapper_script() +
+  [ok] | [ko->test] | [P1-01] | STUB | 1.4, 2.x, 15.6 | Win: read_wrapper_script() +
        |      |         |       |                | .lnk->.bat/.cmd/.ps1 nested +
        |      |         |       |                | icon 1).lnk 2).exe 3)fallback
-  [  ] | [  ] | [P1-02] | STUB  | 1.8, 15.6      | Win: set_extra_watched_dirs()
+  [ok] | [ko->test] | [P1-02] | STUB | 1.8, 15.6      | Win: set_extra_watched_dirs()
        |      |         |       |                | live FileMonitor (250ms)
-  [  ] | [  ] | [P1-03] | STUB  | 7.12, 15.5     | Win: Win32Shell emit
+  [ok] | [ko->test] | [P1-03] | STUB | 7.12, 15.5     | Win: Win32Shell emit
        |      |         |       |                | primary_monitor_changed
-  [  ] | [  ] | [P1-04] | STUB  | 7.17, 15.3     | Win: validate_keyfile_isolated
+  [ok] | [ko->test] | [P1-04] | STUB | 7.17, 15.3     | Win: validate_keyfile_isolated
        |      |         |       |                | CreateProcessW(--validate-ltch)
-  [  ] | [  ] | [P1-05] | STUB  | 11.x, 15.5     | Win: install_lifecycle_signals
+  [ok] | [ko->test] | [P1-05] | STUB | 11.x, 15.5     | Win: install_lifecycle_signals
        |      |         |       |                | ConsoleCtrl + WM_ENDSESSION
-  [  ] | [  ] | [P1-06] | STUB  | 2.x, 15.6      | Win: invalidate_process_cache
+  [ok] | [ko->test] | [P1-06] | STUB | 2.x, 15.6      | Win: invalidate_process_cache
        |      |         |       |                | per-PID cache eviction hook
-  [  ] | [  ] | [P1-07] | GAP   | 1.8, 1.9, 1.10 | Win: ensure_launcher_folder &
+  [ok] | [ko->test] | [P1-07] | GAP  | 1.8, 1.9, 1.10 | Win: ensure_launcher_folder &
        |      |         |       |                | get_folder_display_name +
        |      |         |       |                | custom folder icon metadata
-  [  ] | [  ] | [P1-08] | GAP   | 1.10, 15.6     | Win: persist custom_icon_overr
+  [ok] | [ko->test] | [P1-08] | GAP  | 1.10, 15.6     | Win: persist custom_icon_overr
        |      |         |       |                | custom-icons.ini + UWP sync
-  [  ] | [  ] | [P1-09] | GAP   | 1.4, 1.6, 14.6 | Win: launcher_uris_match, DOS
+  [ok] | [ko->test] | [P1-09] | GAP  | 1.4, 1.6, 14.6 | Win: launcher_uris_match, DOS
        |      |         |       |                | stems, relocate dedup, drop
        |      |         |       |                | URL/text fallback
-  [  ] | [  ] | [P1-10] | GAP   | 1.9, 2.7, 15.6 | Win: Chromium/Opera/Firefox,
+  [ok] | [ko->test] | [P1-10] | GAP  | 1.9, 2.7, 15.6 | Win: Chromium/Opera/Firefox,
        |      |         |       |                | 3-lvl watch, AssocQueryString,
        |      |         |       |                | seeds, priority_ids, terminal
-  [  ] | [  ] | [P1-11] | GAP   | 1.5, 1.14,15.5 | Win: canonicalize/expand_path,
+  [ok] | [ko->test] | [P1-11] | GAP  | 1.5, 1.14,15.5 | Win: canonicalize/expand_path,
        |      |         |       |                | RtlGetVersion, overlay clamp,
        |      |         |       |                | AppBar workarea feedback fix
   -----+------+---------+-------+----------------+------------------------------
@@ -152,7 +152,7 @@ DUAL-STATE ISA-88 TRACKING MODEL (IMPLEMENTATION GATE + LIVE FAT GATE):
 ================================================================================
 2. SUB-GATE P1 — hal/Windows/ APPSYSTEM, SHELL & RUNTIME PARITY (WINDOWS-ONLY)
 ================================================================================
-Approval Marker : [P1-APPROVAL] Pending Maintainer OK
+Approval Marker : [P1-APPROVAL] APPROVED & BUILT (11/11 IMPL [ok], Gate 2 Open)
 Files Modified  : hal/Windows/AppSystem/Win32AppSystem.vala
                   hal/Windows/AppSystem/win32-app-bridge.{c,h}
                   hal/Windows/Compositor/Win32Shell.vala
@@ -163,7 +163,7 @@ Files Modified  : hal/Windows/AppSystem/Win32AppSystem.vala
 Unix Impact     : ZERO (0 files modified outside hal/Windows/ & vapi/windows/)
 Build Gate      : WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
 
-  [  ]|[  ] [P1-01] Win32AppSystem: read_wrapper_script() + .lnk->.bat/.cmd/.ps1
+  [ok]|[ko->test] [P1-01] Win32AppSystem: read_wrapper_script() + .lnk->.bat/.cmd/.ps1
        - Peer Ref : hal/Freedesktop/Xdg/XdgAppSystem.vala:2616-2674
                     lib/Services/ApplicationIdentity.vala:379-390, 731-965
        - Details  :
@@ -192,20 +192,20 @@ Build Gate      : WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
              `conhost.exe`, `wt.exe`, `javaw.exe`, `java.exe`, `python.exe`,
              `pythonw.exe`, `py.exe`, `node.exe`).
 
-  [  ]|[  ] [P1-02] Win32AppSystem: set_extra_watched_directories() Monitors
+  [ok]|[ko->test] [P1-02] Win32AppSystem: set_extra_watched_directories() Monitors
        - Peer Ref : hal/Freedesktop/Xdg/XdgAppSystem.vala:184-228, 367-387
        - Details  : Attach `GLib.File.monitor_directory` on Start Menu roots,
          Desktop, `synthetic-launchers`, and caller `folder_uris`; debounce
          250 ms -> `schedule_bg_delta_sync(250)` + `apps_changed()`; cancel in
          `cleanup()`.
 
-  [  ]|[  ] [P1-03] Win32Shell: Emit `primary_monitor_changed`
+  [ok]|[ko->test] [P1-03] Win32Shell: Emit `primary_monitor_changed`
        - Peer Ref : hal/Freedesktop/Shell/LayerShellDockShell.vala:225, 242-245
        - Details  : Add `win32_bridge_set_display_callback` on
          `WM_DISPLAYCHANGE`/`SPI_SETWORKAREA` + `Gdk.Display.monitor_added`/
          `removed`; emit `primary_monitor_changed()` when primary rect changes.
 
-  [  ]|[  ] [P1-04] Win32BootstrapRuntime: Real `validate_keyfile_isolated()`
+  [ok]|[ko->test] [P1-04] Win32BootstrapRuntime: Real `validate_keyfile_isolated()`
        - Peer Ref : hal/Linux/LinuxPlatformRuntime.vala:140-166
                     HAL_WINDOWS_BACKEND.md §2.0, §6 (`CreateProcessW`)
        - Details  : Spawn hidden child `CreateProcessW(self_exe,
@@ -213,17 +213,17 @@ Build Gate      : WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
          (exact 1:1 process-isolated equivalent of Linux/BSD `fork()`) verifying
          `"LatchState"` or `"DockPreferences"` group and readable keys cleanly.
 
-  [  ]|[  ] [P1-05] Win32BootstrapRuntime: `install_lifecycle_signals()`
+  [ok]|[ko->test] [P1-05] Win32BootstrapRuntime: `install_lifecycle_signals()`
        - Peer Ref : hal/Linux/LinuxPlatformRuntime.vala:414-435
        - Details  : `SetConsoleCtrlHandler` (`CTRL_C`/`BREAK`/`CLOSE`/`LOGOFF`/
          `SHUTDOWN`) + `WM_ENDSESSION` -> `g_idle_add` ->
          `termination_requested (15)`.
 
-  [  ]|[  ] [P1-06] Win32BootstrapRuntime: Override `invalidate_process_cache()`
+  [ok]|[ko->test] [P1-06] Win32BootstrapRuntime: Override `invalidate_process_cache()`
        - Peer Ref : hal/Linux/LinuxPlatformRuntime.vala:529-532
        - Details  : Delegate to `Win32AppSystem.evict_process_cache (pid)`.
 
-  [  ]|[  ] [P1-07] Win32AppSystem: Folder Metadata & Localization Parity
+  [ok]|[ko->test] [P1-07] Win32AppSystem: Folder Metadata & Localization Parity
        - Peer Ref : hal/Freedesktop/Xdg/XdgAppSystem.vala:1663-1743, 2961-2996
        - Details  : Persist `display_name` & `icon_token` in `.wayplank-folder`
          (hidden INI in folder, ignored by `is_folder_metadata_file`); return
@@ -231,27 +231,27 @@ Build Gate      : WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
          localizes default category folders; read custom icon in
          `get_file_icon_token()`.
 
-  [  ]|[  ] [P1-08] Win32AppSystem: Persistent Custom Launcher Icons + Sync
+  [ok]|[ko->test] [P1-08] Win32AppSystem: Persistent Custom Launcher Icons + Sync
        - Peer Ref : hal/Freedesktop/Xdg/XdgAppSystem.vala:2243-2386
        - Details  : Persist `custom_icon_overrides` in `%LOCALAPPDATA%\WayPlank
          \custom-icons.ini`, update `.wayplank-app` `Icon`/`OriginalIcon`, and
          refresh `lnk_cache`, `uwp_apps_by_aumid`, and `cached_apps`.
 
-  [  ]|[  ] [P1-09] Win32AppSystem: URI/Stem/Relocate/Drop Hygiene
+  [ok]|[ko->test] [P1-09] Win32AppSystem: URI/Stem/Relocate/Drop Hygiene
        - Peer Ref : hal/Freedesktop/Xdg/XdgAppSystem.vala:902-984, 1771, 3003
        - Details  : `paths_equal()` in `launcher_uris_match()`, DOS reserved
          name guard + `"item"` fallback in `launcher_id_stem()`, dedup in
          `relocate_launcher_for_dock_pin()`, `selection_data` fallback in
          `decode_native_drop_selection()`.
 
-  [  ]|[  ] [P1-10] Win32AppSystem: Browsers, Watch, Defaults & Categories
+  [ok]|[ko->test] [P1-10] Win32AppSystem: Browsers, Watch, Defaults & Categories
        - Peer Ref : hal/Freedesktop/Xdg/XdgAppSystem.vala:1503-1661, 2388-2614
        - Details  : Add `CHROMIUM`/`OPERA`/`FIREFOX`, 3-level browser session
          watch, `AssocQueryStringW` (`shlwapi.dll`) default roles, 4 seed apps,
          `priority_ids` in `populate_category_folder()`, `is_terminal_emulator`,
          `.url` `IconFile=`, and `include_nodisplay` filtering.
 
-  [  ]|[  ] [P1-11] Win32Runtime & Win32Shell Path/Version/Overlay Parity
+  [ok]|[ko->test] [P1-11] Win32Runtime & Win32Shell Path/Version/Overlay Parity
        - Peer Ref : hal/Linux/LinuxPlatformRuntime.vala:326-412
                     hal/Freedesktop/Shell/SurfaceCoordinateService.vala:128-200
        - Details  : `GetFullPathNameW`+`GetLongPathNameW`, `expand_path_vars`
@@ -312,7 +312,7 @@ build passes (`IMPL: [ok]`, `FAT: [ko->test]`). Checkboxes below map 1:1 to
 the 36 governed items and identify exact formal `FAT 0.7.5` points affected.
 
 --- 5.1 SUB-GATE P1 LIVE FAT CHECKS (WINDOWS 7 <-> 11+) ---
-  [  ] FAT-P1-01 (Formal FAT 1.4, 2.x, 15.6 -> [P1-01]):
+  [ko->test] FAT-P1-01 (Formal FAT 1.4, 2.x, 15.6 -> [P1-01]):
        - Drag `.lnk -> .exe` onto dock -> pins & launches cleanly.
        - Drag `.lnk -> .bat` (and `.lnk -> .cmd`) onto dock -> pins with link
          name as identity, runs `.bat` on click, matches spawned app window.
@@ -321,46 +321,46 @@ the 36 governed items and identify exact formal `FAT 0.7.5` points affected.
        - Drag nested `.lnk -> a.bat -> call b.bat -> start "" "notepad.exe"`
          with NO custom icon on `.lnk` -> icon resolves to `notepad.exe`!
        - Set custom icon on `.lnk` -> `.lnk` icon wins (Priority 1 > 2 > 3).
-  [  ] FAT-P1-02 (Formal FAT 1.8, 15.6 -> [P1-02]):
+  [ko->test] FAT-P1-02 (Formal FAT 1.8, 15.6 -> [P1-02]):
        - While WayPlank is running, create/delete a new `.lnk` on Desktop or
          Start Menu or inside a pinned Folder -> Applications Menu & Folder
          Drawer update automatically within ~1s without restarting WayPlank.
-  [  ] FAT-P1-03 (Formal FAT 7.12, 15.5 -> [P1-03]):
+  [ko->test] FAT-P1-03 (Formal FAT 7.12, 15.5 -> [P1-03]):
        - On dual-monitor Windows, set dock to "On Primary Display", then swap
          Primary Display in Windows Display Settings -> dock relocates to the
          new primary display automatically without restarting.
-  [  ] FAT-P1-04 (Formal FAT 7.17, 15.3 -> [P1-04]):
+  [ko->test] FAT-P1-04 (Formal FAT 7.17, 15.3 -> [P1-04]):
        - Corrupt/truncate a `.dockitem` or latch file -> verify WayPlank
          detects invalid KeyFile (`validate_keyfile_isolated == false`) and
          recovers cleanly without crash or broken preferences.
-  [  ] FAT-P1-05 (Formal FAT 11.x, 15.5 -> [P1-05]):
+  [ko->test] FAT-P1-05 (Formal FAT 11.x, 15.5 -> [P1-05]):
        - Launch `wayplank.exe` from PowerShell/cmd with Reserve Screen Space ON,
          press Ctrl+C (or Windows Sign Out) -> clean teardown, AppBar strut
          immediately removed (Windows workarea restored).
-  [  ] FAT-P1-06 (Formal FAT 2.x, 15.6 -> [P1-06]):
+  [ko->test] FAT-P1-06 (Formal FAT 2.x, 15.6 -> [P1-06]):
        - Open and close apps repeatedly (including PID reuse) -> zero stale
          process cache matches.
-  [  ] FAT-P1-07 (Formal FAT 1.8, 1.9, 1.10 -> [P1-07]):
+  [ko->test] FAT-P1-07 (Formal FAT 1.8, 1.9, 1.10 -> [P1-07]):
        - Switch WayPlank UI language to Italian -> Explorer default category
          folders ("Internet", "Ufficio", "Media", "Giochi", "Utilità") localize
          correctly (not stuck in English basename).
        - Right-click a Folder -> Change Icon... -> custom icon persists across
          WayPlank restarts; Reset Icon restores default folder icon cleanly.
-  [  ] FAT-P1-08 (Formal FAT 1.10, 15.6 -> [P1-08]):
+  [ko->test] FAT-P1-08 (Formal FAT 1.10, 15.6 -> [P1-08]):
        - Right-click a pinned `.lnk`, `.exe`, and UWP `aumid://` app -> Change
          Icon... -> restart WayPlank -> custom icon persists for all 3 types;
          Reset Icon restores original icon cleanly.
-  [  ] FAT-P1-09 (Formal FAT 1.4, 1.6, 14.6 -> [P1-09]):
+  [ko->test] FAT-P1-09 (Formal FAT 1.4, 1.6, 14.6 -> [P1-09]):
        - Drag a web URL from Chrome/Edge onto dock -> opens in browser cleanly
          (`decode_native_drop_selection` fallback).
        - Move a Start Menu app from Folder Drawer to dock -> no duplicate file
          created in `synthetic-launchers`.
-  [  ] FAT-P1-10 (Formal FAT 1.9, 2.7, 15.6 -> [P1-10]):
+  [ko->test] FAT-P1-10 (Formal FAT 1.9, 2.7, 15.6 -> [P1-10]):
        - Onboarding Explorer/Classic seeds File Manager + real Windows default
          browser (`AssocQueryStringW`) + Terminal + Text Editor.
        - Multi-profile detection works on Chrome, Edge, Brave, Opera, Firefox.
        - Default Explorer category folders honor `priority_ids` ordering.
-  [  ] FAT-P1-11 (Formal FAT 1.5, 1.14, 15.5 -> [P1-11]):
+  [ko->test] FAT-P1-11 (Formal FAT 1.5, 1.14, 15.5 -> [P1-11]):
        - Trigger Poof / Add Effect near left/right screen edge -> animation
          stays clamped inside monitor centered on icon (never clipped or spilled
          to adjacent monitor).

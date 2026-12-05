@@ -96,6 +96,12 @@ namespace Win32Bridge
 	[CCode (cname = "win32_bridge_set_theme_callback")]
 	public static void set_theme_callback (WindowEventCallback? cb);
 
+	[CCode (cname = "win32_bridge_set_display_callback")]
+	public static void set_display_callback (WindowEventCallback? cb);
+
+	[CCode (cname = "win32_bridge_set_terminate_callback")]
+	public static void set_terminate_callback (WindowEventCallback? cb);
+
 	[CCode (cname = "win32_bridge_set_deactivate_callback")]
 	public static void set_deactivate_callback (WindowEventCallback? cb);
 

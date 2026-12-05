@@ -2401,3 +2401,180 @@ win32_sys_replace_running_instances (void)
 	CloseHandle (snap);
 #endif
 }
+
+#ifdef _WIN32
+static void
+append_quoted_win_arg_w (GString *buf, const WCHAR *warg)
+{
+	/* Append UTF-16 WCHARs packed as raw bytes into GString (2 bytes per WCHAR) */
+	static const WCHAR q = L'"';
+	static const WCHAR bs = L'\\';
+	g_string_append_len (buf, (const char *) &q, sizeof (WCHAR));
+	int pending_bs = 0;
+	for (const WCHAR *p = warg; *p != L'\0'; p++) {
+		if (*p == L'\\') {
+			pending_bs++;
+		} else if (*p == L'"') {
+			for (int i = 0; i < pending_bs * 2 + 1; i++)
+				g_string_append_len (buf, (const char *) &bs, sizeof (WCHAR));
+			g_string_append_len (buf, (const char *) &q, sizeof (WCHAR));
+			pending_bs = 0;
+		} else {
+			for (int i = 0; i < pending_bs; i++)
+				g_string_append_len (buf, (const char *) &bs, sizeof (WCHAR));
+			pending_bs = 0;
+			g_string_append_len (buf, (const char *) p, sizeof (WCHAR));
+		}
+	}
+	for (int i = 0; i < pending_bs * 2; i++)
+		g_string_append_len (buf, (const char *) &bs, sizeof (WCHAR));
+	g_string_append_len (buf, (const char *) &q, sizeof (WCHAR));
+}
+#endif
+
+int
+win32_sys_validate_keyfile_isolated (const char *path)
+{
+#ifdef _WIN32
+	if (path == NULL || path[0] == '\0')
+		return 0;
+
+	WCHAR self_exe[MAX_PATH * 4];
+	DWORD nlen = GetModuleFileNameW (NULL, self_exe, (DWORD) (sizeof (self_exe) / sizeof (self_exe[0])));
+	if (nlen == 0 || nlen >= (DWORD) (sizeof (self_exe) / sizeof (self_exe[0])))
+		return 1;
+
+	WCHAR *wpath = sys_utf8_to_wide (path);
+	if (wpath == NULL)
+		return 0;
+
+	GString *cmd_buf = g_string_sized_new (512);
+	append_quoted_win_arg_w (cmd_buf, self_exe);
+	static const WCHAR flag_w[] = L" --validate-latch ";
+	g_string_append_len (cmd_buf, (const char *) flag_w, (gssize) ((sizeof (flag_w) / sizeof (WCHAR) - 1) * sizeof (WCHAR)));
+	append_quoted_win_arg_w (cmd_buf, wpath);
+	static const WCHAR nul_w = L'\0';
+	g_string_append_len (cmd_buf, (const char *) &nul_w, sizeof (WCHAR));
+	g_free (wpath);
+
+	STARTUPINFOW si;
+	PROCESS_INFORMATION pi;
+	memset (&si, 0, sizeof (si));
+	memset (&pi, 0, sizeof (pi));
+	si.cb = sizeof (si);
+	si.dwFlags = STARTF_USESHOWWINDOW;
+	si.wShowWindow = SW_HIDE;
+
+	BOOL started = CreateProcessW (
+		self_exe,
+		(LPWSTR) cmd_buf->str,
+		NULL,
+		NULL,
+		FALSE,
+		CREATE_NO_WINDOW,
+		NULL,
+		NULL,
+		&si,
+		&pi
+	);
+	g_string_free (cmd_buf, TRUE);
+
+	if (!started)
+		return 1;
+
+	int ok = 0;
+	DWORD wr = WaitForSingleObject (pi.hProcess, 5000);
+	if (wr == WAIT_OBJECT_0) {
+		DWORD exit_code = 1;
+		if (GetExitCodeProcess (pi.hProcess, &exit_code) && exit_code == 0)
+			ok = 1;
+	} else {
+		TerminateProcess (pi.hProcess, 1);
+	}
+	CloseHandle (pi.hThread);
+	CloseHandle (pi.hProcess);
+	return ok;
+#else
+	(void) path;
+	return 1;
+#endif
+}
+
+char *
+win32_sys_canonicalize_path (const char *path)
+{
+#ifdef _WIN32
+	if (path == NULL || path[0] == '\0')
+		return g_strdup ("");
+
+	WCHAR *wpath = sys_utf8_to_wide (path);
+	if (wpath == NULL)
+		return g_strdup (path);
+
+	WCHAR full_buf[MAX_PATH * 4];
+	WCHAR long_buf[MAX_PATH * 4];
+	const WCHAR *chosen = wpath;
+
+	DWORD flen = GetFullPathNameW (wpath, (DWORD) (sizeof (full_buf) / sizeof (full_buf[0])), full_buf, NULL);
+	if (flen > 0 && flen < (DWORD) (sizeof (full_buf) / sizeof (full_buf[0]))) {
+		chosen = full_buf;
+		/* Avoid SMB stalls on UNC paths; resolve 8.3 short paths on local drives */
+		if (!(full_buf[0] == L'\\' && full_buf[1] == L'\\')) {
+			DWORD llen = GetLongPathNameW (full_buf, long_buf, (DWORD) (sizeof (long_buf) / sizeof (long_buf[0])));
+			if (llen > 0 && llen < (DWORD) (sizeof (long_buf) / sizeof (long_buf[0])))
+				chosen = long_buf;
+		}
+	}
+
+	char *utf8 = sys_wide_to_utf8 (chosen);
+	g_free (wpath);
+
+	if (utf8 != NULL) {
+		size_t ulen = strlen (utf8);
+		while (ulen > 3 && (utf8[ulen - 1] == '\\' || utf8[ulen - 1] == '/')) {
+			utf8[ulen - 1] = '\0';
+			ulen--;
+		}
+		return utf8;
+	}
+	return g_strdup (path);
+#else
+	return g_strdup (path ? path : "");
+#endif
+}
+
+char *
+win32_sys_get_os_version (void)
+{
+#ifdef _WIN32
+	typedef LONG (WINAPI *PFN_RtlGetVersion) (OSVERSIONINFOW *);
+	HMODULE hNt = GetModuleHandleW (L"ntdll.dll");
+	if (hNt != NULL) {
+		PFN_RtlGetVersion pfn = (PFN_RtlGetVersion) (void *) GetProcAddress (hNt, "RtlGetVersion");
+		if (pfn != NULL) {
+			OSVERSIONINFOW ovi;
+			memset (&ovi, 0, sizeof (ovi));
+			ovi.dwOSVersionInfoSize = sizeof (ovi);
+			if (pfn (&ovi) == 0) {
+				const char *brand = "Windows";
+				if (ovi.dwMajorVersion >= 10)
+					brand = (ovi.dwBuildNumber >= 22000) ? "Windows 11" : "Windows 10";
+				else if (ovi.dwMajorVersion == 6 && ovi.dwMinorVersion == 3)
+					brand = "Windows 8.1";
+				else if (ovi.dwMajorVersion == 6 && ovi.dwMinorVersion == 2)
+					brand = "Windows 8";
+				else if (ovi.dwMajorVersion == 6 && ovi.dwMinorVersion == 1)
+					brand = "Windows 7";
+				return g_strdup_printf ("%s (%lu.%lu.%lu)",
+					brand,
+					(unsigned long) ovi.dwMajorVersion,
+					(unsigned long) ovi.dwMinorVersion,
+					(unsigned long) ovi.dwBuildNumber);
+			}
+		}
+	}
+	return g_strdup ("Windows (Win32 HAL)");
+#else
+	return g_strdup ("Windows (Win32 HAL)");
+#endif
+}

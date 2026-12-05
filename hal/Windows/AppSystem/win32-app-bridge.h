@@ -69,6 +69,7 @@ char *win32_app_get_known_folder (int folder_id);
 int win32_app_get_file_stamp (const char *path, int64_t *out_mtime_sec, int64_t *out_size);
 int win32_app_is_fixed_local_drive (const char *path);
 void win32_app_set_thread_low_priority (void);
+void win32_app_set_file_hidden (const char *path);
 
 /* COM IShellLinkW .lnk resolution */
 int win32_app_resolve_lnk (
@@ -112,6 +113,7 @@ void win32_app_free_buffer (void *ptr);
 
 /* Registry-backed per-app file-extension association check (0=no, 1=open-with/supported, 2=default) */
 int win32_app_exe_handles_ext (const char *exe_basename, const char *dot_ext);
+char *win32_app_query_default_exe (const char *assoc_key);
 
 /* Official COM IApplicationDocumentLists per-app Taskbar Jump List (ADLT_RECENT / ADLT_FREQUENT) */
 int win32_app_enum_jump_list_recent (

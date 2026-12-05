@@ -164,7 +164,7 @@ All FreeBSD kernel syscalls and struct layouts are encapsulated cleanly in a sin
 - **`set_process_title(title)`:** Calls native FreeBSD libc `setproctitle("%s", title)` (safe format string, zero `prctl`).
 - **`replace_running_instances(target_dock_name)`:** Uses `bsd_kernel_list_user_pids()` + `bsd_kernel_get_proc_argv()` instead of Linux `pidof` + `/proc/<pid>/cmdline`, matching `wayplank`/`plank` and `-n`/`--name`, sending `SIGTERM` (200 ms) then `SIGKILL`.
 - **`install_session_and_upgrade_watchers()` (`SIGWINCH`):** Captures own executable path at startup via `sysctl(CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1)` (and `stat()` inode/dev pair). On `SIGWINCH`, compares `stat(startup_exe_path)` `(st_dev, st_ino)` against startup `(dev, ino)` — if the binary on disk was replaced by `pkg upgrade`, emits `binary_upgrade_detected(startup_exe_path)`!
-- **`http_get_sync()`:** Uses FreeBSD base `/usr/bin/fetch -q -T <sec> -o - <url>` (always present in stock FreeBSD base!) with `curl` fallback.
+- **`http_get_sync()` & `http_get_file_sync()`:** Uses FreeBSD base `/usr/bin/fetch -q -T <sec> -o -|<tmp> <url>` (always present in stock FreeBSD base!) with `curl` fallback and atomic `rename` for binary satellite PNGs.
 - **`extract_archive()`:** Uses FreeBSD base **libarchive `bsdtar` (`tar -xf`)**, which natively extracts `.zip`, `.tar.gz`, `.tar.xz`, and `.tar.bz2` out of the box without needing external `unzip`!
 - **`get_extra_schema_dirs()`:** Returns `{ Build.DATADIR + "/glib-2.0/schemas", "/usr/local/share/glib-2.0/schemas", "/usr/share/glib-2.0/schemas" }` (critical on FreeBSD where all `pkg` ports install under `/usr/local/share/`!).
 - **`validate_keyfile_isolated()`:** Identical POSIX `fork()` + `waitpid()` (`EINTR`-safe) child probe.
@@ -196,7 +196,7 @@ Only **two** targeted, Linux-regression-free extensions are required in `hal/Fre
 | 11 | **Do Not Disturb (DND)** | `NotificationDbusService` (Plasma / GNOME / `dunstctl` / `swaync-client`) | 100% Native |
 | 12 | **Screenshot** | `FreedesktopScreenshotProvider` (`grim` / `spectacle` / `ScreenShot2`) | 100% Native |
 | 13 | **Show Desktop** | `IWindowBackend.toggle_show_desktop()` (`KWin`/`Mutter`/`Labwc`) | 100% Native |
-| 14 | **Weather Forecast** | `IPlatformRuntime.http_get_sync()` | Native FreeBSD base `/usr/bin/fetch` (+ `curl` fallback) |
+| 14 | **Weather Forecast & Atlas** | `IPlatformRuntime.http_get_sync()` & `http_get_file_sync()` | Native FreeBSD base `/usr/bin/fetch` (+ `curl` fallback) |
 | 15 | **Session & Power** | `FreedesktopSessionPower` + `ConsoleKit2` | `ConsoleKit2` D-Bus + `swaylock`/`waylock` + `acpiconf -s 3` + `shutdown -p/-r now` |
 | 16 | **WayPlank Preferences** | Pure GTK3/Cairo + `latch-state.ini` | 100% Native |
 

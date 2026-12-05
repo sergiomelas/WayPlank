@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.5\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-04 18:43+0100\n"
-"PO-Revision-Date: 2026-12-04 18:43+0100\n"
+"POT-Creation-Date: 2026-12-05 03:44+0100\n"
+"PO-Revision-Date: 2026-12-05 03:44+0100\n"
 "Last-Translator: Renate Schwiedernoch <renate.schwiedernoch@gmail.com>\n"
 "Language-Team: German <de@li.org>\n"
 "Language: de\n"
@@ -43,7 +43,7 @@ msgstr "Von diesem Compositor nicht unterstützt (Zugehörigkeit zu virtuellen A
 msgid "Drive is no longer mounted"
 msgstr "Laufwerk ist nicht mehr eingehängt"
 
-#: hal/Freedesktop/Xdg/FreedesktopPlatformRuntime.vala:201
+#: hal/Freedesktop/Xdg/FreedesktopPlatformRuntime.vala:206
 msgid "WayPlank is designed exclusively for Wayland sessions."
 msgstr "WayPlank wurde ausschließlich für Wayland-Sitzungen entwickelt."
 
@@ -64,7 +64,7 @@ msgstr "Laufwerk nicht verfügbar"
 msgid "_Open"
 msgstr "_Öffnen"
 
-#: hal/Windows/WindowsHalBootstrap.vala:384
+#: hal/Windows/WindowsHalBootstrap.vala:389
 msgid ""
 "Not supported on Windows 7/8 (Virtual Desktops require Windows 10 or newer)"
 msgstr "Unter Windows 7/8 nicht unterstützt (Virtuelle Desktops erfordern Windows 10 oder neuer)"
@@ -895,7 +895,7 @@ msgid "Weather"
 msgstr "Wetter"
 
 #: lib/Items/WeatherDockItem.vala:205 lib/Items/WeatherDockItem.vala:260
-#: lib/Items/WeatherDockItem.vala:654 lib/Widgets/WeatherMapWindow.vala:4748
+#: lib/Items/WeatherDockItem.vala:654 lib/Widgets/WeatherMapWindow.vala:6462
 #: lib/Widgets/WeatherWindow.vala:334
 msgid "Detecting location..."
 msgstr "Standort wird ermittelt..."
@@ -906,9 +906,9 @@ msgstr "Wetter wird aktualisiert..."
 
 #: lib/Items/WeatherDockItem.vala:260 lib/Items/WeatherDockItem.vala:447
 #: lib/Items/WeatherDockItem.vala:634 lib/Items/WeatherDockItem.vala:654
-#: lib/Widgets/WeatherMapWindow.vala:4291
-#: lib/Widgets/WeatherMapWindow.vala:4302
-#: lib/Widgets/WorldClockWindow.vala:3534
+#: lib/Widgets/WeatherMapWindow.vala:6005
+#: lib/Widgets/WeatherMapWindow.vala:6016
+#: lib/Widgets/WorldClockWindow.vala:3547
 msgid "Offline"
 msgstr "Offline"
 
@@ -920,7 +920,7 @@ msgstr "Standort nicht gefunden"
 msgid "No internet connection"
 msgstr "Keine Internetverbindung"
 
-#: lib/Items/WeatherDockItem.vala:730 lib/Widgets/WeatherMapWindow.vala:4587
+#: lib/Items/WeatherDockItem.vala:730 lib/Widgets/WeatherMapWindow.vala:6301
 #: lib/Widgets/WeatherWindow.vala:282
 msgid "Refresh Weather"
 msgstr "Wetter aktualisieren"
@@ -1010,7 +1010,7 @@ msgid "Thunderstorm with hail"
 msgstr "Gewitter mit Hagel"
 
 #: lib/Items/WorldClockDockItem.vala:47 lib/Items/WorldClockDockItem.vala:130
-#: lib/Widgets/WorldClockWindow.vala:3728 data/ui/preferences.ui:2759
+#: lib/Widgets/WorldClockWindow.vala:3741 data/ui/preferences.ui:2759
 msgid "World Clock"
 msgstr "Weltuhr"
 
@@ -1022,11 +1022,11 @@ msgstr "Klicken, um die Weltkarte zu öffnen"
 msgid "Open World Clock & Map..."
 msgstr "Weltuhr & Karte öffnen..."
 
-#: lib/Items/WorldClockDockItem.vala:347 lib/Widgets/WorldClockWindow.vala:3785
+#: lib/Items/WorldClockDockItem.vala:347 lib/Widgets/WorldClockWindow.vala:3798
 msgid "24-Hour Format"
 msgstr "24-Stunden-Format"
 
-#: lib/Items/WorldClockDockItem.vala:354 lib/Widgets/WorldClockWindow.vala:3794
+#: lib/Items/WorldClockDockItem.vala:354 lib/Widgets/WorldClockWindow.vala:3807
 msgid "Show Seconds"
 msgstr "Sekunden anzeigen"
 
@@ -2039,7 +2039,7 @@ msgid "e.g. Rome, London, New York..."
 msgstr "z. B. Berlin, München, Wien..."
 
 #: lib/Widgets/WeatherCityDialog.vala:115
-#: lib/Widgets/WeatherMapWindow.vala:4618
+#: lib/Widgets/WeatherMapWindow.vala:6332
 msgid "Clear location (re-detect via IP)"
 msgstr "Standort löschen (erneut über IP ermitteln)"
 
@@ -2068,106 +2068,106 @@ msgstr "Speichern & Anwenden"
 msgid "Location not found. Please choose from suggestions or leave blank."
 msgstr "Standort nicht gefunden. Bitte wählen Sie einen Vorschlag aus oder lassen Sie das Feld leer."
 
-#: lib/Widgets/WeatherMapWindow.vala:4289
+#: lib/Widgets/WeatherMapWindow.vala:6003
 msgid "Loading radar..."
 msgstr "Radar wird geladen..."
 
-#: lib/Widgets/WeatherMapWindow.vala:4293
-#: lib/Widgets/WorldClockWindow.vala:3523
+#: lib/Widgets/WeatherMapWindow.vala:6007
+#: lib/Widgets/WorldClockWindow.vala:3536
 msgid "Loading HD..."
 msgstr "HD wird geladen..."
 
-#: lib/Widgets/WeatherMapWindow.vala:4296
-#: lib/Widgets/WorldClockWindow.vala:3526
+#: lib/Widgets/WeatherMapWindow.vala:6010
+#: lib/Widgets/WorldClockWindow.vala:3539
 msgid "Loading Cities..."
 msgstr "Städte werden geladen..."
 
-#: lib/Widgets/WeatherMapWindow.vala:4488
+#: lib/Widgets/WeatherMapWindow.vala:6202
 msgid "Weather Map"
 msgstr "Wetterkarte"
 
-#: lib/Widgets/WeatherMapWindow.vala:4513
+#: lib/Widgets/WeatherMapWindow.vala:6227
 msgid "Radar"
 msgstr "Radar"
 
-#: lib/Widgets/WeatherMapWindow.vala:4514
+#: lib/Widgets/WeatherMapWindow.vala:6228
 msgid "Temp"
 msgstr "Temp"
 
-#: lib/Widgets/WeatherMapWindow.vala:4515 data/ui/preferences.ui:1165
+#: lib/Widgets/WeatherMapWindow.vala:6229 data/ui/preferences.ui:1165
 #: data/ui/preferences.ui:1201 data/ui/preferences.ui:1238
 #: data/ui/preferences.ui:1275
 msgid "None"
 msgstr "Keine"
 
-#: lib/Widgets/WeatherMapWindow.vala:4517
+#: lib/Widgets/WeatherMapWindow.vala:6231
 msgid "Precipitation Radar & Clouds"
 msgstr "Niederschlagsradar & Wolken"
 
-#: lib/Widgets/WeatherMapWindow.vala:4526
-#: lib/Widgets/WorldClockWindow.vala:3751
+#: lib/Widgets/WeatherMapWindow.vala:6240
+#: lib/Widgets/WorldClockWindow.vala:3764
 msgid "Relief"
 msgstr "Relief"
 
-#: lib/Widgets/WeatherMapWindow.vala:4527
-#: lib/Widgets/WorldClockWindow.vala:3752
+#: lib/Widgets/WeatherMapWindow.vala:6241
+#: lib/Widgets/WorldClockWindow.vala:3765
 msgid "Physical Elevation & 3D Hillshade"
 msgstr "Physische Höhe & 3D-Schummerung"
 
-#: lib/Widgets/WeatherMapWindow.vala:4536
-#: lib/Widgets/WorldClockWindow.vala:3761
+#: lib/Widgets/WeatherMapWindow.vala:6250
+#: lib/Widgets/WorldClockWindow.vala:3774
 msgid "Highways & Major Roads"
 msgstr "Autobahnen & Hauptstraßen"
 
-#: lib/Widgets/WeatherMapWindow.vala:4545
+#: lib/Widgets/WeatherMapWindow.vala:6259
 msgid "Isobars & Pressure (H/L)"
 msgstr "Isobaren & Luftdruck (H/L)"
 
-#: lib/Widgets/WeatherMapWindow.vala:4553
+#: lib/Widgets/WeatherMapWindow.vala:6267
 msgid "Wind"
 msgstr "Wind"
 
-#: lib/Widgets/WeatherMapWindow.vala:4554
+#: lib/Widgets/WeatherMapWindow.vala:6268
 msgid "Wind Vectors"
 msgstr "Windvektoren"
 
-#: lib/Widgets/WeatherMapWindow.vala:4563
+#: lib/Widgets/WeatherMapWindow.vala:6277
 msgid "Timezones & Day/Night"
 msgstr "Zeitzonen & Tag/Nacht"
 
-#: lib/Widgets/WeatherMapWindow.vala:4572
-#: lib/Widgets/WorldClockWindow.vala:3770
+#: lib/Widgets/WeatherMapWindow.vala:6286
+#: lib/Widgets/WorldClockWindow.vala:3783
 msgid "Zoom Out"
 msgstr "Verkleinern"
 
-#: lib/Widgets/WeatherMapWindow.vala:4577
-#: lib/Widgets/WorldClockWindow.vala:3775
+#: lib/Widgets/WeatherMapWindow.vala:6291
+#: lib/Widgets/WorldClockWindow.vala:3788
 msgid "Zoom In"
 msgstr "Vergrößern"
 
-#: lib/Widgets/WeatherMapWindow.vala:4582
-#: lib/Widgets/WorldClockWindow.vala:3780
+#: lib/Widgets/WeatherMapWindow.vala:6296
+#: lib/Widgets/WorldClockWindow.vala:3793
 msgid "Center on Home"
 msgstr "Auf Heimat zentrieren"
 
-#: lib/Widgets/WeatherMapWindow.vala:4603
+#: lib/Widgets/WeatherMapWindow.vala:6317
 msgid "Switch Temperature Units (°C / °F)"
 msgstr "Temperatureinheit wechseln (°C / °F)"
 
-#: lib/Widgets/WeatherMapWindow.vala:4617
+#: lib/Widgets/WeatherMapWindow.vala:6331
 msgid "Auto"
 msgstr "Auto"
 
-#: lib/Widgets/WeatherMapWindow.vala:4631
+#: lib/Widgets/WeatherMapWindow.vala:6345
 msgid "Search any city or town worldwide online..."
 msgstr "Weltweit online nach beliebigen Städten oder Orten suchen..."
 
-#: lib/Widgets/WeatherMapWindow.vala:4639
-#: lib/Widgets/WorldClockWindow.vala:3835
+#: lib/Widgets/WeatherMapWindow.vala:6353
+#: lib/Widgets/WorldClockWindow.vala:3848
 msgid "Search Online"
 msgstr "Online suchen"
 
-#: lib/Widgets/WeatherMapWindow.vala:4666
+#: lib/Widgets/WeatherMapWindow.vala:6380
 msgid ""
 "Click any city or point on the map to set your weather location • Scroll/"
 "Pinch to zoom"
@@ -2205,7 +2205,7 @@ msgstr "Schließen"
 msgid "Please verify internet connection or location in Settings."
 msgstr "Bitte überprüfen Sie die Internetverbindung oder den Standort in den Einstellungen."
 
-#: lib/Widgets/WeatherWindow.vala:357 lib/Widgets/WorldClockWindow.vala:1670
+#: lib/Widgets/WeatherWindow.vala:357 lib/Widgets/WorldClockWindow.vala:1683
 msgid "Today"
 msgstr "Heute"
 
@@ -2226,69 +2226,69 @@ msgstr "Anwendung"
 msgid "Minimized"
 msgstr "Minimiert"
 
-#: lib/Widgets/WorldClockWindow.vala:1672
+#: lib/Widgets/WorldClockWindow.vala:1685
 msgid "Tomorrow"
 msgstr "Morgen"
 
-#: lib/Widgets/WorldClockWindow.vala:1674
+#: lib/Widgets/WorldClockWindow.vala:1687
 msgid "Yesterday"
 msgstr "Gestern"
 
-#: lib/Widgets/WorldClockWindow.vala:1677
-#: lib/Widgets/WorldClockWindow.vala:4066
+#: lib/Widgets/WorldClockWindow.vala:1690
+#: lib/Widgets/WorldClockWindow.vala:4079
 msgid "Local"
 msgstr "Lokal"
 
-#: lib/Widgets/WorldClockWindow.vala:3784
+#: lib/Widgets/WorldClockWindow.vala:3797
 msgid "24h"
 msgstr "24h"
 
-#: lib/Widgets/WorldClockWindow.vala:3793
+#: lib/Widgets/WorldClockWindow.vala:3806
 msgid "Sec"
 msgstr "Sek"
 
-#: lib/Widgets/WorldClockWindow.vala:3802
+#: lib/Widgets/WorldClockWindow.vala:3815
 msgid "Reset"
 msgstr "Zurücksetzen"
 
-#: lib/Widgets/WorldClockWindow.vala:3803
+#: lib/Widgets/WorldClockWindow.vala:3816
 msgid "Reset Defaults"
 msgstr "Standard wiederherstellen"
 
-#: lib/Widgets/WorldClockWindow.vala:3818
+#: lib/Widgets/WorldClockWindow.vala:3831
 msgid "Click any city on the map to add or remove it, or search below:"
 msgstr "Klicken Sie auf eine Stadt auf der Karte, um sie hinzuzufügen/zu entfernen, oder suchen Sie unten:"
 
-#: lib/Widgets/WorldClockWindow.vala:3826
+#: lib/Widgets/WorldClockWindow.vala:3839
 msgid "Search city, country, or timezone (e.g. Tokyo, UTC+9, New York)..."
 msgstr "Stadt, Land oder Zeitzone suchen (z. B. Tokyo, UTC+9, New York)..."
 
-#: lib/Widgets/WorldClockWindow.vala:3836
+#: lib/Widgets/WorldClockWindow.vala:3849
 msgid "Search any city or town worldwide online"
 msgstr "Beliebige Stadt weltweit online suchen"
 
-#: lib/Widgets/WorldClockWindow.vala:3970
+#: lib/Widgets/WorldClockWindow.vala:3983
 msgid "No world clocks selected. Click any city on the map above to add one."
 msgstr "Keine Weltuhren ausgewählt. Klicken Sie oben auf der Karte auf eine Stadt, um eine hinzuzufügen."
 
-#: lib/Widgets/WorldClockWindow.vala:4029
+#: lib/Widgets/WorldClockWindow.vala:4042
 msgid "Copy Time"
 msgstr "Uhrzeit kopieren"
 
-#: lib/Widgets/WorldClockWindow.vala:4038
-#: lib/Widgets/WorldClockWindow.vala:4180
+#: lib/Widgets/WorldClockWindow.vala:4051
+#: lib/Widgets/WorldClockWindow.vala:4193
 msgid "Remove"
 msgstr "Entfernen"
 
-#: lib/Widgets/WorldClockWindow.vala:4180
+#: lib/Widgets/WorldClockWindow.vala:4193
 msgid "Add"
 msgstr "Hinzufügen"
 
-#: lib/Widgets/WorldClockWindow.vala:4253
+#: lib/Widgets/WorldClockWindow.vala:4266
 msgid "Searching online..."
 msgstr "Online-Suche läuft..."
 
-#: lib/Widgets/WorldClockWindow.vala:4258
+#: lib/Widgets/WorldClockWindow.vala:4271
 msgid "No matching city found."
 msgstr "Keine passende Stadt gefunden."
 

@@ -101,6 +101,7 @@ void win32_sys_send_media_key (int kind); /* 0=play/pause, 1=next, 2=prev, 3=sto
 
 /* WinHTTP synchronous GET (dynamic winhttp.dll) */
 int win32_sys_http_get_sync (const char *url, int timeout_sec, char **out_body);
+int win32_sys_http_get_file_sync (const char *url, int timeout_sec, const char *dest_path);
 
 /* Registry Autostart (HKCU\...\Run\WayPlank) */
 int win32_sys_is_autostart_enabled (void);

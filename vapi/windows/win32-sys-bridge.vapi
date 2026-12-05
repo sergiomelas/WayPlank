@@ -134,6 +134,9 @@ namespace Win32SysBridge
 	[CCode (cname = "win32_sys_http_get_sync")]
 	public static int http_get_sync (string url, int timeout_sec, out string? out_body);
 
+	[CCode (cname = "win32_sys_http_get_file_sync")]
+	public static int http_get_file_sync (string url, int timeout_sec, string dest_path);
+
 	[CCode (cname = "win32_sys_is_autostart_enabled")]
 	public static int is_autostart_enabled ();
 

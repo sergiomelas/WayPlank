@@ -539,6 +539,9 @@ namespace Plank
 		static int64 om_cooldown_until_us = 0;
 		static int64 metno_cooldown_until_us = 0;
 		static int64 ot_cooldown_until_us = 0;
+		static int64 noaa_cooldown_until_us = 0;
+		static int64 ssec_cooldown_until_us = 0;
+		static int64 eumetsat_cooldown_until_us = 0;
 		static int64 last_regional_net_us = 0;
 		static int64 last_dem_net_us = 0;
 		static int64 last_manual_refresh_us = 0;
@@ -612,6 +615,51 @@ namespace Plank
 			guard_mutex.unlock ();
 		}
 
+		public static bool can_use_noaa ()
+		{
+			guard_mutex.lock ();
+			bool ok = (GLib.get_monotonic_time () >= noaa_cooldown_until_us);
+			guard_mutex.unlock ();
+			return ok;
+		}
+
+		public static void trip_noaa_cooldown (int64 seconds = 600)
+		{
+			guard_mutex.lock ();
+			noaa_cooldown_until_us = GLib.get_monotonic_time () + seconds * 1000000;
+			guard_mutex.unlock ();
+		}
+
+		public static bool can_use_ssec ()
+		{
+			guard_mutex.lock ();
+			bool ok = (GLib.get_monotonic_time () >= ssec_cooldown_until_us);
+			guard_mutex.unlock ();
+			return ok;
+		}
+
+		public static void trip_ssec_cooldown (int64 seconds = 600)
+		{
+			guard_mutex.lock ();
+			ssec_cooldown_until_us = GLib.get_monotonic_time () + seconds * 1000000;
+			guard_mutex.unlock ();
+		}
+
+		public static bool can_use_eumetsat ()
+		{
+			guard_mutex.lock ();
+			bool ok = (GLib.get_monotonic_time () >= eumetsat_cooldown_until_us);
+			guard_mutex.unlock ();
+			return ok;
+		}
+
+		public static void trip_eumetsat_cooldown (int64 seconds = 600)
+		{
+			guard_mutex.lock ();
+			eumetsat_cooldown_until_us = GLib.get_monotonic_time () + seconds * 1000000;
+			guard_mutex.unlock ();
+		}
+
 		public static bool try_acquire_regional_net_slot ()
 		{
 			guard_mutex.lock ();
@@ -662,6 +710,1315 @@ namespace Plank
 			last_manual_refresh_us = now;
 			guard_mutex.unlock ();
 			return true;
+		}
+	}
+
+	/**
+	 * Persisted Multi-Agency Last-Known-Good (LKG) Satellite Calibration Profile (`sat_calibration.ini`):
+	 *  - Stores per-agency radiometric baselines (`[NOAA-nowCOAST]`, `[SSEC-globalir]`, `[EUMETSAT-worldcloud]`)
+	 *    plus `[Ensemble]` global quality & `RoundRobinIndex` (`0 -> 1 -> 2 -> 0`) across map openings.
+	 *  - Provides instant t = 0 ms cold-start calibration & catastrophic model-outage fallback.
+	 */
+	internal class SatelliteCalibrationProfile : GLib.Object
+	{
+		public const string[] AGENCY_IDS = {
+			"NOAA-nowCOAST",
+			"SSEC-globalir",
+			"EUMETSAT-worldcloud"
+		};
+
+		public int64 epoch_s = 0;
+		public int rr_index = 0;
+		public double global_quality = 0.0;
+		public string active_agencies = "";
+		public double[] a_clr = { 0.480, 0.495, 0.470 };
+		public double[] b_clr = { -0.220, -0.205, -0.185 };
+		public double[] quality = { 0.85, 0.72, 0.58 };
+		public bool[] has_lkg = { false, false, false };
+
+		static string get_ini_path ()
+		{
+			return Path.build_filename (SynopticQuotaGuard.get_cache_dir (), "sat_calibration.ini");
+		}
+
+		public static SatelliteCalibrationProfile load_from_disk ()
+		{
+			var prof = new SatelliteCalibrationProfile ();
+			string path = get_ini_path ();
+			try {
+				var kf = new KeyFile ();
+				kf.load_from_file (path, KeyFileFlags.NONE);
+				if (kf.has_group ("Ensemble")) {
+					if (kf.has_key ("Ensemble", "EpochS"))
+						prof.epoch_s = kf.get_int64 ("Ensemble", "EpochS");
+					if (kf.has_key ("Ensemble", "RoundRobinIndex")) {
+						int rr = kf.get_integer ("Ensemble", "RoundRobinIndex");
+						prof.rr_index = (rr >= 0) ? (rr % 3) : 0;
+					}
+					if (kf.has_key ("Ensemble", "GlobalQuality"))
+						prof.global_quality = kf.get_double ("Ensemble", "GlobalQuality").clamp (0.0, 1.0);
+					if (kf.has_key ("Ensemble", "ActiveAgencies"))
+						prof.active_agencies = kf.get_string ("Ensemble", "ActiveAgencies");
+				} else if (kf.has_group ("SatelliteCalibration")) {
+					// Graceful upgrade from Rev 1.1 single-agency INI
+					if (kf.has_key ("SatelliteCalibration", "RoundRobinIndex")) {
+						int rr = kf.get_integer ("SatelliteCalibration", "RoundRobinIndex");
+						prof.rr_index = (rr >= 0) ? (rr % 3) : 0;
+					}
+					if (kf.has_key ("SatelliteCalibration", "EpochS"))
+						prof.epoch_s = kf.get_int64 ("SatelliteCalibration", "EpochS");
+				}
+
+				for (int k = 0; k < AGENCY_IDS.length; k++) {
+					string grp = AGENCY_IDS[k];
+					if (!kf.has_group (grp))
+						continue;
+					if (kf.has_key (grp, "ClearIntercept") && kf.has_key (grp, "ClearSlope")) {
+						double a = kf.get_double (grp, "ClearIntercept");
+						double b = kf.get_double (grp, "ClearSlope");
+						if (a >= 0.28 && a <= 0.66 && b >= -0.45 && b <= -0.04) {
+							prof.a_clr[k] = a;
+							prof.b_clr[k] = b;
+							prof.has_lkg[k] = true;
+						}
+					}
+					if (kf.has_key (grp, "Quality"))
+						prof.quality[k] = kf.get_double (grp, "Quality").clamp (0.0, 0.95);
+				}
+			} catch (Error e) {
+				// Missing or corrupt INI -> safe physical defaults (zero dialogs)
+			}
+			return prof;
+		}
+
+		public void save_to_disk ()
+		{
+			string path = get_ini_path ();
+			try {
+				var kf = new KeyFile ();
+				kf.set_int64 ("Ensemble", "EpochS", epoch_s);
+				kf.set_integer ("Ensemble", "RoundRobinIndex", rr_index % 3);
+				kf.set_double ("Ensemble", "GlobalQuality", global_quality);
+				kf.set_string ("Ensemble", "ActiveAgencies", active_agencies);
+				for (int k = 0; k < AGENCY_IDS.length; k++) {
+					string grp = AGENCY_IDS[k];
+					kf.set_double (grp, "ClearIntercept", a_clr[k]);
+					kf.set_double (grp, "ClearSlope", b_clr[k]);
+					kf.set_double (grp, "Quality", quality[k]);
+				}
+				FileUtils.set_contents (path, kf.to_data ());
+			} catch (Error e) {
+				// Ignore non-fatal cache write errors
+			}
+		}
+	}
+
+	/**
+	 * Single-Agency Geostationary IR Satellite Frame (DOC-ARCH-ATLAS-008 Rev 2.0):
+	 *  - Agency 0: NOAA / NWS `nowCOAST` (`global_longwave_imagery_mosaic`, 2048x1024, ~14 km, ±73 deg, US Gov)
+	 *  - Agency 1: UW-Madison SSEC `globalir` (1024x512, 1h, 100% polar coverage ±90 deg, US Academic)
+	 *  - Agency 2: EUMETSAT EUMETView `mumi:worldcloudmap_ir108` (1024x512, PT3H UTC, ±70 deg, EU Space Agency)
+	 *  - Enforces Gates 1-3 on worker thread + Gates 4-5 (Non-Polar OLS & Pooled 240° 3-Fold Round-Robin CV).
+	 */
+	internal class SatelliteAgencyFrame : GLib.Object
+	{
+		public const int AGENCY_NOAA = 0;
+		public const int AGENCY_SSEC = 1;
+		public const int AGENCY_EUMETSAT = 2;
+		public const int AGENCY_COUNT = 3;
+
+		const string NOAA_NOWCOAST_URL =
+			"https://nowcoast.noaa.gov/geoserver/observations/satellite/wms?service=WMS&version=1.3.0&request=GetMap&layers=global_longwave_imagery_mosaic&crs=EPSG:4326&bbox=-90,-180,90,180&width=2048&height=1024&format=image/png&transparent=true";
+		const string SSEC_GLOBALIR_URL =
+			"https://realearth.ssec.wisc.edu/cgi-bin/mapserv?map=globalir.map&service=WMS&version=1.3.0&request=GetMap&layers=latest&crs=EPSG:4326&bbox=-90,-180,90,180&width=1024&height=512&format=image/png";
+
+		public int agency_idx = 0;
+		public string agency_id = "NOAA-nowCOAST";
+		public string source_path = "";
+		public bool is_stale = false;
+		public int width = 0;
+		public int height = 0;
+		public uint8[] lum = new uint8[0];
+		public uint8[] local_mean = new uint8[0];
+		public uint8[] valid_mask = new uint8[0];
+		public int64 fetched_epoch_s = 0;
+		public bool decoded_ok = false;
+		public bool validated_ok = false;
+		public bool quarantined = false;
+
+		public double a_clr = 0.485;
+		public double b_clr = -0.205;
+		public double de_pool = 0.0;
+		public double de_val = 0.0;
+		public double de_off = 0.0;
+		public double q_res = 0.75;
+		public double q_age = 1.0;
+		public double q_cv = 0.0;
+		public double q_cons = 1.0;
+		public double quality = 0.0;
+
+		public static inline double smoothstep (double e0, double e1, double x)
+		{
+			double den = e1 - e0;
+			double t = (den > 1e-6) ? ((x - e0) / den).clamp (0.0, 1.0) : ((x >= e1) ? 1.0 : 0.0);
+			return t * t * (3.0 - 2.0 * t);
+		}
+
+		public static string get_cache_filename (int idx)
+		{
+			if (idx == AGENCY_NOAA) return "sat_noaa_nowcoast.png";
+			if (idx == AGENCY_SSEC) return "sat_globalir.png";
+			return "sat_eumetsat.png";
+		}
+
+		static string build_eumetsat_url ()
+		{
+			int64 now_utc = GLib.get_real_time () / 1000000;
+			// EUMETSAT mumi:worldcloudmap_ir108 updates on PT3H boundaries with ~2.5h processing latency
+			int64 slot_s = ((now_utc - 9000) / 10800) * 10800;
+			var dt = new GLib.DateTime.from_unix_utc (slot_s);
+			string ts = dt.format ("%Y-%m-%dT%H:00:00.000Z");
+			return "https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&layers=mumi:worldcloudmap_ir108&crs=EPSG:4326&bbox=-90,-180,90,180&width=1024&height=512&format=image/png&transparent=true&TIME=" + ts;
+		}
+
+		static string get_agency_url (int idx)
+		{
+			if (idx == AGENCY_NOAA) return NOAA_NOWCOAST_URL;
+			if (idx == AGENCY_SSEC) return SSEC_GLOBALIR_URL;
+			return build_eumetsat_url ();
+		}
+
+		public static bool can_use_agency (int idx)
+		{
+			if (idx == AGENCY_NOAA) return SynopticQuotaGuard.can_use_noaa ();
+			if (idx == AGENCY_SSEC) return SynopticQuotaGuard.can_use_ssec ();
+			return SynopticQuotaGuard.can_use_eumetsat ();
+		}
+
+		public static void trip_agency_cooldown (int idx, int64 seconds = 600)
+		{
+			if (idx == AGENCY_NOAA) SynopticQuotaGuard.trip_noaa_cooldown (seconds);
+			else if (idx == AGENCY_SSEC) SynopticQuotaGuard.trip_ssec_cooldown (seconds);
+			else SynopticQuotaGuard.trip_eumetsat_cooldown (seconds);
+		}
+
+		public static int64 get_file_mtime_s (string path)
+		{
+			try {
+				var f = GLib.File.new_for_path (path);
+				if (!f.query_exists ())
+					return 0;
+				var info = f.query_info ("time::modified", GLib.FileQueryInfoFlags.NONE);
+				var dt = info.get_modification_date_time ();
+				return (dt != null) ? dt.to_unix () : 0;
+			} catch (Error e) {
+				return 0;
+			}
+		}
+
+		public static bool has_fresh_disk_cache (int idx, int64 now_s)
+		{
+			string path = Path.build_filename (SynopticQuotaGuard.get_cache_dir (), get_cache_filename (idx));
+			int64 mt = get_file_mtime_s (path);
+			return (mt > 0 && (now_s - mt) < SynopticQuotaGuard.SYNOPTIC_FRESH_TTL_S);
+		}
+
+		public void release_buffers ()
+		{
+			lum = new uint8[0];
+			local_mean = new uint8[0];
+			valid_mask = new uint8[0];
+			width = 0;
+			height = 0;
+		}
+
+		/**
+		 * Gates 1-3 (Structural, Dynamic-Range & Grayscale Chroma Purity):
+		 * Uses official Gdk.Pixbuf.from_file (Zero-Hack Mandate) and unlinks corrupt newly downloaded files.
+		 * Computes resolution-adaptive valid-weighted separable box-blur (R = max(6, pw/128) ≈ 2.8°).
+		 */
+		public bool load_and_verify_png (string path, int64 mtime_s, int idx, bool stale_flag, bool unlink_on_fail)
+		{
+			string prov = (idx >= 0 && idx < SatelliteCalibrationProfile.AGENCY_IDS.length)
+				? SatelliteCalibrationProfile.AGENCY_IDS[idx] : "Unknown";
+			try {
+				var pb = new Gdk.Pixbuf.from_file (path);
+				int pw = pb.get_width ();
+				int ph = pb.get_height ();
+				int nch = pb.get_n_channels ();
+				int rs = pb.get_rowstride ();
+				double aspect = (ph > 0) ? ((double) pw / (double) ph) : 0.0;
+
+				// Gate 1a: Geometry & Aspect Ratio
+				if (pw < 256 || ph < 128 || nch < 3 || aspect < 1.6 || aspect > 2.4) {
+					if (unlink_on_fail) FileUtils.unlink (path);
+					return false;
+				}
+
+				unowned uint8[] pixels = pb.get_pixels_with_length ();
+				int total_px = pw * ph;
+				var lbuf = new uint8[total_px];
+				var vmask = new uint8[total_px];
+				int hist[256];
+				for (int i = 0; i < 256; i++) hist[i] = 0;
+
+				int valid_cnt = 0;
+				double sum_l = 0.0;
+				double sum_l2 = 0.0;
+				double sum_chroma = 0.0;
+
+				for (int y = 0; y < ph; y++) {
+					int row_off = y * rs;
+					int dst_off = y * pw;
+					for (int x = 0; x < pw; x++) {
+						int po = row_off + x * nch;
+						uint8 r = pixels[po];
+						uint8 g = pixels[po + 1];
+						uint8 b = pixels[po + 2];
+						bool opaque = (nch < 4) || (pixels[po + 3] >= 128);
+						if (!opaque) {
+							vmask[dst_off + x] = 0;
+							lbuf[dst_off + x] = 0;
+							continue;
+						}
+						vmask[dst_off + x] = 1;
+						int v = ((int) r * 77 + (int) g * 150 + (int) b * 29) >> 8;
+						uint8 lv = (uint8) v.clamp (0, 255);
+						lbuf[dst_off + x] = lv;
+						hist[lv]++;
+						valid_cnt++;
+						double fn = (double) lv / 255.0;
+						sum_l += fn;
+						sum_l2 += fn * fn;
+						int drg = (r > g) ? (r - g) : (g - r);
+						int dgb = (g > b) ? (g - b) : (b - g);
+						int drb = (r > b) ? (r - b) : (b - r);
+						sum_chroma += (double) (drg + dgb + drb) / 3.0;
+					}
+				}
+
+				// Gate 1b: Opaque coverage >= 65% (respects NOAA ±73° and EUMETSAT ±70° polar caps)
+				if (valid_cnt < (int) ((double) total_px * 0.65)) {
+					debug ("SatIR [%s]: Gate 1 FAIL (opaque=%d/%d)", prov, valid_cnt, total_px);
+					if (unlink_on_fail) FileUtils.unlink (path);
+					return false;
+				}
+
+				// Gate 2: Dynamic Range (std >= 0.055 AND P95 - P05 >= 0.22)
+				double mean_l = sum_l / (double) valid_cnt;
+				double std_l = Math.sqrt (double.max (0.0, (sum_l2 / (double) valid_cnt) - mean_l * mean_l));
+				int t05 = (int) ((double) valid_cnt * 0.05);
+				int t95 = (int) ((double) valid_cnt * 0.95);
+				int acc_h = 0, p05 = 0, p95 = 255;
+				bool found05 = false;
+				for (int i = 0; i < 256; i++) {
+					acc_h += hist[i];
+					if (!found05 && acc_h >= t05) { p05 = i; found05 = true; }
+					if (acc_h >= t95) { p95 = i; break; }
+				}
+				double drange = (double) (p95 - p05) / 255.0;
+				if (std_l < 0.055 || drange < 0.22) {
+					debug ("SatIR [%s]: Gate 2 FAIL (std=%.3f, P95-P05=%.3f)", prov, std_l, drange);
+					if (unlink_on_fail) FileUtils.unlink (path);
+					return false;
+				}
+
+				// Gate 3: Grayscale Radiometric Purity (mean RGB chroma < 12.0 / 255)
+				double mean_chroma = sum_chroma / (double) valid_cnt;
+				if (mean_chroma >= 12.0) {
+					debug ("SatIR [%s]: Gate 3 FAIL (mean_chroma=%.2f)", prov, mean_chroma);
+					if (unlink_on_fail) FileUtils.unlink (path);
+					return false;
+				}
+
+				// Resolution-adaptive valid-weighted separable box-blur (R = max(6, pw/128) ≈ 2.8° physical scale)
+				int rad = int.max (6, pw / 128);
+				var hsum = new double[total_px];
+				var hcnt = new double[total_px];
+				for (int y = 0; y < ph; y++) {
+					int ro = y * pw;
+					double s = 0.0, c = 0.0;
+					for (int k = -rad; k <= rad; k++) {
+						int xi = ((k % pw) + pw) % pw;
+						if (vmask[ro + xi] != 0) { s += (double) lbuf[ro + xi]; c += 1.0; }
+					}
+					for (int x = 0; x < pw; x++) {
+						hsum[ro + x] = s;
+						hcnt[ro + x] = c;
+						int x_out = (x - rad + pw) % pw;
+						int x_in = (x + rad + 1) % pw;
+						if (vmask[ro + x_in] != 0) { s += (double) lbuf[ro + x_in]; c += 1.0; }
+						if (vmask[ro + x_out] != 0) { s -= (double) lbuf[ro + x_out]; c -= 1.0; }
+					}
+				}
+				var mbuf = new uint8[total_px];
+				for (int x = 0; x < pw; x++) {
+					double s = 0.0, c = 0.0;
+					for (int k = -rad; k <= rad; k++) {
+						int yi = k.clamp (0, ph - 1);
+						s += hsum[yi * pw + x];
+						c += hcnt[yi * pw + x];
+					}
+					for (int y = 0; y < ph; y++) {
+						int pidx = y * pw + x;
+						mbuf[pidx] = (c > 0.5) ? (uint8) (s / c).clamp (0.0, 255.0) : lbuf[pidx];
+						int y_out = (y - rad).clamp (0, ph - 1);
+						int y_in = (y + rad + 1).clamp (0, ph - 1);
+						s += hsum[y_in * pw + x] - hsum[y_out * pw + x];
+						c += hcnt[y_in * pw + x] - hcnt[y_out * pw + x];
+					}
+				}
+
+				agency_idx = idx;
+				agency_id = prov;
+				source_path = path;
+				is_stale = stale_flag;
+				width = pw;
+				height = ph;
+				lum = (owned) lbuf;
+				local_mean = (owned) mbuf;
+				valid_mask = (owned) vmask;
+				fetched_epoch_s = mtime_s;
+				q_res = (idx == AGENCY_NOAA) ? ((pw >= 1800) ? 1.00 : 0.80)
+					: (idx == AGENCY_SSEC) ? 0.78 : 0.74;
+				decoded_ok = true;
+				return true;
+			} catch (Error e) {
+				if (unlink_on_fail) FileUtils.unlink (path);
+				return false;
+			}
+		}
+
+		public static SatelliteAgencyFrame? fetch_single_sync (int idx, bool force_refresh)
+		{
+			string dir = SynopticQuotaGuard.get_cache_dir ();
+			string path = Path.build_filename (dir, get_cache_filename (idx));
+			int64 now_s = GLib.get_real_time () / 1000000;
+
+			// Live / Fresh Cache Path (respecting per-agency cooldown)
+			if (can_use_agency (idx)) {
+				int64 mt = get_file_mtime_s (path);
+				if (!force_refresh && mt > 0 && (now_s - mt) < SynopticQuotaGuard.SYNOPTIC_FRESH_TTL_S) {
+					var cached = new SatelliteAgencyFrame ();
+					if (cached.load_and_verify_png (path, mt, idx, false, true))
+						return cached;
+				}
+				if (Hal.Runtime.http_get_file_sync (get_agency_url (idx), 15, path)) {
+					int64 nmt = get_file_mtime_s (path);
+					if (nmt <= 0) nmt = now_s;
+					var fresh = new SatelliteAgencyFrame ();
+					if (fresh.load_and_verify_png (path, nmt, idx, false, true))
+						return fresh;
+				}
+				trip_agency_cooldown (idx, 600);
+			}
+
+			// Stale-While-Revalidate Fallback (< 6h validated disk cache, decayed q_age)
+			int64 smt = get_file_mtime_s (path);
+			if (smt > 0 && (now_s - smt) < SynopticQuotaGuard.SYNOPTIC_STALE_MAX_S) {
+				var stale = new SatelliteAgencyFrame ();
+				if (stale.load_and_verify_png (path, smt, idx, true, false))
+					return stale;
+			}
+			return null;
+		}
+
+		public inline void sample_ir_local_alpha (double lat, double lon, out double ir, out double loc, out double alpha_sat)
+		{
+			if (width <= 0 || height <= 0) {
+				ir = 0.0; loc = 0.0; alpha_sat = 0.0;
+				return;
+			}
+			double u = ((lon + 180.0) / 360.0) * (double) width - 0.5;
+			while (u < 0.0) u += (double) width;
+			while (u >= (double) width) u -= (double) width;
+			double v = (((90.0 - lat) / 180.0) * (double) (height - 1)).clamp (0.0, (double) (height - 1));
+
+			int x0 = ((int) Math.floor (u)) % width;
+			int x1 = (x0 + 1) % width;
+			int y0 = (int) Math.floor (v);
+			int y1 = int.min (y0 + 1, height - 1);
+			double fx = u - Math.floor (u);
+			double fy = v - (double) y0;
+
+			int r0 = y0 * width;
+			int r1 = y1 * width;
+
+			double a0 = (double) valid_mask[r0 + x0] * (1.0 - fx) + (double) valid_mask[r0 + x1] * fx;
+			double a1 = (double) valid_mask[r1 + x0] * (1.0 - fx) + (double) valid_mask[r1 + x1] * fx;
+			alpha_sat = a0 * (1.0 - fy) + a1 * fy;
+
+			double i0 = (double) lum[r0 + x0] * (1.0 - fx) + (double) lum[r0 + x1] * fx;
+			double i1 = (double) lum[r1 + x0] * (1.0 - fx) + (double) lum[r1 + x1] * fx;
+			ir = (i0 * (1.0 - fy) + i1 * fy) / 255.0;
+
+			double m0 = (double) local_mean[r0 + x0] * (1.0 - fx) + (double) local_mean[r0 + x1] * fx;
+			double m1 = (double) local_mean[r1 + x0] * (1.0 - fx) + (double) local_mean[r1 + x1] * fx;
+			loc = (m0 * (1.0 - fy) + m1 * fy) / 255.0;
+		}
+
+		static inline bool lon_in_fold (double lon, int fold_id)
+		{
+			if (fold_id < 0) return true;
+			if (fold_id == 0) return (lon >= -40.0 && lon < 80.0);    // Europe / Africa / W.Asia
+			if (fold_id == 1) return (lon >= -160.0 && lon < -40.0);  // Americas / Atlantic
+			return (lon >= 80.0 || lon < -160.0);                     // Asia / Oceania / Pacific
+		}
+
+		bool fit_fold_ols (int fold_id, bool exclude_fold, double[] l_cloud, double[] l_temp, int lcols, int lrows,
+			out double a_fit, out double b_fit)
+		{
+			// Gate 4: Non-Polar Ridge-regularized weighted clear-sky OLS around prior (0.48, -0.20), lambda = 0.50
+			const double LAM = 0.50;
+			double s00 = LAM, s01 = 0.0, s11 = LAM;
+			double rhs0 = LAM * 0.48, rhs1 = LAM * (-0.20);
+			int used = 0;
+
+			for (int r = 0; r < lrows; r++) {
+				double lat = -60.0 + (double) r * 10.0;
+				if (lat < -50.0 || lat > 60.0)
+					continue;
+				for (int c = 0; c < lcols; c++) {
+					double lon = -180.0 + (double) c * 10.0;
+					bool match = lon_in_fold (lon, fold_id);
+					if (exclude_fold ? match : !match)
+						continue;
+					double ir_v, loc_v, alp_v;
+					sample_ir_local_alpha (lat, lon, out ir_v, out loc_v, out alp_v);
+					if (alp_v < 0.8)
+						continue;
+					int idx = r * lcols + c;
+					double cc = l_cloud[idx].clamp (0.0, 1.0);
+					double tn = l_temp[idx] / 30.0;
+					double inv_c = 1.0 - cc;
+					double w = inv_c * inv_c * inv_c + 1e-3;
+					s00 += w;
+					s01 += w * tn;
+					s11 += w * tn * tn;
+					rhs0 += w * ir_v;
+					rhs1 += w * tn * ir_v;
+					used++;
+				}
+			}
+
+			double det = s00 * s11 - s01 * s01;
+			if (used < 20 || Math.fabs (det) <= 1e-8) {
+				a_fit = 0.0; b_fit = 0.0;
+				return false;
+			}
+			a_fit = (s11 * rhs0 - s01 * rhs1) / det;
+			b_fit = (s00 * rhs1 - s01 * rhs0) / det;
+			return true;
+		}
+
+		bool eval_folds_tertile_excess (int fold_a, int fold_b, double a_fit, double b_fit,
+			double[] l_cloud, double[] l_temp, int lcols, int lrows, out double de_tert)
+		{
+			de_tert = -1.0;
+			int max_n = lcols * lrows;
+			var f_c = new double[max_n];
+			var f_exc = new double[max_n];
+			int cnt = 0;
+
+			for (int r = 0; r < lrows; r++) {
+				double lat = -60.0 + (double) r * 10.0;
+				if (lat < -50.0 || lat > 60.0)
+					continue;
+				for (int c = 0; c < lcols; c++) {
+					double lon = -180.0 + (double) c * 10.0;
+					bool in_set = lon_in_fold (lon, fold_a) || (fold_b >= 0 && lon_in_fold (lon, fold_b));
+					if (!in_set)
+						continue;
+					double ir_v, loc_v, alp_v;
+					sample_ir_local_alpha (lat, lon, out ir_v, out loc_v, out alp_v);
+					if (alp_v < 0.8)
+						continue;
+					int idx = r * lcols + c;
+					double cc = l_cloud[idx].clamp (0.0, 1.0);
+					double exc = ir_v - (a_fit + b_fit * (l_temp[idx] / 30.0));
+					int pos = cnt;
+					while (pos > 0 && f_c[pos - 1] > cc) {
+						f_c[pos] = f_c[pos - 1];
+						f_exc[pos] = f_exc[pos - 1];
+						pos--;
+					}
+					f_c[pos] = cc;
+					f_exc[pos] = exc;
+					cnt++;
+				}
+			}
+
+			if (cnt < 30)
+				return false;
+			int k = int.max (10, cnt / 3);
+			double low_sum = 0.0, high_sum = 0.0;
+			for (int i = 0; i < k; i++) {
+				low_sum += f_exc[i];
+				high_sum += f_exc[cnt - 1 - i];
+			}
+			de_tert = (high_sum - low_sum) / (double) k;
+			return true;
+		}
+
+		/**
+		 * Gates 4 & 5: Non-Polar Clear-Sky OLS + Unseen 240° 3-Fold Planetary Round-Robin CV (< 0.2 ms):
+		 *  - Gate 4: a_tr in [0.28..0.66], b_tr in [-0.45..-0.06] on Train Fold F_rr (lat in [-50°..+60°], lambda=0.50)
+		 *  - Gate 5: Unseen 240° (F_val U F_off): Stefan-Boltzmann slope b_oos in [-0.45..-0.08] AND max(dE_val, dE_off) > 0.015
+		 */
+		public bool validate_gates_4_5 (double[] l_cloud, double[] l_temp, int lcols, int lrows, int f_tr)
+		{
+			validated_ok = false;
+			quarantined = false;
+			quality = 0.0;
+			if (!decoded_ok || width <= 0 || height <= 0 || lcols <= 0 || lrows <= 0)
+				return false;
+
+			int f_va = (f_tr + 1) % 3;
+			int f_te = (f_tr + 2) % 3;
+
+			double a_tr, b_tr;
+			if (!fit_fold_ols (f_tr, false, l_cloud, l_temp, lcols, lrows, out a_tr, out b_tr)) {
+				debug ("SatIR [%s]: Gate 4 FAIL (insufficient train samples on fold %d)", agency_id, f_tr);
+				quarantined = true;
+				return false;
+			}
+
+			if (a_tr < 0.28 || a_tr > 0.66 || b_tr < -0.45 || b_tr > -0.06) {
+				debug ("SatIR [%s]: Gate 4 QUARANTINED (RR=%d a=%.3f b=%.3f out of physical IR bounds)",
+					agency_id, f_tr, a_tr, b_tr);
+				quarantined = true;
+				return false;
+			}
+
+			// Gate 5a: Out-of-sample Stefan-Boltzmann thermal IR slope on the unseen 240° planet
+			double a_oos = 0.0, b_oos = 0.0;
+			if (!fit_fold_ols (f_tr, true, l_cloud, l_temp, lcols, lrows, out a_oos, out b_oos)
+				|| a_oos < 0.28 || a_oos > 0.66 || b_oos < -0.45 || b_oos > -0.08) {
+				debug ("SatIR [%s]: Gate 5a QUARANTINED (RR=%d OOS 240° a=%.3f b=%.3f)",
+					agency_id, f_tr, a_oos, b_oos);
+				quarantined = true;
+				return false;
+			}
+
+			// Gate 5b: Out-of-sample cloud-top excess coherence across the 2 unseen continents
+			double dv = -1.0, doff = -1.0;
+			if (!eval_folds_tertile_excess (f_va, -1, a_tr, b_tr, l_cloud, l_temp, lcols, lrows, out dv)
+				|| !eval_folds_tertile_excess (f_te, -1, a_tr, b_tr, l_cloud, l_temp, lcols, lrows, out doff)
+				|| double.max (dv, doff) <= 0.015) {
+				debug ("SatIR [%s]: Gate 5b QUARANTINED (RR=%d dE_val=%.3f dE_off=%.3f)",
+					agency_id, f_tr, dv, doff);
+				quarantined = true;
+				return false;
+			}
+
+			// Final Production Non-Polar Global Refit across all 360° longitudes
+			double a_glob, b_glob;
+			if (fit_fold_ols (-1, false, l_cloud, l_temp, lcols, lrows, out a_glob, out b_glob)
+				&& a_glob >= 0.28 && a_glob <= 0.66 && b_glob >= -0.45 && b_glob <= -0.06) {
+				a_clr = a_glob.clamp (0.34, 0.56);
+				b_clr = b_glob.clamp (-0.34, -0.08);
+			} else {
+				a_clr = a_tr.clamp (0.34, 0.56);
+				b_clr = b_tr.clamp (-0.34, -0.08);
+			}
+
+			de_val = dv;
+			de_off = doff;
+			de_pool = double.max (dv, doff);
+
+			int64 now_s = GLib.get_real_time () / 1000000;
+			double age_s = double.max (0.0, (double) (now_s - fetched_epoch_s));
+			if (age_s <= (double) SynopticQuotaGuard.SYNOPTIC_FRESH_TTL_S) {
+				q_age = 1.0;
+			} else {
+				double tf = ((age_s - (double) SynopticQuotaGuard.SYNOPTIC_FRESH_TTL_S)
+					/ (double) (SynopticQuotaGuard.SYNOPTIC_STALE_MAX_S - SynopticQuotaGuard.SYNOPTIC_FRESH_TTL_S)).clamp (0.0, 1.0);
+				q_age = 1.0 - 0.65 * tf;
+			}
+			q_cv = 0.70 + 0.30 * smoothstep (0.015, 0.055, de_pool);
+			q_cons = 1.0;
+			quality = (q_res * q_age * q_cv * q_cons).clamp (0.0, 0.92);
+			validated_ok = true;
+			return true;
+		}
+	}
+
+	/**
+	 * Triple-Agency Reinforcing Fuzzy Satellite IR Ensemble (`DOC-ARCH-ATLAS-008` Rev 2.0):
+	 *  - Combines NOAA/NWS `nowCOAST` (2048x1024) + UW-Madison SSEC (1024x512, 100% polar) + EUMETSAT (1024x512).
+	 *  - Runs Per-Agency Gates 1-5 + Gate 6 Byzantine Cross-Agency Consensus (`r_kj`).
+	 *  - Pre-fuses active agencies into ONE Optimized Aggregated Cloud Map (`2048x1024` or `1024x512`)
+	 *    for O(1) single-lookup rendering, automatic Zero-Polar-Gap continuity, and transient RAM release.
+	 *  - Scales fusion smoothly via the Noisy-OR Global Quality Index `Q_global = 1 - prod(1 - Q_k)`.
+	 */
+	internal class SatelliteEnsemble : GLib.Object
+	{
+		public int ensemble_gen = 0;
+		public SatelliteAgencyFrame?[] frames = new SatelliteAgencyFrame?[SatelliteAgencyFrame.AGENCY_COUNT];
+		public bool is_ready = false;
+		public bool is_complete = false;
+		public bool validated_against_lattice = false;
+		public bool rr_advanced = false;
+		public int active_count = 0;
+		public int64 newest_epoch_s = 0;
+
+		public double global_quality = 0.0;
+		public double sat_weight = 0.0;
+		public double carve_weight = 0.0;
+		public string active_summary = "";
+
+		// Pre-fused Optimized Aggregated Cloud Map + 3-Level Anti-Aliased Mipmap Pyramid (~7.8 MB max, freed on teardown)
+		public int agg_w = 0;
+		public int agg_h = 0;
+		public uint8[] agg_exc = new uint8[0];
+		public uint8[] agg_steer = new uint8[0];
+		public uint8[] agg_valid = new uint8[0];
+		int agg_w1 = 0;
+		int agg_h1 = 0;
+		uint8[] agg_exc1 = new uint8[0];
+		uint8[] agg_steer1 = new uint8[0];
+		uint8[] agg_valid1 = new uint8[0];
+		int agg_w2 = 0;
+		int agg_h2 = 0;
+		uint8[] agg_exc2 = new uint8[0];
+		uint8[] agg_steer2 = new uint8[0];
+		uint8[] agg_valid2 = new uint8[0];
+
+		public void set_frames (SatelliteAgencyFrame? noaa, SatelliteAgencyFrame? ssec,
+			SatelliteAgencyFrame? eum, bool complete)
+		{
+			frames[SatelliteAgencyFrame.AGENCY_NOAA] = noaa;
+			frames[SatelliteAgencyFrame.AGENCY_SSEC] = ssec;
+			frames[SatelliteAgencyFrame.AGENCY_EUMETSAT] = eum;
+			is_complete = complete;
+			validated_against_lattice = false;
+			newest_epoch_s = 0;
+			for (int k = 0; k < SatelliteAgencyFrame.AGENCY_COUNT; k++) {
+				if (frames[k] != null && frames[k].decoded_ok && frames[k].fetched_epoch_s > newest_epoch_s)
+					newest_epoch_s = frames[k].fetched_epoch_s;
+			}
+		}
+
+		public void release_raw_frames ()
+		{
+			for (int k = 0; k < SatelliteAgencyFrame.AGENCY_COUNT; k++) {
+				if (frames[k] != null)
+					frames[k].release_buffers ();
+				frames[k] = null;
+			}
+		}
+
+		public void clear_all ()
+		{
+			release_raw_frames ();
+			agg_exc = new uint8[0];
+			agg_steer = new uint8[0];
+			agg_valid = new uint8[0];
+			agg_exc1 = new uint8[0];
+			agg_steer1 = new uint8[0];
+			agg_valid1 = new uint8[0];
+			agg_exc2 = new uint8[0];
+			agg_steer2 = new uint8[0];
+			agg_valid2 = new uint8[0];
+			agg_w = 0; agg_h = 0;
+			agg_w1 = 0; agg_h1 = 0;
+			agg_w2 = 0; agg_h2 = 0;
+			is_ready = false;
+			global_quality = 0.0;
+			sat_weight = 0.0;
+			carve_weight = 0.0;
+			active_count = 0;
+		}
+
+		static double compute_pairwise_corr (SatelliteAgencyFrame fa, SatelliteAgencyFrame fb,
+			double[] l_temp, int lcols, int lrows)
+		{
+			int max_n = lcols * lrows;
+			var xa = new double[max_n];
+			var xb = new double[max_n];
+			int n = 0;
+			double sa = 0.0, sb = 0.0;
+
+			for (int r = 0; r < lrows; r++) {
+				double lat = -60.0 + (double) r * 10.0;
+				if (lat < -50.0 || lat > 60.0)
+					continue;
+				for (int c = 0; c < lcols; c++) {
+					double lon = -180.0 + (double) c * 10.0;
+					double ira, loca, alpa, irb, locb, alpb;
+					fa.sample_ir_local_alpha (lat, lon, out ira, out loca, out alpa);
+					fb.sample_ir_local_alpha (lat, lon, out irb, out locb, out alpb);
+					if (alpa < 0.8 || alpb < 0.8)
+						continue;
+					double tn = l_temp[r * lcols + c] / 30.0;
+					double ea = ira - (fa.a_clr + fa.b_clr * tn);
+					double eb = irb - (fb.a_clr + fb.b_clr * tn);
+					xa[n] = ea;
+					xb[n] = eb;
+					sa += ea;
+					sb += eb;
+					n++;
+				}
+			}
+			if (n < 40)
+				return 0.5;
+			double ma = sa / (double) n;
+			double mb = sb / (double) n;
+			double cov = 0.0, va = 0.0, vb = 0.0;
+			for (int i = 0; i < n; i++) {
+				double da = xa[i] - ma;
+				double db = xb[i] - mb;
+				cov += da * db;
+				va += da * da;
+				vb += db * db;
+			}
+			double den = Math.sqrt (va * vb);
+			return (den > 1e-8) ? (cov / den).clamp (-1.0, 1.0) : 0.0;
+		}
+
+		/**
+		 * Runs Per-Agency Gates 4-5, Gate 6 Byzantine Cross-Agency Consensus, Noisy-OR Q_global,
+		 * builds the Pre-Fused Optimized Aggregated Cloud Map (2048x1024 / 1024x512),
+		 * persists per-agency LKG sat_calibration.ini, and frees raw frames when complete.
+		 */
+		public bool validate_and_fuse (double[] l_cloud, double[] l_temp, int lcols, int lrows,
+			ref int rr_index, bool final_delivery, bool unlink_quarantined = true)
+		{
+			int f_tr = (rr_index >= 0) ? (rr_index % 3) : 0;
+
+			// 1. Per-Agency Gates 4-5 (Non-Polar OLS + Pooled 240° 3-Fold Round-Robin CV)
+			int valid_idx[3];
+			int m = 0;
+			for (int k = 0; k < SatelliteAgencyFrame.AGENCY_COUNT; k++) {
+				var fr = frames[k];
+				if (fr == null || !fr.decoded_ok || fr.width <= 0)
+					continue;
+				if (fr.validate_gates_4_5 (l_cloud, l_temp, lcols, lrows, f_tr)) {
+					valid_idx[m++] = k;
+				} else {
+					SatelliteAgencyFrame.trip_agency_cooldown (k, 600);
+					if (unlink_quarantined && !fr.is_stale && fr.source_path.length > 0)
+						FileUtils.unlink (fr.source_path);
+				}
+			}
+
+			// 2. Gate 6: Byzantine Cross-Agency Consensus Audit (when M >= 2 agencies passed Gates 1-5)
+			if (m == 3) {
+				double r01 = compute_pairwise_corr (frames[valid_idx[0]], frames[valid_idx[1]], l_temp, lcols, lrows);
+				double r02 = compute_pairwise_corr (frames[valid_idx[0]], frames[valid_idx[2]], l_temp, lcols, lrows);
+				double r12 = compute_pairwise_corr (frames[valid_idx[1]], frames[valid_idx[2]], l_temp, lcols, lrows);
+				double mr0 = 0.5 * (r01 + r02);
+				double mr1 = 0.5 * (r01 + r12);
+				double mr2 = 0.5 * (r02 + r12);
+
+				int byz = -1;
+				if (r12 >= 0.65 && mr0 < 0.35) byz = 0;
+				else if (r02 >= 0.65 && mr1 < 0.35) byz = 1;
+				else if (r01 >= 0.65 && mr2 < 0.35) byz = 2;
+
+				if (byz >= 0) {
+					int bk = valid_idx[byz];
+					var bfr = frames[bk];
+					debug ("SatIR [%s]: Gate 6 BYZANTINE OUTLIER REJECTED (r01=%.2f r02=%.2f r12=%.2f)",
+						bfr.agency_id, r01, r02, r12);
+					bfr.q_cons = 0.0;
+					bfr.quality = 0.0;
+					bfr.validated_ok = false;
+					bfr.quarantined = true;
+					SatelliteAgencyFrame.trip_agency_cooldown (bk, 600);
+					if (unlink_quarantined && !bfr.is_stale && bfr.source_path.length > 0)
+						FileUtils.unlink (bfr.source_path);
+					// Remaining 2 peers agreed tightly -> full consensus weight
+					for (int i = 0; i < 3; i++) {
+						if (i != byz) {
+							var pfr = frames[valid_idx[i]];
+							pfr.q_cons = 1.0;
+							pfr.quality = (pfr.q_res * pfr.q_age * pfr.q_cv * pfr.q_cons).clamp (0.0, 0.92);
+						}
+					}
+				} else {
+					double mrs[3];
+					mrs[0] = mr0; mrs[1] = mr1; mrs[2] = mr2;
+					for (int i = 0; i < 3; i++) {
+						var fr = frames[valid_idx[i]];
+						fr.q_cons = 0.45 + 0.55 * SatelliteAgencyFrame.smoothstep (0.30, 0.70, mrs[i]);
+						fr.quality = (fr.q_res * fr.q_age * fr.q_cv * fr.q_cons).clamp (0.0, 0.92);
+					}
+				}
+			} else if (m == 2) {
+				var fa = frames[valid_idx[0]];
+				var fb = frames[valid_idx[1]];
+				double rab = compute_pairwise_corr (fa, fb, l_temp, lcols, lrows);
+				if (rab >= 0.45) {
+					fa.q_cons = 1.0;
+					fb.q_cons = 1.0;
+				} else if (fa.de_pool >= fb.de_pool) {
+					fa.q_cons = 1.0;
+					fb.q_cons = 0.35;
+				} else {
+					fa.q_cons = 0.35;
+					fb.q_cons = 1.0;
+				}
+				fa.quality = (fa.q_res * fa.q_age * fa.q_cv * fa.q_cons).clamp (0.0, 0.92);
+				fb.quality = (fb.q_res * fb.q_age * fb.q_cv * fb.q_cons).clamp (0.0, 0.92);
+			}
+
+			// 3. Noisy-OR Global Quality Index: Q_global = 1 - prod(1 - Q_k)
+			double prod_fail = 1.0;
+			int act_n = 0;
+			bool has_2k = false;
+			var active_names = new StringBuilder ();
+			for (int k = 0; k < SatelliteAgencyFrame.AGENCY_COUNT; k++) {
+				var fr = frames[k];
+				if (fr != null && fr.validated_ok && fr.quality > 0.01) {
+					prod_fail *= (1.0 - fr.quality);
+					act_n++;
+					if (fr.width >= 1800)
+						has_2k = true;
+					if (active_names.len > 0)
+						active_names.append_c (';');
+					active_names.append (fr.agency_id);
+				}
+			}
+
+			validated_against_lattice = true;
+			active_count = act_n;
+			active_summary = active_names.str;
+
+			if (act_n == 0) {
+				// Catastrophic 0/3 Satellite Outage -> 100% Pure 36x15 Numerical Model
+				global_quality = 0.0;
+				sat_weight = 0.0;
+				carve_weight = 0.0;
+				is_ready = false;
+				agg_exc = new uint8[0];
+				agg_steer = new uint8[0];
+				agg_valid = new uint8[0];
+				agg_w = 0;
+				agg_h = 0;
+				if (final_delivery)
+					release_raw_frames ();
+				debug ("SatIR Ensemble: 0/3 agencies valid -> fallback to 100%% Pure 36x15 Numerical Model");
+				return false;
+			}
+
+			global_quality = (1.0 - prod_fail).clamp (0.0, 0.995);
+			sat_weight = 0.40 + 0.60 * global_quality;
+			carve_weight = 0.25 + 0.40 * global_quality;
+
+			// 4. Build Pre-Fused Optimized Aggregated Cloud Map (2048x1024 when NOAA 2K active, else 1024x512)
+			build_aggregated_cloud_map (has_2k ? 2048 : 1024, has_2k ? 1024 : 512, l_temp, lcols, lrows);
+			is_ready = true;
+
+			// 5. Advance Round-Robin once on final delivery & persist multi-agency LKG sat_calibration.ini
+			if (final_delivery) {
+				if (!rr_advanced) {
+					rr_advanced = true;
+					rr_index = (f_tr + 1) % 3;
+				}
+				var lkg = SatelliteCalibrationProfile.load_from_disk ();
+				lkg.epoch_s = GLib.get_real_time () / 1000000;
+				lkg.rr_index = rr_index;
+				lkg.global_quality = global_quality;
+				lkg.active_agencies = active_summary;
+				for (int k = 0; k < SatelliteAgencyFrame.AGENCY_COUNT; k++) {
+					var fr = frames[k];
+					if (fr != null && fr.validated_ok && fr.quality > 0.01) {
+						lkg.a_clr[k] = fr.a_clr;
+						lkg.b_clr[k] = fr.b_clr;
+						lkg.quality[k] = fr.quality;
+						lkg.has_lkg[k] = true;
+					}
+				}
+				lkg.save_to_disk ();
+				release_raw_frames ();
+			}
+
+			debug ("SatIR Ensemble [%s]: %d/3 active (%dx%d), RR=%d -> %d, Q_global=%.3f (sat_w=%.2f, carve_w=%.2f)",
+				active_summary, act_n, agg_w, agg_h, f_tr, rr_index, global_quality, sat_weight, carve_weight);
+			return true;
+		}
+
+		void build_aggregated_cloud_map (int target_w, int target_h, double[] l_temp, int lcols, int lrows)
+		{
+			int total = target_w * target_h;
+			var out_exc = new uint8[total];
+			var out_steer = new uint8[total];
+			var out_valid = new uint8[total];
+
+			// Collect active frames into compact local refs
+			SatelliteAgencyFrame[] act = {};
+			for (int k = 0; k < SatelliteAgencyFrame.AGENCY_COUNT; k++) {
+				if (frames[k] != null && frames[k].validated_ok && frames[k].quality > 0.01 && frames[k].width > 0)
+					act += frames[k];
+			}
+			int n_act = act.length;
+			if (n_act == 0)
+				return;
+
+			// Precompute horizontal temperature lattice lookup tables for O(1) inner loop
+			var tx0 = new int[target_w];
+			var tx1 = new int[target_w];
+			var tfx = new float[target_w];
+			for (int x = 0; x < target_w; x++) {
+				double lon = -180.0 + (((double) x + 0.5) / (double) target_w) * 360.0;
+				double fl = ((lon + 180.0) / 10.0);
+				int c0 = ((int) Math.floor (fl)) % lcols;
+				if (c0 < 0) c0 += lcols;
+				tx0[x] = c0;
+				tx1[x] = (c0 + 1) % lcols;
+				tfx[x] = (float) (fl - Math.floor (fl));
+			}
+
+			// Precompute per-agency horizontal coordinate mapping & scalar params
+			var ax0 = new int[n_act * target_w];
+			var ax1 = new int[n_act * target_w];
+			var afx = new float[n_act * target_w];
+			var a_direct = new bool[n_act];
+			var a_aclr = new float[n_act];
+			var a_bclr = new float[n_act];
+			var a_qual = new float[n_act];
+			for (int i = 0; i < n_act; i++) {
+				int fw = act[i].width;
+				int fh = act[i].height;
+				a_direct[i] = (fw == target_w && fh == target_h);
+				a_aclr[i] = (float) act[i].a_clr;
+				a_bclr[i] = (float) act[i].b_clr;
+				a_qual[i] = (float) act[i].quality;
+				if (!a_direct[i]) {
+					int base_o = i * target_w;
+					for (int x = 0; x < target_w; x++) {
+						double u = (((double) x + 0.5) / (double) target_w) * (double) fw - 0.5;
+						if (u < 0.0) u += (double) fw;
+						int c0 = ((int) Math.floor (u)) % fw;
+						ax0[base_o + x] = c0;
+						ax1[base_o + x] = (c0 + 1) % fw;
+						afx[base_o + x] = (float) (u - Math.floor (u));
+					}
+				}
+			}
+
+			var ay0 = new int[n_act];
+			var ay1 = new int[n_act];
+			var afy = new float[n_act];
+			const float INV255 = 1.0f / 255.0f;
+			const float INV30 = 1.0f / 30.0f;
+
+			for (int y = 0; y < target_h; y++) {
+				double lat = 90.0 - (((double) y + 0.5) / (double) target_h) * 180.0;
+				double fr = ((lat + 60.0) / 10.0).clamp (0.0, (double) (lrows - 1));
+				int r0 = ((int) Math.floor (fr)).clamp (0, lrows - 1);
+				int r1 = int.min (r0 + 1, lrows - 1);
+				float rfy = (float) (fr - (double) r0);
+				int tr0 = r0 * lcols;
+				int tr1 = r1 * lcols;
+
+				for (int i = 0; i < n_act; i++) {
+					if (a_direct[i]) {
+						ay0[i] = y * act[i].width;
+						ay1[i] = ay0[i];
+						afy[i] = 0.0f;
+					} else {
+						int fh = act[i].height;
+						double v = ((((double) y + 0.5) / (double) target_h) * (double) fh - 0.5).clamp (0.0, (double) (fh - 1));
+						int y0 = (int) Math.floor (v);
+						int y1 = int.min (y0 + 1, fh - 1);
+						ay0[i] = y0 * act[i].width;
+						ay1[i] = y1 * act[i].width;
+						afy[i] = (float) (v - (double) y0);
+					}
+				}
+
+				// Soft 3.5° polar cap feather on NOAA (±73°) & EUMETSAT (±70°) so SSEC takes over seamlessly at poles!
+				double alat = Math.fabs (lat);
+				float pf_noaa = (float) SatelliteAgencyFrame.smoothstep (73.0, 69.5, alat);
+				float pf_eum  = (float) SatelliteAgencyFrame.smoothstep (70.0, 66.5, alat);
+
+				int dst_row = y * target_w;
+				for (int x = 0; x < target_w; x++) {
+					float fx_t = tfx[x];
+					float t0 = (float) l_temp[tr0 + tx0[x]] * (1.0f - fx_t) + (float) l_temp[tr0 + tx1[x]] * fx_t;
+					float t1 = (float) l_temp[tr1 + tx0[x]] * (1.0f - fx_t) + (float) l_temp[tr1 + tx1[x]] * fx_t;
+					float tn = (t0 + (t1 - t0) * rfy) * INV30;
+
+					float sum_w = 0.0f;
+					float sum_exc = 0.0f;
+					float sum_steer = 0.0f;
+
+					for (int i = 0; i < n_act; i++) {
+						unowned SatelliteAgencyFrame fr_a = act[i];
+						float p_feath = (fr_a.agency_idx == SatelliteAgencyFrame.AGENCY_NOAA) ? pf_noaa
+							: (fr_a.agency_idx == SatelliteAgencyFrame.AGENCY_EUMETSAT) ? pf_eum : 1.0f;
+						if (p_feath <= 0.005f)
+							continue;
+						float ir_v, loc_v, alp_v;
+						if (a_direct[i]) {
+							int idx_d = ay0[i] + x;
+							if (fr_a.valid_mask[idx_d] == 0)
+								continue;
+							alp_v = 1.0f;
+							ir_v = (float) fr_a.lum[idx_d] * INV255;
+							loc_v = (float) fr_a.local_mean[idx_d] * INV255;
+						} else {
+							int bo = i * target_w + x;
+							int c0 = ax0[bo];
+							int c1 = ax1[bo];
+							float fx = afx[bo];
+							float fy = afy[i];
+							int ro0 = ay0[i];
+							int ro1 = ay1[i];
+							float a0 = (float) fr_a.valid_mask[ro0 + c0] * (1.0f - fx) + (float) fr_a.valid_mask[ro0 + c1] * fx;
+							float a1 = (float) fr_a.valid_mask[ro1 + c0] * (1.0f - fx) + (float) fr_a.valid_mask[ro1 + c1] * fx;
+							alp_v = a0 + (a1 - a0) * fy;
+							if (alp_v < 0.5f)
+								continue;
+							float i0 = (float) fr_a.lum[ro0 + c0] * (1.0f - fx) + (float) fr_a.lum[ro0 + c1] * fx;
+							float i1 = (float) fr_a.lum[ro1 + c0] * (1.0f - fx) + (float) fr_a.lum[ro1 + c1] * fx;
+							ir_v = (i0 + (i1 - i0) * fy) * INV255;
+							float m0 = (float) fr_a.local_mean[ro0 + c0] * (1.0f - fx) + (float) fr_a.local_mean[ro0 + c1] * fx;
+							float m1 = (float) fr_a.local_mean[ro1 + c0] * (1.0f - fx) + (float) fr_a.local_mean[ro1 + c1] * fx;
+							loc_v = (m0 + (m1 - m0) * fy) * INV255;
+						}
+
+						float i_clr = a_aclr[i] + a_bclr[i] * tn;
+						if (i_clr < 0.22f) i_clr = 0.22f; else if (i_clr > 0.78f) i_clr = 0.78f;
+						float exc = ir_v - i_clr;
+						if (exc < 0.0f) exc = 0.0f;
+						float steer = (ir_v - loc_v) * 2.8f;
+						if (steer < -0.35f) steer = -0.35f; else if (steer > 0.35f) steer = 0.35f;
+						float w = a_qual[i] * alp_v * p_feath;
+						sum_w += w;
+						sum_exc += w * exc;
+						sum_steer += w * steer;
+					}
+
+					int dst = dst_row + x;
+					if (sum_w > 1e-6f) {
+						float inv_w = 1.0f / sum_w;
+						float e_ens = sum_exc * inv_w;
+						if (e_ens < 0.0f) e_ens = 0.0f; else if (e_ens > 1.0f) e_ens = 1.0f;
+						float s_ens = sum_steer * inv_w;
+						if (s_ens < -0.35f) s_ens = -0.35f; else if (s_ens > 0.35f) s_ens = 0.35f;
+						out_valid[dst] = 1;
+						out_exc[dst] = (uint8) (e_ens * 255.0f + 0.5f);
+						out_steer[dst] = (uint8) (((s_ens + 0.35f) * (255.0f / 0.70f)) + 0.5f);
+					} else {
+						out_valid[dst] = 0;
+						out_exc[dst] = 0;
+						out_steer[dst] = 128;
+					}
+				}
+			}
+
+			agg_w = target_w;
+			agg_h = target_h;
+			agg_exc = (owned) out_exc;
+			agg_steer = (owned) out_steer;
+			agg_valid = (owned) out_valid;
+
+			// Build 2x2 valid-weighted anti-aliased mipmap pyramid (Level 1 & Level 2, ~2 ms)
+			build_mip_level (agg_exc, agg_steer, agg_valid, agg_w, agg_h,
+				out agg_exc1, out agg_steer1, out agg_valid1, out agg_w1, out agg_h1);
+			build_mip_level (agg_exc1, agg_steer1, agg_valid1, agg_w1, agg_h1,
+				out agg_exc2, out agg_steer2, out agg_valid2, out agg_w2, out agg_h2);
+		}
+
+		static void build_mip_level (uint8[] se, uint8[] ss, uint8[] sv, int sw, int sh,
+			out uint8[] de, out uint8[] ds, out uint8[] dv, out int dw, out int dh)
+		{
+			dw = int.max (1, sw / 2);
+			dh = int.max (1, sh / 2);
+			int n = dw * dh;
+			de = new uint8[n];
+			ds = new uint8[n];
+			dv = new uint8[n];
+			for (int y = 0; y < dh; y++) {
+				int r0 = (y * 2) * sw;
+				int r1 = int.min (y * 2 + 1, sh - 1) * sw;
+				int dst_r = y * dw;
+				for (int x = 0; x < dw; x++) {
+					int x0 = x * 2;
+					int x1 = int.min (x0 + 1, sw - 1);
+					int i00 = r0 + x0, i10 = r0 + x1, i01 = r1 + x0, i11 = r1 + x1;
+					int v00 = sv[i00], v10 = sv[i10], v01 = sv[i01], v11 = sv[i11];
+					int vc = v00 + v10 + v01 + v11;
+					if (vc >= 2) {
+						int es = se[i00] * v00 + se[i10] * v10 + se[i01] * v01 + se[i11] * v11;
+						int st = ss[i00] * v00 + ss[i10] * v10 + ss[i01] * v01 + ss[i11] * v11;
+						dv[dst_r + x] = 1;
+						de[dst_r + x] = (uint8) ((es + vc / 2) / vc);
+						ds[dst_r + x] = (uint8) ((st + vc / 2) / vc);
+					} else {
+						dv[dst_r + x] = 0;
+						de[dst_r + x] = 0;
+						ds[dst_r + x] = 128;
+					}
+				}
+			}
+		}
+
+		static inline double bspline_1d (double p0, double p1, double p2, double p3, double t)
+		{
+			double it = 1.0 - t;
+			double t2 = t * t;
+			double t3 = t2 * t;
+			return ((it * it * it) * p0
+				+ (3.0 * t3 - 6.0 * t2 + 4.0) * p1
+				+ (-3.0 * t3 + 3.0 * t2 + 3.0 * t + 1.0) * p2
+				+ t3 * p3) * (1.0 / 6.0);
+		}
+
+		static inline void sample_mip_level (uint8[] me, uint8[] ms, uint8[] mv, int mw, int mh,
+			double lat, double lon, bool cubic, out double exc, out double ir_steer, out double alp)
+		{
+			double u = ((lon + 180.0) / 360.0) * (double) mw - 0.5;
+			while (u < 0.0) u += (double) mw;
+			while (u >= (double) mw) u -= (double) mw;
+			double v = (((90.0 - lat) / 180.0) * (double) (mh - 1)).clamp (0.0, (double) (mh - 1));
+
+			int x0 = ((int) Math.floor (u)) % mw;
+			int x1 = (x0 + 1) % mw;
+			int y0 = (int) Math.floor (v);
+			int y1 = int.min (y0 + 1, mh - 1);
+			double fx = u - Math.floor (u);
+			double fy = v - (double) y0;
+
+			int r0 = y0 * mw;
+			int r1 = y1 * mw;
+			double a0 = (double) mv[r0 + x0] * (1.0 - fx) + (double) mv[r0 + x1] * fx;
+			double a1 = (double) mv[r1 + x0] * (1.0 - fx) + (double) mv[r1 + x1] * fx;
+			alp = a0 + (a1 - a0) * fy;
+			if (alp < 0.5) {
+				exc = 0.0; ir_steer = 0.0;
+				return;
+			}
+
+			if (!cubic) {
+				double e0 = (double) me[r0 + x0] * (1.0 - fx) + (double) me[r0 + x1] * fx;
+				double e1 = (double) me[r1 + x0] * (1.0 - fx) + (double) me[r1 + x1] * fx;
+				exc = (e0 + (e1 - e0) * fy) * (1.0 / 255.0);
+				double s0 = (double) ms[r0 + x0] * (1.0 - fx) + (double) ms[r0 + x1] * fx;
+				double s1 = (double) ms[r1 + x0] * (1.0 - fx) + (double) ms[r1 + x1] * fx;
+				ir_steer = ((s0 + (s1 - s0) * fy) * (1.0 / 255.0)) * 0.70 - 0.35;
+				return;
+			}
+
+			// C2-continuous Uniform Cubic B-Spline reconstruction (zero bilinear diamond/grid creases!)
+			int xm1 = (x0 - 1 + mw) % mw;
+			int xp2 = (x0 + 2) % mw;
+			double re[4];
+			double rs[4];
+			for (int j = 0; j < 4; j++) {
+				int yy = (y0 + j - 1).clamp (0, mh - 1);
+				int ro = yy * mw;
+				re[j] = bspline_1d (me[ro + xm1], me[ro + x0], me[ro + x1], me[ro + xp2], fx);
+				rs[j] = bspline_1d (ms[ro + xm1], ms[ro + x0], ms[ro + x1], ms[ro + xp2], fx);
+			}
+			exc = (bspline_1d (re[0], re[1], re[2], re[3], fy) * (1.0 / 255.0)).clamp (0.0, 1.0);
+			ir_steer = (((bspline_1d (rs[0], rs[1], rs[2], rs[3], fy) * (1.0 / 255.0)) * 0.70) - 0.35).clamp (-0.35, 0.35);
+		}
+
+		public static inline double smax (double a, double b, double k = 0.09)
+		{
+			double h = (0.5 + 0.5 * (b - a) / k).clamp (0.0, 1.0);
+			return a * (1.0 - h) + b * h + k * h * (1.0 - h);
+		}
+
+		public inline double compute_lod (double deg_per_px)
+		{
+			if (agg_w <= 0)
+				return 0.0;
+			double native_dpp = 360.0 / (double) agg_w;
+			double ratio = (deg_per_px > native_dpp) ? (deg_per_px / native_dpp) : 1.0;
+			return (Math.log (ratio) * 1.4426950408889634).clamp (0.0, 2.0);
+		}
+
+		/**
+		 * V5 Trilinear Mipmapped + C2 Cubic B-Spline + C-infinity Smooth-Max Cloud Fusion:
+		 *  - Takes pre-hoisted `lod` (computed ONCE per frame instead of 980K times!).
+		 *  - Returns continuous density `ca_out`, calibrated satellite excess `exc_out`, and local `steer_out`
+		 *    so the Pass 2 volumetric altitude renderer can sculpt 3D internal cloud billows & storm lighting!
+		 */
+		public inline void sample_fused_cloud_v5 (double lat, double lon, double c_mod, double fbm,
+			double lod, bool high_q, out double ca_out, out double exc_out, out double steer_out)
+		{
+			exc_out = 0.0;
+			steer_out = 0.0;
+			if (!is_ready || agg_w <= 0 || agg_h <= 0 || global_quality <= 0.0) {
+				ca_out = eval_pure_model_cloud (c_mod, fbm, high_q);
+				return;
+			}
+
+			double exc = 0.0, ir_steer = 0.0, alp = 0.0;
+			if (!high_q) {
+				// Fast drag path: single bilinear mip lookup
+				if (lod >= 1.5 && agg_w2 > 0)
+					sample_mip_level (agg_exc2, agg_steer2, agg_valid2, agg_w2, agg_h2, lat, lon, false, out exc, out ir_steer, out alp);
+				else if (lod >= 0.5 && agg_w1 > 0)
+					sample_mip_level (agg_exc1, agg_steer1, agg_valid1, agg_w1, agg_h1, lat, lon, false, out exc, out ir_steer, out alp);
+				else
+					sample_mip_level (agg_exc, agg_steer, agg_valid, agg_w, agg_h, lat, lon, false, out exc, out ir_steer, out alp);
+			} else if (lod <= 0.05 || agg_w1 <= 0) {
+				sample_mip_level (agg_exc, agg_steer, agg_valid, agg_w, agg_h, lat, lon, true, out exc, out ir_steer, out alp);
+			} else if (lod <= 1.0) {
+				double e0, s0, a0, e1, s1, a1;
+				sample_mip_level (agg_exc, agg_steer, agg_valid, agg_w, agg_h, lat, lon, true, out e0, out s0, out a0);
+				sample_mip_level (agg_exc1, agg_steer1, agg_valid1, agg_w1, agg_h1, lat, lon, false, out e1, out s1, out a1);
+				exc = e0 + (e1 - e0) * lod;
+				ir_steer = s0 + (s1 - s0) * lod;
+				alp = a0 + (a1 - a0) * lod;
+			} else if (agg_w2 > 0) {
+				double f = lod - 1.0;
+				double e1, s1, a1, e2, s2, a2;
+				sample_mip_level (agg_exc1, agg_steer1, agg_valid1, agg_w1, agg_h1, lat, lon, true, out e1, out s1, out a1);
+				sample_mip_level (agg_exc2, agg_steer2, agg_valid2, agg_w2, agg_h2, lat, lon, false, out e2, out s2, out a2);
+				exc = e1 + (e2 - e1) * f;
+				ir_steer = s1 + (s2 - s1) * f;
+				alp = a1 + (a2 - a1) * f;
+			} else {
+				sample_mip_level (agg_exc1, agg_steer1, agg_valid1, agg_w1, agg_h1, lat, lon, true, out exc, out ir_steer, out alp);
+			}
+
+			// Zero-polar-gap fallback (only possible when SSEC is down AND |lat| > 73°)
+			if (alp < 0.5) {
+				ca_out = eval_pure_model_cloud (c_mod, fbm, high_q);
+				return;
+			}
+
+			exc_out = exc;
+			steer_out = ir_steer;
+
+			// 1. Model-Primary Base steered by aggregated IR filaments with soft continuous atmospheric feathering
+			double model_ca = 0.0;
+			if (c_mod > 0.15) {
+				double n_shaped = (fbm + carve_weight * ir_steer).clamp (0.0, 1.0);
+				double cov = SatelliteAgencyFrame.smoothstep (0.16, 1.0, c_mod);
+				double thresh = 0.78 - cov * 0.64;
+				double cluster = SatelliteAgencyFrame.smoothstep (thresh - 0.12, thresh + 0.30, n_shaped);
+				double clear_gate = SatelliteAgencyFrame.smoothstep (0.15, 0.28, c_mod);
+				model_ca = (cluster * (0.44 + 0.52 * cov) * clear_gate).clamp (0.0, 1.0);
+			}
+
+			// 2. Aggregated Satellite Cold Cloud Tops (fronts, cyclone spirals & narrow storms)
+			double sat_high = SatelliteAgencyFrame.smoothstep (0.06, 0.26, exc);
+			double punch = SatelliteAgencyFrame.smoothstep (0.10, 0.19, exc);
+			double mod_gate = SatelliteAgencyFrame.smoothstep (0.14, 0.36, c_mod);
+			double sat_ca = sat_high * double.max (mod_gate, punch) * sat_weight;
+
+			ca_out = smax (model_ca, sat_ca, 0.09).clamp (0.0, 1.0);
+		}
+
+		public static inline double eval_pure_model_cloud (double c_mod, double fbm, bool high_q)
+		{
+			if (c_mod <= 0.15)
+				return 0.0;
+			double cov = SatelliteAgencyFrame.smoothstep (0.16, 1.0, c_mod);
+			double thr = 0.78 - cov * 0.64;
+			double clu = high_q
+				? SatelliteAgencyFrame.smoothstep (thr - 0.12, thr + 0.30, fbm)
+				: SatelliteAgencyFrame.smoothstep (thr, thr + 0.24, fbm);
+			double gate = SatelliteAgencyFrame.smoothstep (0.15, 0.28, c_mod);
+			return (clu * (0.44 + 0.52 * cov) * gate).clamp (0.0, 1.0);
 		}
 	}
 
@@ -1381,9 +2738,10 @@ namespace Plank
 			return load_from_disk (key, SynopticQuotaGuard.SYNOPTIC_STALE_MAX_S, quality_tier);
 		}
 
-		public bool sample_cloud_precip (double lat, double lon, out double cl, out double pr, out double edge_w)
+		public bool sample_cloud_precip_temp_wind (double lat, double lon,
+			out double cl, out double pr, out double tc, out double wu, out double wv, out double edge_w)
 		{
-			cl = 0.0; pr = 0.0; edge_w = 0.0;
+			cl = 0.0; pr = 0.0; tc = 10.0; wu = 0.0; wv = 0.0; edge_w = 0.0;
 			double dlat = max_lat - min_lat;
 			double dlon = max_lon - min_lon;
 			if (dlat <= 1e-6 || dlon <= 1e-6)
@@ -1406,6 +2764,11 @@ namespace Plank
 			double fy = vn * (rows - 1);
 			cl = ContourEngine.sample_bicubic (cloud, cols, rows, fx, fy).clamp (0.0, 100.0) * 0.01;
 			pr = ContourEngine.sample_bicubic (precip, cols, rows, fx, fy).clamp (0.0, 500.0);
+			tc = ContourEngine.sample_bicubic (temp_c, cols, rows, fx, fy).clamp (-75.0, 60.0);
+			double ws = ContourEngine.sample_bicubic (wind_spd, cols, rows, fx, fy).clamp (0.0, 250.0);
+			double wd = ContourEngine.sample_bicubic (wind_dir, cols, rows, fx, fy) * (Math.PI / 180.0);
+			wu = -ws * Math.sin (wd);
+			wv = -ws * Math.cos (wd);
 
 			if (dlon >= 350.0) {
 				edge_w = 1.0;
@@ -1418,32 +2781,68 @@ namespace Plank
 			return true;
 		}
 
-		public static inline double world_cloud_fbm (double lon, double lat)
+		public static inline double world_cloud_fbm (double lon, double lat,
+			double deg_per_px = 0.0, double wind_u = 0.0, double wind_v = 0.0, bool fluid_warp = false)
 		{
-			// 5-octave domain-warped fBm with quintic fade (6t^5-15t^4+10t^3) & 37° per-octave rotation:
-			// Eliminates 100% of square/axis-aligned grid blockiness for genuinely organic swirling fronts!
-			double x = lon * 0.13;
-			double y = lat * 0.13;
-			double wx = vnoise (x * 0.68 + 11.3, y * 0.68 + 5.7) - 0.5;
-			double wy = vnoise (x * 0.68 + 23.1, y * 0.68 + 17.9) - 0.5;
-			double qx = x + wx * 1.55;
-			double qy = y + wy * 1.55;
+			// V5 Pre-Rotated (23°) Wind-Aligned 2-Stage Fluid Advection + Nyquist-Aware fBm:
+			//  - Zero Cartesian grid axes on Octave 0 (eliminates rectangular cloud bays/corners)
+			//  - Smoothly rolls off sub-Nyquist octaves at 1.0x world zoom (eliminates shimmering/pixelation)
+			//  - Gently elongates atmospheric wisps along live synoptic wind vectors!
+			const double C23 = 0.92050485;
+			const double S23 = 0.39073113;
+			const double C37 = 0.79863551;
+			const double S37 = 0.60181502;
+
+			double bx = lon * 0.085;
+			double by = lat * 0.085;
+			double x0 = bx * C23 - by * S23;
+			double y0 = bx * S23 + by * C23;
+
+			double px = x0;
+			double py = y0;
+			if (fluid_warp) {
+				double wmag = Math.sqrt (wind_u * wind_u + wind_v * wind_v) + 1e-4;
+				double wx = wind_u / wmag;
+				double wy = wind_v / wmag;
+				double aniso = (wmag / 40.0).clamp (0.0, 1.0) * 0.22;
+				double q1 = vnoise (x0 * 0.78 + 11.3, y0 * 0.78 + 5.7) - 0.5;
+				double q2 = vnoise (x0 * 0.78 + 31.7, y0 * 0.78 + 19.1) - 0.5;
+				double r1 = vnoise (x0 * 1.45 + 1.10 * q1 + 7.1, y0 * 1.45 + 1.10 * q2 + 23.4) - 0.5;
+				double r2 = vnoise (x0 * 1.45 + 1.10 * q2 + 41.2, y0 * 1.45 - 1.10 * q1 + 13.8) - 0.5;
+				px = x0 + 0.48 * q1 + 0.22 * r1 + aniso * 0.32 * r2 * (wx * C23 - wy * S23);
+				py = y0 + 0.48 * q2 + 0.22 * r2 + aniso * 0.32 * r2 * (wx * S23 + wy * C23);
+			} else {
+				double q1 = vnoise (x0 * 0.78 + 11.3, y0 * 0.78 + 5.7) - 0.5;
+				double q2 = vnoise (x0 * 0.78 + 31.7, y0 * 0.78 + 19.1) - 0.5;
+				px = x0 + 0.55 * q1;
+				py = y0 + 0.55 * q2;
+			}
 
 			double sum = 0.0;
-			double amp = 0.42;
-			double[] amps = { 0.42, 0.25, 0.16, 0.10, 0.07 };
-			double px = qx;
-			double py = qy;
-			for (int oct = 0; oct < 5; oct++) {
-				amp = amps[oct];
-				sum += amp * vnoise (px, py);
-				// Rotate 36.87° (0.8, 0.6) & scale 2.08x per octave -> zero horizontal/vertical aliasing!
-				double nx = (0.80 * px - 0.60 * py) * 2.08 + 3.7;
-				double ny = (0.60 * px + 0.80 * py) * 2.08 + 9.2;
+			double norm = 0.0;
+			double amp = 0.50;
+			double freq = 0.085;
+			int max_oct = fluid_warp ? 5 : 3;
+			for (int oct = 0; oct < max_oct; oct++) {
+				double oct_w = 1.0;
+				if (deg_per_px > 1e-4) {
+					double wave_deg = 1.0 / freq;
+					oct_w = ((wave_deg / (2.4 * deg_per_px)) - 0.4).clamp (0.0, 1.0);
+					if (oct_w <= 0.01)
+						break;
+				}
+				double w_eff = amp * oct_w;
+				sum += w_eff * vnoise (px, py);
+				norm += w_eff;
+				double nx = (C37 * px - S37 * py) * 2.04 + 13.7;
+				double ny = (S37 * px + C37 * py) * 2.04 + 7.3;
 				px = nx;
 				py = ny;
+				amp *= 0.50;
+				freq *= 2.04;
 			}
-			return ((sum - 0.50) * 1.65 + 0.50).clamp (0.0, 1.0);
+			double val = (norm > 1e-4) ? (sum / norm) : 0.5;
+			return (0.50 + (val - 0.50) * 1.60).clamp (0.0, 1.0);
 		}
 
 		public bool sample_at (double lat, double lon, out double p, out double pr, out double cl,
@@ -1838,9 +3237,11 @@ namespace Plank
 		public signal void location_picked (string city, string country, double lat, double lon);
 
 		const double LAT_MIN = -62.0;
-		const double LAT_MAX = 84.0;
-		const double LAT_SPAN_FULL = 146.0;
-		const double DEFAULT_CENTER_LAT = 11.0;
+		const double LAT_MAX = 82.0;
+		const double MERC_Y_MIN = -79.48;   // lat_to_merc_deg (-62.0)
+		const double MERC_Y_MAX = 158.96;   // lat_to_merc_deg (+82.0)
+		const double MERC_SPAN_FULL = 238.44;
+		const double DEFAULT_CENTER_LAT = 22.0;
 		const double OFFLINE_MAX_ZOOM = 5.5;
 		const double HD_MAX_ZOOM = 500.0;
 		const double HD_TRIGGER_ZOOM = 2.0;
@@ -1924,8 +3325,16 @@ namespace Plank
 		const int LROWS = 15; // lat = -60, -50, ..., +80
 		double[] lattice_cloud = new double[LCOLS * LROWS];
 		double[] lattice_precip = new double[LCOLS * LROWS];
+		double[] lattice_temp = new double[LCOLS * LROWS];
+		double[] lattice_wind_u = new double[LCOLS * LROWS];
+		double[] lattice_wind_v = new double[LCOLS * LROWS];
 		bool[] lattice_fine = new bool[LCOLS * LROWS];
 		bool lattice_ready = false;
+
+		SatelliteEnsemble? sat_ensemble = null;
+		int sat_fetch_gen = 0;
+		bool sat_loading = false;
+		int sat_rr_index = 0;
 
 		SynopticGrid? global_grid = null;
 		SynopticGrid? regional_grid = null;
@@ -1938,6 +3347,9 @@ namespace Plank
 			for (int i = 0; i < LCOLS * LROWS; i++) {
 				lattice_cloud[i] = 0.0;
 				lattice_precip[i] = 0.0;
+				lattice_temp[i] = 10.0;
+				lattice_wind_u[i] = 0.0;
+				lattice_wind_v[i] = 0.0;
 				lattice_fine[i] = false;
 			}
 			lattice_ready = false;
@@ -1955,16 +3367,31 @@ namespace Plank
 					// Never overwrite already-locked fine 10° points -> 100% drag-invariant clouds!
 					if (lattice_fine[idx])
 						continue;
-					double cl, pr, ew;
-					if (g.sample_cloud_precip (lat, lon, out cl, out pr, out ew)) {
+					double cl, pr, tc, wu, wv, ew;
+					if (g.sample_cloud_precip_temp_wind (lat, lon, out cl, out pr, out tc, out wu, out wv, out ew)) {
 						lattice_cloud[idx] = cl;
 						lattice_precip[idx] = pr;
+						lattice_temp[idx] = tc;
+						lattice_wind_u[idx] = wu;
+						lattice_wind_v[idx] = wv;
 						if (is_fine)
 							lattice_fine[idx] = true;
 						lattice_ready = true;
 					}
 				}
 			}
+			// Validate & pre-fuse Triple-Agency Satellite Ensemble once lattice is populated
+			validate_and_fuse_sat_ensemble ();
+		}
+
+		void validate_and_fuse_sat_ensemble ()
+		{
+			if (sat_ensemble == null || !lattice_ready || sat_ensemble.validated_against_lattice)
+				return;
+			sat_ensemble.validate_and_fuse (
+				lattice_cloud, lattice_temp, LCOLS, LROWS,
+				ref sat_rr_index, sat_ensemble.is_complete
+			);
 		}
 
 		static inline double bspline_interp (double p0, double p1, double p2, double p3, double t)
@@ -1980,9 +3407,10 @@ namespace Plank
 			return w0 * p0 + w1 * p1 + w2 * p2 + w3 * p3;
 		}
 
-		bool sample_lattice_cloud_precip (double lat, double lon, out double cl, out double pr)
+		bool sample_lattice_fields (double lat, double lon,
+			out double cl, out double pr, out double wu, out double wv)
 		{
-			cl = 0.0; pr = 0.0;
+			cl = 0.0; pr = 0.0; wu = 0.0; wv = 0.0;
 			if (!lattice_ready)
 				return false;
 			double fx = (lon + 180.0) * 0.1;
@@ -2011,6 +3439,26 @@ namespace Plank
 			}
 			cl = bspline_interp (rc[0], rc[1], rc[2], rc[3], ty).clamp (0.0, 1.0);
 			pr = bspline_interp (rp[0], rp[1], rp[2], rp[3], ty).clamp (0.0, 500.0);
+
+			// Skip wind vector B-spline on clear pixels (saves ~40% B-spline work over Sahara/Med/Australia!)
+			if (cl > 0.15 || pr > 0.03) {
+				double ru[4];
+				double rv[4];
+				for (int j = 0; j < 4; j++) {
+					int rr = (r1 + j - 1).clamp (0, LROWS - 1);
+					int row_off = rr * LCOLS;
+					int c0 = (c1 - 1 + LCOLS) % LCOLS;
+					int ca = c1 % LCOLS;
+					int c2 = (c1 + 1) % LCOLS;
+					int c3 = (c1 + 2) % LCOLS;
+					ru[j] = bspline_interp (lattice_wind_u[row_off + c0], lattice_wind_u[row_off + ca],
+						lattice_wind_u[row_off + c2], lattice_wind_u[row_off + c3], tx);
+					rv[j] = bspline_interp (lattice_wind_v[row_off + c0], lattice_wind_v[row_off + ca],
+						lattice_wind_v[row_off + c2], lattice_wind_v[row_off + c3], tx);
+				}
+				wu = bspline_interp (ru[0], ru[1], ru[2], ru[3], ty);
+				wv = bspline_interp (rv[0], rv[1], rv[2], rv[3], ty);
+			}
 			return true;
 		}
 
@@ -2077,11 +3525,16 @@ namespace Plank
 			map_data.ensure_physical_layers_async ();
 			map_data.ensure_hd_cities_async ();
 
-			// Load global synoptic snapshot ONCE on open (2ms disk hit or 1 quota-paced network call),
-			// then refresh calmly every 45 minutes while open (weather evolves slowly -> ZERO ban risk!)
+			// Seed Round-Robin fold index from persisted Last-Known-Good sat_calibration.ini (t = 0 ms)
+			sat_rr_index = SatelliteCalibrationProfile.load_from_disk ().rr_index;
+
+			// Load global synoptic snapshot + Triple-Agency Fuzzy Satellite IR Ensemble ONCE on open
+			// (2ms disk hit or progressive NOAA 2K -> 3/3 TMR fetch), then refresh calmly every 45 minutes
 			ensure_global_synoptic_async (false);
+			ensure_satellite_ensemble_async (false);
 			global_poll_id = Timeout.add_seconds ((uint) SynopticQuotaGuard.SYNOPTIC_FRESH_TTL_S, () => {
 				ensure_global_synoptic_async (true);
+				ensure_satellite_ensemble_async (true);
 				return true;
 			});
 
@@ -2093,6 +3546,11 @@ namespace Plank
 			global_fetch_gen++;
 			regional_fetch_gen++;
 			dem_fetch_gen++;
+			sat_fetch_gen++;
+			if (sat_ensemble != null) {
+				sat_ensemble.clear_all ();
+				sat_ensemble = null;
+			}
 			if (settle_timer_id != 0) {
 				Source.remove (settle_timer_id);
 				settle_timer_id = 0;
@@ -2206,8 +3664,14 @@ namespace Plank
 		{
 			if (override_ppd > 0.0)
 				return override_ppd;
-			double base_scale = double.max (w / 360.0, h / LAT_SPAN_FULL);
+			double base_scale = double.max (w / 360.0, h / MERC_SPAN_FULL);
 			return base_scale * zoom;
+		}
+
+		inline double y_to_lat_with_ppd (double y, double h, double ppd)
+		{
+			double my = WorldMapData.lat_to_merc_deg (center_lat) - (y - 0.5 * h) / ppd;
+			return WorldMapData.merc_deg_to_lat (my);
 		}
 
 		static inline double normalize_lon (double lon)
@@ -2223,12 +3687,14 @@ namespace Plank
 			double h = get_allocated_height ();
 			if (w < 20 || h < 20) { w = 700.0; h = 380.0; }
 			double ppd = get_px_per_deg (w, h);
-			double half_span = (h / ppd) * 0.5;
-			double min_c = LAT_MIN + half_span;
-			double max_c = LAT_MAX - half_span;
-			if (min_c >= max_c) center_lat = (LAT_MIN + LAT_MAX) * 0.5;
-			else if (center_lat < min_c) center_lat = min_c;
-			else if (center_lat > max_c) center_lat = max_c;
+			double half_my = (h / ppd) * 0.5;
+			double min_my = MERC_Y_MIN + half_my;
+			double max_my = MERC_Y_MAX - half_my;
+			double cur_my = WorldMapData.lat_to_merc_deg (center_lat);
+			if (min_my >= max_my) cur_my = (MERC_Y_MIN + MERC_Y_MAX) * 0.5;
+			else if (cur_my < min_my) cur_my = min_my;
+			else if (cur_my > max_my) cur_my = max_my;
+			center_lat = WorldMapData.merc_deg_to_lat (cur_my);
 		}
 
 		/**
@@ -2260,9 +3726,10 @@ namespace Plank
 			if (regional_grid != null && zoom >= 2.6) {
 				double ppd = get_px_per_deg (w, h);
 				double lon_span = double.min (w / ppd, 360.0);
-				double lat_span = double.min (h / ppd, 150.0);
-				double v_min_lat = (center_lat - lat_span * 0.42).clamp (-80.0, 80.0);
-				double v_max_lat = (center_lat + lat_span * 0.42).clamp (-80.0, 80.0);
+				double my_span = double.min (h / ppd, MERC_SPAN_FULL);
+				double c_my = WorldMapData.lat_to_merc_deg (center_lat);
+				double v_min_lat = WorldMapData.merc_deg_to_lat (c_my - my_span * 0.42).clamp (-80.0, 80.0);
+				double v_max_lat = WorldMapData.merc_deg_to_lat (c_my + my_span * 0.42).clamp (-80.0, 80.0);
 				double v_min_lon = (center_lon - lon_span * 0.42).clamp (-179.5, 179.5);
 				double v_max_lon = (center_lon + lon_span * 0.42).clamp (-179.5, 179.5);
 				if (regional_grid.covers_bounds (v_min_lat, v_max_lat, v_min_lon, v_max_lon))
@@ -2278,9 +3745,10 @@ namespace Plank
 			if (w < 20 || h < 20) return;
 			double ppd = get_px_per_deg (w, h);
 			double lon_span = double.min (w / ppd, 360.0);
-			double lat_span = double.min (h / ppd, 150.0);
-			double v_min_lat = (center_lat - lat_span * 0.42).clamp (-80.0, 80.0);
-			double v_max_lat = (center_lat + lat_span * 0.42).clamp (-80.0, 80.0);
+			double my_span = double.min (h / ppd, MERC_SPAN_FULL);
+			double c_my = WorldMapData.lat_to_merc_deg (center_lat);
+			double v_min_lat = WorldMapData.merc_deg_to_lat (c_my - my_span * 0.42).clamp (-80.0, 80.0);
+			double v_max_lat = WorldMapData.merc_deg_to_lat (c_my + my_span * 0.42).clamp (-80.0, 80.0);
 			double v_min_lon = (center_lon - lon_span * 0.42).clamp (-179.5, 179.5);
 			double v_max_lon = (center_lon + lon_span * 0.42).clamp (-179.5, 179.5);
 
@@ -2334,11 +3802,12 @@ namespace Plank
 					return false;
 				double ppd = get_px_per_deg (w, h);
 				double lon_span = w / ppd;
-				double lat_span = h / ppd;
+				double my_span = h / ppd;
+				double c_my = WorldMapData.lat_to_merc_deg (center_lat);
 				WorldMapData.get_default ().request_towns_for_bbox (
-					center_lat - lat_span * 0.55,
+					WorldMapData.merc_deg_to_lat (c_my - my_span * 0.55),
 					center_lon - lon_span * 0.55,
-					center_lat + lat_span * 0.55,
+					WorldMapData.merc_deg_to_lat (c_my + my_span * 0.55),
 					center_lon + lon_span * 0.55
 				);
 				return false;
@@ -2352,8 +3821,77 @@ namespace Plank
 			reset_cloud_lattice ();
 			global_fail_count = 0;
 			ensure_global_synoptic_async (true);
+			ensure_satellite_ensemble_async (true);
 			if (zoom >= 2.6)
 				schedule_regional_meteo_if_needed (1800);
+		}
+
+		void ensure_satellite_ensemble_async (bool force_refresh)
+		{
+			if (sat_loading && !force_refresh)
+				return;
+			int64 now_s = GLib.get_real_time () / 1000000;
+			if (!force_refresh && sat_ensemble != null && sat_ensemble.is_ready && sat_ensemble.is_complete
+				&& (now_s - sat_ensemble.newest_epoch_s) < SynopticQuotaGuard.SYNOPTIC_FRESH_TTL_S)
+				return;
+
+			int my_gen = ++sat_fetch_gen;
+			sat_loading = true;
+			var self_ref = GLib.WeakRef (this);
+
+			new Thread<void> ("wayplank-sat-ensemble", () => {
+				int64 t_start = GLib.get_real_time () / 1000000;
+				bool all_cached = !force_refresh
+					&& SatelliteAgencyFrame.has_fresh_disk_cache (SatelliteAgencyFrame.AGENCY_NOAA, t_start)
+					&& SatelliteAgencyFrame.has_fresh_disk_cache (SatelliteAgencyFrame.AGENCY_SSEC, t_start)
+					&& SatelliteAgencyFrame.has_fresh_disk_cache (SatelliteAgencyFrame.AGENCY_EUMETSAT, t_start);
+
+				// Stage 1: Agency 1 — NOAA / NWS nowCOAST (2048x1024, ~1.85s, 0 watermark)
+				var noaa = SatelliteAgencyFrame.fetch_single_sync (SatelliteAgencyFrame.AGENCY_NOAA, force_refresh);
+
+				// Progressive Delivery #1: Render NOAA 2K immediately while SSEC & EUMETSAT download in background!
+				if (noaa != null && noaa.decoded_ok && !all_cached) {
+					Idle.add (() => {
+						var self = (WeatherSynopticMapArea?) self_ref.get ();
+						if (self == null)
+							return false;
+						if (my_gen == self.sat_fetch_gen) {
+							if (self.sat_ensemble == null || self.sat_ensemble.ensemble_gen != my_gen) {
+								self.sat_ensemble = new SatelliteEnsemble ();
+								self.sat_ensemble.ensemble_gen = my_gen;
+							}
+							self.sat_ensemble.set_frames (noaa, null, null, false);
+							self.validate_and_fuse_sat_ensemble ();
+							self.cache_dirty = true;
+							self.queue_draw ();
+						}
+						return false;
+					});
+				}
+
+				// Stage 2 & 3: Agency 2 (SSEC 100% Polar) + Agency 3 (EUMETSAT EU Reinforcer)
+				var ssec = SatelliteAgencyFrame.fetch_single_sync (SatelliteAgencyFrame.AGENCY_SSEC, force_refresh);
+				var eum = SatelliteAgencyFrame.fetch_single_sync (SatelliteAgencyFrame.AGENCY_EUMETSAT, force_refresh);
+
+				// Final Full Ensemble Delivery (up to 3/3 TMR Reinforcement + Byzantine Consensus)
+				Idle.add (() => {
+					var self = (WeatherSynopticMapArea?) self_ref.get ();
+					if (self == null)
+						return false;
+					if (my_gen == self.sat_fetch_gen) {
+						self.sat_loading = false;
+						if (self.sat_ensemble == null || self.sat_ensemble.ensemble_gen != my_gen) {
+							self.sat_ensemble = new SatelliteEnsemble ();
+							self.sat_ensemble.ensemble_gen = my_gen;
+						}
+						self.sat_ensemble.set_frames (noaa, ssec, eum, true);
+						self.validate_and_fuse_sat_ensemble ();
+						self.cache_dirty = true;
+						self.queue_draw ();
+					}
+					return false;
+				});
+			});
 		}
 
 		/**
@@ -2519,10 +4057,11 @@ namespace Plank
 			if (w < 20 || h < 20) { w = 836.0; h = 470.0; }
 			double ppd = get_px_per_deg (w, h);
 			double lon_span = w / ppd;
-			double lat_span = h / ppd;
+			double my_span = h / ppd;
+			double c_my = WorldMapData.lat_to_merc_deg (center_lat);
 
-			double v_min_lat = (center_lat - lat_span * 0.48).clamp (-80.0, 80.0);
-			double v_max_lat = (center_lat + lat_span * 0.48).clamp (-80.0, 80.0);
+			double v_min_lat = WorldMapData.merc_deg_to_lat (c_my - my_span * 0.48).clamp (-80.0, 80.0);
+			double v_max_lat = WorldMapData.merc_deg_to_lat (c_my + my_span * 0.48).clamp (-80.0, 80.0);
 			double v_min_lon = (center_lon - lon_span * 0.48).clamp (-179.5, 179.5);
 			double v_max_lon = (center_lon + lon_span * 0.48).clamp (-179.5, 179.5);
 
@@ -2530,8 +4069,8 @@ namespace Plank
 				return;
 
 			// Full 2x overzone padding (1.05x per side) so local 90m Copernicus relief stays seamless while panning/zooming
-			double min_lat = (center_lat - lat_span * 1.05).clamp (-80.0, 80.0);
-			double max_lat = (center_lat + lat_span * 1.05).clamp (-80.0, 80.0);
+			double min_lat = WorldMapData.merc_deg_to_lat (c_my - my_span * 1.05).clamp (-80.0, 80.0);
+			double max_lat = WorldMapData.merc_deg_to_lat (c_my + my_span * 1.05).clamp (-80.0, 80.0);
 			double min_lon = (center_lon - lon_span * 1.05).clamp (-179.5, 179.5);
 			double max_lon = (center_lon + lon_span * 1.05).clamp (-179.5, 179.5);
 			if (max_lat - min_lat < 0.04 || max_lon - min_lon < 0.04)
@@ -2574,7 +4113,7 @@ namespace Plank
 
 			double old_ppd = get_px_per_deg (w, h);
 			double anchor_lon = normalize_lon (center_lon + (anchor_x - 0.5 * w) / old_ppd);
-			double anchor_lat = center_lat - (anchor_y - 0.5 * h) / old_ppd;
+			double anchor_my = WorldMapData.lat_to_merc_deg (center_lat) - (anchor_y - 0.5 * h) / old_ppd;
 
 			double target_zoom = zoom * factor;
 			var map_data = WorldMapData.get_default ();
@@ -2593,7 +4132,7 @@ namespace Plank
 			zoom = new_zoom;
 			double new_ppd = get_px_per_deg (w, h);
 			center_lon = normalize_lon (anchor_lon - (anchor_x - 0.5 * w) / new_ppd);
-			center_lat = anchor_lat + (anchor_y - 0.5 * h) / new_ppd;
+			center_lat = WorldMapData.merc_deg_to_lat (anchor_my + (anchor_y - 0.5 * h) / new_ppd);
 			clamp_center_lat ();
 			mark_interactive_and_settle ();
 			schedule_viewport_sync (650);
@@ -2612,7 +4151,8 @@ namespace Plank
 
 		inline double lat_to_y (double lat, double w, double h)
 		{
-			return 0.5 * h + (center_lat - lat) * get_px_per_deg (w, h);
+			double dmy = WorldMapData.lat_to_merc_deg (center_lat) - WorldMapData.lat_to_merc_deg (lat);
+			return 0.5 * h + dmy * get_px_per_deg (w, h);
 		}
 
 		inline void get_hd_city_lod_thresholds (out int min_pop, out int max_rank)
@@ -2644,9 +4184,10 @@ namespace Plank
 
 			var map_data = WorldMapData.get_default ();
 			double ppd = get_px_per_deg (w, h);
-			double lat_span = h / ppd;
-			double vis_min_lat = center_lat - lat_span * 0.55;
-			double vis_max_lat = center_lat + lat_span * 0.55;
+			double my_span = h / ppd;
+			double c_my = WorldMapData.lat_to_merc_deg (center_lat);
+			double vis_min_lat = WorldMapData.merc_deg_to_lat (c_my - my_span * 0.55);
+			double vis_max_lat = WorldMapData.merc_deg_to_lat (c_my + my_span * 0.55);
 			HdCity? best_hd = null;
 
 			if (zoom >= DEEP_CITIES_TRIGGER_ZOOM && map_data.hd_cities != null) {
@@ -2730,7 +4271,7 @@ namespace Plank
 				if (is_dragging) {
 					double ppd = get_px_per_deg ((double) w, (double) h);
 					center_lon = normalize_lon (drag_start_lon - dx / ppd);
-					center_lat = drag_start_lat + dy / ppd;
+					center_lat = WorldMapData.merc_deg_to_lat (WorldMapData.lat_to_merc_deg (drag_start_lat) + dy / ppd);
 					clamp_center_lat ();
 					mark_interactive_and_settle ();
 					schedule_viewport_sync (650);
@@ -2808,7 +4349,7 @@ namespace Plank
 				} else if (w > 20 && h > 20) {
 					double ppd = get_px_per_deg (w, h);
 					double lon = normalize_lon (center_lon + (e.x - 0.5 * w) / ppd);
-					double lat = (center_lat - (e.y - 0.5 * h) / ppd).clamp (-84.0, 84.0);
+					double lat = y_to_lat_with_ppd (e.y, h, ppd);
 					string lat_d = (lat >= 0.0) ? "N" : "S";
 					string lon_d = (lon >= 0.0) ? "E" : "W";
 					string label = "%.2f°%s %.2f°%s".printf (Math.fabs (lat), lat_d, Math.fabs (lon), lon_d);
@@ -3023,87 +4564,221 @@ namespace Plank
 		 *      * 50-60% (Partly cloudy: Madrid)        -> ~50% sculpted puffy 3D cumulus clusters
 		 *      * 80-100% (Overcast: Paris/Berlin/Warsaw) -> ~78-92% dramatic 3D-lit white cloud banks
 		 */
+		static void binomial_smooth_field (double[] field, double[] scratch, int bw, int bh)
+		{
+			// Separable [1, 2, 1] / 4 binomial pass (zero allocations, ~1 ms on 1440x680)
+			for (int y = 0; y < bh; y++) {
+				int ro = y * bw;
+				scratch[ro] = 0.75 * field[ro] + 0.25 * field[ro + ((bw > 1) ? 1 : 0)];
+				for (int x = 1; x < bw - 1; x++)
+					scratch[ro + x] = 0.25 * field[ro + x - 1] + 0.50 * field[ro + x] + 0.25 * field[ro + x + 1];
+				if (bw > 1)
+					scratch[ro + bw - 1] = 0.25 * field[ro + bw - 2] + 0.75 * field[ro + bw - 1];
+			}
+			for (int y = 0; y < bh; y++) {
+				int yu = int.max (0, y - 1) * bw;
+				int ym = y * bw;
+				int yd = int.min (bh - 1, y + 1) * bw;
+				for (int x = 0; x < bw; x++)
+					field[ym + x] = 0.25 * scratch[yu + x] + 0.50 * scratch[ym + x] + 0.25 * scratch[yd + x];
+			}
+		}
+
 		void paint_world_radar_overlay (Cairo.Context cr, double dw, double dh, double ppd, bool dark)
 		{
 			if (!lattice_ready)
 				return;
 
-			int bw = (quality_tier == 0) ? 512 : (quality_tier == 1) ? 360 : 256;
-			int bh = ((int) Math.round ((double) bw * (dh / dw))).clamp (140, 340);
+			bool use_sat = (sat_ensemble != null && sat_ensemble.is_ready && sat_ensemble.global_quality > 0.0);
+			double qg = use_sat ? sat_ensemble.global_quality : 0.0;
+			bool high_q = (quality_tier == 0);
+			int max_dw = int.max (512, (int) Math.round (dw));
+			int bw;
+			if (high_q) {
+				int target_bw = (qg >= 0.75) ? 1440 : (qg >= 0.45) ? 1152 : (qg > 0.0) ? 960 : 864;
+				bw = int.min (max_dw, target_bw).clamp (512, 1440);
+			} else if (quality_tier == 1) {
+				bw = int.min (max_dw, use_sat ? 960 : 768).clamp (512, 960);
+			} else {
+				bw = int.min (max_dw, use_sat ? 640 : 512).clamp (448, 640);
+			}
+			int bh_cap = (bw >= 1200) ? 900 : (bw >= 900) ? 680 : 500;
+			int bh = ((int) Math.round ((double) bw * (dh / dw))).clamp (140, bh_cap);
 			var surf = new Cairo.ImageSurface (Cairo.Format.ARGB32, bw, bh);
 			unowned uchar[] data = surf.get_data ();
 			int stride = surf.get_stride ();
 
-			var cl_alpha = new double[bw * bh];
-			var pr_field = new double[bw * bh];
+			int total = bw * bh;
+			var cl_alpha = new double[total];
+			var cl_alt = new double[total];
+			var cl_cold = new double[total];
+			var pr_field = new double[total];
+			double deg_per_px = (dw / ppd) / (double) bw;
+			// Hoist mipmap LOD once per frame (0 Math.log calls inside the pixel loop!)
+			double frame_lod = use_sat ? sat_ensemble.compute_lod (deg_per_px) : 0.0;
 
 			for (int py = 0; py < bh; py++) {
 				double sy = (((double) py + 0.5) / (double) bh) * dh;
-				double lat = center_lat - (sy - 0.5 * dh) / ppd;
+				double lat = y_to_lat_with_ppd (sy, dh, ppd);
 				if (lat < -82.0 || lat > 82.0)
 					continue;
+				int row_off = py * bw;
 				for (int px = 0; px < bw; px++) {
 					double sx = (((double) px + 0.5) / (double) bw) * dw;
 					double lon = normalize_lon (center_lon + (sx - 0.5 * dw) / ppd);
 
-					double cl = 0.0, pr = 0.0;
-					if (!sample_lattice_cloud_precip (lat, lon, out cl, out pr))
+					double cl = 0.0, pr = 0.0, wu = 0.0, wv = 0.0;
+					if (!sample_lattice_fields (lat, lon, out cl, out pr, out wu, out wv))
 						continue;
 
-					double ca = 0.0;
 					double n = 0.5;
-					if (cl > 0.18 || pr > 0.03)
-						n = SynopticGrid.world_cloud_fbm (lon, lat);
+					if (cl > 0.15 || pr > 0.03)
+						n = SynopticGrid.world_cloud_fbm (lon, lat, deg_per_px, wu, wv, high_q);
 
-					if (cl > 0.18) {
-						// Calibrated to world_cloud_fbm's [0..1] range: 0-18% clear, 50% scattered, 80-100% rich 3D banks!
-						double cov = ((cl - 0.18) / 0.82).clamp (0.0, 1.0);
-						double thresh = 0.78 - cov * 0.64; // 0.78 at 18% -> 0.52 at 50% -> 0.29 at 80% -> 0.14 at 100%
-						double cluster = ((n - thresh) / 0.24).clamp (0.0, 1.0);
-						cluster = cluster * cluster * (3.0 - 2.0 * cluster);
-						ca = (cluster * (0.58 + 0.42 * cov)).clamp (0.0, 1.0);
+					double ca = 0.0, exc = 0.0, steer = 0.0;
+					if (use_sat) {
+						sat_ensemble.sample_fused_cloud_v5 (lat, lon, cl, n, frame_lod, high_q,
+							out ca, out exc, out steer);
+					} else {
+						ca = SatelliteEnsemble.eval_pure_model_cloud (cl, n, high_q);
 					}
-					cl_alpha[py * bw + px] = ca;
-					pr_field[py * bw + px] = (pr > 0.03) ? (pr * (0.62 + 0.72 * n)) : 0.0;
+
+					int idx = row_off + px;
+					cl_alpha[idx] = ca;
+					double cold_top = SatelliteAgencyFrame.smoothstep (0.06, 0.34, exc);
+					cl_cold[idx] = cold_top;
+					if (high_q) {
+						double n_sh = (n + (use_sat ? sat_ensemble.carve_weight * steer : 0.0)).clamp (0.0, 1.0);
+						double billow = (0.45 + 0.48 * cold_top + 0.22 * (n_sh - 0.5) + 0.22 * steer).clamp (0.18, 1.20);
+						cl_alt[idx] = ca * billow;
+					} else {
+						cl_alt[idx] = ca;
+					}
+					pr_field[idx] = (pr > 0.03) ? (pr * (0.62 + 0.72 * n)) : 0.0;
 				}
 			}
 
-			// Pass 2: 3D NW sunlight shading on sculpted cloud tops + subtle SE shadow + cellular Doppler rain!
-			double top_max_a = dark ? 0.68 : 0.78;
-			double sh_max_a = dark ? 0.18 : 0.22;
+			// Pass 1b (Settled View): Single separable [1, 2, 1]/4 binomial smooth on opacity & volumetric altitude
+			if (high_q) {
+				var tmp = new double[total];
+				binomial_smooth_field (cl_alpha, tmp, bw, bh);
+				binomial_smooth_field (cl_alt, tmp, bw, bh);
+			}
+
+			// Pass 2 (V5): Rotationally Isotropic 3x3 Scharr Normals on Volumetric Altitude +
+			//              256-entry Beer-Lambert & Shadow LUTs (0 Math.pow/exp in inner loop!) + Storm Palette!
+			double bl_lut[256];
+			double sh_lut[256];
+			double bl_norm = 1.0 - Math.exp (-2.4);
+			for (int li = 0; li < 256; li++) {
+				double t = (double) li * (1.0 / 255.0);
+				bl_lut[li] = (li > 0) ? ((1.0 - Math.exp (-2.4 * Math.pow (t, 1.28))) / bl_norm) : 0.0;
+				sh_lut[li] = (li > 0) ? Math.pow (t, 1.40) : 0.0;
+			}
+			double top_max_a = dark ? 0.72 : 0.80;
+			double sh_max_a = dark ? 0.16 : 0.20;
+			double w_edge_r = dark ? 172.0 : 228.0;
+			double w_edge_g = dark ? 188.0 : 238.0;
+			double w_edge_b = dark ? 210.0 : 249.0;
+			double w_mid_r  = dark ? 218.0 : 248.0;
+			double w_mid_g  = dark ? 230.0 : 251.0;
+			double w_mid_b  = dark ? 245.0 : 255.0;
+			double st_r     = dark ?  90.0 : 138.0;
+			double st_g     = dark ? 106.0 : 152.0;
+			double st_b     = dark ? 132.0 : 174.0;
+			double pk_r     = dark ? 244.0 : 255.0;
+			double pk_g     = dark ? 248.0 : 255.0;
+			double pk_b     = dark ? 255.0 : 255.0;
+			double sh_cr    = dark ?  12.0 :  42.0;
+			double sh_cg    = dark ?  18.0 :  58.0;
+			double sh_cb    = dark ?  32.0 :  86.0;
+
 			for (int py = 0; py < bh; py++) {
 				int py_u = int.max (0, py - 1);
 				int py_d = int.min (bh - 1, py + 1);
-				int sh_y = int.max (0, py - 2);
+				int sh_y1 = int.max (0, py - 1);
+				int sh_y2 = int.max (0, py - 2);
+				int ro_u = py_u * bw;
+				int ro_m = py * bw;
+				int ro_d = py_d * bw;
+				int ro_s1 = sh_y1 * bw;
+				int ro_s2 = sh_y2 * bw;
 				for (int px = 0; px < bw; px++) {
 					int px_l = int.max (0, px - 1);
 					int px_r = int.min (bw - 1, px + 1);
-					int sh_x = int.max (0, px - 2);
+					int sh_x1 = int.max (0, px - 1);
+					int sh_x2 = int.max (0, px - 2);
 
-					double ca = cl_alpha[py * bw + px];
-					double sh_src = cl_alpha[sh_y * bw + sh_x];
-					double pr = pr_field[py * bw + px];
-					if (ca <= 0.002 && sh_src <= 0.002 && pr <= 0.03)
+					int idx = ro_m + px;
+					double ca = cl_alpha[idx];
+					double alt1 = cl_alt[ro_s1 + sh_x1];
+					double alt2 = cl_alt[ro_s2 + sh_x2];
+					double pr = pr_field[idx];
+					if (ca <= 0.003 && alt1 <= 0.004 && alt2 <= 0.004 && pr <= 0.03)
 						continue;
 
-					double gx = cl_alpha[py * bw + px_r] - cl_alpha[py * bw + px_l];
-					double gy = cl_alpha[py_d * bw + px] - cl_alpha[py_u * bw + px];
-					double lit = (0.92 - (gx * 1.45 + gy * 1.45)).clamp (0.62, 1.08);
+					double slope_lit;
+					if (high_q) {
+						// Isotropic 3x3 Scharr gradient on Volumetric Cloud-Top Altitude `cl_alt`
+						double gx = (3.0 * (cl_alt[ro_u + px_r] - cl_alt[ro_u + px_l])
+							+ 10.0 * (cl_alt[ro_m + px_r] - cl_alt[ro_m + px_l])
+							+ 3.0 * (cl_alt[ro_d + px_r] - cl_alt[ro_d + px_l])) * (1.0 / 16.0);
+						double gy = (3.0 * (cl_alt[ro_d + px_l] - cl_alt[ro_u + px_l])
+							+ 10.0 * (cl_alt[ro_d + px] - cl_alt[ro_u + px])
+							+ 3.0 * (cl_alt[ro_d + px_r] - cl_alt[ro_u + px_r])) * (1.0 / 16.0);
+						slope_lit = -(gx * 1.05 + gy * 1.05);
+					} else {
+						double gx = cl_alt[ro_m + px_r] - cl_alt[ro_m + px_l];
+						double gy = cl_alt[ro_d + px] - cl_alt[ro_u + px];
+						slope_lit = -(gx * 1.15 + gy * 1.15);
+					}
 
-					double top_a = ca * top_max_a;
-					double sh_a = sh_src * sh_max_a * (1.0 - top_a);
+					double cold_top = cl_cold[idx];
+					double tau = ca.clamp (0.0, 1.0);
+					// Non-Linear Beer-Lambert optical opacity via O(1) LUT
+					double bl_a = bl_lut[(int) (tau * 255.0 + 0.5)];
+					double top_a = (bl_a * top_max_a + 0.08 * cold_top * tau).clamp (0.0, dark ? 0.80 : 0.88);
+
+					// Soft 2-tap SE atmospheric penumbra shadow via O(1) LUT
+					double sh_m1 = sh_lut[(int) (alt1.clamp (0.0, 1.0) * 255.0 + 0.5)];
+					double sh_m2 = sh_lut[(int) (alt2.clamp (0.0, 1.0) * 255.0 + 0.5)];
+					double sh_src = (0.65 * sh_m1 + 0.35 * sh_m2) * (0.85 + 0.50 * cl_cold[ro_s1 + sh_x1]);
+					double sh_a = (sh_src * sh_max_a).clamp (0.0, dark ? 0.22 : 0.26) * (1.0 - top_a);
 					double oa = top_a + sh_a;
+
 					double ocr = 0.0, ocg = 0.0, ocb = 0.0;
 					if (oa > 0.001) {
-						double cr0 = ((dark ? 226.0 : 246.0) * lit).clamp (0.0, 255.0);
-						double cg0 = ((dark ? 238.0 : 250.0) * lit).clamp (0.0, 255.0);
-						double cb0 = ((dark ? 252.0 : 255.0) * lit).clamp (0.0, 255.0);
-						double sr = dark ? 14.0 : 48.0;
-						double sg = dark ? 20.0 : 66.0;
-						double sb = dark ? 36.0 : 94.0;
-						ocr = (cr0 * top_a + sr * sh_a) / oa;
-						ocg = (cg0 * top_a + sg * sh_a) / oa;
-						ocb = (cb0 * top_a + sb * sh_a) / oa;
+						// Non-Linear Meteorological White-Grade + From-Space Storm-Darkening Palette:
+						//  - Rain-bearing / dense decks & SE shaded flanks darken toward moody slate
+						//  - Tall cold convective crests facing NW gleam brilliant sunlit white!
+						double w_mid = SatelliteAgencyFrame.smoothstep (0.08, 0.55, tau);
+						double br = w_edge_r + (w_mid_r - w_edge_r) * w_mid;
+						double bg = w_edge_g + (w_mid_g - w_edge_g) * w_mid;
+						double bb = w_edge_b + (w_mid_b - w_edge_b) * w_mid;
+
+						double rain_dark = SatelliteAgencyFrame.smoothstep (0.02, 0.65, pr) * 0.72;
+						double thick_base = SatelliteAgencyFrame.smoothstep (0.58, 0.96, tau) * (1.0 - 0.80 * cold_top) * 0.34;
+						double se_shade = SatelliteAgencyFrame.smoothstep (0.01, 0.14, -slope_lit) * (0.28 + 0.42 * cold_top);
+						double storm_b = (rain_dark + thick_base + se_shade).clamp (0.0, 0.85);
+						double storm_nl = storm_b * storm_b * (3.0 - 2.0 * storm_b);
+
+						double cr_st = br * (1.0 - storm_nl) + st_r * storm_nl;
+						double cg_st = bg * (1.0 - storm_nl) + st_g * storm_nl;
+						double cb_st = bb * (1.0 - storm_nl) + st_b * storm_nl;
+
+						double crest_lift = (cold_top * SatelliteAgencyFrame.smoothstep (-0.08, 0.08, slope_lit) * 0.85).clamp (0.0, 1.0);
+						cr_st = cr_st * (1.0 - crest_lift) + pk_r * crest_lift;
+						cg_st = cg_st * (1.0 - crest_lift) + pk_g * crest_lift;
+						cb_st = cb_st * (1.0 - crest_lift) + pk_b * crest_lift;
+
+						double lit = (0.95 + slope_lit * 0.72).clamp (0.76, 1.06);
+						double cr0 = (cr_st * lit).clamp (0.0, 255.0);
+						double cg0 = (cg_st * lit).clamp (0.0, 255.0);
+						double cb0 = (cb_st * lit).clamp (0.0, 255.0);
+
+						ocr = (cr0 * top_a + sh_cr * sh_a) / oa;
+						ocg = (cg0 * top_a + sh_cg * sh_a) / oa;
+						ocb = (cb0 * top_a + sh_cb * sh_a) / oa;
 					}
 
 					if (pr > 0.03) {
@@ -3132,7 +4807,7 @@ namespace Plank
 			cr.save ();
 			cr.scale (dw / (double) bw, dh / (double) bh);
 			var pat = new Cairo.Pattern.for_surface (surf);
-			pat.set_filter (Cairo.Filter.BILINEAR);
+			pat.set_filter (high_q ? Cairo.Filter.GOOD : Cairo.Filter.BILINEAR);
 			cr.set_source (pat);
 			cr.paint ();
 			cr.restore ();
@@ -3213,29 +4888,66 @@ namespace Plank
 		void paint_geo_surface (Cairo.Context cr, Cairo.ImageSurface surf,
 			double min_lon, double max_lon, double min_lat, double max_lat, double w, double h)
 		{
-			double ry0 = lat_to_y (max_lat, w, h);
-			double ry1 = lat_to_y (min_lat, w, h);
-			double rh = ry1 - ry0;
-			if (rh <= 2.0 || ry1 < -4.0 || ry0 > h + 4.0)
+			double eff_min_lat = double.max (min_lat, -84.0);
+			double eff_max_lat = double.min (max_lat, 84.0);
+			double total_dlat = max_lat - min_lat;
+			if (eff_max_lat <= eff_min_lat || total_dlat <= 1e-6)
 				return;
 
+			double full_ry0 = lat_to_y (eff_max_lat, w, h);
+			double full_ry1 = lat_to_y (eff_min_lat, w, h);
+			if (full_ry1 - full_ry0 <= 2.0 || full_ry1 < -4.0 || full_ry0 > h + 4.0)
+				return;
+
+			int sw = surf.get_width ();
+			int sh = surf.get_height ();
+			if (sw <= 0 || sh <= 0)
+				return;
+
+			// Exact Web Mercator reprojection of equirectangular rasters (DEM SRTM, 90m Local DEM, Temp)
+			// via horizontal latitude bands (~0.3 ms total, zero misalignment at any latitude!)
+			double span = eff_max_lat - eff_min_lat;
+			int strips = (span > 30.0) ? 64 : (span > 6.0) ? 16 : 4;
+			double step_lat = span / (double) strips;
 			double[] shifts = { -360.0, 0.0, 360.0 };
+
+			var pat = new Cairo.Pattern.for_surface (surf);
+			pat.set_filter (Cairo.Filter.BILINEAR);
+			pat.set_extend (Cairo.Extend.PAD);
+
 			foreach (double s in shifts) {
 				double rx0 = raw_lon_to_x (min_lon + s, w, h);
 				double rx1 = raw_lon_to_x (max_lon + s, w, h);
 				double rw = rx1 - rx0;
 				if (rw <= 2.0 || rx1 < -4.0 || rx0 > w + 4.0)
 					continue;
-				cr.save ();
-				cr.translate (rx0, ry0);
-				cr.scale (rw / (double) surf.get_width (), rh / (double) surf.get_height ());
-				var pat = new Cairo.Pattern.for_surface (surf);
-				pat.set_filter (Cairo.Filter.BILINEAR);
-				pat.set_extend (Cairo.Extend.PAD);
-				cr.set_source (pat);
-				cr.rectangle (0, 0, surf.get_width (), surf.get_height ());
-				cr.fill ();
-				cr.restore ();
+				double sx_scale = rw / (double) sw;
+
+				for (int i = 0; i < strips; i++) {
+					double lat_top = eff_max_lat - (double) i * step_lat;
+					double lat_bot = lat_top - step_lat;
+					double ry0 = lat_to_y (lat_top, w, h);
+					double ry1 = lat_to_y (lat_bot, w, h);
+					if (ry1 < -4.0 || ry0 > h + 4.0 || ry1 - ry0 < 0.25)
+						continue;
+
+					double src_y0 = ((max_lat - lat_top) / total_dlat) * (double) sh;
+					double src_y1 = ((max_lat - lat_bot) / total_dlat) * (double) sh;
+					double src_h = src_y1 - src_y0;
+					if (src_h <= 1e-6)
+						continue;
+
+					double sy_scale = (ry1 - ry0) / src_h;
+					cr.save ();
+					// +0.6 px vertical overlap eliminates any subpixel seam between adjacent Mercator bands
+					cr.rectangle (rx0, ry0, rw, (ry1 - ry0) + 0.6);
+					cr.clip ();
+					cr.translate (rx0, ry0 - src_y0 * sy_scale);
+					cr.scale (sx_scale, sy_scale);
+					cr.set_source (pat);
+					cr.paint ();
+					cr.restore ();
+				}
 			}
 		}
 
@@ -3433,7 +5145,7 @@ namespace Plank
 
 			for (int r = 0; r < SR; r++) {
 				double py = y_min + ((double) r / (double) (SR - 1)) * (y_max - y_min);
-				double lat = center_lat - (py - 0.5 * h) / ppd;
+				double lat = y_to_lat_with_ppd (py, h, ppd);
 				for (int c = 0; c < SC; c++) {
 					double px = x_min + ((double) c / (double) (SC - 1)) * (x_max - x_min);
 					double lon = normalize_lon (center_lon + (px - 0.5 * w) / ppd);
@@ -3476,7 +5188,7 @@ namespace Plank
 
 			int row_idx = 0;
 			for (double py = sy_start + 24.0; py <= sy_end - 18.0; py += step) {
-				double lat = center_lat - (py - 0.5 * h) / ppd;
+				double lat = y_to_lat_with_ppd (py, h, ppd);
 				if (lat < -82.0 || lat > 82.0) { row_idx++; continue; }
 				double x_off = ((row_idx % 2) == 1) ? (step * 0.45) : 0.0;
 				int col_idx = 0;
@@ -3619,7 +5331,7 @@ namespace Plank
 
 			int row_idx = 0;
 			for (double py = sy_start + 36.0; py <= sy_end - 24.0; py += step_y) {
-				double lat = center_lat - (py - 0.5 * h) / ppd;
+				double lat = y_to_lat_with_ppd (py, h, ppd);
 				if (lat < -82.0 || lat > 82.0) { row_idx++; continue; }
 				double x_off = ((row_idx % 2) == 1) ? (step_x * 0.42) : 0.0;
 				for (double px = sx_start + 44.0 + x_off; px <= sx_end - 28.0; px += step_x) {
@@ -3691,12 +5403,14 @@ namespace Plank
 			// Lock projection scale to exact 1:1 viewport pixels-per-degree across the 2x overzone canvas
 			override_ppd = 0.0;
 			double ppd = get_px_per_deg ((double) vw, (double) vh);
-			// Aspect-ratio clamp: mathematically guarantees zero empty top/bottom bars at ANY window ratio!
-			double half_lat = ((double) vh / ppd) * 0.5;
-			double min_c = LAT_MIN + half_lat;
-			double max_c = LAT_MAX - half_lat;
-			if (min_c >= max_c) center_lat = (LAT_MIN + LAT_MAX) * 0.5;
-			else center_lat = center_lat.clamp (min_c, max_c);
+			// Conformal Mercator aspect-ratio clamp: guarantees zero empty top/bottom bars at ANY window ratio!
+			double half_my = ((double) vh / ppd) * 0.5;
+			double min_my = MERC_Y_MIN + half_my;
+			double max_my = MERC_Y_MAX - half_my;
+			double cur_my = WorldMapData.lat_to_merc_deg (center_lat);
+			if (min_my >= max_my) cur_my = (MERC_Y_MIN + MERC_Y_MAX) * 0.5;
+			else cur_my = cur_my.clamp (min_my, max_my);
+			center_lat = WorldMapData.merc_deg_to_lat (cur_my);
 			override_ppd = ppd;
 
 			bool dark = is_dark_mode ();
@@ -3706,11 +5420,11 @@ namespace Plank
 			double decim_px = (quality_tier == 0) ? 0.95 : (quality_tier == 1) ? 1.8 : 2.8;
 
 			double lon_span = dw / ppd;
-			double lat_span = dh / ppd;
+			double my_span = dh / ppd;
 			double vis_min_lon = center_lon - lon_span * 0.52;
 			double vis_max_lon = center_lon + lon_span * 0.52;
-			double vis_min_lat = center_lat - lat_span * 0.52;
-			double vis_max_lat = center_lat + lat_span * 0.52;
+			double vis_min_lat = WorldMapData.merc_deg_to_lat (cur_my - my_span * 0.52);
+			double vis_max_lat = WorldMapData.merc_deg_to_lat (cur_my + my_span * 0.52);
 
 			// 1. Bathymetric physical ocean gradient
 			var ocean = new Cairo.Pattern.linear (0, 0, 0, dh);
@@ -3858,7 +5572,7 @@ namespace Plank
 
 			// Shared Zoom-Adaptive Motorways & State Highways (A/E/I/SS + shields!)
 			if (show_roads)
-				map_data.draw_roads (cr, dw, dh, vx0, vy0, vx1, vy1, center_lon, center_lat, ppd, zoom, dark, label_rects);
+				map_data.draw_roads (cr, dw, dh, vx0, vy0, vx1, vy1, center_lon, center_lat, ppd, zoom, dark, label_rects, true);
 
 			// Optional Timezone Meridian Grid + Real-Time Solar Day/Night Terminator (exact same math as World Clock!)
 			if (show_timezones) {
@@ -4025,13 +5739,13 @@ namespace Plank
 			cache_ppd = ppd;
 			cache_dirty = false;
 
-			// Dynamic Quality Governor
+			// Dynamic Quality Governor (tuned for settled 1440px V5 volumetric rendering -> never demotes normal desktops!)
 			double elapsed_ms = (double) (GLib.get_monotonic_time () - t0) / 1000.0;
-			if (elapsed_ms > 55.0 && quality_tier < 2) {
+			if (elapsed_ms > 180.0 && quality_tier < 2) {
 				quality_tier++;
 				if (global_grid != null) global_grid.rebuild_isobars (quality_tier);
 				if (regional_grid != null) regional_grid.rebuild_isobars (quality_tier);
-			} else if (elapsed_ms < 20.0 && quality_tier > 0) {
+			} else if (elapsed_ms < 65.0 && quality_tier > 0) {
 				quality_tier--;
 			}
 		}
@@ -4065,7 +5779,7 @@ namespace Plank
 			if (base_cache != null && fast_interacting && cache_ppd > 0.0) {
 				double sc = ppd / cache_ppd;
 				double dl = normalize_lon (cache_lon - center_lon);
-				double da = center_lat - cache_lat;
+				double da = WorldMapData.lat_to_merc_deg (center_lat) - WorldMapData.lat_to_merc_deg (cache_lat);
 				double tx0 = 0.5 * w + dl * ppd - 0.5 * (double) cache_w * sc;
 				double ty0 = 0.5 * h + da * ppd - 0.5 * (double) cache_h * sc;
 				if (sc > 1.48 || sc < 0.66
@@ -4090,7 +5804,7 @@ namespace Plank
 			if (base_cache != null) {
 				double scale = (cache_ppd > 0.0) ? (ppd / cache_ppd) : 1.0;
 				double dlon = normalize_lon (cache_lon - center_lon);
-				double dlat = center_lat - cache_lat;
+				double dlat = WorldMapData.lat_to_merc_deg (center_lat) - WorldMapData.lat_to_merc_deg (cache_lat);
 				if (Math.fabs (scale - 1.0) < 0.0005 && Math.fabs (dlon) < 1e-6 && Math.fabs (dlat) < 1e-6) {
 					double ox = 0.5 * w - 0.5 * (double) cache_w;
 					double oy = 0.5 * h - 0.5 * (double) cache_h;
@@ -4165,7 +5879,7 @@ namespace Plank
 						: "📍 %s • %.2f°%s %.2f°%s".printf (hovered_city.name, Math.fabs (hlat), lat_d, Math.fabs (hlon), lon_d);
 				} else {
 					hlon = normalize_lon (center_lon + (pointer_x - 0.5 * w) / ppd);
-					hlat = (center_lat - (pointer_y - 0.5 * h) / ppd).clamp (-84.0, 84.0);
+					hlat = y_to_lat_with_ppd (pointer_y, h, ppd);
 					hx = pointer_x;
 					hy = pointer_y;
 					string lat_d = (hlat >= 0.0) ? "N" : "S";

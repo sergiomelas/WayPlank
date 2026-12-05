@@ -152,6 +152,11 @@ namespace Plank
 			return kernel_runtime.http_get_sync (url, timeout_sec, out response_body);
 		}
 
+		public bool http_get_file_sync (string url, int timeout_sec, string dest_path)
+		{
+			return kernel_runtime.http_get_file_sync (url, timeout_sec, dest_path);
+		}
+
 		public bool extract_archive (string archive_path, string dest_dir)
 		{
 			return kernel_runtime.extract_archive (archive_path, dest_dir);

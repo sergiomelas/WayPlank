@@ -154,7 +154,7 @@ The Zone 1 Core hooks into Zone 2 exclusively through pure, OS-blind Vala transl
 8. **`IPlatformRuntime` (OS Lifecycle, Desktop Utilities, Safe Argv, HTTP & Archive Translator):**
    - `open_system_utility (DesktopUtilityKind)` where `DesktopUtilityKind = { CALENDAR, SYSTEM_MONITOR, NOTIFICATION_SETTINGS, POWER_SETTINGS, DISPLAY_SETTINGS, NETWORK_SETTINGS, SOUND_SETTINGS }` *(eliminates hardcoded `kcmshell6` / `gnome-control-center` / `xfce4-*` strings across 8 docklets/windows)*.
    - `parse_command_argv (string cmdline) -> string[]` *(preserves Windows `\` path separators unlike POSIX `GLib.Shell.parse_argv`)*.
-   - `http_get_sync (url, timeout_sec)`, `open_uri (uri)`, `extract_archive (archive_path, dest_dir)` *(used by `Weather*`, `WeatherMapWindow`, `WorldClockWindow` multi-server failover & `ThemeManager`)*.
+   - `http_get_sync (url, timeout_sec)`, `http_get_file_sync (url, timeout_sec, dest_path)` *(binary satellite PNG download with atomic rename & HTTP 200 verification — see [`WEATHER_ATLAS_ENGINE.md`](WEATHER_ATLAS_ENGINE.md))*, `open_uri (uri)`, `extract_archive (archive_path, dest_dir)` *(used by `Weather*`, `WeatherMapWindow`, `WorldClockWindow` multi-server failover & `ThemeManager`)*.
    - `validate_keyfile_isolated (path)` *(isolates `fork()`/`waitpid()` on Linux vs `CreateProcessW("--validate-latch")` on Windows)*.
    - `get/set_autostart_enabled (bool)`, `replace_running_instances ()`, `get_current_pid ()`, `set_process_title (title)`, `termination_requested ()`, `system_resumed ()`.
 9. **`ITrayBus` (System Tray Translator — `hal/Interfaces/ITrayBus.vala`, `MOC-0.7.4-TRAY-002`):**
@@ -407,7 +407,7 @@ flowchart TD
 | **`EjectorDockItem` (`docklet://ejector`)** | **`IEjectorProvider`** (`RemovableDriveInfo`) | GIO `VolumeMonitor` + `/media` / `/run/media` / `/mnt` filter | `GetLogicalDrives` (`DRIVE_REMOVABLE`) + `CM_Request_Device_EjectW` + `WM_DEVICECHANGE` |
 | **`Session`, `Battery`, `Volume`, `Brightness`, `Network`, `Cpu`, `Screenshot` Docklets** | `ISystemTelemetry` + `DesktopUtilityKind` | `FreedesktopSessionPower`, `LinuxBatteryProvider`/`BsdBatteryProvider`, `LinuxAudioTelemetry`/`BsdAudioTelemetry`, `BrightnessControl`, `NetworkManagerDbusService`, `LinuxCpuMemDiskTelemetry`/`BsdCpuMemDiskTelemetry`, `FreedesktopScreenshotProvider`, `LinuxPlatformRuntime`/`BsdPlatformRuntime` | `ExitWindowsEx`/`PowrProf`, `GetSystemPowerStatus`, CoreAudio, `dxva2.dll`, `iphlpapi`, `GetSystemTimes`, `BitBlt`, `ms-settings:*` |
 | **`TrayManager` & `TrayDockItem`** | **`ITrayBus`** (`TrayItemInfo`, `TrayMenuNode`) | `StatusNotifierHost` (`org.kde.StatusNotifierWatcher` / `StatusNotifierItem` / `com.canonical.dbusmenu`) | `Win32TrayBus` (lightweight background-app tray bridge reusing `Win32AppSystem` + `Hal.Windows`, zero `explorer.exe` hooks) |
-| **`Weather*`, `WeatherMapWindow`, `WorldClockWindow` & `ThemeManager`** | `IPlatformRuntime` (`http_get_sync`, `open_uri`, `extract_archive`) | `curl` / `/usr/bin/fetch` / `Gtk.show_uri_on_window` / `unzip` & `tar` | Stock `WinHTTP.dll` / `ShellExecuteW` / native static `libz` ZIP & TAR |
+| **`Weather*`, `WeatherMapWindow`, `WorldClockWindow` & `ThemeManager`** | `IPlatformRuntime` (`http_get_sync`, `http_get_file_sync`, `open_uri`, `extract_archive`) | `curl` / `/usr/bin/fetch` / `Gtk.show_uri_on_window` / `unzip` & `tar` | Stock `WinHTTP.dll` / `ShellExecuteW` / native static `libz` ZIP & TAR |
 
 ---
 

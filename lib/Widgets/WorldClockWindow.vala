@@ -480,9 +480,20 @@ namespace Plank
 		 *  - >= 7.2: Tier 0+1+2 Motorways + Secondary / State Highways (SS/N/US)
 		 *  - >= 5.8: Crisp color-coded highway shields (A1, A7, E70, E80, SS*, I-95) deduplicated & collision-free!
 		 */
+		public static inline double lat_to_merc_deg (double lat)
+		{
+			double c = lat.clamp (-84.0, 84.0) * (Math.PI / 180.0);
+			return Math.log (Math.tan (Math.PI * 0.25 + c * 0.5)) * (180.0 / Math.PI);
+		}
+
+		public static inline double merc_deg_to_lat (double my)
+		{
+			return ((2.0 * Math.atan (Math.exp (my * (Math.PI / 180.0))) - Math.PI * 0.5) * (180.0 / Math.PI)).clamp (-84.0, 84.0);
+		}
+
 		public void draw_roads (Cairo.Context cr, double w, double h, double vx0, double vy0, double vx1, double vy1,
 			double center_lon, double center_lat, double ppd, double zoom, bool dark,
-			Gee.ArrayList<Gdk.Rectangle?> label_rects)
+			Gee.ArrayList<Gdk.Rectangle?> label_rects, bool mercator = false)
 		{
 			if (zoom < 3.4 || roads.size == 0)
 				return;
@@ -492,8 +503,9 @@ namespace Plank
 			double lat_span = h / ppd;
 			double vis_min_lon = center_lon - lon_span * 0.52;
 			double vis_max_lon = center_lon + lon_span * 0.52;
-			double vis_min_lat = center_lat - lat_span * 0.52;
-			double vis_max_lat = center_lat + lat_span * 0.52;
+			double center_my = mercator ? lat_to_merc_deg (center_lat) : center_lat;
+			double vis_min_lat = mercator ? merc_deg_to_lat (center_my - lat_span * 0.52) : (center_lat - lat_span * 0.52);
+			double vis_max_lat = mercator ? merc_deg_to_lat (center_my + lat_span * 0.52) : (center_lat + lat_span * 0.52);
 			double[] shifts = { -360.0, 0.0, 360.0 };
 
 			// Pass 1: Secondary / State Highways (SS / N / US) underneath Motorways
@@ -504,7 +516,7 @@ namespace Plank
 					if (rd.max_lat < vis_min_lat || rd.min_lat > vis_max_lat) continue;
 					foreach (double s in shifts) {
 						if (rd.max_lon + s < vis_min_lon || rd.min_lon + s > vis_max_lon) continue;
-						emit_road_line (cr, rd.coords, s, w, h, center_lon, center_lat, ppd);
+						emit_road_line (cr, rd.coords, s, w, h, center_lon, center_my, ppd, mercator);
 					}
 				}
 				cr.set_line_width ((zoom >= 14.0) ? 1.05 : 0.72);
@@ -520,7 +532,7 @@ namespace Plank
 				if (rd.max_lat < vis_min_lat || rd.min_lat > vis_max_lat) continue;
 				foreach (double s in shifts) {
 					if (rd.max_lon + s < vis_min_lon || rd.min_lon + s > vis_max_lon) continue;
-					emit_road_line (cr, rd.coords, s, w, h, center_lon, center_lat, ppd);
+					emit_road_line (cr, rd.coords, s, w, h, center_lon, center_my, ppd, mercator);
 				}
 			}
 			if (zoom >= 6.5) {
@@ -552,7 +564,8 @@ namespace Plank
 					if (rd.max_lon + s < vis_min_lon || rd.min_lon + s > vis_max_lon) continue;
 					int mid = (rd.coords.length / 4) * 2;
 					double sx = 0.5 * w + (rd.coords[mid] + s - center_lon) * ppd;
-					double sy = 0.5 * h + (center_lat - rd.coords[mid + 1]) * ppd;
+					double rlat = mercator ? lat_to_merc_deg (rd.coords[mid + 1]) : rd.coords[mid + 1];
+					double sy = 0.5 * h + (center_my - rlat) * ppd;
 					if (sx < vx0 + 28.0 || sx > vx1 - 28.0 || sy < vy0 + 20.0 || sy > vy1 - 36.0)
 						continue;
 
@@ -605,15 +618,15 @@ namespace Plank
 		}
 
 		static void emit_road_line (Cairo.Context cr, double[] pts, double shift, double w, double h,
-			double center_lon, double center_lat, double ppd)
+			double center_lon, double center_my, double ppd, bool mercator)
 		{
 			if (pts.length < 4) return;
 			double lx = 0.5 * w + (pts[0] + shift - center_lon) * ppd;
-			double ly = 0.5 * h + (center_lat - pts[1]) * ppd;
+			double ly = 0.5 * h + (center_my - (mercator ? lat_to_merc_deg (pts[1]) : pts[1])) * ppd;
 			cr.move_to (lx, ly);
 			for (int i = 2; i + 1 < pts.length; i += 2) {
 				double px = 0.5 * w + (pts[i] + shift - center_lon) * ppd;
-				double py = 0.5 * h + (center_lat - pts[i + 1]) * ppd;
+				double py = 0.5 * h + (center_my - (mercator ? lat_to_merc_deg (pts[i + 1]) : pts[i + 1])) * ppd;
 				if (Math.fabs (px - lx) + Math.fabs (py - ly) < 1.2 && i + 2 < pts.length)
 					continue;
 				cr.line_to (px, py);

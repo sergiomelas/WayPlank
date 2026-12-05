@@ -47,6 +47,7 @@ namespace Plank
 		public abstract bool open_system_utility (DesktopUtilityKind kind);
 		public abstract bool open_uri (string uri, Gtk.Window? parent = null);
 		public abstract bool http_get_sync (string url, int timeout_sec, out string response_body);
+		public virtual bool http_get_file_sync (string url, int timeout_sec, string dest_path) { return false; }
 		public abstract bool extract_archive (string archive_path, string dest_dir);
 		public abstract bool validate_keyfile_isolated (string path);
 		public abstract bool is_autostart_enabled ();

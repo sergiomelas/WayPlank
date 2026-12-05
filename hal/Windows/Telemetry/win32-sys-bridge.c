@@ -1953,6 +1953,8 @@ typedef struct {
 #define WP_WINHTTP_ACCESS_TYPE_DEFAULT_PROXY 0
 #define WP_WINHTTP_FLAG_SECURE 0x00800000
 #define WP_INTERNET_SCHEME_HTTPS 2
+#define WP_WINHTTP_QUERY_STATUS_CODE 19
+#define WP_WINHTTP_QUERY_FLAG_NUMBER 0x20000000
 
 typedef HINTERNET_WP (WINAPI *PFN_WinHttpOpen) (LPCWSTR, DWORD, LPCWSTR, LPCWSTR, DWORD);
 typedef BOOL (WINAPI *PFN_WinHttpSetTimeouts) (HINTERNET_WP, int, int, int, int);
@@ -1961,16 +1963,16 @@ typedef HINTERNET_WP (WINAPI *PFN_WinHttpConnect) (HINTERNET_WP, LPCWSTR, WORD, 
 typedef HINTERNET_WP (WINAPI *PFN_WinHttpOpenRequest) (HINTERNET_WP, LPCWSTR, LPCWSTR, LPCWSTR, LPCWSTR, LPCWSTR *, DWORD);
 typedef BOOL (WINAPI *PFN_WinHttpSendRequest) (HINTERNET_WP, LPCWSTR, DWORD, LPVOID, DWORD, DWORD, DWORD_PTR);
 typedef BOOL (WINAPI *PFN_WinHttpReceiveResponse) (HINTERNET_WP, LPVOID);
+typedef BOOL (WINAPI *PFN_WinHttpQueryHeaders) (HINTERNET_WP, DWORD, LPCWSTR, LPVOID, LPDWORD, LPDWORD);
 typedef BOOL (WINAPI *PFN_WinHttpQueryDataAvailable) (HINTERNET_WP, LPDWORD);
 typedef BOOL (WINAPI *PFN_WinHttpReadData) (HINTERNET_WP, LPVOID, DWORD, LPDWORD);
 typedef BOOL (WINAPI *PFN_WinHttpCloseHandle) (HINTERNET_WP);
-#endif
 
-int
-win32_sys_http_get_sync (const char *url, int timeout_sec, char **out_body)
+static int
+win32_sys_http_get_raw (const char *url, int timeout_sec, int require_200, char **out_data, gsize *out_len)
 {
-	if (out_body) *out_body = g_strdup ("");
-#ifdef _WIN32
+	if (out_data) *out_data = NULL;
+	if (out_len) *out_len = 0;
 	if (url == NULL || url[0] == '\0')
 		return 0;
 
@@ -1990,6 +1992,7 @@ win32_sys_http_get_sync (const char *url, int timeout_sec, char **out_body)
 	PFN_WinHttpOpenRequest pOpenReq = (PFN_WinHttpOpenRequest) GetProcAddress (hHttp, "WinHttpOpenRequest");
 	PFN_WinHttpSendRequest pSend = (PFN_WinHttpSendRequest) GetProcAddress (hHttp, "WinHttpSendRequest");
 	PFN_WinHttpReceiveResponse pRecv = (PFN_WinHttpReceiveResponse) GetProcAddress (hHttp, "WinHttpReceiveResponse");
+	PFN_WinHttpQueryHeaders pQueryHdr = (PFN_WinHttpQueryHeaders) GetProcAddress (hHttp, "WinHttpQueryHeaders");
 	PFN_WinHttpQueryDataAvailable pAvail = (PFN_WinHttpQueryDataAvailable) GetProcAddress (hHttp, "WinHttpQueryDataAvailable");
 	PFN_WinHttpReadData pRead = (PFN_WinHttpReadData) GetProcAddress (hHttp, "WinHttpReadData");
 	PFN_WinHttpCloseHandle pClose = (PFN_WinHttpCloseHandle) GetProcAddress (hHttp, "WinHttpCloseHandle");
@@ -2053,38 +2056,48 @@ win32_sys_http_get_sync (const char *url, int timeout_sec, char **out_body)
 
 	int ok = 0;
 	if (pSend (hReq, NULL, 0, NULL, 0, 0, 0) && pRecv (hReq, NULL)) {
-		const gsize max_body_bytes = 8U * 1024U * 1024U;
-		ULONGLONG deadline = GetTickCount64 () + (ULONGLONG) ms + 5000ULL;
-		GString *buf = g_string_new ("");
-		DWORD avail = 0;
-		int capped = 0;
-		while (pAvail (hReq, &avail) && avail > 0) {
-			if (GetTickCount64 () > deadline) {
-				capped = 1;
-				break;
-			}
-			gsize remaining = (buf->len < max_body_bytes) ? (max_body_bytes - buf->len) : 0;
-			if (remaining == 0) {
-				capped = 1;
-				break;
-			}
-			DWORD to_read = (avail > (DWORD) remaining) ? (DWORD) remaining : avail;
-			if (to_read > 65536U)
-				to_read = 65536U;
-			char *chunk = (char *) g_malloc (to_read + 1);
-			DWORD got = 0;
-			if (pRead (hReq, chunk, to_read, &got) && got > 0)
-				g_string_append_len (buf, chunk, (gssize) got);
-			g_free (chunk);
-			if (got == 0)
-				break;
+		int status_ok = 1;
+		if (require_200 && pQueryHdr) {
+			DWORD status_code = 0;
+			DWORD status_size = sizeof (status_code);
+			if (!pQueryHdr (hReq, WP_WINHTTP_QUERY_STATUS_CODE | WP_WINHTTP_QUERY_FLAG_NUMBER, NULL, &status_code, &status_size, NULL)
+				|| status_code < 200 || status_code >= 300)
+				status_ok = 0;
 		}
-		if (!capped && out_body) {
-			g_free (*out_body);
-			*out_body = g_string_free (buf, FALSE);
-			ok = 1;
-		} else {
-			g_string_free (buf, TRUE);
+		if (status_ok) {
+			const gsize max_body_bytes = 8U * 1024U * 1024U;
+			ULONGLONG deadline = GetTickCount64 () + (ULONGLONG) ms + 5000ULL;
+			GString *buf = g_string_new ("");
+			DWORD avail = 0;
+			int capped = 0;
+			while (pAvail (hReq, &avail) && avail > 0) {
+				if (GetTickCount64 () > deadline) {
+					capped = 1;
+					break;
+				}
+				gsize remaining = (buf->len < max_body_bytes) ? (max_body_bytes - buf->len) : 0;
+				if (remaining == 0) {
+					capped = 1;
+					break;
+				}
+				DWORD to_read = (avail > (DWORD) remaining) ? (DWORD) remaining : avail;
+				if (to_read > 65536U)
+					to_read = 65536U;
+				char *chunk = (char *) g_malloc (to_read + 1);
+				DWORD got = 0;
+				if (pRead (hReq, chunk, to_read, &got) && got > 0)
+					g_string_append_len (buf, chunk, (gssize) got);
+				g_free (chunk);
+				if (got == 0)
+					break;
+			}
+			if (!capped && out_data) {
+				if (out_len) *out_len = buf->len;
+				*out_data = g_string_free (buf, FALSE);
+				ok = 1;
+			} else {
+				g_string_free (buf, TRUE);
+			}
 		}
 	}
 
@@ -2092,9 +2105,52 @@ win32_sys_http_get_sync (const char *url, int timeout_sec, char **out_body)
 	pClose (hConn);
 	pClose (hSession);
 	return ok;
+}
+#endif
+
+int
+win32_sys_http_get_sync (const char *url, int timeout_sec, char **out_body)
+{
+	if (out_body) *out_body = g_strdup ("");
+#ifdef _WIN32
+	char *raw = NULL;
+	gsize len = 0;
+	if (win32_sys_http_get_raw (url, timeout_sec, 0, &raw, &len)) {
+		if (out_body) {
+			g_free (*out_body);
+			*out_body = raw;
+		} else {
+			g_free (raw);
+		}
+		return 1;
+	}
+	return 0;
 #else
 	(void) url;
 	(void) timeout_sec;
+	return 0;
+#endif
+}
+
+int
+win32_sys_http_get_file_sync (const char *url, int timeout_sec, const char *dest_path)
+{
+#ifdef _WIN32
+	if (dest_path == NULL || dest_path[0] == '\0')
+		return 0;
+	char *raw = NULL;
+	gsize len = 0;
+	if (!win32_sys_http_get_raw (url, timeout_sec, 1, &raw, &len) || raw == NULL || len == 0) {
+		g_free (raw);
+		return 0;
+	}
+	int written = g_file_set_contents (dest_path, raw, (gssize) len, NULL) ? 1 : 0;
+	g_free (raw);
+	return written;
+#else
+	(void) url;
+	(void) timeout_sec;
+	(void) dest_path;
 	return 0;
 #endif
 }

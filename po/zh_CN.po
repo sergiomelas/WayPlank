@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.5\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-04 18:43+0100\n"
-"PO-Revision-Date: 2026-12-04 18:43+0100\n"
+"POT-Creation-Date: 2026-12-05 03:44+0100\n"
+"PO-Revision-Date: 2026-12-05 03:44+0100\n"
 "Last-Translator: 史有虎 (IFtiger-hu) <2212363803@qq.com>\n"
 "Language-Team: Chinese (Simplified) <zh_CN@li.org>\n"
 "Language: zh_CN\n"
@@ -42,7 +42,7 @@ msgstr "此混成器不支持 (未暴露虚拟工作区归属信息)"
 msgid "Drive is no longer mounted"
 msgstr "驱动器已不再挂载"
 
-#: hal/Freedesktop/Xdg/FreedesktopPlatformRuntime.vala:201
+#: hal/Freedesktop/Xdg/FreedesktopPlatformRuntime.vala:206
 msgid "WayPlank is designed exclusively for Wayland sessions."
 msgstr "WayPlank 专为 Wayland 桌面会话设计。"
 
@@ -63,7 +63,7 @@ msgstr "驱动器不可用"
 msgid "_Open"
 msgstr "打开(_O)"
 
-#: hal/Windows/WindowsHalBootstrap.vala:384
+#: hal/Windows/WindowsHalBootstrap.vala:389
 msgid ""
 "Not supported on Windows 7/8 (Virtual Desktops require Windows 10 or newer)"
 msgstr "Windows 7/8 不支持 (虚拟桌面需要 Windows 10 或更高版本)"
@@ -894,7 +894,7 @@ msgid "Weather"
 msgstr "天气"
 
 #: lib/Items/WeatherDockItem.vala:205 lib/Items/WeatherDockItem.vala:260
-#: lib/Items/WeatherDockItem.vala:654 lib/Widgets/WeatherMapWindow.vala:4748
+#: lib/Items/WeatherDockItem.vala:654 lib/Widgets/WeatherMapWindow.vala:6462
 #: lib/Widgets/WeatherWindow.vala:334
 msgid "Detecting location..."
 msgstr "正在定位..."
@@ -905,9 +905,9 @@ msgstr "正在更新天气..."
 
 #: lib/Items/WeatherDockItem.vala:260 lib/Items/WeatherDockItem.vala:447
 #: lib/Items/WeatherDockItem.vala:634 lib/Items/WeatherDockItem.vala:654
-#: lib/Widgets/WeatherMapWindow.vala:4291
-#: lib/Widgets/WeatherMapWindow.vala:4302
-#: lib/Widgets/WorldClockWindow.vala:3534
+#: lib/Widgets/WeatherMapWindow.vala:6005
+#: lib/Widgets/WeatherMapWindow.vala:6016
+#: lib/Widgets/WorldClockWindow.vala:3547
 msgid "Offline"
 msgstr "离线"
 
@@ -919,7 +919,7 @@ msgstr "未找到位置"
 msgid "No internet connection"
 msgstr "无网络连接"
 
-#: lib/Items/WeatherDockItem.vala:730 lib/Widgets/WeatherMapWindow.vala:4587
+#: lib/Items/WeatherDockItem.vala:730 lib/Widgets/WeatherMapWindow.vala:6301
 #: lib/Widgets/WeatherWindow.vala:282
 msgid "Refresh Weather"
 msgstr "刷新天气"
@@ -1009,7 +1009,7 @@ msgid "Thunderstorm with hail"
 msgstr "雷阵雨伴有冰雹"
 
 #: lib/Items/WorldClockDockItem.vala:47 lib/Items/WorldClockDockItem.vala:130
-#: lib/Widgets/WorldClockWindow.vala:3728 data/ui/preferences.ui:2759
+#: lib/Widgets/WorldClockWindow.vala:3741 data/ui/preferences.ui:2759
 msgid "World Clock"
 msgstr "世界时钟"
 
@@ -1021,11 +1021,11 @@ msgstr "点击打开世界地图"
 msgid "Open World Clock & Map..."
 msgstr "打开世界时钟与地图..."
 
-#: lib/Items/WorldClockDockItem.vala:347 lib/Widgets/WorldClockWindow.vala:3785
+#: lib/Items/WorldClockDockItem.vala:347 lib/Widgets/WorldClockWindow.vala:3798
 msgid "24-Hour Format"
 msgstr "24 小时制"
 
-#: lib/Items/WorldClockDockItem.vala:354 lib/Widgets/WorldClockWindow.vala:3794
+#: lib/Items/WorldClockDockItem.vala:354 lib/Widgets/WorldClockWindow.vala:3807
 msgid "Show Seconds"
 msgstr "显示秒数"
 
@@ -2034,7 +2034,7 @@ msgid "e.g. Rome, London, New York..."
 msgstr "例如: 北京, 上海, 广州, 深圳, 罗马..."
 
 #: lib/Widgets/WeatherCityDialog.vala:115
-#: lib/Widgets/WeatherMapWindow.vala:4618
+#: lib/Widgets/WeatherMapWindow.vala:6332
 msgid "Clear location (re-detect via IP)"
 msgstr "清除位置 (重新通过 IP 检测)"
 
@@ -2063,106 +2063,106 @@ msgstr "保存并应用"
 msgid "Location not found. Please choose from suggestions or leave blank."
 msgstr "未找到指定位置。请从候选建议中挑选或留空自动检测。"
 
-#: lib/Widgets/WeatherMapWindow.vala:4289
+#: lib/Widgets/WeatherMapWindow.vala:6003
 msgid "Loading radar..."
 msgstr "正在加载雷达..."
 
-#: lib/Widgets/WeatherMapWindow.vala:4293
-#: lib/Widgets/WorldClockWindow.vala:3523
+#: lib/Widgets/WeatherMapWindow.vala:6007
+#: lib/Widgets/WorldClockWindow.vala:3536
 msgid "Loading HD..."
 msgstr "正在加载高清地图..."
 
-#: lib/Widgets/WeatherMapWindow.vala:4296
-#: lib/Widgets/WorldClockWindow.vala:3526
+#: lib/Widgets/WeatherMapWindow.vala:6010
+#: lib/Widgets/WorldClockWindow.vala:3539
 msgid "Loading Cities..."
 msgstr "正在加载城市..."
 
-#: lib/Widgets/WeatherMapWindow.vala:4488
+#: lib/Widgets/WeatherMapWindow.vala:6202
 msgid "Weather Map"
 msgstr "天气地图"
 
-#: lib/Widgets/WeatherMapWindow.vala:4513
+#: lib/Widgets/WeatherMapWindow.vala:6227
 msgid "Radar"
 msgstr "雷达"
 
-#: lib/Widgets/WeatherMapWindow.vala:4514
+#: lib/Widgets/WeatherMapWindow.vala:6228
 msgid "Temp"
 msgstr "气温"
 
-#: lib/Widgets/WeatherMapWindow.vala:4515 data/ui/preferences.ui:1165
+#: lib/Widgets/WeatherMapWindow.vala:6229 data/ui/preferences.ui:1165
 #: data/ui/preferences.ui:1201 data/ui/preferences.ui:1238
 #: data/ui/preferences.ui:1275
 msgid "None"
 msgstr "无"
 
-#: lib/Widgets/WeatherMapWindow.vala:4517
+#: lib/Widgets/WeatherMapWindow.vala:6231
 msgid "Precipitation Radar & Clouds"
 msgstr "降水雷达与云层"
 
-#: lib/Widgets/WeatherMapWindow.vala:4526
-#: lib/Widgets/WorldClockWindow.vala:3751
+#: lib/Widgets/WeatherMapWindow.vala:6240
+#: lib/Widgets/WorldClockWindow.vala:3764
 msgid "Relief"
 msgstr "地形"
 
-#: lib/Widgets/WeatherMapWindow.vala:4527
-#: lib/Widgets/WorldClockWindow.vala:3752
+#: lib/Widgets/WeatherMapWindow.vala:6241
+#: lib/Widgets/WorldClockWindow.vala:3765
 msgid "Physical Elevation & 3D Hillshade"
 msgstr "物理海拔与 3D 山体阴影"
 
-#: lib/Widgets/WeatherMapWindow.vala:4536
-#: lib/Widgets/WorldClockWindow.vala:3761
+#: lib/Widgets/WeatherMapWindow.vala:6250
+#: lib/Widgets/WorldClockWindow.vala:3774
 msgid "Highways & Major Roads"
 msgstr "高速公路与主要干道"
 
-#: lib/Widgets/WeatherMapWindow.vala:4545
+#: lib/Widgets/WeatherMapWindow.vala:6259
 msgid "Isobars & Pressure (H/L)"
 msgstr "等压线与气压中心 (H/L)"
 
-#: lib/Widgets/WeatherMapWindow.vala:4553
+#: lib/Widgets/WeatherMapWindow.vala:6267
 msgid "Wind"
 msgstr "风场"
 
-#: lib/Widgets/WeatherMapWindow.vala:4554
+#: lib/Widgets/WeatherMapWindow.vala:6268
 msgid "Wind Vectors"
 msgstr "风向矢量"
 
-#: lib/Widgets/WeatherMapWindow.vala:4563
+#: lib/Widgets/WeatherMapWindow.vala:6277
 msgid "Timezones & Day/Night"
 msgstr "时区与昼夜分界"
 
-#: lib/Widgets/WeatherMapWindow.vala:4572
-#: lib/Widgets/WorldClockWindow.vala:3770
+#: lib/Widgets/WeatherMapWindow.vala:6286
+#: lib/Widgets/WorldClockWindow.vala:3783
 msgid "Zoom Out"
 msgstr "缩小"
 
-#: lib/Widgets/WeatherMapWindow.vala:4577
-#: lib/Widgets/WorldClockWindow.vala:3775
+#: lib/Widgets/WeatherMapWindow.vala:6291
+#: lib/Widgets/WorldClockWindow.vala:3788
 msgid "Zoom In"
 msgstr "放大"
 
-#: lib/Widgets/WeatherMapWindow.vala:4582
-#: lib/Widgets/WorldClockWindow.vala:3780
+#: lib/Widgets/WeatherMapWindow.vala:6296
+#: lib/Widgets/WorldClockWindow.vala:3793
 msgid "Center on Home"
 msgstr "居中显示所在地"
 
-#: lib/Widgets/WeatherMapWindow.vala:4603
+#: lib/Widgets/WeatherMapWindow.vala:6317
 msgid "Switch Temperature Units (°C / °F)"
 msgstr "切换温度单位 (°C / °F)"
 
-#: lib/Widgets/WeatherMapWindow.vala:4617
+#: lib/Widgets/WeatherMapWindow.vala:6331
 msgid "Auto"
 msgstr "自动"
 
-#: lib/Widgets/WeatherMapWindow.vala:4631
+#: lib/Widgets/WeatherMapWindow.vala:6345
 msgid "Search any city or town worldwide online..."
 msgstr "在线搜索全球任意城市或乡镇..."
 
-#: lib/Widgets/WeatherMapWindow.vala:4639
-#: lib/Widgets/WorldClockWindow.vala:3835
+#: lib/Widgets/WeatherMapWindow.vala:6353
+#: lib/Widgets/WorldClockWindow.vala:3848
 msgid "Search Online"
 msgstr "在线搜索"
 
-#: lib/Widgets/WeatherMapWindow.vala:4666
+#: lib/Widgets/WeatherMapWindow.vala:6380
 msgid ""
 "Click any city or point on the map to set your weather location • Scroll/"
 "Pinch to zoom"
@@ -2200,7 +2200,7 @@ msgstr "关闭"
 msgid "Please verify internet connection or location in Settings."
 msgstr "请在设置中检查网络连接或城市位置是否正确。"
 
-#: lib/Widgets/WeatherWindow.vala:357 lib/Widgets/WorldClockWindow.vala:1670
+#: lib/Widgets/WeatherWindow.vala:357 lib/Widgets/WorldClockWindow.vala:1683
 msgid "Today"
 msgstr "今天"
 
@@ -2221,69 +2221,69 @@ msgstr "应用程序"
 msgid "Minimized"
 msgstr "已最小化"
 
-#: lib/Widgets/WorldClockWindow.vala:1672
+#: lib/Widgets/WorldClockWindow.vala:1685
 msgid "Tomorrow"
 msgstr "明天"
 
-#: lib/Widgets/WorldClockWindow.vala:1674
+#: lib/Widgets/WorldClockWindow.vala:1687
 msgid "Yesterday"
 msgstr "昨天"
 
-#: lib/Widgets/WorldClockWindow.vala:1677
-#: lib/Widgets/WorldClockWindow.vala:4066
+#: lib/Widgets/WorldClockWindow.vala:1690
+#: lib/Widgets/WorldClockWindow.vala:4079
 msgid "Local"
 msgstr "本地"
 
-#: lib/Widgets/WorldClockWindow.vala:3784
+#: lib/Widgets/WorldClockWindow.vala:3797
 msgid "24h"
 msgstr "24小时"
 
-#: lib/Widgets/WorldClockWindow.vala:3793
+#: lib/Widgets/WorldClockWindow.vala:3806
 msgid "Sec"
 msgstr "秒"
 
-#: lib/Widgets/WorldClockWindow.vala:3802
+#: lib/Widgets/WorldClockWindow.vala:3815
 msgid "Reset"
 msgstr "重置"
 
-#: lib/Widgets/WorldClockWindow.vala:3803
+#: lib/Widgets/WorldClockWindow.vala:3816
 msgid "Reset Defaults"
 msgstr "恢复默认"
 
-#: lib/Widgets/WorldClockWindow.vala:3818
+#: lib/Widgets/WorldClockWindow.vala:3831
 msgid "Click any city on the map to add or remove it, or search below:"
 msgstr "点击地图上的任意城市进行添加或移除，或在下方搜索："
 
-#: lib/Widgets/WorldClockWindow.vala:3826
+#: lib/Widgets/WorldClockWindow.vala:3839
 msgid "Search city, country, or timezone (e.g. Tokyo, UTC+9, New York)..."
 msgstr "搜索城市、国家或时区（如 Tokyo、UTC+9、New York）..."
 
-#: lib/Widgets/WorldClockWindow.vala:3836
+#: lib/Widgets/WorldClockWindow.vala:3849
 msgid "Search any city or town worldwide online"
 msgstr "在线搜索全球任意城市或城镇"
 
-#: lib/Widgets/WorldClockWindow.vala:3970
+#: lib/Widgets/WorldClockWindow.vala:3983
 msgid "No world clocks selected. Click any city on the map above to add one."
 msgstr "未选择世界时钟。点击上方地图中的任意城市即可添加。"
 
-#: lib/Widgets/WorldClockWindow.vala:4029
+#: lib/Widgets/WorldClockWindow.vala:4042
 msgid "Copy Time"
 msgstr "复制时间"
 
-#: lib/Widgets/WorldClockWindow.vala:4038
-#: lib/Widgets/WorldClockWindow.vala:4180
+#: lib/Widgets/WorldClockWindow.vala:4051
+#: lib/Widgets/WorldClockWindow.vala:4193
 msgid "Remove"
 msgstr "移除"
 
-#: lib/Widgets/WorldClockWindow.vala:4180
+#: lib/Widgets/WorldClockWindow.vala:4193
 msgid "Add"
 msgstr "添加"
 
-#: lib/Widgets/WorldClockWindow.vala:4253
+#: lib/Widgets/WorldClockWindow.vala:4266
 msgid "Searching online..."
 msgstr "正在在线搜索..."
 
-#: lib/Widgets/WorldClockWindow.vala:4258
+#: lib/Widgets/WorldClockWindow.vala:4271
 msgid "No matching city found."
 msgstr "未找到匹配的城市。"
 

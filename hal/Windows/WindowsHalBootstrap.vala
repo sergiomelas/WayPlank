@@ -121,6 +121,11 @@ namespace Plank
 			return ok != 0;
 		}
 
+		public bool http_get_file_sync (string url, int timeout_sec, string dest_path)
+		{
+			return Win32SysBridge.http_get_file_sync (url, timeout_sec, dest_path) != 0;
+		}
+
 		public bool extract_archive (string archive_path, string dest_dir)
 		{
 			try {

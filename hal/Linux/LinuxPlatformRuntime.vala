@@ -89,6 +89,27 @@ namespace Plank
 			return false;
 		}
 
+		public bool http_get_file_sync (string url, int timeout_sec, string dest_path)
+		{
+			if (url.length == 0 || dest_path.length == 0)
+				return false;
+			int effective_timeout = timeout_sec > 0 ? timeout_sec : 10;
+			string tmp_path = dest_path + ".tmp";
+			string cmd = "curl -sS -f --max-time %d -o %s %s".printf (
+				effective_timeout, Shell.quote (tmp_path), Shell.quote (url));
+			int exit_status = -1;
+			try {
+				if (Process.spawn_command_line_sync (cmd, null, null, out exit_status) && exit_status == 0) {
+					if (FileUtils.rename (tmp_path, dest_path) == 0)
+						return true;
+				}
+			} catch (GLib.Error e) {
+				warning ("HTTP GET file failed for '%s': %s", url, e.message);
+			}
+			FileUtils.unlink (tmp_path);
+			return false;
+		}
+
 		public bool extract_archive (string archive_path, string dest_dir)
 		{
 			string lower = archive_path.down ();

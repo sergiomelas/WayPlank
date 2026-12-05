@@ -138,9 +138,13 @@ char *win32_app_find_aumid_for_package_path (const char *exe_path);
 void win32_app_enum_uwp_apps (Win32EnumUwpAppCallback cb, void *user_data);
 
 /* Process inspection */
+typedef void (*Win32ChildPidCallback) (int child_pid, void *user_data);
 int win32_app_is_process_alive (int pid);
 char *win32_app_get_process_exe (int pid);
+int win32_app_get_process_cmdline_and_cwd (int pid, char **out_cmdline, char **out_cwd);
+void win32_app_enum_child_pids (int parent_pid, Win32ChildPidCallback cb, void *user_data);
 void win32_app_enum_processes (Win32EnumProcessCallback cb, void *user_data);
+int win32_app_quit_process (int pid);
 
 #ifdef __cplusplus
 }

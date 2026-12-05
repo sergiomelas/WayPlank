@@ -76,10 +76,11 @@ namespace Plank
 		bool dir_monitors_initialized = false;
 		bool disk_cache_initialized = false;
 		bool bg_sync_running = false;
+		bool bg_sync_rescan_needed = false;
 		bool is_cleaned_up = false;
-		uint dir_change_timer_id = 0U;
-		uint bg_sync_timer_id = 0U;
-		uint save_cache_timer_id = 0U;
+		uint dir_change_idle_id = 0U;
+		uint bg_sync_idle_id = 0U;
+		uint save_cache_idle_id = 0U;
 
 		construct
 		{
@@ -724,14 +725,14 @@ namespace Plank
 
 		void schedule_save_disk_cache ()
 		{
-			if (is_cleaned_up || save_cache_timer_id != 0U)
+			if (is_cleaned_up || save_cache_idle_id != 0U)
 				return;
 			GLib.WeakRef weak_self = GLib.WeakRef (this);
-			save_cache_timer_id = GLib.Timeout.add (1500, () => {
+			save_cache_idle_id = GLib.Idle.add (() => {
 				var self = (Win32AppSystem?) weak_self.get ();
 				if (self == null || self.is_cleaned_up)
 					return Source.REMOVE;
-				self.save_cache_timer_id = 0U;
+				self.save_cache_idle_id = 0U;
 				self.save_disk_cache_file ();
 				return Source.REMOVE;
 			});
@@ -770,20 +771,22 @@ namespace Plank
 			save_disk_cache_file ();
 		}
 
-		void schedule_bg_delta_sync (uint delay_ms)
+		void request_bg_delta_sync ()
 		{
-			if (is_cleaned_up || bg_sync_running)
+			if (is_cleaned_up)
 				return;
-			if (bg_sync_timer_id != 0U) {
-				Source.remove (bg_sync_timer_id);
-				bg_sync_timer_id = 0U;
+			if (bg_sync_running) {
+				bg_sync_rescan_needed = true;
+				return;
 			}
+			if (bg_sync_idle_id != 0U)
+				return;
 			GLib.WeakRef weak_self = GLib.WeakRef (this);
-			bg_sync_timer_id = GLib.Timeout.add (delay_ms, () => {
+			bg_sync_idle_id = GLib.Idle.add (() => {
 				var self = (Win32AppSystem?) weak_self.get ();
 				if (self == null || self.is_cleaned_up)
 					return Source.REMOVE;
-				self.bg_sync_timer_id = 0U;
+				self.bg_sync_idle_id = 0U;
 				self.launch_bg_delta_sync ();
 				return Source.REMOVE;
 			});
@@ -858,6 +861,10 @@ namespace Plank
 						self.save_disk_cache_file ();
 						self.apps_changed ();
 					}
+					if (self.bg_sync_rescan_needed && !self.is_cleaned_up) {
+						self.bg_sync_rescan_needed = false;
+						self.launch_bg_delta_sync ();
+					}
 					return Source.REMOVE;
 				});
 				return null;
@@ -872,7 +879,7 @@ namespace Plank
 
 			if (load_disk_cache_file ()) {
 				rebuild_apps_memory_index ();
-				schedule_bg_delta_sync (1500);
+				request_bg_delta_sync ();
 			} else {
 				scan_all_start_menu_cold_sync ();
 				rebuild_apps_memory_index ();
@@ -896,22 +903,18 @@ namespace Plank
 
 		static void schedule_dir_change_refresh (Win32AppSystem target)
 		{
-			if (target.is_cleaned_up)
+			if (target.is_cleaned_up || target.dir_change_idle_id != 0U)
 				return;
-			if (target.dir_change_timer_id != 0U) {
-				Source.remove (target.dir_change_timer_id);
-				target.dir_change_timer_id = 0U;
-			}
 			GLib.WeakRef weak_self = GLib.WeakRef (target);
-			target.dir_change_timer_id = GLib.Timeout.add (250, () => {
+			target.dir_change_idle_id = GLib.Idle.add (() => {
 				var self = (Win32AppSystem?) weak_self.get ();
 				if (self == null || self.is_cleaned_up)
 					return Source.REMOVE;
-				self.dir_change_timer_id = 0U;
+				self.dir_change_idle_id = 0U;
 				self.lnk_cache.clear ();
 				self.failed_icon_keys.clear ();
 				if (self.disk_cache_initialized)
-					self.schedule_bg_delta_sync (250);
+					self.request_bg_delta_sync ();
 				self.apps_changed ();
 				return Source.REMOVE;
 			});
@@ -1016,7 +1019,7 @@ namespace Plank
 		{
 			failed_icon_keys.clear ();
 			if (disk_cache_initialized)
-				schedule_bg_delta_sync (200);
+				request_bg_delta_sync ();
 			apps_changed ();
 		}
 
@@ -3447,10 +3450,39 @@ namespace Plank
 			if (exe != null && exe.length > 0) {
 				snap.exe_realpath = exe;
 				snap.executable_comm = path_stem (exe);
+			}
+			string? peb_cmd = null;
+			string? peb_cwd = null;
+			if (Win32AppBridge.get_process_cmdline_and_cwd (pid, out peb_cmd, out peb_cwd) != 0
+				&& peb_cmd != null && peb_cmd.strip ().length > 0) {
+				snap.full_cmdline = peb_cmd.strip ();
+				var parsed = Hal.Runtime.parse_command_argv (snap.full_cmdline);
+				if (parsed.length > 0)
+					snap.cmdline_argv = parsed;
+				else if (exe != null && exe.length > 0)
+					snap.cmdline_argv = new string[] { exe };
+			} else if (exe != null && exe.length > 0) {
 				snap.full_cmdline = quote_win_arg (exe);
 				snap.cmdline_argv = new string[] { exe };
 			}
-			if (!include_children_and_fds) {
+			if (peb_cwd != null && peb_cwd.strip ().length > 0)
+				snap.working_dir = peb_cwd.strip ();
+
+			if (include_children_and_fds) {
+				var children = new Gee.ArrayList<string> ();
+				Win32AppBridge.enum_child_pids (pid, (cpid) => {
+					if (cpid <= 0 || children.size >= 16)
+						return;
+					string? ccmd = null;
+					string? ccwd = null;
+					if (Win32AppBridge.get_process_cmdline_and_cwd (cpid, out ccmd, out ccwd) != 0
+						&& ccmd != null && ccmd.strip ().length > 0) {
+						children.add (ccmd.strip ());
+					}
+				});
+				if (children.size > 0)
+					snap.child_cmdlines = children.to_array ();
+			} else {
 				if (pid_snapshot_cache.size >= MAX_PID_CACHE_ENTRIES)
 					pid_snapshot_cache.clear ();
 				pid_snapshot_cache.set (pid, snap);
@@ -3469,32 +3501,75 @@ namespace Plank
 			Win32AppBridge.enum_processes ((pid, exe_name, exe_path) => {
 				if (pid <= 0 || exe_path.length == 0)
 					return;
-				var snap = new ProcessSnapshot ();
-				snap.pid = pid;
-				snap.is_alive = true;
-				snap.uid_matches_self = true;
-				snap.executable_comm = path_stem (exe_name);
-				snap.exe_realpath = exe_path;
-				snap.full_cmdline = quote_win_arg (exe_path);
-				snap.cmdline_argv = new string[] { exe_path };
-				list.add (snap);
+				var snap = inspect_process (pid, false);
+				if (snap.is_alive && snap.exe_realpath.length > 0)
+					list.add (snap);
 			});
 			return list;
 		}
 
+		static string[] extract_hint_words (string caption_hint)
+		{
+			var words = new Gee.ArrayList<string> ();
+			if (caption_hint.length == 0)
+				return {};
+			var sb = new StringBuilder ();
+			for (int i = 0; i < caption_hint.length; i++) {
+				char c = caption_hint[i];
+				if (c.isalnum () || c == '-' || c == '_') {
+					sb.append_c (c.tolower ());
+				} else if (sb.len > 0) {
+					if (sb.len >= 3)
+						words.add (sb.str);
+					sb.truncate (0);
+				}
+			}
+			if (sb.len >= 3)
+				words.add (sb.str);
+			return words.to_array ();
+		}
+
 		public int find_pid_by_app_hint (string app_hint, string caption_hint = "")
 		{
-			string needle = app_hint.down ();
+			string needle = app_hint.strip ().down ();
 			if (needle.length == 0)
 				return 0;
-			int found = 0;
+			string tail = needle;
+			int last_dot = needle.last_index_of_char ('.');
+			if (last_dot >= 0 && last_dot + 1 < needle.length)
+				tail = needle.substring (last_dot + 1);
+			if (tail.has_suffix (".exe") && tail.length > 4)
+				tail = tail.substring (0, tail.length - 4);
+			string[] cap_words = extract_hint_words (caption_hint);
+
+			int best_pid = 0;
+			int best_score = 0;
 			Win32AppBridge.enum_processes ((pid, exe_name, exe_path) => {
-				if (found != 0)
+				if (pid <= 0)
 					return;
-				if (path_stem (exe_name).down () == needle)
-					found = pid;
+				string stem = path_stem (exe_name).down ();
+				int score = 0;
+				if (stem == needle || stem == tail)
+					score = 100;
+				else if (tail.length >= 4 && stem.contains (tail))
+					score = 60;
+				else
+					return;
+
+				var snap = inspect_process (pid, false);
+				string cmd_low = snap.full_cmdline.down ();
+				if (cmd_low.contains ("--type=") || cmd_low.contains ("crashpad"))
+					score -= 80;
+				foreach (unowned string w in cap_words) {
+					if (cmd_low.contains (w))
+						score += 50;
+				}
+				if (score > best_score) {
+					best_score = score;
+					best_pid = pid;
+				}
 			});
-			return found;
+			return best_score > 0 ? best_pid : 0;
 		}
 
 		static bool is_non_document_ext (string dot_ext_low)
@@ -4196,17 +4271,18 @@ namespace Plank
 		public void cleanup ()
 		{
 			is_cleaned_up = true;
-			if (dir_change_timer_id != 0U) {
-				Source.remove (dir_change_timer_id);
-				dir_change_timer_id = 0U;
+			bg_sync_rescan_needed = false;
+			if (dir_change_idle_id != 0U) {
+				Source.remove (dir_change_idle_id);
+				dir_change_idle_id = 0U;
 			}
-			if (bg_sync_timer_id != 0U) {
-				Source.remove (bg_sync_timer_id);
-				bg_sync_timer_id = 0U;
+			if (bg_sync_idle_id != 0U) {
+				Source.remove (bg_sync_idle_id);
+				bg_sync_idle_id = 0U;
 			}
-			if (save_cache_timer_id != 0U) {
-				Source.remove (save_cache_timer_id);
-				save_cache_timer_id = 0U;
+			if (save_cache_idle_id != 0U) {
+				Source.remove (save_cache_idle_id);
+				save_cache_idle_id = 0U;
 			}
 			cancel_directory_monitors ();
 			extra_watched_uris.clear ();

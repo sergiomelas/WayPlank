@@ -24,7 +24,7 @@ namespace Win32SysBridge
 	public delegate void RemovableDriveCallback (string drive_root, string label);
 
 	[CCode (cname = "Win32TrashItemCallback", has_target = true)]
-	public delegate void TrashItemCallback (string id, string display_name, string original_path, int is_directory);
+	public delegate void TrashItemCallback (string id, string display_name, string original_path, string deleted_at, int is_directory);
 
 	[CCode (cname = "Win32NetInterfaceCallback", has_target = true)]
 	public delegate void NetInterfaceCallback (
@@ -66,13 +66,16 @@ namespace Win32SysBridge
 	public static int eject_drive (string drive_root);
 
 	[CCode (cname = "win32_sys_query_battery")]
-	public static int query_battery (out int has_battery, out int percent, out int is_charging, out int is_full);
+	public static int query_battery (out int has_battery, out int percent, out int is_charging, out int is_full, out int is_ac_online);
 
 	[CCode (cname = "win32_sys_sample_cpu_mem")]
 	public static int sample_cpu_mem (out int cpu_pct, out int ram_pct, out double ram_used_gb, out double ram_total_gb);
 
 	[CCode (cname = "win32_sys_sample_disk_io")]
 	public static int sample_disk_io ();
+
+	[CCode (cname = "win32_sys_cleanup_disk_io")]
+	public static void cleanup_disk_io ();
 
 	[CCode (cname = "win32_sys_audio_probe")]
 	public static int audio_probe (out int volume_percent, out int is_muted);
@@ -104,6 +107,12 @@ namespace Win32SysBridge
 	[CCode (cname = "win32_sys_query_power_caps")]
 	public static void query_power_caps (out int can_hibernate, out int can_hybrid_sleep);
 
+	[CCode (cname = "win32_sys_can_reboot_to_firmware")]
+	public static int can_reboot_to_firmware ();
+
+	[CCode (cname = "win32_sys_switch_user")]
+	public static int switch_user ();
+
 	[CCode (cname = "win32_sys_lock_workstation")]
 	public static void lock_workstation ();
 
@@ -119,11 +128,20 @@ namespace Win32SysBridge
 	[CCode (cname = "win32_sys_query_font_scale_factor")]
 	public static double query_font_scale_factor ();
 
+	[CCode (has_target = false)]
+	public delegate void Win32SysDndCallback (int inhibited);
+
 	[CCode (cname = "win32_sys_query_dnd_inhibited")]
 	public static int query_dnd_inhibited ();
 
+	[CCode (cname = "win32_sys_set_dnd_inhibited")]
+	public static int set_dnd_inhibited (int inhibited);
+
+	[CCode (cname = "win32_sys_set_dnd_callback")]
+	public static int set_dnd_callback (Win32SysDndCallback? cb);
+
 	[CCode (cname = "win32_sys_send_toast")]
-	public static void send_toast (string summary, string body);
+	public static void send_toast (string summary, string body, string icon_name);
 
 	[CCode (cname = "win32_sys_toast_cleanup")]
 	public static void toast_cleanup ();
@@ -163,4 +181,19 @@ namespace Win32SysBridge
 
 	[CCode (cname = "win32_sys_replace_running_instances")]
 	public static void replace_running_instances ();
+
+	[CCode (cname = "Win32SysIpcHandler", has_target = false)]
+	public delegate string Win32SysIpcHandler (int server_id, string request);
+
+	[CCode (cname = "win32_sys_ipc_server_start")]
+	public static void* ipc_server_start (int server_id, string dock_name, Win32SysIpcHandler handler);
+
+	[CCode (cname = "win32_sys_ipc_server_stop")]
+	public static void ipc_server_stop (void* server_handle);
+
+	[CCode (cname = "win32_sys_ipc_client_is_connected")]
+	public static int ipc_client_is_connected (string dock_name);
+
+	[CCode (cname = "win32_sys_ipc_client_call")]
+	public static int ipc_client_call (string dock_name, string request, out string? out_response);
 }

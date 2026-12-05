@@ -12,8 +12,8 @@ Platform Validation Status & Qualification Scoreboard (7 Platforms):
       136 [ok] | 0 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 6 [  ] | 1 [NA] | 0 [ko]
   - FREEBSD LABWC (wlroots — FreeBSD 15.1): [IN PROGRESS — 95.0% (132/139)]
       131 [ok] | 0 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 6 [  ] | 6 [NA] | 0 [ko]
-  - WINDOWS (Win32 / DWM — Win 7 <-> 11+): [IN PROGRESS — 88.8% (127/143)]
-      124 [ok] | 2 [ko->ok] | 1 [ko->imp] | 14 [ko->test] | 2 [  ] | 3 [NA] | 0 [ko]
+  - WINDOWS (Win32 / DWM — Win 7 <-> 11+): [IN PROGRESS — 79.0% (113/143)]
+      110 [ok] | 2 [ko->ok] | 1 [ko->imp] | 28 [ko->test] | 2 [  ] | 3 [NA] | 0 [ko]
   - LINUX GNOME (Mutter Backend): [IN PROGRESS — 95.0% (133/140)]
       132 [ok] | 0 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 6 [  ] | 0 [NA] | 0 [ko]
   - LINUX KDE PLASMA 6 (KWin Backend): [IN PROGRESS — 97.1% (136/140)]
@@ -21,11 +21,11 @@ Platform Validation Status & Qualification Scoreboard (7 Platforms):
   - LINUX LABWC (wlroots Backend): [IN PROGRESS — 94.8% (127/134)]
       126 [ok] | 0 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 6 [  ] | 5 [NA] | 0 [ko]
   - TOTAL SCOREBOARD (7 PLATFORMS: 3 FREEBSD + 1 WINDOWS + 3 LINUX):
-      1000 Tests Defined | 984 Applicable | 917 [ok] | 5 [ko->ok] |
+      1000 Tests Defined | 984 Applicable | 903 [ok] | 5 [ko->ok] |
       7 [ko->imp] (1.8 x7 folder contrast) |
-      20 [ko->test] (6.14 x7; Win P1-01..11: 1.4/5/6/9/10/14, 2.7, 7.12/17,
-      14.6, 15.3/5/6) | 35 Pending [  ] | 16 [NA] | 0 [ko]
-      STATUS: OPEN — 94.4% (929/984 PASSED, 0 [ko], 20 [ko->test], 35 PENDING)
+      34 [ko->test] (6.14 x7; Win P1-01..P2-14: 1.4/5/6/9/10/14, 2.1/7,
+      6.1/3/4/5/9/10ab/13/15/16/18/21, 7.12/17, 12.3, 14.6, 15.3/5/6) | 35
+      STATUS: OPEN — 93.0% (915/984 PASSED, 0 [ko], 34 [ko->test], 35 PENDING)
 
 Test Status Legend (ISA-88 Qualification Standard):
   - [ok]        : Compliant / Passed (Phase B.1: {[ok], [ko->ok]} from frozen
@@ -2571,8 +2571,8 @@ SESSION 3 RESULT: (FREEBSD / Labwc-wlroots)
 
 ================================================================================
 SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
-  Status: [IN PROGRESS — 88.8% (127/143)] | 124 [ok] | 2 [ko->ok]
-          1 [ko->imp] | 14 [ko->test] | 2 [  ] | 3 [NA] | 0 [ko]
+  Status: [IN PROGRESS — 79.0% (113/143)] | 110 [ok] | 2 [ko->ok]
+          1 [ko->imp] | 28 [ko->test] | 2 [  ] | 3 [NA] | 0 [ko]
 ================================================================================
 
 0. Crashes during test
@@ -2698,7 +2698,9 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           silent migration initializes PinAnimation = UnpinAnimation with
           zero 'Load environment failed' dialog.
 2. WINDOW MANAGEMENT & RUNNING STATES
-   [ok] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
+   [ko->test] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
+        - FIX [P2-05] (V0.7.5 Zone 3D): Extended windows_snapshot_equal() with
+          CurrentDesktop/AppId/DesktopFileName/Cmdline + zero-timer Idle coalescer.
    [ok] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
    [ok] 2.3 Left Click (Single Window - Toggle Minimize/Restore):
         Click running app icon -> activates & brings to front; click already
@@ -2719,9 +2721,9 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Right-click on ANY item or dock background includes
           '_Shortcuts & Gestures...', '_Preferences...', and '_Quit'.
    [ko->test] 2.7 Attention / Urgent State:
-        - FIX [P1-10] (V0.7.5 Zone 3D): Added Chromium/Opera/Firefox + 3-level
-          browser session watch, AssocQueryStringW defaults, 4 seeds,
-          priority_ids, is_terminal_emulator, .url IconFile, NoDisplay filter.
+        - FIX [P1-10, P2-01] (V0.7.5 Zone 3D): Added Chromium/Opera/Firefox +
+          3-level watch, AssocQueryStringW defaults, 4 seeds, priority_ids,
+          plus RegisterShellHookWindow(dock HWND) + HSHELL_FLASH urgent state.
         Window requesting attention -> bounce/pulse effect using test_urgency.py
         in FAT folder
    [ok] 2.8 Close All (Multiple Windows):
@@ -2836,7 +2838,9 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Master Preferences anchor tooltip dynamically displays directional
           arrow (▸ / ◂) indicating the docklet accordion expansion state.
 6. DOCKLETS & SPECIAL ITEMS (v0.5.2 FOCUS)
-   [ok] 6.1 Show Desktop Docklet, Global Shortcut (Super + D) & Desktop
+   [ko->test] 6.1 Show Desktop Docklet, Global Shortcut (Super + D) & Desktop
+        - FIX [P2-05] (V0.7.5 Zone 3D): Official COM IShellDispatch4::ToggleDesktop
+          primary path in win32_bridge_toggle_show_desktop() + fallback.
         Edit/Overview Mode:
         - Prerequisite on stock GNOME (if Super+D is unassigned):
           gsettings set org.gnome.desktop.wm.keybindings show-desktop "['<Super>d']"
@@ -2847,14 +2851,20 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Second trigger restores all previously minimized windows.
    [ok] 6.2 Trash Docklet:
         Displays state; click opens; drag files to trash; right-click empty
-   [ok] 6.3 External Trash Sync:
+   [ko->test] 6.3 External Trash Sync:
+        - FIX [P2-12] (V0.7.5 Zone 3D): PKEY_Recycle_DateDeleted, 500-item cap,
+          and zero-timer SHChangeNotifyRegister Recycle Bin sync on dock HWND.
         Empty/fill trash from external file manager (Nautilus) -> icon updates
         state via D-Bus
-   [ok] 6.4 Screenshot Docklet:
+   [ko->test] 6.4 Screenshot Docklet:
+        - FIX [P2-12] (V0.7.5 Zone 3D): Added completion toast on full/window
+          capture + Win 7/8 SnippingTool.exe /clip fallback.
         Click triggers rectangular selection (stationary animation,
         AnimationType.NONE - no mid-air leap); context menu triggers
         area/full/window/folder
-   [ok] 6.5 Session & Power Docklet (docklet://session):
+   [ko->test] 6.5 Session & Power Docklet (docklet://session):
+        - FIX [P2-08] (V0.7.5 Zone 3D): GetUserNameExW(NameDisplay) display
+          name, GetFirmwareType UEFI probe, WTSDisconnectSession (Win Home).
         - Left-click opens Centered Session Dialog (SessionWindow).
         - Verify 6 action buttons (Lock, Switch User, Logout, Suspend, Restart,
           Shutdown).
@@ -2884,7 +2894,10 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           render properly from binary.
         - Verify zero file pollution in /usr/share/icons/hicolor/ (only
           wayplank.svg/plank.svg installed).
-   [ok] 6.9 Drive Ejector Docklet (docklet://ejector):
+   [ko->test] 6.9 Drive Ejector Docklet (docklet://ejector):
+        - FIX [P2-11] (V0.7.5 Zone 3D): USB DRIVE_FIXED (BusTypeUsb) detection,
+          CM_Request_Device_EjectW hardware eject, 'LABEL (E:)' toast name, and
+          zero-timer WM_DEVICECHANGE handshake.
         - Displays removable drive icon with orange gradient fallback.
         - Badge counter displays number of mounted removable drives/volumes.
         - Left-click: safely unmounts/ejects (if 1 device) or opens device
@@ -2893,14 +2906,18 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           removed").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
-   [ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+   [ko->test] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+        - FIX [P2-10] (V0.7.5 Zone 3D): Monitor hotplug re-probe, 5% wheel step
+          snapping, system_resumed refresh & destructor handler disconnect.
         - Verify direct internal panel (/sys/class/backlight) control with %
           badge, 5% mouse-wheel steps, left-click presets (25/50/75/100%), and
           real-time sync with physical Fn keys.
         - Windows (Issue #38): verify WMI ROOT\WMI (Active==TRUE preference) &
           kernel \\.\LCD IOCTL level snapping, hw-caps-cache.ini ProbeVersion=2,
           and coalesced async wheel scrolling (0 UI freeze / 0 snap-back).
-   [ok] 6.10b Screen Brightness - Multi-Monitor Synchronization & External
+   [ko->test] 6.10b Screen Brightness - Multi-Monitor Synchronization & External
+        - FIX [P2-10] (V0.7.5 Zone 3D): External display plug/unplug triggers
+          automatic async MTA brightness re-probe (0 timers).
         Displays (DDC/CI):
         - Verify 'brightnessctl set 40%', physical Fn keys, wheel steps, and
           presets synchronize internal panel and external monitors cleanly via
@@ -2936,7 +2953,9 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           checkbox toggles (mouse click or Space/Enter) and applies all
           checked/unchecked docklets and animations in one single batch upon
           closing the menu.
-   [ok] 6.13 Network & Wi-Fi Docklet (docklet://network):
+   [ko->test] 6.13 Network & Wi-Fi Docklet (docklet://network):
+        - FIX [P2-02] (V0.7.5 Zone 3D): Wired GLib.NetworkMonitor.network_changed
+          zero-timer handshake + destructor/cleanup() disconnect in Win32Telemetry.
         - Verify live Wi-Fi (5 signal icons + % badge), Ethernet, and Offline
           states, SSID/IP tooltip, left-click Network Settings, middle-click
           Copy IP, and context menu.
@@ -2955,14 +2974,18 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           AccordionCollapseDelay) while Preferences, Shortcuts & Gestures, or
           About windows are open, holding open only during active context
           menus, folder/preview popups, or modal sub-dialogs.
-   [ok] 6.15 Global System Pressure Engine (docklet://cpu):
+   [ko->test] 6.15 Global System Pressure Engine (docklet://cpu):
+        - FIX [P2-09, P2-14] (V0.7.5 Zone 3D): Aligned Win32CpuMemoryProvider
+          to 0.60*max + 0.40*mean + PDH PdhCloseQuery teardown cleanup.
         - Replaces custom dual-gauge card with standard theme icon
           (utilities-system-monitor;;cpu) and native numeric top badge.
         - Badge counter displays combined system pressure with % [0-100%]
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->test] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+        - FIX [P2-09, P2-14] (V0.7.5 Zone 3D): BATTERY_FLAG_CHARGING (0x08) +
+          'Not charging', media owner_pid fallback, menu_token HWND match.
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
@@ -2970,7 +2993,10 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
           integers on Ejector/unread) across all icon sizes and zoom.
-   [ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
+   [ko->test] 6.18 Do Not Disturb Docklet (docklet://dnd):
+        - FIX [P2-03] (V0.7.5 Zone 3D): Real HKCU Notifications\Settings
+          NOC_GLOBAL_SETTING_TOASTS_ENABLED write + zero-timer kernel
+          RegNotifyChangeKeyValue bidirectional watcher + toast icon mapping.
         - Verify left-click toggles notification mute (bell <-> muted icon),
           syncs bidirectionally with desktop DND state, and suppresses
           'FAT/Test Files/Windows/Testers/test_notification.ps1' banners when active.
@@ -2997,7 +3023,7 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
-   [ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->test] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -3306,7 +3332,9 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Right-clicking compatible applications in dock displays 'Recent
           Documents' submenu powered by FreeDesktop Gtk.RecentManager
         - Selecting a recent document opens it directly in target application
-   [ok] 12.3 Multi-Window Cairo Preview Cards Across Compositors:
+   [ko->test] 12.3 Multi-Window Cairo Preview Cards Across Compositors:
+        - FIX [P2-07] (V0.7.5 Zone 3D): Added >4 FIFO overflow queue, O(1) fresh
+          cache hit fast-path, GLib.WeakRef worker safety & destructor cleanup.
         - Left-click on app icon with 2+ open windows displays floating Cairo
           preview cards with live window thumbnails.
         - Dynamic bounds recalculation operates cleanly across KWin, Mutter,
@@ -3465,17 +3493,20 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - FIX (V0.7.5 Zone 3D): Own-PID EVENT_OBJECT_SHOW hook + TaskbarCreated
           sweep in win32-bridge.c calls ITaskbarList::DeleteTab on all own HWNDs.
         - GATE 2 (2026-12-05): Verified 0 internal WayPlank windows in taskbar.
-        - FIX [P1-03, P1-05] (V0.7.5 Zone 3D): Added display callback + Gdk
-          monitor hooks -> primary_monitor_changed(), plus SetConsoleCtrlHandler
-          + WM_ENDSESSION -> termination_requested(15) clean AppBar teardown.
+        - FIX [P1-03, P1-05, P2-04, P2-05] (V0.7.5 Zone 3D): Added display callback +
+          Gdk monitor hooks -> primary_monitor_changed(), SetConsoleCtrlHandler +
+          WM_ENDSESSION -> termination_requested(15), and per-user Named Pipe IPC
+          (\\.\pipe\WayPlank_<SID>_<dock>) server/client with OVERLAPPED zero-timer
+          handshake, and TaskbarCreated -> bridge_reconnected + ShellHook recovery.
         - Verify 'WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST',
           'WM_NCHITTEST -> HTTRANSPARENT' click-through outside the dock pill,
           'SHAppBarMessage' ReserveSpace struts, popup/tooltip anchoring, and
           Per-Monitor V2 HiDPI crispness across 100%/125%/150% scaling.
    [ko->test] 15.6 Win32AppSystem (.lnk IShellLinkW, aumid://, SHIL_JUMBO & Argv):
-        - FIX [P1-01..02, P1-06] (V0.7.5 Zone 3D): Implemented read_wrapper_script()
-          nested script unwrapping + 3-tier icon priority, live 250ms FileMonitor
-          directory watching, and per-PID cache + invalidate_process_cache(pid).
+        - FIX [P1-01..02, P1-06, P2-06] (V0.7.5 Zone 3D): Implemented
+          read_wrapper_script() nested unwrapping + 3-tier icons, zero-timer
+          FileMonitor watching, per-PID cache, and real PEB Cmdline/CWD +
+          ProcessIdToSessionId filter + caption/cmdline PID scoring.
         - Verify '.lnk' and UWP 'aumid://' discovery, 256x256 'SHIL_JUMBO' /
           '.ico' / '.exe' icon extraction, '.url' routing (non-pinnable),
           'CommandLineToArgvW' backslash preservation, and 'HKCU\...\Run'

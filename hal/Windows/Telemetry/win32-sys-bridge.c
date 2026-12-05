@@ -33,6 +33,7 @@
 #include <windows.h>
 #include <tlhelp32.h>
 #include <winioctl.h>
+#include <setupapi.h>
 #include <ole2.h>
 #include <objbase.h>
 #include <oleauto.h>
@@ -73,6 +74,8 @@ static const GUID WP_SYS_IID_IContextMenu =
 	{ 0x000214E4, 0x0000, 0x0000, { 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46 } };
 static const PROPERTYKEY WP_SYS_PKEY_Recycle_DeletedFrom =
 	{ { 0x9B174B33, 0x40FF, 0x11D2, { 0xA2, 0x7E, 0x00, 0xC0, 0x4F, 0xC3, 0x08, 0x71 } }, 2 };
+static const PROPERTYKEY WP_SYS_PKEY_Recycle_DateDeleted =
+	{ { 0x9B174B33, 0x40FF, 0x11D2, { 0xA2, 0x7E, 0x00, 0xC0, 0x4F, 0xC3, 0x08, 0x71 } }, 3 };
 
 typedef HRESULT (WINAPI *PFN_Sys_SHGetKnownFolderItem) (REFKNOWNFOLDERID rfid, DWORD flags, HANDLE hToken, REFIID riid, void **ppv);
 
@@ -307,12 +310,13 @@ win32_sys_trash_list_items (Win32TrashItemCallback cb, void *user_data)
 		IShellItem *item = NULL;
 		ULONG fetched = 0;
 		int count = 0;
-		while (count < 100 && IEnumShellItems_Next (en, 1, &item, &fetched) == S_OK && fetched == 1 && item != NULL) {
+		while (count < 500 && IEnumShellItems_Next (en, 1, &item, &fetched) == S_OK && fetched == 1 && item != NULL) {
 			PWSTR wparse = NULL;
 			PWSTR wdisp = NULL;
 			char *id_u8 = NULL;
 			char *disp_u8 = NULL;
 			char *orig_u8 = NULL;
+			char *date_u8 = NULL;
 			int is_dir = 0;
 
 			if (SUCCEEDED (IShellItem_GetDisplayName (item, SIGDN_DESKTOPABSOLUTEPARSING, &wparse)) && wparse != NULL) {
@@ -334,17 +338,27 @@ win32_sys_trash_list_items (Win32TrashItemCallback cb, void *user_data)
 					orig_u8 = sys_wide_to_utf8 (worig);
 					CoTaskMemFree (worig);
 				}
+				FILETIME ft_utc, ft_loc;
+				SYSTEMTIME st_loc;
+				if (SUCCEEDED (IShellItem2_GetFileTime (item2, &WP_SYS_PKEY_Recycle_DateDeleted, &ft_utc))
+					&& FileTimeToLocalFileTime (&ft_utc, &ft_loc)
+					&& FileTimeToSystemTime (&ft_loc, &st_loc)) {
+					date_u8 = g_strdup_printf ("%04u-%02u-%02u %02u:%02u:%02u",
+						(unsigned) st_loc.wYear, (unsigned) st_loc.wMonth, (unsigned) st_loc.wDay,
+						(unsigned) st_loc.wHour, (unsigned) st_loc.wMinute, (unsigned) st_loc.wSecond);
+				}
 				IShellItem2_Release (item2);
 			}
 
 			if (id_u8 != NULL && id_u8[0] != '\0') {
-				cb (id_u8, (disp_u8 && disp_u8[0]) ? disp_u8 : id_u8, orig_u8 ? orig_u8 : "", is_dir, user_data);
+				cb (id_u8, (disp_u8 && disp_u8[0]) ? disp_u8 : id_u8, orig_u8 ? orig_u8 : "", date_u8 ? date_u8 : "", is_dir, user_data);
 				count++;
 			}
 
 			g_free (id_u8);
 			g_free (disp_u8);
 			g_free (orig_u8);
+			g_free (date_u8);
 			IShellItem_Release (item);
 		}
 		IEnumShellItems_Release (en);
@@ -383,6 +397,122 @@ win32_sys_trash_delete_item (const char *id)
  * 2. Removable Drives / Ejector
  * ============================================================================ */
 
+#ifdef _WIN32
+static int
+is_usb_fixed_drive (WCHAR drive_letter)
+{
+	WCHAR win_dir[MAX_PATH];
+	if (GetWindowsDirectoryW (win_dir, MAX_PATH) > 0 && win_dir[0] != L'\0') {
+		if (towupper (win_dir[0]) == towupper (drive_letter))
+			return 0;
+	}
+	WCHAR dev[16];
+	dev[0] = L'\\'; dev[1] = L'\\'; dev[2] = L'.'; dev[3] = L'\\';
+	dev[4] = drive_letter; dev[5] = L':'; dev[6] = L'\0';
+
+	HANDLE hDev = CreateFileW (dev, 0, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+	if (hDev == INVALID_HANDLE_VALUE)
+		return 0;
+
+	STORAGE_PROPERTY_QUERY spq;
+	memset (&spq, 0, sizeof (spq));
+	spq.PropertyId = StorageDeviceProperty;
+	spq.QueryType = PropertyStandardQuery;
+
+	BYTE buf[1024];
+	memset (buf, 0, sizeof (buf));
+	DWORD bytes = 0;
+	int is_usb = 0;
+	if (DeviceIoControl (hDev, IOCTL_STORAGE_QUERY_PROPERTY, &spq, sizeof (spq), buf, sizeof (buf), &bytes, NULL)
+		&& bytes >= sizeof (STORAGE_DEVICE_DESCRIPTOR)) {
+		const STORAGE_DEVICE_DESCRIPTOR *desc = (const STORAGE_DEVICE_DESCRIPTOR *) (const void *) buf;
+		if (desc->BusType == BusTypeUsb)
+			is_usb = 1;
+	}
+	CloseHandle (hDev);
+	return is_usb;
+}
+
+static int
+eject_disk_devnode_by_number (DWORD target_dev_num, DWORD target_dev_type)
+{
+	typedef DWORD (WINAPI *PFN_CM_Get_Parent) (DWORD *, DWORD, ULONG);
+	typedef DWORD (WINAPI *PFN_CM_Request_Device_EjectW) (DWORD, int *, LPWSTR, ULONG, ULONG);
+	static int cm_loaded = 0;
+	static PFN_CM_Get_Parent pCmGetParent = NULL;
+	static PFN_CM_Request_Device_EjectW pCmEject = NULL;
+	if (!cm_loaded) {
+		cm_loaded = 1;
+		HMODULE hCm = LoadLibraryW (L"cfgmgr32.dll");
+		if (hCm == NULL)
+			hCm = GetModuleHandleW (L"setupapi.dll");
+		if (hCm != NULL) {
+			pCmGetParent = (PFN_CM_Get_Parent) (void *) GetProcAddress (hCm, "CM_Get_Parent");
+			pCmEject = (PFN_CM_Request_Device_EjectW) (void *) GetProcAddress (hCm, "CM_Request_Device_EjectW");
+		}
+	}
+	if (pCmGetParent == NULL || pCmEject == NULL)
+		return 0;
+
+	static const GUID WP_GUID_DEVINTERFACE_DISK =
+		{ 0x53f56307, 0xb6bf, 0x11d0, { 0x94, 0xf2, 0x00, 0xa0, 0xc9, 0x1e, 0xfb, 0x8b } };
+	static const GUID WP_GUID_DEVINTERFACE_CDROM =
+		{ 0x53f56308, 0xb6bf, 0x11d0, { 0x94, 0xf2, 0x00, 0xa0, 0xc9, 0x1e, 0xfb, 0x8b } };
+
+	const GUID *iface_guid = (target_dev_type == FILE_DEVICE_CD_ROM)
+		? &WP_GUID_DEVINTERFACE_CDROM
+		: &WP_GUID_DEVINTERFACE_DISK;
+
+	HDEVINFO hDevInfo = SetupDiGetClassDevsW (iface_guid, NULL, NULL, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
+	if (hDevInfo == INVALID_HANDLE_VALUE)
+		return 0;
+
+	int ejected = 0;
+	SP_DEVICE_INTERFACE_DATA if_data;
+	memset (&if_data, 0, sizeof (if_data));
+	if_data.cbSize = sizeof (if_data);
+
+	for (DWORD idx = 0; SetupDiEnumDeviceInterfaces (hDevInfo, NULL, iface_guid, idx, &if_data); idx++) {
+		DWORD req_sz = 0;
+		SetupDiGetDeviceInterfaceDetailW (hDevInfo, &if_data, NULL, 0, &req_sz, NULL);
+		if (req_sz == 0 || req_sz > 4096)
+			continue;
+
+		SP_DEVICE_INTERFACE_DETAIL_DATA_W *detail = (SP_DEVICE_INTERFACE_DETAIL_DATA_W *) g_malloc0 (req_sz);
+		detail->cbSize = sizeof (SP_DEVICE_INTERFACE_DETAIL_DATA_W);
+		SP_DEVINFO_DATA dev_data;
+		memset (&dev_data, 0, sizeof (dev_data));
+		dev_data.cbSize = sizeof (dev_data);
+
+		if (SetupDiGetDeviceInterfaceDetailW (hDevInfo, &if_data, detail, req_sz, NULL, &dev_data)) {
+			HANDLE hDisk = CreateFileW (detail->DevicePath, 0, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+			if (hDisk != INVALID_HANDLE_VALUE) {
+				STORAGE_DEVICE_NUMBER sdn;
+				DWORD bytes = 0;
+				if (DeviceIoControl (hDisk, IOCTL_STORAGE_GET_DEVICE_NUMBER, NULL, 0, &sdn, sizeof (sdn), &bytes, NULL)
+					&& sdn.DeviceNumber == target_dev_num
+					&& sdn.DeviceType == target_dev_type) {
+					CloseHandle (hDisk);
+					DWORD parent_inst = 0;
+					if (pCmGetParent (&parent_inst, dev_data.DevInst, 0) == 0 && parent_inst != 0) {
+						int veto_type = 0;
+						if (pCmEject (parent_inst, &veto_type, NULL, 0, 0) == 0 && veto_type == 0)
+							ejected = 1;
+					}
+					g_free (detail);
+					break;
+				}
+				CloseHandle (hDisk);
+			}
+		}
+		g_free (detail);
+	}
+
+	SetupDiDestroyDeviceInfoList (hDevInfo);
+	return ejected;
+}
+#endif
+
 void
 win32_sys_enum_removable_drives (Win32RemovableDriveCallback cb, void *user_data)
 {
@@ -395,10 +525,13 @@ win32_sys_enum_removable_drives (Win32RemovableDriveCallback cb, void *user_data
 	for (int i = 0; i < 26; i++) {
 		if ((mask & (1U << i)) == 0)
 			continue;
-		WCHAR root_w[4] = { (WCHAR) (L'A' + i), L':', L'\\', L'\0' };
+		WCHAR letter = (WCHAR) (L'A' + i);
+		WCHAR root_w[4] = { letter, L':', L'\\', L'\0' };
 		UINT dtype = GetDriveTypeW (root_w);
-		if (dtype != DRIVE_REMOVABLE && dtype != DRIVE_CDROM)
-			continue;
+		if (dtype != DRIVE_REMOVABLE && dtype != DRIVE_CDROM) {
+			if (dtype != DRIVE_FIXED || !is_usb_fixed_drive (letter))
+				continue;
+		}
 
 		WCHAR vol_w[MAX_PATH];
 		vol_w[0] = L'\0';
@@ -443,6 +576,10 @@ win32_sys_eject_drive (const char *drive_root)
 		return 0;
 
 	DWORD bytes = 0;
+	STORAGE_DEVICE_NUMBER sdn;
+	memset (&sdn, 0, sizeof (sdn));
+	BOOL have_devnum = DeviceIoControl (hVol, IOCTL_STORAGE_GET_DEVICE_NUMBER, NULL, 0, &sdn, sizeof (sdn), &bytes, NULL);
+
 	/* Never force-dismount an actively used volume if FSCTL_LOCK_VOLUME fails
 	 * (prevents filesystem corruption and open-handle crashes). */
 	if (!DeviceIoControl (hVol, FSCTL_LOCK_VOLUME, NULL, 0, NULL, 0, &bytes, NULL)) {
@@ -450,9 +587,13 @@ win32_sys_eject_drive (const char *drive_root)
 		return 0;
 	}
 	DeviceIoControl (hVol, FSCTL_DISMOUNT_VOLUME, NULL, 0, NULL, 0, &bytes, NULL);
-	BOOL ok = DeviceIoControl (hVol, IOCTL_STORAGE_EJECT_MEDIA, NULL, 0, NULL, 0, &bytes, NULL);
+	BOOL media_ok = DeviceIoControl (hVol, IOCTL_STORAGE_EJECT_MEDIA, NULL, 0, NULL, 0, &bytes, NULL);
+	/* Close our volume handle BEFORE CM_Request_Device_EjectW so PnP never vetoes on our own handle */
 	CloseHandle (hVol);
-	return ok ? 1 : 0;
+
+	if (have_devnum && eject_disk_devnode_by_number (sdn.DeviceNumber, sdn.DeviceType))
+		return 1;
+	return media_ok ? 1 : 0;
 #else
 	(void) drive_root;
 	return 0;
@@ -464,12 +605,13 @@ win32_sys_eject_drive (const char *drive_root)
  * ============================================================================ */
 
 int
-win32_sys_query_battery (int *has_battery, int *percent, int *is_charging, int *is_full)
+win32_sys_query_battery (int *has_battery, int *percent, int *is_charging, int *is_full, int *is_ac_online)
 {
 	if (has_battery) *has_battery = 0;
 	if (percent) *percent = 100;
 	if (is_charging) *is_charging = 0;
 	if (is_full) *is_full = 1;
+	if (is_ac_online) *is_ac_online = 1;
 
 #ifdef _WIN32
 	SYSTEM_POWER_STATUS sps;
@@ -478,13 +620,16 @@ win32_sys_query_battery (int *has_battery, int *percent, int *is_charging, int *
 
 	int present = ((sps.BatteryFlag & 128) == 0 && sps.BatteryLifePercent <= 100) ? 1 : 0;
 	int pct = present ? (int) sps.BatteryLifePercent : 100;
-	int charging = (present && sps.ACLineStatus == 1 && pct < 100) ? 1 : 0;
-	int full = (present && sps.ACLineStatus == 1 && pct >= 99) ? 1 : 0;
+	int ac = (sps.ACLineStatus == 1) ? 1 : 0;
+	/* Official Win32 BATTERY_FLAG_CHARGING (0x08): avoids false "Charging" at 80% AC conservation threshold */
+	int charging = (present && (sps.BatteryFlag & 8) != 0) ? 1 : 0;
+	int full = (present && ac && !charging && pct >= 99) ? 1 : 0;
 
 	if (has_battery) *has_battery = present;
 	if (percent) *percent = pct;
 	if (is_charging) *is_charging = charging;
 	if (is_full) *is_full = full;
+	if (is_ac_online) *is_ac_online = ac;
 	return 1;
 #else
 	return 0;
@@ -556,63 +701,79 @@ win32_sys_sample_cpu_mem (int *cpu_pct, int *ram_pct, double *ram_used_gb, doubl
 }
 
 /* Dynamic PDH Disk I/O % (\PhysicalDisk(_Total)\% Disk Time — zero Admin needed) */
+#ifdef _WIN32
+G_LOCK_DEFINE_STATIC (pdh_disk_io);
+typedef LONG (WINAPI *PFN_PdhOpenQueryW) (LPCWSTR, DWORD_PTR, HANDLE *);
+typedef LONG (WINAPI *PFN_PdhAddEnglishCounterW) (HANDLE, LPCWSTR, DWORD_PTR, HANDLE *);
+typedef LONG (WINAPI *PFN_PdhCollectQueryData) (HANDLE);
+typedef LONG (WINAPI *PFN_PdhCloseQuery) (HANDLE);
+typedef struct {
+	DWORD CStatus;
+	union {
+		LONG longValue;
+		double doubleValue;
+		LONGLONG largeValue;
+		LPCSTR AnsiStringValue;
+		LPCWSTR WideStringValue;
+	};
+} WP_PDH_FMT_COUNTERVALUE;
+typedef LONG (WINAPI *PFN_PdhGetFormattedCounterValue) (HANDLE, DWORD, LPDWORD, WP_PDH_FMT_COUNTERVALUE *);
+
+static int g_pdh_inited = 0;
+static int g_pdh_primed = 0;
+static HANDLE g_pdh_query = NULL;
+static HANDLE g_pdh_counter = NULL;
+static PFN_PdhCollectQueryData g_pdh_collect = NULL;
+static PFN_PdhGetFormattedCounterValue g_pdh_get_fmt = NULL;
+static PFN_PdhCloseQuery g_pdh_close = NULL;
+#endif
+
 int
 win32_sys_sample_disk_io (void)
 {
 #ifdef _WIN32
-	typedef LONG (WINAPI *PFN_PdhOpenQueryW) (LPCWSTR, DWORD_PTR, HANDLE *);
-	typedef LONG (WINAPI *PFN_PdhAddEnglishCounterW) (HANDLE, LPCWSTR, DWORD_PTR, HANDLE *);
-	typedef LONG (WINAPI *PFN_PdhCollectQueryData) (HANDLE);
-	typedef struct {
-		DWORD CStatus;
-		union {
-			LONG longValue;
-			double doubleValue;
-			LONGLONG largeValue;
-			LPCSTR AnsiStringValue;
-			LPCWSTR WideStringValue;
-		};
-	} WP_PDH_FMT_COUNTERVALUE;
-	typedef LONG (WINAPI *PFN_PdhGetFormattedCounterValue) (HANDLE, DWORD, LPDWORD, WP_PDH_FMT_COUNTERVALUE *);
-
-	static int inited = 0;
-	static int primed = 0;
-	static HANDLE hQuery = NULL;
-	static HANDLE hCounter = NULL;
-	static PFN_PdhCollectQueryData pCollect = NULL;
-	static PFN_PdhGetFormattedCounterValue pGetFmt = NULL;
-
-	if (!inited) {
-		inited = 1;
+	G_LOCK (pdh_disk_io);
+	if (!g_pdh_inited) {
+		g_pdh_inited = 1;
 		HMODULE hPdh = LoadLibraryW (L"pdh.dll");
 		if (hPdh != NULL) {
 			PFN_PdhOpenQueryW pOpen = (PFN_PdhOpenQueryW) (void *) GetProcAddress (hPdh, "PdhOpenQueryW");
 			PFN_PdhAddEnglishCounterW pAdd = (PFN_PdhAddEnglishCounterW) (void *) GetProcAddress (hPdh, "PdhAddEnglishCounterW");
-			pCollect = (PFN_PdhCollectQueryData) (void *) GetProcAddress (hPdh, "PdhCollectQueryData");
-			pGetFmt = (PFN_PdhGetFormattedCounterValue) (void *) GetProcAddress (hPdh, "PdhGetFormattedCounterValue");
-			if (pOpen && pAdd && pCollect && pGetFmt) {
-				if (pOpen (NULL, 0, &hQuery) == 0 && hQuery != NULL) {
-					if (pAdd (hQuery, L"\\PhysicalDisk(_Total)\\% Disk Time", 0, &hCounter) == 0 && hCounter != NULL) {
-						pCollect (hQuery);
-						primed = 1;
+			g_pdh_collect = (PFN_PdhCollectQueryData) (void *) GetProcAddress (hPdh, "PdhCollectQueryData");
+			g_pdh_get_fmt = (PFN_PdhGetFormattedCounterValue) (void *) GetProcAddress (hPdh, "PdhGetFormattedCounterValue");
+			g_pdh_close = (PFN_PdhCloseQuery) (void *) GetProcAddress (hPdh, "PdhCloseQuery");
+			if (pOpen && pAdd && g_pdh_collect && g_pdh_get_fmt) {
+				if (pOpen (NULL, 0, &g_pdh_query) == 0 && g_pdh_query != NULL) {
+					if (pAdd (g_pdh_query, L"\\PhysicalDisk(_Total)\\% Disk Time", 0, &g_pdh_counter) == 0 && g_pdh_counter != NULL) {
+						g_pdh_collect (g_pdh_query);
+						g_pdh_primed = 1;
 					} else {
-						hCounter = NULL;
+						if (g_pdh_close != NULL)
+							g_pdh_close (g_pdh_query);
+						g_pdh_query = NULL;
+						g_pdh_counter = NULL;
 					}
 				}
 			}
 		}
 	}
 
-	if (!primed || hQuery == NULL || hCounter == NULL || pCollect == NULL || pGetFmt == NULL)
+	if (!g_pdh_primed || g_pdh_query == NULL || g_pdh_counter == NULL || g_pdh_collect == NULL || g_pdh_get_fmt == NULL) {
+		G_UNLOCK (pdh_disk_io);
 		return 0;
+	}
 
-	if (pCollect (hQuery) != 0)
+	if (g_pdh_collect (g_pdh_query) != 0) {
+		G_UNLOCK (pdh_disk_io);
 		return 0;
+	}
 
 	WP_PDH_FMT_COUNTERVALUE val;
 	memset (&val, 0, sizeof (val));
 	/* PDH_FMT_DOUBLE = 0x00000200 */
-	if (pGetFmt (hCounter, 0x00000200U, NULL, &val) != 0)
+	LONG rc = g_pdh_get_fmt (g_pdh_counter, 0x00000200U, NULL, &val);
+	G_UNLOCK (pdh_disk_io);
+	if (rc != 0)
 		return 0;
 
 	int pct = (int) (val.doubleValue + 0.5);
@@ -621,6 +782,21 @@ win32_sys_sample_disk_io (void)
 	return pct;
 #else
 	return 0;
+#endif
+}
+
+void
+win32_sys_cleanup_disk_io (void)
+{
+#ifdef _WIN32
+	G_LOCK (pdh_disk_io);
+	if (g_pdh_query != NULL && g_pdh_close != NULL)
+		g_pdh_close (g_pdh_query);
+	g_pdh_query = NULL;
+	g_pdh_counter = NULL;
+	g_pdh_primed = 0;
+	g_pdh_inited = 0;
+	G_UNLOCK (pdh_disk_io);
 #endif
 }
 
@@ -1624,7 +1800,23 @@ win32_sys_get_user_and_host (char **out_user, char **out_host)
 	WCHAR user_w[256];
 	DWORD ulen = 256;
 	user_w[0] = L'\0';
-	GetUserNameW (user_w, &ulen);
+
+	/* Prefer human full display name (secur32.dll!GetUserNameExW NameDisplay=3) */
+	typedef BOOLEAN (WINAPI *PFN_GetUserNameExW) (int, LPWSTR, PULONG);
+	static int sec_loaded = 0;
+	static PFN_GetUserNameExW pGetUserNameExW = NULL;
+	if (!sec_loaded) {
+		sec_loaded = 1;
+		HMODULE hSec = LoadLibraryW (L"secur32.dll");
+		if (hSec != NULL)
+			pGetUserNameExW = (PFN_GetUserNameExW) (void *) GetProcAddress (hSec, "GetUserNameExW");
+	}
+	ULONG dlen = 256;
+	if (pGetUserNameExW == NULL || !pGetUserNameExW (3 /* NameDisplay */, user_w, &dlen) || user_w[0] == L'\0') {
+		ulen = 256;
+		user_w[0] = L'\0';
+		GetUserNameW (user_w, &ulen);
+	}
 
 	WCHAR host_w[256];
 	DWORD hlen = 256;
@@ -1664,6 +1856,52 @@ win32_sys_query_power_caps (int *can_hibernate, int *can_hybrid_sleep)
 				*can_hybrid_sleep = (spc.SystemS3 && spc.HiberFilePresent) ? 1 : 0;
 		}
 	}
+#endif
+}
+
+int
+win32_sys_can_reboot_to_firmware (void)
+{
+#ifdef _WIN32
+	/* Windows 8+: official GetFirmwareType (FirmwareTypeUefi == 2) */
+	typedef BOOL (WINAPI *PFN_GetFirmwareType) (int *);
+	HMODULE hK32 = GetModuleHandleW (L"kernel32.dll");
+	if (hK32 != NULL) {
+		PFN_GetFirmwareType pFw = (PFN_GetFirmwareType) (void *) GetProcAddress (hK32, "GetFirmwareType");
+		if (pFw != NULL) {
+			int ft = 0;
+			if (pFw (&ft))
+				return (ft == 2) ? 1 : 0;
+		}
+	}
+	/* Windows 7 fallback: official Microsoft UEFI probe */
+	SetLastError (ERROR_SUCCESS);
+	GetFirmwareEnvironmentVariableW (L"", L"{00000000-0000-0000-0000-000000000000}", NULL, 0);
+	return (GetLastError () != ERROR_INVALID_FUNCTION) ? 1 : 0;
+#else
+	return 0;
+#endif
+}
+
+int
+win32_sys_switch_user (void)
+{
+#ifdef _WIN32
+	/* Official WTSDisconnectSession (works on Windows Home where tsdiscon.exe is absent) */
+	typedef BOOL (WINAPI *PFN_WTSDisconnectSession) (HANDLE, DWORD, BOOL);
+	static int wts_loaded = 0;
+	static PFN_WTSDisconnectSession pWtsDisc = NULL;
+	if (!wts_loaded) {
+		wts_loaded = 1;
+		HMODULE hWts = LoadLibraryW (L"wtsapi32.dll");
+		if (hWts != NULL)
+			pWtsDisc = (PFN_WTSDisconnectSession) (void *) GetProcAddress (hWts, "WTSDisconnectSession");
+	}
+	if (pWtsDisc != NULL && pWtsDisc (NULL /* WTS_CURRENT_SERVER_HANDLE */, (DWORD) -1 /* WTS_CURRENT_SESSION */, FALSE))
+		return 1;
+	return 0;
+#else
+	return 0;
 #endif
 }
 
@@ -1757,10 +1995,31 @@ win32_sys_query_font_scale_factor (void)
 #endif
 }
 
+#ifdef _WIN32
+#define WP_NOTIF_REG_PATH L"Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings"
+#define WP_NOTIF_TOASTS_VALUE L"NOC_GLOBAL_SETTING_TOASTS_ENABLED"
+#endif
+
 int
 win32_sys_query_dnd_inhibited (void)
 {
 #ifdef _WIN32
+	/* 0. Explicit Windows global notifications toggle (HKCU\...\Notifications\Settings) */
+	DWORD toasts_enabled = 1;
+	DWORD reg_sz = sizeof (toasts_enabled);
+	if (RegGetValueW (
+		HKEY_CURRENT_USER,
+		WP_NOTIF_REG_PATH,
+		WP_NOTIF_TOASTS_VALUE,
+		RRF_RT_REG_DWORD,
+		NULL,
+		&toasts_enabled,
+		&reg_sz
+	) == ERROR_SUCCESS) {
+		if (toasts_enabled == 0)
+			return 1;
+	}
+
 	/* 1. Windows 10/11 Focus Assist / Quiet Hours via WNF (ntdll.dll, dynamic) */
 	typedef LONG (WINAPI *PFN_NtQueryWnfStateData) (const ULONG *, const void *, const void *, ULONG *, void *, ULONG *);
 	static int wnf_resolved = 0;
@@ -1807,6 +2066,199 @@ win32_sys_query_dnd_inhibited (void)
 #endif
 }
 
+int
+win32_sys_set_dnd_inhibited (int inhibited)
+{
+#ifdef _WIN32
+	HKEY hKey = NULL;
+	LONG rc = RegCreateKeyExW (
+		HKEY_CURRENT_USER,
+		WP_NOTIF_REG_PATH,
+		0,
+		NULL,
+		REG_OPTION_NON_VOLATILE,
+		KEY_SET_VALUE,
+		NULL,
+		&hKey,
+		NULL
+	);
+	if (rc != ERROR_SUCCESS || hKey == NULL)
+		return 0;
+
+	DWORD val = inhibited ? 0U : 1U;
+	rc = RegSetValueExW (
+		hKey,
+		WP_NOTIF_TOASTS_VALUE,
+		0,
+		REG_DWORD,
+		(const BYTE *) &val,
+		sizeof (val)
+	);
+	RegCloseKey (hKey);
+	if (rc != ERROR_SUCCESS)
+		return 0;
+
+	/* Non-blocking broadcast so Windows Settings & listeners refresh immediately */
+	SendNotifyMessageW (HWND_BROADCAST, WM_SETTINGCHANGE, 0, (LPARAM) WP_NOTIF_REG_PATH);
+	return 1;
+#else
+	(void) inhibited;
+	return 0;
+#endif
+}
+
+#ifdef _WIN32
+G_LOCK_DEFINE_STATIC (dnd_watch);
+static Win32SysDndCallback g_dnd_cb = NULL;
+static guint g_dnd_idle_id = 0;
+static int g_dnd_pending_state = 0;
+static HANDLE g_dnd_thread = NULL;
+static HANDLE g_dnd_stop_event = NULL;
+static HANDLE g_dnd_reg_event = NULL;
+static HKEY g_dnd_reg_key = NULL;
+
+static gboolean
+dispatch_dnd_idle (gpointer user_data)
+{
+	(void) user_data;
+	Win32SysDndCallback cb = NULL;
+	int state = 0;
+	G_LOCK (dnd_watch);
+	g_dnd_idle_id = 0;
+	cb = g_dnd_cb;
+	state = g_dnd_pending_state;
+	G_UNLOCK (dnd_watch);
+	if (cb != NULL)
+		cb (state);
+	return G_SOURCE_REMOVE;
+}
+
+static DWORD WINAPI
+dnd_watch_thread_proc (LPVOID param)
+{
+	(void) param;
+	HANDLE waits[2] = { g_dnd_stop_event, g_dnd_reg_event };
+	for (;;) {
+		LONG rc = RegNotifyChangeKeyValue (
+			g_dnd_reg_key,
+			FALSE,
+			REG_NOTIFY_CHANGE_LAST_SET,
+			g_dnd_reg_event,
+			TRUE
+		);
+		if (rc != ERROR_SUCCESS)
+			break;
+		DWORD wr = WaitForMultipleObjects (2, waits, FALSE, INFINITE);
+		if (wr != WAIT_OBJECT_0 + 1)
+			break;
+		int state = win32_sys_query_dnd_inhibited ();
+		G_LOCK (dnd_watch);
+		g_dnd_pending_state = state;
+		if (g_dnd_cb != NULL && g_dnd_idle_id == 0)
+			g_dnd_idle_id = g_idle_add (dispatch_dnd_idle, NULL);
+		G_UNLOCK (dnd_watch);
+	}
+	return 0;
+}
+
+static void
+stop_dnd_watcher_internal (void)
+{
+	G_LOCK (dnd_watch);
+	g_dnd_cb = NULL;
+	if (g_dnd_idle_id != 0) {
+		g_source_remove (g_dnd_idle_id);
+		g_dnd_idle_id = 0;
+	}
+	HANDLE h_stop = g_dnd_stop_event;
+	HANDLE h_thr = g_dnd_thread;
+	g_dnd_thread = NULL;
+	G_UNLOCK (dnd_watch);
+
+	if (h_stop != NULL)
+		SetEvent (h_stop);
+	if (h_thr != NULL) {
+		WaitForSingleObject (h_thr, 2000);
+		CloseHandle (h_thr);
+	}
+	if (g_dnd_stop_event != NULL) {
+		CloseHandle (g_dnd_stop_event);
+		g_dnd_stop_event = NULL;
+	}
+	if (g_dnd_reg_event != NULL) {
+		CloseHandle (g_dnd_reg_event);
+		g_dnd_reg_event = NULL;
+	}
+	if (g_dnd_reg_key != NULL) {
+		RegCloseKey (g_dnd_reg_key);
+		g_dnd_reg_key = NULL;
+	}
+}
+#endif
+
+int
+win32_sys_set_dnd_callback (Win32SysDndCallback cb)
+{
+#ifdef _WIN32
+	if (cb == NULL) {
+		stop_dnd_watcher_internal ();
+		return 0;
+	}
+
+	G_LOCK (dnd_watch);
+	if (g_dnd_thread != NULL) {
+		g_dnd_cb = cb;
+		G_UNLOCK (dnd_watch);
+		return 1;
+	}
+	G_UNLOCK (dnd_watch);
+
+	HKEY hKey = NULL;
+	LONG rc = RegCreateKeyExW (
+		HKEY_CURRENT_USER,
+		WP_NOTIF_REG_PATH,
+		0,
+		NULL,
+		REG_OPTION_NON_VOLATILE,
+		KEY_NOTIFY,
+		NULL,
+		&hKey,
+		NULL
+	);
+	if (rc != ERROR_SUCCESS || hKey == NULL)
+		return 0;
+
+	HANDLE hStop = CreateEventW (NULL, TRUE, FALSE, NULL);
+	HANDLE hReg = CreateEventW (NULL, FALSE, FALSE, NULL);
+	if (hStop == NULL || hReg == NULL) {
+		if (hStop != NULL) CloseHandle (hStop);
+		if (hReg != NULL) CloseHandle (hReg);
+		RegCloseKey (hKey);
+		return 0;
+	}
+
+	g_dnd_reg_key = hKey;
+	g_dnd_stop_event = hStop;
+	g_dnd_reg_event = hReg;
+	G_LOCK (dnd_watch);
+	g_dnd_cb = cb;
+	G_UNLOCK (dnd_watch);
+
+	HANDLE hThr = CreateThread (NULL, 0, dnd_watch_thread_proc, NULL, 0, NULL);
+	if (hThr == NULL) {
+		stop_dnd_watcher_internal ();
+		return 0;
+	}
+	G_LOCK (dnd_watch);
+	g_dnd_thread = hThr;
+	G_UNLOCK (dnd_watch);
+	return 1;
+#else
+	(void) cb;
+	return 0;
+#endif
+}
+
 #ifdef _WIN32
 static HWND g_toast_hwnd = NULL;
 static guint g_toast_cleanup_id = 0;
@@ -1846,7 +2298,7 @@ win32_sys_toast_cleanup (void)
 }
 
 void
-win32_sys_send_toast (const char *summary, const char *body)
+win32_sys_send_toast (const char *summary, const char *body, const char *icon_name)
 {
 #ifdef _WIN32
 	if ((summary == NULL || summary[0] == '\0') && (body == NULL || body[0] == '\0'))
@@ -1878,6 +2330,22 @@ win32_sys_send_toast (const char *summary, const char *body)
 		nid.hIcon = LoadIconW (NULL, MAKEINTRESOURCEW (32512)); /* IDI_APPLICATION */
 	wcsncpy (nid.szTip, L"WayPlank", (sizeof (nid.szTip) / sizeof (WCHAR)) - 1);
 	nid.dwInfoFlags = NIIF_INFO;
+	if (icon_name != NULL && icon_name[0] != '\0') {
+		char *low = g_ascii_strdown (icon_name, -1);
+		if (strstr (low, "error") != NULL || strstr (low, "critical") != NULL) {
+			nid.dwInfoFlags = NIIF_ERROR;
+		} else if (strstr (low, "warning") != NULL || strstr (low, "caution") != NULL || strstr (low, "low") != NULL) {
+			nid.dwInfoFlags = NIIF_WARNING;
+		} else if (nid.hIcon != NULL) {
+#ifdef NIIF_LARGE_ICON
+			nid.dwInfoFlags = NIIF_USER | NIIF_LARGE_ICON;
+			nid.hBalloonIcon = nid.hIcon;
+#else
+			nid.dwInfoFlags = NIIF_INFO;
+#endif
+		}
+		g_free (low);
+	}
 
 	WCHAR *wsum = sys_utf8_to_wide (summary ? summary : "WayPlank");
 	WCHAR *wbod = sys_utf8_to_wide (body ? body : "");
@@ -1894,6 +2362,7 @@ win32_sys_send_toast (const char *summary, const char *body)
 #else
 	(void) summary;
 	(void) body;
+	(void) icon_name;
 #endif
 }
 
@@ -2576,5 +3045,359 @@ win32_sys_get_os_version (void)
 	return g_strdup ("Windows (Win32 HAL)");
 #else
 	return g_strdup ("Windows (Win32 HAL)");
+#endif
+}
+
+/* ============================================================================
+ * 13. Per-User Named Pipe IPC Server & Client (\\.\pipe\WayPlank_<SID>_<dock>)
+ * ============================================================================ */
+
+#ifdef _WIN32
+static void
+build_user_pipe_name (const char *dock_name, WCHAR *out_buf, size_t out_cch)
+{
+	const char *dn = (dock_name != NULL && dock_name[0] != '\0') ? dock_name : "dock1";
+	WCHAR sid_buf[128];
+	sid_buf[0] = L'\0';
+
+	typedef BOOL (WINAPI *PFN_ConvertSidToStringSidW) (PSID, LPWSTR *);
+	HANDLE hToken = NULL;
+	if (OpenProcessToken (GetCurrentProcess (), TOKEN_QUERY, &hToken)) {
+		DWORD needed = 0;
+		GetTokenInformation (hToken, TokenUser, NULL, 0, &needed);
+		if (needed > 0 && needed < 4096) {
+			BYTE *tbuf = (BYTE *) g_malloc0 (needed);
+			if (GetTokenInformation (hToken, TokenUser, tbuf, needed, &needed)) {
+				TOKEN_USER *tu = (TOKEN_USER *) (void *) tbuf;
+				HMODULE hAdv = GetModuleHandleW (L"advapi32.dll");
+				if (hAdv != NULL) {
+					PFN_ConvertSidToStringSidW pConv = (PFN_ConvertSidToStringSidW) (void *)
+						GetProcAddress (hAdv, "ConvertSidToStringSidW");
+					LPWSTR sid_str = NULL;
+					if (pConv != NULL && pConv (tu->User.Sid, &sid_str) && sid_str != NULL) {
+						wcsncpy (sid_buf, sid_str, (sizeof (sid_buf) / sizeof (WCHAR)) - 1);
+						sid_buf[(sizeof (sid_buf) / sizeof (WCHAR)) - 1] = L'\0';
+						LocalFree (sid_str);
+					}
+				}
+			}
+			g_free (tbuf);
+		}
+		CloseHandle (hToken);
+	}
+
+	if (sid_buf[0] == L'\0') {
+		DWORD ulen = (DWORD) (sizeof (sid_buf) / sizeof (WCHAR));
+		if (!GetUserNameW (sid_buf, &ulen) || sid_buf[0] == L'\0')
+			wcsncpy (sid_buf, L"user", (sizeof (sid_buf) / sizeof (WCHAR)) - 1);
+	}
+
+	WCHAR *wdn = sys_utf8_to_wide (dn);
+	_snwprintf (out_buf, out_cch - 1, L"\\\\.\\pipe\\WayPlank_%ls_%ls", sid_buf, wdn ? wdn : L"dock1");
+	out_buf[out_cch - 1] = L'\0';
+	g_free (wdn);
+}
+
+typedef struct {
+	int server_id;
+	WCHAR pipe_name[256];
+	Win32SysIpcHandler handler;
+	HANDLE h_pipe;
+	HANDLE h_stop_event;
+	HANDLE h_io_event;
+	HANDLE h_reply_event;
+	HANDLE h_thread;
+	GMutex lock;
+	int stopped;
+	guint pending_idle_id;
+	char *pending_req;
+	char *pending_resp;
+} Win32SysIpcServer;
+
+static gboolean
+ipc_dispatch_idle (gpointer user_data)
+{
+	Win32SysIpcServer *srv = (Win32SysIpcServer *) user_data;
+	if (srv == NULL)
+		return G_SOURCE_REMOVE;
+
+	g_mutex_lock (&srv->lock);
+	srv->pending_idle_id = 0;
+	if (srv->stopped || srv->handler == NULL || srv->pending_req == NULL) {
+		g_mutex_unlock (&srv->lock);
+		return G_SOURCE_REMOVE;
+	}
+	int sid = srv->server_id;
+	Win32SysIpcHandler fn = srv->handler;
+	char *req = g_strdup (srv->pending_req);
+	g_mutex_unlock (&srv->lock);
+
+	char *resp = fn (sid, req);
+	g_free (req);
+
+	g_mutex_lock (&srv->lock);
+	g_free (srv->pending_resp);
+	srv->pending_resp = resp ? resp : g_strdup ("ERR");
+	if (!srv->stopped && srv->h_reply_event != NULL)
+		SetEvent (srv->h_reply_event);
+	g_mutex_unlock (&srv->lock);
+	return G_SOURCE_REMOVE;
+}
+
+static int
+ipc_wait_overlapped (Win32SysIpcServer *srv, HANDLE h_pipe, OVERLAPPED *ov, DWORD *out_bytes)
+{
+	HANDLE waits[2] = { srv->h_stop_event, srv->h_io_event };
+	DWORD wr = WaitForMultipleObjects (2, waits, FALSE, INFINITE);
+	if (wr != WAIT_OBJECT_0 + 1) {
+		CancelIoEx (h_pipe, ov);
+		return 0;
+	}
+	if (!GetOverlappedResult (h_pipe, ov, out_bytes, FALSE))
+		return 0;
+	return 1;
+}
+
+static DWORD WINAPI
+ipc_server_thread_proc (LPVOID param)
+{
+	Win32SysIpcServer *srv = (Win32SysIpcServer *) param;
+	if (srv == NULL)
+		return 0;
+
+	char req_buf[8192];
+	for (;;) {
+		if (WaitForSingleObject (srv->h_stop_event, 0) == WAIT_OBJECT_0)
+			break;
+
+		OVERLAPPED ov;
+		memset (&ov, 0, sizeof (ov));
+		ResetEvent (srv->h_io_event);
+		ov.hEvent = srv->h_io_event;
+
+		BOOL ok = ConnectNamedPipe (srv->h_pipe, &ov);
+		if (!ok) {
+			DWORD err = GetLastError ();
+			if (err == ERROR_IO_PENDING) {
+				DWORD dummy = 0;
+				if (!ipc_wait_overlapped (srv, srv->h_pipe, &ov, &dummy))
+					break;
+			} else if (err != ERROR_PIPE_CONNECTED) {
+				break;
+			}
+		}
+
+		memset (&ov, 0, sizeof (ov));
+		ResetEvent (srv->h_io_event);
+		ov.hEvent = srv->h_io_event;
+		DWORD nread = 0;
+		ok = ReadFile (srv->h_pipe, req_buf, (DWORD) (sizeof (req_buf) - 1), &nread, &ov);
+		if (!ok) {
+			DWORD err = GetLastError ();
+			if (err == ERROR_IO_PENDING) {
+				if (!ipc_wait_overlapped (srv, srv->h_pipe, &ov, &nread)) {
+					DisconnectNamedPipe (srv->h_pipe);
+					break;
+				}
+			} else if (err != ERROR_MORE_DATA) {
+				DisconnectNamedPipe (srv->h_pipe);
+				continue;
+			}
+		}
+
+		if (nread > 0) {
+			req_buf[nread] = '\0';
+			g_mutex_lock (&srv->lock);
+			if (srv->stopped) {
+				g_mutex_unlock (&srv->lock);
+				DisconnectNamedPipe (srv->h_pipe);
+				break;
+			}
+			g_free (srv->pending_req);
+			srv->pending_req = g_strdup (req_buf);
+			g_free (srv->pending_resp);
+			srv->pending_resp = NULL;
+			ResetEvent (srv->h_reply_event);
+			srv->pending_idle_id = g_idle_add (ipc_dispatch_idle, srv);
+			g_mutex_unlock (&srv->lock);
+
+			HANDLE rwaits[2] = { srv->h_stop_event, srv->h_reply_event };
+			DWORD rwr = WaitForMultipleObjects (2, rwaits, FALSE, 3000);
+			if (rwr == WAIT_OBJECT_0 + 1) {
+				g_mutex_lock (&srv->lock);
+				char *resp = srv->pending_resp ? g_strdup (srv->pending_resp) : g_strdup ("ERR");
+				g_mutex_unlock (&srv->lock);
+
+				DWORD resp_len = (DWORD) strlen (resp);
+				if (resp_len > 16000)
+					resp_len = 16000;
+				memset (&ov, 0, sizeof (ov));
+				ResetEvent (srv->h_io_event);
+				ov.hEvent = srv->h_io_event;
+				DWORD nwritten = 0;
+				if (!WriteFile (srv->h_pipe, resp, resp_len, &nwritten, &ov)) {
+					if (GetLastError () == ERROR_IO_PENDING)
+						ipc_wait_overlapped (srv, srv->h_pipe, &ov, &nwritten);
+				}
+				FlushFileBuffers (srv->h_pipe);
+				g_free (resp);
+			}
+		}
+
+		DisconnectNamedPipe (srv->h_pipe);
+	}
+	return 0;
+}
+#endif
+
+void *
+win32_sys_ipc_server_start (int server_id, const char *dock_name, Win32SysIpcHandler handler)
+{
+#ifdef _WIN32
+	if (handler == NULL)
+		return NULL;
+
+	Win32SysIpcServer *srv = g_new0 (Win32SysIpcServer, 1);
+	srv->server_id = server_id;
+	srv->handler = handler;
+	g_mutex_init (&srv->lock);
+	build_user_pipe_name (dock_name, srv->pipe_name, sizeof (srv->pipe_name) / sizeof (WCHAR));
+
+	srv->h_pipe = CreateNamedPipeW (
+		srv->pipe_name,
+		PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED,
+		PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT,
+		1,
+		16384,
+		16384,
+		0,
+		NULL
+	);
+	if (srv->h_pipe == INVALID_HANDLE_VALUE) {
+		g_mutex_clear (&srv->lock);
+		g_free (srv);
+		return NULL;
+	}
+
+	srv->h_stop_event = CreateEventW (NULL, TRUE, FALSE, NULL);
+	srv->h_io_event = CreateEventW (NULL, TRUE, FALSE, NULL);
+	srv->h_reply_event = CreateEventW (NULL, FALSE, FALSE, NULL);
+	if (srv->h_stop_event == NULL || srv->h_io_event == NULL || srv->h_reply_event == NULL) {
+		if (srv->h_stop_event != NULL) CloseHandle (srv->h_stop_event);
+		if (srv->h_io_event != NULL) CloseHandle (srv->h_io_event);
+		if (srv->h_reply_event != NULL) CloseHandle (srv->h_reply_event);
+		CloseHandle (srv->h_pipe);
+		g_mutex_clear (&srv->lock);
+		g_free (srv);
+		return NULL;
+	}
+
+	srv->h_thread = CreateThread (NULL, 0, ipc_server_thread_proc, srv, 0, NULL);
+	if (srv->h_thread == NULL) {
+		CloseHandle (srv->h_stop_event);
+		CloseHandle (srv->h_io_event);
+		CloseHandle (srv->h_reply_event);
+		CloseHandle (srv->h_pipe);
+		g_mutex_clear (&srv->lock);
+		g_free (srv);
+		return NULL;
+	}
+
+	return (void *) srv;
+#else
+	(void) server_id;
+	(void) dock_name;
+	(void) handler;
+	return NULL;
+#endif
+}
+
+void
+win32_sys_ipc_server_stop (void *server_handle)
+{
+#ifdef _WIN32
+	Win32SysIpcServer *srv = (Win32SysIpcServer *) server_handle;
+	if (srv == NULL)
+		return;
+
+	g_mutex_lock (&srv->lock);
+	srv->stopped = 1;
+	srv->handler = NULL;
+	if (srv->pending_idle_id != 0) {
+		g_source_remove (srv->pending_idle_id);
+		srv->pending_idle_id = 0;
+	}
+	g_mutex_unlock (&srv->lock);
+
+	if (srv->h_stop_event != NULL)
+		SetEvent (srv->h_stop_event);
+	if (srv->h_pipe != INVALID_HANDLE_VALUE && srv->h_pipe != NULL)
+		CancelIoEx (srv->h_pipe, NULL);
+	if (srv->h_thread != NULL) {
+		WaitForSingleObject (srv->h_thread, 2000);
+		CloseHandle (srv->h_thread);
+		srv->h_thread = NULL;
+	}
+	if (srv->h_pipe != INVALID_HANDLE_VALUE && srv->h_pipe != NULL) {
+		CloseHandle (srv->h_pipe);
+		srv->h_pipe = INVALID_HANDLE_VALUE;
+	}
+	if (srv->h_stop_event != NULL) CloseHandle (srv->h_stop_event);
+	if (srv->h_io_event != NULL) CloseHandle (srv->h_io_event);
+	if (srv->h_reply_event != NULL) CloseHandle (srv->h_reply_event);
+	g_free (srv->pending_req);
+	g_free (srv->pending_resp);
+	g_mutex_clear (&srv->lock);
+	g_free (srv);
+#else
+	(void) server_handle;
+#endif
+}
+
+int
+win32_sys_ipc_client_is_connected (const char *dock_name)
+{
+#ifdef _WIN32
+	WCHAR pipe_name[256];
+	build_user_pipe_name (dock_name, pipe_name, sizeof (pipe_name) / sizeof (WCHAR));
+	return WaitNamedPipeW (pipe_name, 0) ? 1 : 0;
+#else
+	(void) dock_name;
+	return 0;
+#endif
+}
+
+int
+win32_sys_ipc_client_call (const char *dock_name, const char *request, char **out_response)
+{
+	if (out_response != NULL)
+		*out_response = NULL;
+#ifdef _WIN32
+	if (request == NULL || request[0] == '\0')
+		return 0;
+	WCHAR pipe_name[256];
+	build_user_pipe_name (dock_name, pipe_name, sizeof (pipe_name) / sizeof (WCHAR));
+
+	char resp_buf[16384];
+	DWORD nread = 0;
+	BOOL ok = CallNamedPipeW (
+		pipe_name,
+		(LPVOID) request,
+		(DWORD) strlen (request),
+		resp_buf,
+		(DWORD) (sizeof (resp_buf) - 1),
+		&nread,
+		500
+	);
+	if (!ok && GetLastError () != ERROR_MORE_DATA)
+		return 0;
+	resp_buf[nread] = '\0';
+	if (out_response != NULL)
+		*out_response = g_strdup (resp_buf);
+	return 1;
+#else
+	(void) dock_name;
+	(void) request;
+	return 0;
 #endif
 }

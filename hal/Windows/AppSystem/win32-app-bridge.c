@@ -1859,6 +1859,171 @@ win32_app_get_process_exe (int pid)
 #endif
 }
 
+#ifdef _WIN32
+typedef struct {
+	USHORT Length;
+	USHORT MaximumLength;
+	ULONG ReservedPad;
+	uint64_t Buffer;
+} WP_UNICODE_STRING64;
+
+typedef struct {
+	void *Reserved1;
+	void *PebBaseAddress;
+	void *Reserved2[2];
+	ULONG_PTR UniqueProcessId;
+	void *Reserved3;
+} WP_PROCESS_BASIC_INFO;
+
+static char *
+read_remote_unicode_string64 (HANDLE hProc, const WP_UNICODE_STRING64 *us)
+{
+	if (us == NULL || us->Buffer == 0 || us->Length == 0 || us->Length > 32768 || (us->Length & 1) != 0)
+		return g_strdup ("");
+	size_t n_wchars = (size_t) (us->Length / 2);
+	WCHAR *wbuf = (WCHAR *) g_malloc0 ((n_wchars + 1) * sizeof (WCHAR));
+	SIZE_T nread = 0;
+	if (!ReadProcessMemory (hProc, (LPCVOID) (uintptr_t) us->Buffer, wbuf, us->Length, &nread) || nread < 2) {
+		g_free (wbuf);
+		return g_strdup ("");
+	}
+	wbuf[nread / 2] = L'\0';
+	char *utf8 = wide_to_utf8 (wbuf);
+	g_free (wbuf);
+	return utf8 ? utf8 : g_strdup ("");
+}
+#endif
+
+int
+win32_app_get_process_cmdline_and_cwd (int pid, char **out_cmdline, char **out_cwd)
+{
+	if (out_cmdline != NULL) *out_cmdline = g_strdup ("");
+	if (out_cwd != NULL) *out_cwd = g_strdup ("");
+#ifdef _WIN32
+	if (pid <= 0)
+		return 0;
+
+	/* Fast path for current process */
+	if ((DWORD) pid == GetCurrentProcessId ()) {
+		if (out_cmdline != NULL) {
+			g_free (*out_cmdline);
+			const WCHAR *cl = GetCommandLineW ();
+			*out_cmdline = (cl != NULL) ? wide_to_utf8 (cl) : g_strdup ("");
+		}
+		if (out_cwd != NULL) {
+			WCHAR wdir[MAX_PATH * 4];
+			DWORD n = GetCurrentDirectoryW ((DWORD) (sizeof (wdir) / sizeof (wdir[0])), wdir);
+			if (n > 0 && n < (sizeof (wdir) / sizeof (wdir[0]))) {
+				g_free (*out_cwd);
+				*out_cwd = wide_to_utf8 (wdir);
+			}
+		}
+		return 1;
+	}
+
+	typedef LONG (WINAPI *PFN_NtQueryInformationProcess) (HANDLE, ULONG, PVOID, ULONG, PULONG);
+	static int nt_resolved = 0;
+	static PFN_NtQueryInformationProcess pNtQip = NULL;
+	if (!nt_resolved) {
+		nt_resolved = 1;
+		HMODULE hNt = GetModuleHandleW (L"ntdll.dll");
+		if (hNt != NULL)
+			pNtQip = (PFN_NtQueryInformationProcess) (void *) GetProcAddress (hNt, "NtQueryInformationProcess");
+	}
+	if (pNtQip == NULL)
+		return 0;
+
+	HANDLE hProc = OpenProcess (PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, (DWORD) pid);
+	if (hProc == NULL)
+		return 0;
+
+	int ok = 0;
+	WP_PROCESS_BASIC_INFO pbi;
+	memset (&pbi, 0, sizeof (pbi));
+	ULONG ret_len = 0;
+	if (pNtQip (hProc, 0 /* ProcessBasicInformation */, &pbi, sizeof (pbi), &ret_len) == 0
+		&& pbi.PebBaseAddress != NULL) {
+		/* x64 PEB offset 0x20 -> PRTL_USER_PROCESS_PARAMETERS */
+		uint64_t proc_params_addr = 0;
+		SIZE_T nread = 0;
+		const BYTE *peb_ptr = (const BYTE *) pbi.PebBaseAddress;
+		if (ReadProcessMemory (hProc, peb_ptr + 0x20, &proc_params_addr, sizeof (proc_params_addr), &nread)
+			&& nread == sizeof (proc_params_addr) && proc_params_addr != 0) {
+			const BYTE *pp_ptr = (const BYTE *) (uintptr_t) proc_params_addr;
+			/* x64 RTL_USER_PROCESS_PARAMETERS: 0x38 = CurrentDirectory.DosPath, 0x70 = CommandLine */
+			if (out_cwd != NULL) {
+				WP_UNICODE_STRING64 cwd_us;
+				memset (&cwd_us, 0, sizeof (cwd_us));
+				if (ReadProcessMemory (hProc, pp_ptr + 0x38, &cwd_us, sizeof (cwd_us), &nread)
+					&& nread == sizeof (cwd_us)) {
+					char *cwd = read_remote_unicode_string64 (hProc, &cwd_us);
+					if (cwd != NULL && cwd[0] != '\0') {
+						/* Strip trailing backslash unless drive root (e.g. C:\) */
+						size_t len = strlen (cwd);
+						while (len > 3 && (cwd[len - 1] == '\\' || cwd[len - 1] == '/')) {
+							cwd[len - 1] = '\0';
+							len--;
+						}
+						g_free (*out_cwd);
+						*out_cwd = cwd;
+					} else {
+						g_free (cwd);
+					}
+				}
+			}
+			if (out_cmdline != NULL) {
+				WP_UNICODE_STRING64 cmd_us;
+				memset (&cmd_us, 0, sizeof (cmd_us));
+				if (ReadProcessMemory (hProc, pp_ptr + 0x70, &cmd_us, sizeof (cmd_us), &nread)
+					&& nread == sizeof (cmd_us)) {
+					char *cmd = read_remote_unicode_string64 (hProc, &cmd_us);
+					if (cmd != NULL && cmd[0] != '\0') {
+						g_free (*out_cmdline);
+						*out_cmdline = cmd;
+						ok = 1;
+					} else {
+						g_free (cmd);
+					}
+				}
+			}
+		}
+	}
+
+	CloseHandle (hProc);
+	return ok;
+#else
+	(void) pid;
+	return 0;
+#endif
+}
+
+void
+win32_app_enum_child_pids (int parent_pid, Win32ChildPidCallback cb, void *user_data)
+{
+#ifdef _WIN32
+	if (parent_pid <= 0 || cb == NULL)
+		return;
+	HANDLE hSnap = CreateToolhelp32Snapshot (TH32CS_SNAPPROCESS, 0);
+	if (hSnap == INVALID_HANDLE_VALUE)
+		return;
+
+	PROCESSENTRY32W pe;
+	memset (&pe, 0, sizeof (pe));
+	pe.dwSize = sizeof (pe);
+	if (Process32FirstW (hSnap, &pe)) {
+		do {
+			if (pe.th32ParentProcessID == (DWORD) parent_pid && pe.th32ProcessID != (DWORD) parent_pid)
+				cb ((int) pe.th32ProcessID, user_data);
+		} while (Process32NextW (hSnap, &pe));
+	}
+	CloseHandle (hSnap);
+#else
+	(void) parent_pid;
+	(void) cb;
+	(void) user_data;
+#endif
+}
+
 void
 win32_app_enum_processes (Win32EnumProcessCallback cb, void *user_data)
 {
@@ -1869,10 +2034,18 @@ win32_app_enum_processes (Win32EnumProcessCallback cb, void *user_data)
 	if (hSnap == INVALID_HANDLE_VALUE)
 		return;
 
+	DWORD my_session = 0;
+	BOOL has_my_session = ProcessIdToSessionId (GetCurrentProcessId (), &my_session);
+
 	PROCESSENTRY32W pe;
 	pe.dwSize = sizeof (pe);
 	if (Process32FirstW (hSnap, &pe)) {
 		do {
+			if (has_my_session) {
+				DWORD proc_session = 0;
+				if (ProcessIdToSessionId (pe.th32ProcessID, &proc_session) && proc_session != my_session)
+					continue;
+			}
 			char *exe_name = wide_to_utf8 (pe.szExeFile);
 			char *exe_path = NULL;
 			HANDLE hProc = OpenProcess (PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pe.th32ProcessID);
@@ -1896,5 +2069,48 @@ win32_app_enum_processes (Win32EnumProcessCallback cb, void *user_data)
 #else
 	(void) cb;
 	(void) user_data;
+#endif
+}
+
+#ifdef _WIN32
+typedef struct {
+	DWORD target_pid;
+	int posted;
+} QuitPidCtx;
+
+static BOOL CALLBACK
+quit_pid_window_proc (HWND hwnd, LPARAM lParam)
+{
+	QuitPidCtx *qctx = (QuitPidCtx *) lParam;
+	DWORD wpid = 0;
+	GetWindowThreadProcessId (hwnd, &wpid);
+	if (wpid == qctx->target_pid) {
+		PostMessageW (hwnd, WM_CLOSE, 0, 0);
+		qctx->posted++;
+	}
+	return TRUE;
+}
+#endif
+
+int
+win32_app_quit_process (int pid)
+{
+#ifdef _WIN32
+	if (pid <= 0 || (DWORD) pid == GetCurrentProcessId ())
+		return 0;
+	QuitPidCtx qctx = { (DWORD) pid, 0 };
+	EnumWindows (quit_pid_window_proc, (LPARAM) &qctx);
+	if (qctx.posted > 0)
+		return 1;
+	HANDLE hProc = OpenProcess (PROCESS_TERMINATE, FALSE, (DWORD) pid);
+	if (hProc != NULL) {
+		BOOL ok = TerminateProcess (hProc, 0);
+		CloseHandle (hProc);
+		return ok ? 1 : 0;
+	}
+	return 0;
+#else
+	(void) pid;
+	return 0;
 #endif
 }

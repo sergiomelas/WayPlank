@@ -139,12 +139,24 @@ namespace Win32AppBridge
 	[CCode (cname = "win32_app_enum_uwp_apps")]
 	public static void enum_uwp_apps (EnumUwpAppCallback cb);
 
+	[CCode (cname = "Win32ChildPidCallback", has_target = true)]
+	public delegate void ChildPidCallback (int child_pid);
+
 	[CCode (cname = "win32_app_is_process_alive")]
 	public static int is_process_alive (int pid);
 
 	[CCode (cname = "win32_app_get_process_exe")]
 	public static string? get_process_exe (int pid);
 
+	[CCode (cname = "win32_app_get_process_cmdline_and_cwd")]
+	public static int get_process_cmdline_and_cwd (int pid, out string? out_cmdline, out string? out_cwd);
+
+	[CCode (cname = "win32_app_enum_child_pids")]
+	public static void enum_child_pids (int parent_pid, ChildPidCallback cb);
+
 	[CCode (cname = "win32_app_enum_processes")]
 	public static void enum_processes (EnumProcessCallback cb);
+
+	[CCode (cname = "win32_app_quit_process")]
+	public static int quit_process (int pid);
 }

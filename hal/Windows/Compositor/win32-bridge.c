@@ -32,6 +32,8 @@
 #include <objbase.h>
 #include <propsys.h>
 #include <shellapi.h>
+#include <shldisp.h>
+#include <shlobj.h>
 #include <shobjidl.h>
 #include <tlhelp32.h>
 #include <stdio.h>
@@ -108,8 +110,17 @@ win32_attach_parent_console (void)
 #define MSGFLT_ALLOW 1
 #endif
 
+#ifndef HSHELL_FLASH
+#define HSHELL_FLASH 0x8006
+#endif
+
+#ifndef HSHELL_RUDEAPPACTIVATED
+#define HSHELL_RUDEAPPACTIVATED 0x8004
+#endif
+
 #define WAYPLANK_APPBAR_CALLBACK_MSG (WM_USER + 0x410)
 #define WAYPLANK_IPC_MSG             (WM_USER + 0x411)
+#define WAYPLANK_TRASH_NOTIFY_MSG    (WM_USER + 0x412)
 #define WAYPLANK_LEAVE_TIMER_ID  ((UINT_PTR) 0x57504C56)
 #define WAYPLANK_REVEAL_TIMER_ID ((UINT_PTR) 0x57505256)
 #define WAYPLANK_PROP_STATE      L"WayPlankWin32ShellState"
@@ -118,6 +129,62 @@ win32_attach_parent_console (void)
 
 static UINT g_msg_taskbar_created = 0;
 static UINT g_msg_ipc_action = 0;
+static UINT g_msg_shellhook = 0;
+static HWND g_shell_hook_hwnd = NULL;
+static ULONG g_trash_notify_id = 0;
+
+#define WAYPLANK_MAX_URGENT_HWNDS 64
+static HWND g_urgent_hwnds[WAYPLANK_MAX_URGENT_HWNDS];
+static int g_urgent_count = 0;
+
+static UINT
+get_shellhook_msg (void)
+{
+	if (g_msg_shellhook == 0)
+		g_msg_shellhook = RegisterWindowMessageW (L"SHELLHOOK");
+	return g_msg_shellhook;
+}
+
+static int
+is_urgent_hwnd (HWND hwnd)
+{
+	if (hwnd == NULL)
+		return 0;
+	for (int i = 0; i < g_urgent_count; i++) {
+		if (g_urgent_hwnds[i] == hwnd)
+			return 1;
+	}
+	return 0;
+}
+
+static int
+mark_urgent_hwnd (HWND hwnd)
+{
+	if (hwnd == NULL || !IsWindow (hwnd))
+		return 0;
+	if (is_urgent_hwnd (hwnd))
+		return 0;
+	if (g_urgent_count < WAYPLANK_MAX_URGENT_HWNDS) {
+		g_urgent_hwnds[g_urgent_count++] = hwnd;
+		return 1;
+	}
+	return 0;
+}
+
+static int
+clear_urgent_hwnd (HWND hwnd)
+{
+	if (hwnd == NULL)
+		return 0;
+	for (int i = 0; i < g_urgent_count; i++) {
+		if (g_urgent_hwnds[i] == hwnd) {
+			g_urgent_hwnds[i] = g_urgent_hwnds[g_urgent_count - 1];
+			g_urgent_count--;
+			return 1;
+		}
+	}
+	return 0;
+}
 
 static UINT
 get_taskbar_created_msg (void)
@@ -533,6 +600,11 @@ notify_ipc_async (int action_code)
 	g_idle_add (dispatch_ipc_idle, GINT_TO_POINTER (action_code));
 }
 
+static Win32WindowEventCallback g_reconnect_cb = NULL;
+static void *g_reconnect_user_data = NULL;
+static volatile gint g_reconnect_pending = 0;
+static guint g_reconnect_idle_id = 0;
+
 static Win32WindowEventCallback g_theme_cb = NULL;
 static void *g_theme_user_data = NULL;
 static volatile gint g_theme_pending = 0;
@@ -542,6 +614,16 @@ static Win32WindowEventCallback g_display_cb = NULL;
 static void *g_display_user_data = NULL;
 static volatile gint g_display_pending = 0;
 static guint g_display_idle_id = 0;
+
+static Win32WindowEventCallback g_device_change_cb = NULL;
+static void *g_device_change_user_data = NULL;
+static volatile gint g_device_change_pending = 0;
+static guint g_device_change_idle_id = 0;
+
+static Win32WindowEventCallback g_trash_change_cb = NULL;
+static void *g_trash_change_user_data = NULL;
+static volatile gint g_trash_change_pending = 0;
+static guint g_trash_change_idle_id = 0;
 
 static Win32WindowEventCallback g_terminate_cb = NULL;
 static void *g_terminate_user_data = NULL;
@@ -623,6 +705,100 @@ notify_theme_async (void)
 		return;
 	if (g_atomic_int_compare_and_exchange (&g_theme_pending, 0, 1))
 		g_theme_idle_id = g_idle_add (dispatch_theme_idle, NULL);
+}
+
+static gboolean
+dispatch_device_change_idle (gpointer user_data)
+{
+	(void) user_data;
+	g_device_change_idle_id = 0;
+	g_atomic_int_set (&g_device_change_pending, 0);
+	if (g_device_change_cb != NULL)
+		g_device_change_cb (g_device_change_user_data);
+	return G_SOURCE_REMOVE;
+}
+
+static void
+notify_device_change_async (void)
+{
+	if (g_device_change_cb == NULL)
+		return;
+	if (g_atomic_int_compare_and_exchange (&g_device_change_pending, 0, 1))
+		g_device_change_idle_id = g_idle_add (dispatch_device_change_idle, NULL);
+}
+
+static gboolean
+dispatch_trash_change_idle (gpointer user_data)
+{
+	(void) user_data;
+	g_trash_change_idle_id = 0;
+	g_atomic_int_set (&g_trash_change_pending, 0);
+	if (g_trash_change_cb != NULL)
+		g_trash_change_cb (g_trash_change_user_data);
+	return G_SOURCE_REMOVE;
+}
+
+static void
+notify_trash_change_async (void)
+{
+	if (g_trash_change_cb == NULL)
+		return;
+	if (g_atomic_int_compare_and_exchange (&g_trash_change_pending, 0, 1))
+		g_trash_change_idle_id = g_idle_add (dispatch_trash_change_idle, NULL);
+}
+
+static void
+unregister_trash_change_notify (void)
+{
+	if (g_trash_notify_id != 0) {
+		SHChangeNotifyDeregister (g_trash_notify_id);
+		g_trash_notify_id = 0;
+	}
+}
+
+static void
+register_trash_change_notify (HWND hwnd)
+{
+	if (hwnd == NULL || !IsWindow (hwnd))
+		return;
+	unregister_trash_change_notify ();
+	static const GUID WP_FOLDERID_RecycleBin =
+		{ 0xB7534046, 0x3ECB, 0x4C18, { 0xBE, 0x4E, 0x64, 0xCD, 0x4C, 0xB7, 0xD6, 0xAC } };
+	PIDLIST_ABSOLUTE pidl = NULL;
+	if (SUCCEEDED (SHGetKnownFolderIDList (&WP_FOLDERID_RecycleBin, 0, NULL, &pidl)) && pidl != NULL) {
+		SHChangeNotifyEntry entry;
+		entry.pidl = pidl;
+		entry.fRecursive = TRUE;
+		g_trash_notify_id = SHChangeNotifyRegister (
+			hwnd,
+			SHCNRF_ShellLevel | SHCNRF_InterruptLevel,
+			SHCNE_UPDATEITEM | SHCNE_UPDATEDIR | SHCNE_DELETE | SHCNE_RMDIR | SHCNE_CREATE | SHCNE_RENAMEITEM | SHCNE_RENAMEFOLDER,
+			WAYPLANK_TRASH_NOTIFY_MSG,
+			1,
+			&entry
+		);
+		ILFree (pidl);
+	}
+}
+
+static gboolean
+dispatch_reconnect_idle (gpointer user_data)
+{
+	(void) user_data;
+	g_reconnect_idle_id = 0;
+	g_atomic_int_set (&g_reconnect_pending, 0);
+	if (g_reconnect_cb != NULL)
+		g_reconnect_cb (g_reconnect_user_data);
+	return G_SOURCE_REMOVE;
+}
+
+static void
+notify_reconnect_async (void)
+{
+	if (g_reconnect_cb == NULL)
+		return;
+	if (g_atomic_int_compare_and_exchange (&g_reconnect_pending, 0, 1))
+		g_reconnect_idle_id = g_idle_add (dispatch_reconnect_idle, NULL);
 }
 
 static gboolean
@@ -710,7 +886,11 @@ win_event_proc (
 
 	if (event == EVENT_SYSTEM_FOREGROUND) {
 		g_last_foreign_fg_hwnd = hwnd;
+		clear_urgent_hwnd (hwnd);
 		notify_deactivate_async ();
+	}
+	if (event == EVENT_OBJECT_DESTROY) {
+		clear_urgent_hwnd (hwnd);
 	}
 
 	if (event == EVENT_OBJECT_LOCATIONCHANGE
@@ -832,6 +1012,12 @@ win32_bridge_stop_window_hooks (void)
 		UnhookWinEvent (g_hook_cloak);
 		g_hook_cloak = NULL;
 	}
+	if (g_shell_hook_hwnd != NULL) {
+		unregister_trash_change_notify ();
+		DeregisterShellHookWindow (g_shell_hook_hwnd);
+		g_shell_hook_hwnd = NULL;
+	}
+	g_urgent_count = 0;
 	if (g_event_idle_id != 0) {
 		g_source_remove (g_event_idle_id);
 		g_event_idle_id = 0;
@@ -853,6 +1039,23 @@ win32_bridge_set_resume_callback (Win32WindowEventCallback cb, void *user_data)
 	g_resume_cb = cb;
 	g_resume_user_data = user_data;
 	g_atomic_int_set (&g_resume_pending, 0);
+#else
+	(void) cb;
+	(void) user_data;
+#endif
+}
+
+void
+win32_bridge_set_reconnect_callback (Win32WindowEventCallback cb, void *user_data)
+{
+#ifdef _WIN32
+	if (cb == NULL && g_reconnect_idle_id != 0) {
+		g_source_remove (g_reconnect_idle_id);
+		g_reconnect_idle_id = 0;
+	}
+	g_reconnect_cb = cb;
+	g_reconnect_user_data = user_data;
+	g_atomic_int_set (&g_reconnect_pending, 0);
 #else
 	(void) cb;
 	(void) user_data;
@@ -887,6 +1090,40 @@ win32_bridge_set_display_callback (Win32WindowEventCallback cb, void *user_data)
 	g_display_cb = cb;
 	g_display_user_data = user_data;
 	g_atomic_int_set (&g_display_pending, 0);
+#else
+	(void) cb;
+	(void) user_data;
+#endif
+}
+
+void
+win32_bridge_set_device_change_callback (Win32WindowEventCallback cb, void *user_data)
+{
+#ifdef _WIN32
+	if (cb == NULL && g_device_change_idle_id != 0) {
+		g_source_remove (g_device_change_idle_id);
+		g_device_change_idle_id = 0;
+	}
+	g_device_change_cb = cb;
+	g_device_change_user_data = user_data;
+	g_atomic_int_set (&g_device_change_pending, 0);
+#else
+	(void) cb;
+	(void) user_data;
+#endif
+}
+
+void
+win32_bridge_set_trash_change_callback (Win32WindowEventCallback cb, void *user_data)
+{
+#ifdef _WIN32
+	if (cb == NULL && g_trash_change_idle_id != 0) {
+		g_source_remove (g_trash_change_idle_id);
+		g_trash_change_idle_id = 0;
+	}
+	g_trash_change_cb = cb;
+	g_trash_change_user_data = user_data;
+	g_atomic_int_set (&g_trash_change_pending, 0);
 #else
 	(void) cb;
 	(void) user_data;
@@ -1209,6 +1446,9 @@ enum_windows_proc (HWND hwnd, LPARAM lParam)
 	int maximized = IsZoomed (hwnd) ? 1 : 0;
 	int active = (hwnd == ctx->fg_hwnd
 		|| (ctx->fg_root_owner != NULL && hwnd == ctx->fg_root_owner)) ? 1 : 0;
+	if (active)
+		clear_urgent_hwnd (hwnd);
+	int urgent = (!active && is_urgent_hwnd (hwnd)) ? 1 : 0;
 	int is_dialog = ((ex_style & WS_EX_DLGMODALFRAME) != 0 || wcscmp (cls_w, L"#32770") == 0) ? 1 : 0;
 
 	RECT rc = { 0, 0, 0, 0 };
@@ -1273,7 +1513,7 @@ enum_windows_proc (HWND hwnd, LPARAM lParam)
 		maximized,
 		fullscreen,
 		is_dialog,
-		0,
+		urgent,
 		current_desktop,
 		ctx->user_data
 	);
@@ -1436,6 +1676,33 @@ int
 win32_bridge_toggle_show_desktop (void)
 {
 #ifdef _WIN32
+	/* Primary: official COM IShellDispatch4::ToggleDesktop() */
+	static const GUID WP_CLSID_Shell =
+		{ 0x13709620, 0xC279, 0x11CE, { 0xA4, 0x9E, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } };
+	static const GUID WP_IID_IShellDispatch4 =
+		{ 0xEFD84B2D, 0x4BCF, 0x4298, { 0xBE, 0x25, 0xEB, 0x54, 0x2A, 0x59, 0xFB, 0xDA } };
+
+	HRESULT hr_init = CoInitializeEx (NULL, COINIT_APARTMENTTHREADED);
+	IShellDispatch4 *shell4 = NULL;
+	HRESULT hr = CoCreateInstance (
+		&WP_CLSID_Shell,
+		NULL,
+		CLSCTX_INPROC_SERVER,
+		&WP_IID_IShellDispatch4,
+		(void **) &shell4
+	);
+	int ok = 0;
+	if (SUCCEEDED (hr) && shell4 != NULL) {
+		if (SUCCEEDED (IShellDispatch4_ToggleDesktop (shell4)))
+			ok = 1;
+		IShellDispatch4_Release (shell4);
+	}
+	if (SUCCEEDED (hr_init))
+		CoUninitialize ();
+	if (ok)
+		return 1;
+
+	/* Fallback: Explorer taskbar toggle command */
 	HWND tray = FindWindowW (L"Shell_TrayWnd", NULL);
 	if (tray != NULL) {
 		PostMessageW (tray, WM_COMMAND, (WPARAM) 407, 0);
@@ -1842,6 +2109,11 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 		capture_dropfiles_uris ((HDROP) wParam);
 	}
 
+	if (msg == WAYPLANK_TRASH_NOTIFY_MSG) {
+		notify_trash_change_async ();
+		return 0;
+	}
+
 	UINT ipc_msg = get_ipc_action_msg ();
 	if (msg == WAYPLANK_IPC_MSG || (ipc_msg != 0 && msg == ipc_msg)) {
 		notify_ipc_async ((int) wParam);
@@ -1859,8 +2131,13 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			schedule_hide_from_windows_taskbar (hwnd, st);
 		}
 		hide_all_own_toplevels_from_taskbar ();
+		if (g_shell_hook_hwnd != NULL && IsWindow (g_shell_hook_hwnd)) {
+			RegisterShellHookWindow (g_shell_hook_hwnd);
+			register_trash_change_notify (g_shell_hook_hwnd);
+		}
 		notify_window_event_async ();
 		notify_resume_async ();
+		notify_reconnect_async ();
 		return 0;
 	}
 
@@ -1983,10 +2260,36 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 		return 0;
 	}
 
+	if (g_msg_shellhook != 0 && msg == g_msg_shellhook) {
+		HWND target = (HWND) lParam;
+		if (wParam == HSHELL_FLASH) {
+			if (target != NULL && IsWindow (target) && target != GetForegroundWindow ()) {
+				DWORD tpid = 0;
+				GetWindowThreadProcessId (target, &tpid);
+				if (tpid != 0 && tpid != GetCurrentProcessId ()) {
+					if (mark_urgent_hwnd (target))
+						notify_window_event_async ();
+				}
+			}
+		} else if (wParam == HSHELL_WINDOWACTIVATED
+			|| wParam == HSHELL_RUDEAPPACTIVATED
+			|| wParam == HSHELL_WINDOWDESTROYED) {
+			if (clear_urgent_hwnd (target))
+				notify_window_event_async ();
+		}
+		return 0;
+	}
+
 	if (msg == WM_DPICHANGED || (msg == WM_SETTINGCHANGE && wParam == SPI_SETWORKAREA)) {
 		invalidate_monitor_cache ();
 		notify_display_async ();
 	}
+	if (msg == WM_DEVICECHANGE && (wParam == 0x8000 /* DBT_DEVICEARRIVAL */
+		|| wParam == 0x8004 /* DBT_DEVICEREMOVECOMPLETE */
+		|| wParam == 0x0007 /* DBT_DEVNODES_CHANGED */)) {
+		notify_device_change_async ();
+	}
+
 	if (msg == WM_SETTINGCHANGE && wParam == 0 && lParam != 0) {
 		const WCHAR *param_name = (const WCHAR *) lParam;
 		if (_wcsicmp (param_name, L"ImmersiveColorSet") == 0)
@@ -2024,6 +2327,11 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	}
 
 	if (msg == WM_NCDESTROY && st != NULL) {
+		if (hwnd == g_shell_hook_hwnd) {
+			unregister_trash_change_notify ();
+			DeregisterShellHookWindow (hwnd);
+			g_shell_hook_hwnd = NULL;
+		}
 		if (st->taskbar_hide_idle_id != 0) {
 			g_source_remove (st->taskbar_hide_idle_id);
 			st->taskbar_hide_idle_id = 0;
@@ -2094,6 +2402,13 @@ win32_bridge_configure_window (GdkWindow *gdk_window, int is_popup, int no_activ
 		if (pfn_ChangeWindowMessageFilterEx != NULL) {
 			pfn_ChangeWindowMessageFilterEx (hwnd, WM_DROPFILES, MSGFLT_ALLOW, NULL);
 			pfn_ChangeWindowMessageFilterEx (hwnd, WM_COPYGLOBALDATA, MSGFLT_ALLOW, NULL);
+		}
+		if (g_shell_hook_hwnd == NULL) {
+			if (RegisterShellHookWindow (hwnd)) {
+				g_shell_hook_hwnd = hwnd;
+				get_shellhook_msg ();
+				register_trash_change_notify (hwnd);
+			}
 		}
 	}
 

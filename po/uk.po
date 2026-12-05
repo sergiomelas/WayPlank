@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.5\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-05 21:30+0100\n"
-"PO-Revision-Date: 2026-12-05 21:30+0100\n"
+"POT-Creation-Date: 2026-12-05 22:26+0100\n"
+"PO-Revision-Date: 2026-12-05 22:26+0100\n"
 "Last-Translator: Michailo Buchko <mixabuchko@gmail.com>\n"
 "Language-Team: Ukrainian <uk@li.org>\n"
 "Language: uk\n"
@@ -49,13 +49,14 @@ msgid "WayPlank is designed exclusively for Wayland sessions."
 msgstr "WayPlank розроблено виключно для сеансів Wayland."
 
 #: hal/Freedesktop/Xdg/FreedesktopScreenshotProvider.vala:88
+#: hal/Windows/Telemetry/Win32Telemetry.vala:817
 #: lib/Items/ScreenshotDockItem.vala:38 data/ui/preferences.ui:2400
 msgid "Screenshot"
 msgstr "Знімок екрана"
 
 #: hal/Interfaces/ISystemTelemetry.vala:316
-#: hal/Windows/Telemetry/Win32Telemetry.vala:568
-#: hal/Windows/Telemetry/Win32Telemetry.vala:612
+#: hal/Windows/Telemetry/Win32Telemetry.vala:717
+#: hal/Windows/Telemetry/Win32Telemetry.vala:761
 msgid "Drive not available"
 msgstr "Диск недоступний"
 
@@ -64,6 +65,11 @@ msgstr "Диск недоступний"
 #: lib/Widgets/PreferencesWindow.vala:1065
 msgid "_Open"
 msgstr "_Відкрити"
+
+#: hal/Windows/Bus/Win32TrayBus.vala:162 lib/Items/PlankDockItem.vala:137
+#: lib/Items/PreferencesDockItem.vala:436 lib/Widgets/DockWindow.vala:1599
+msgid "_Quit"
+msgstr "_Завершити"
 
 #: hal/Windows/WindowsHalBootstrap.vala:495
 msgid ""
@@ -601,11 +607,6 @@ msgstr "_Про програму"
 #: lib/Widgets/PreferencesWindow.vala:554
 msgid "_Close This Dock"
 msgstr "_Закрити цю панель"
-
-#: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:436
-#: lib/Widgets/DockWindow.vala:1599
-msgid "_Quit"
-msgstr "_Завершити"
 
 #: lib/Items/PreferencesDockItem.vala:38
 msgid "Preferences"

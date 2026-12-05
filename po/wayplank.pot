@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.5\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-05 21:30+0100\n"
+"POT-Creation-Date: 2026-12-05 22:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,13 +47,14 @@ msgid "WayPlank is designed exclusively for Wayland sessions."
 msgstr ""
 
 #: hal/Freedesktop/Xdg/FreedesktopScreenshotProvider.vala:88
+#: hal/Windows/Telemetry/Win32Telemetry.vala:817
 #: lib/Items/ScreenshotDockItem.vala:38 data/ui/preferences.ui:2400
 msgid "Screenshot"
 msgstr ""
 
 #: hal/Interfaces/ISystemTelemetry.vala:316
-#: hal/Windows/Telemetry/Win32Telemetry.vala:568
-#: hal/Windows/Telemetry/Win32Telemetry.vala:612
+#: hal/Windows/Telemetry/Win32Telemetry.vala:717
+#: hal/Windows/Telemetry/Win32Telemetry.vala:761
 msgid "Drive not available"
 msgstr ""
 
@@ -61,6 +62,11 @@ msgstr ""
 #: lib/Widgets/FolderMenuWindow.vala:1353
 #: lib/Widgets/PreferencesWindow.vala:1065
 msgid "_Open"
+msgstr ""
+
+#: hal/Windows/Bus/Win32TrayBus.vala:162 lib/Items/PlankDockItem.vala:137
+#: lib/Items/PreferencesDockItem.vala:436 lib/Widgets/DockWindow.vala:1599
+msgid "_Quit"
 msgstr ""
 
 #: hal/Windows/WindowsHalBootstrap.vala:495
@@ -598,11 +604,6 @@ msgstr ""
 #: lib/Items/PlankDockItem.vala:124 lib/Items/PreferencesDockItem.vala:424
 #: lib/Widgets/PreferencesWindow.vala:554
 msgid "_Close This Dock"
-msgstr ""
-
-#: lib/Items/PlankDockItem.vala:137 lib/Items/PreferencesDockItem.vala:436
-#: lib/Widgets/DockWindow.vala:1599
-msgid "_Quit"
 msgstr ""
 
 #: lib/Items/PreferencesDockItem.vala:38

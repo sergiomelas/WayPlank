@@ -26,11 +26,9 @@ namespace Plank
 	 */
 	public class Win32Backend : GLib.Object, IWindowBackend
 	{
-		const uint EVENT_DEBOUNCE_MS = 150;
-
 		bool started = false;
 		bool state_valid = false;
-		uint debounce_timer_id = 0U;
+		uint debounce_idle_id = 0U;
 		int64 next_min_seq = 1;
 		string last_active_thumb_id = "";
 
@@ -94,16 +92,18 @@ namespace Plank
 
 			started = true;
 			Win32Bridge.start_window_hooks (on_win32_event);
+			Win32Bridge.set_reconnect_callback (on_win32_reconnect);
 			refresh_windows ();
 			return true;
 		}
 
 		public void cleanup ()
 		{
-			if (debounce_timer_id != 0U) {
-				Source.remove (debounce_timer_id);
-				debounce_timer_id = 0U;
+			if (debounce_idle_id != 0U) {
+				Source.remove (debounce_idle_id);
+				debounce_idle_id = 0U;
 			}
+			Win32Bridge.set_reconnect_callback (null);
 			if (started) {
 				Win32Bridge.stop_window_hooks ();
 				started = false;
@@ -115,23 +115,29 @@ namespace Plank
 			state_valid = false;
 		}
 
-		void on_win32_event ()
+		void on_win32_reconnect ()
 		{
 			if (!started)
 				return;
-			if (debounce_timer_id != 0U)
-				return;
-			debounce_timer_id = GLib.Timeout.add (EVENT_DEBOUNCE_MS, on_debounce_tick);
+			refresh_windows ();
+			bridge_reconnected ();
+			state_changed ();
 		}
 
-		bool on_debounce_tick ()
+		void on_win32_event ()
 		{
-			debounce_timer_id = 0U;
-			if (!started)
+			if (!started || debounce_idle_id != 0U)
+				return;
+			GLib.WeakRef weak_self = GLib.WeakRef (this);
+			debounce_idle_id = GLib.Idle.add (() => {
+				var self = (Win32Backend?) weak_self.get ();
+				if (self == null || !self.started)
+					return Source.REMOVE;
+				self.debounce_idle_id = 0U;
+				if (self.refresh_windows ())
+					self.state_changed ();
 				return Source.REMOVE;
-			if (refresh_windows ())
-				state_changed ();
-			return Source.REMOVE;
+			});
 		}
 
 		public static bool is_generic_win32_class (string cls)
@@ -218,6 +224,11 @@ namespace Plank
 					|| wa.Maximized != wb.Maximized
 					|| wa.Fullscreen != wb.Fullscreen
 					|| wa.DemandsAttention != wb.DemandsAttention
+					|| wa.CurrentDesktop != wb.CurrentDesktop
+					|| wa.ApplicationId != wb.ApplicationId
+					|| wa.DesktopFileName != wb.DesktopFileName
+					|| wa.ResourceClass != wb.ResourceClass
+					|| wa.Cmdline != wb.Cmdline
 					|| wa.Geometry.x != wb.Geometry.x
 					|| wa.Geometry.y != wb.Geometry.y
 					|| wa.Geometry.width != wb.Geometry.width
@@ -261,6 +272,11 @@ namespace Plank
 							info.Cmdline = "\"%s\" --profile-directory=\"%s\"".printf (exe_path, prof_dir);
 						}
 					}
+				}
+				if (info.Cmdline.length == 0 && pid > 0) {
+					var psnap = Win32AppSystem.get_default ().inspect_process (pid, false);
+					if (psnap.full_cmdline.length > 0)
+						info.Cmdline = psnap.full_cmdline;
 				}
 				info.Minimized = (minimized != 0);
 				info.Active = (active != 0);

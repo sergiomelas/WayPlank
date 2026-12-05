@@ -23,7 +23,6 @@ namespace Plank
 	{
 		bool last_prefer_dark = false;
 		bool initialized = false;
-		uint poll_timer_id = 0U;
 
 		construct
 		{
@@ -33,7 +32,6 @@ namespace Plank
 				initialized = true;
 			}
 			Win32Bridge.set_theme_callback (on_win32_theme_event);
-			poll_timer_id = GLib.Timeout.add_seconds (30, on_theme_poll);
 		}
 
 		~Win32DesktopThemeBus ()
@@ -43,11 +41,6 @@ namespace Plank
 
 		void on_win32_theme_event ()
 		{
-			on_theme_poll ();
-		}
-
-		bool on_theme_poll ()
-		{
 			bool dark = false;
 			if (query_prefer_dark (out dark)) {
 				if (!initialized || dark != last_prefer_dark) {
@@ -56,7 +49,6 @@ namespace Plank
 					color_scheme_changed ();
 				}
 			}
-			return Source.CONTINUE;
 		}
 
 		public bool query_prefer_dark (out bool prefer_dark)
@@ -75,10 +67,6 @@ namespace Plank
 		public void cleanup ()
 		{
 			Win32Bridge.set_theme_callback (null);
-			if (poll_timer_id != 0U) {
-				Source.remove (poll_timer_id);
-				poll_timer_id = 0U;
-			}
 		}
 	}
 
@@ -99,7 +87,13 @@ namespace Plank
 				info.artist = artist;
 				info.can_pause = (can_pause != 0);
 				info.is_browser = (is_browser != 0);
-				info.owner_pid = owner_pid;
+				int resolved_pid = owner_pid;
+				if (resolved_pid <= 0) {
+					string hint = (fallback_name.length > 0) ? fallback_name : identity;
+					if (hint.length > 0)
+						resolved_pid = Win32AppSystem.get_default ().find_pid_by_app_hint (hint, title);
+				}
+				info.owner_pid = resolved_pid;
 				list.add (info);
 			});
 			players = list;
@@ -119,53 +113,118 @@ namespace Plank
 		public void cleanup () {}
 	}
 
+	class Win32WeakHolder : GLib.Object
+	{
+		GLib.WeakRef wref;
+
+		public Win32WeakHolder (GLib.Object obj)
+		{
+			wref = GLib.WeakRef (obj);
+		}
+
+		public GLib.Object? get_obj ()
+		{
+			return wref.get ();
+		}
+	}
+
 	class Win32NotificationBus : GLib.Object, INotificationBus
 	{
-		bool dnd_manual_override = false;
-		bool dnd_manual_state = false;
+		static Win32WeakHolder? active_instance = null;
+		bool watcher_active = false;
+		bool last_inhibited = false;
+		bool fallback_override = false;
+		bool fallback_state = false;
+		bool is_cleaned_up = false;
 
-		public bool show_launcher_badges { get { return true; } }
+		construct
+		{
+			last_inhibited = (Win32SysBridge.query_dnd_inhibited () != 0);
+			active_instance = new Win32WeakHolder (this);
+			watcher_active = (Win32SysBridge.set_dnd_callback (on_os_dnd_changed) != 0);
+		}
+
+		~Win32NotificationBus ()
+		{
+			cleanup ();
+		}
+
+		static void on_os_dnd_changed (int inhibited)
+		{
+			if (active_instance == null)
+				return;
+			var self = (Win32NotificationBus?) active_instance.get_obj ();
+			if (self == null || self.is_cleaned_up)
+				return;
+			bool next = (inhibited != 0);
+			self.fallback_override = false;
+			if (next != self.last_inhibited) {
+				self.last_inhibited = next;
+				self.dnd_state_changed (next);
+			}
+		}
+
+		public bool show_launcher_badges { get { return !get_instant_dnd_inhibited (); } }
 		public bool has_instant_dnd_settings () { return true; }
-		public bool has_push_dnd_subscription () { return false; }
+		public bool has_push_dnd_subscription () { return watcher_active; }
 
 		public bool get_instant_dnd_inhibited ()
 		{
-			if (dnd_manual_override)
-				return dnd_manual_state;
-			return Win32SysBridge.query_dnd_inhibited () != 0;
+			bool os_dnd = (Win32SysBridge.query_dnd_inhibited () != 0);
+			if (!fallback_override) {
+				last_inhibited = os_dnd;
+				return os_dnd;
+			}
+			return os_dnd || fallback_state;
 		}
 
 		public bool probe_dnd_inhibited_sync ()
 		{
-			bool os_dnd = (Win32SysBridge.query_dnd_inhibited () != 0);
-			if (os_dnd) {
-				dnd_manual_override = false;
-				return true;
+			bool cur = get_instant_dnd_inhibited ();
+			if (cur != last_inhibited) {
+				last_inhibited = cur;
+				dnd_state_changed (cur);
 			}
-			return dnd_manual_override ? dnd_manual_state : false;
+			return cur;
 		}
 
 		public void inhibit_dnd ()
 		{
-			dnd_manual_override = true;
-			dnd_manual_state = true;
+			if (Win32SysBridge.set_dnd_inhibited (1) != 0) {
+				fallback_override = false;
+			} else {
+				fallback_override = true;
+				fallback_state = true;
+			}
+			last_inhibited = true;
 			dnd_state_changed (true);
 		}
 
 		public void uninhibit_dnd ()
 		{
-			dnd_manual_override = true;
-			dnd_manual_state = false;
+			if (Win32SysBridge.set_dnd_inhibited (0) != 0) {
+				fallback_override = false;
+			} else {
+				fallback_override = true;
+				fallback_state = false;
+			}
+			last_inhibited = false;
 			dnd_state_changed (false);
 		}
 
 		public void send_toast (string summary, string body, string icon_name)
 		{
-			Win32SysBridge.send_toast (summary, body);
+			Win32SysBridge.send_toast (summary, body, icon_name);
 		}
 
 		public void cleanup ()
 		{
+			if (is_cleaned_up)
+				return;
+			is_cleaned_up = true;
+			watcher_active = false;
+			active_instance = null;
+			Win32SysBridge.set_dnd_callback (null);
 			Win32SysBridge.toast_cleanup ();
 		}
 	}
@@ -229,6 +288,39 @@ namespace Plank
 			}
 		}
 
+		static string resolve_window_profile_label (
+			WindowInfo w,
+			Gee.HashMap<int, Gee.HashMap<string, string>> family_cache,
+			string[]? known_profile_labels
+		)
+		{
+			string prof_dir = extract_profile_dir_from_cmdline (w.Cmdline);
+			if (prof_dir.length == 0)
+				return "";
+
+			string low_app = w.ApplicationId.down ();
+			string resolved = prof_dir;
+			BrowserFamily? fam = browser_family_for_app_id (low_app);
+			if (fam != null) {
+				int fkey = (int) fam;
+				if (!family_cache.has_key (fkey))
+					family_cache.set (fkey, load_profile_names_for_browser (fam));
+				var names = family_cache.get (fkey);
+				if (names != null && names.has_key (prof_dir.down ()))
+					resolved = names.get (prof_dir.down ());
+			}
+
+			if (known_profile_labels != null) {
+				foreach (var known in known_profile_labels) {
+					if (known.down () == resolved.down () || known.down () == prof_dir.down ()) {
+						resolved = known;
+						break;
+					}
+				}
+			}
+			return resolved;
+		}
+
 		public Gee.ArrayList<string> query_ordered_window_profile_labels (int pid, string[]? known_profile_labels = null)
 		{
 			var labels = new Gee.ArrayList<string> ();
@@ -236,41 +328,29 @@ namespace Plank
 				return labels;
 
 			var family_cache = new Gee.HashMap<int, Gee.HashMap<string, string>> ();
-
 			foreach (var w in Hal.Windows.get_windows ()) {
 				if (w.Pid != pid)
 					continue;
-				string prof_dir = extract_profile_dir_from_cmdline (w.Cmdline);
-				if (prof_dir.length == 0)
-					continue;
-
-				string low_app = w.ApplicationId.down ();
-				string resolved = prof_dir;
-				BrowserFamily? fam = browser_family_for_app_id (low_app);
-				if (fam != null) {
-					int fkey = (int) fam;
-					if (!family_cache.has_key (fkey))
-						family_cache.set (fkey, load_profile_names_for_browser (fam));
-					var names = family_cache.get (fkey);
-					if (names != null && names.has_key (prof_dir.down ()))
-						resolved = names.get (prof_dir.down ());
-				}
-
-				if (known_profile_labels != null) {
-					foreach (var known in known_profile_labels) {
-						if (known.down () == resolved.down () || known.down () == prof_dir.down ()) {
-							resolved = known;
-							break;
-						}
-					}
-				}
-				labels.add (resolved);
+				string resolved = resolve_window_profile_label (w, family_cache, known_profile_labels);
+				if (resolved.length > 0)
+					labels.add (resolved);
 			}
 			return labels;
 		}
 
 		public string query_profile_label_at_token (int pid, string menu_token, string[]? known_profile_labels = null)
 		{
+			string tok = menu_token.strip ().down ();
+			if (tok.length > 0) {
+				var family_cache = new Gee.HashMap<int, Gee.HashMap<string, string>> ();
+				foreach (var w in Hal.Windows.get_windows ()) {
+					if (w.Id.down () == tok && (pid <= 0 || w.Pid == pid)) {
+						string resolved = resolve_window_profile_label (w, family_cache, known_profile_labels);
+						if (resolved.length > 0)
+							return resolved;
+					}
+				}
+			}
 			var list = query_ordered_window_profile_labels (pid, known_profile_labels);
 			return list.size > 0 ? list[0] : "";
 		}
@@ -278,12 +358,191 @@ namespace Plank
 		public void cleanup () {}
 	}
 
+	class Win32DockIpcServer : GLib.Object, IDockIpcServer
+	{
+		static int next_server_id = 1;
+		static Gee.HashMap<int, Win32WeakHolder>? active_servers = null;
+
+		int server_id = 0;
+		void* native_handle = null;
+		IDockIpcTarget? target = null;
+		bool is_disposed = false;
+
+		public Win32DockIpcServer (IDockIpcTarget ipc_target)
+		{
+			target = ipc_target;
+			if (active_servers == null)
+				active_servers = new Gee.HashMap<int, Win32WeakHolder> ();
+			server_id = next_server_id++;
+			active_servers.set (server_id, new Win32WeakHolder (this));
+			string dock_name = ipc_target.get_ipc_dock_name ();
+			if (dock_name.length == 0)
+				dock_name = "dock1";
+			native_handle = Win32SysBridge.ipc_server_start (server_id, dock_name, on_ipc_request);
+		}
+
+		~Win32DockIpcServer ()
+		{
+			dispose_ipc ();
+		}
+
+		static string on_ipc_request (int sid, string request)
+		{
+			if (active_servers == null || !active_servers.has_key (sid))
+				return "ERR";
+			var holder = active_servers.get (sid);
+			if (holder == null)
+				return "ERR";
+			var self = (Win32DockIpcServer?) holder.get_obj ();
+			if (self == null || self.is_disposed || self.target == null)
+				return "ERR";
+			return self.handle_request (request);
+		}
+
+		string handle_request (string raw)
+		{
+			string req = raw.strip ();
+			if (req == "GET_COUNT")
+				return "OK:%d".printf (target.ipc_get_item_count ());
+			if (req == "GET_PERSISTENT")
+				return "OK:" + string.joinv ("\n", target.ipc_get_persistent_applications ());
+			if (req == "GET_TRANSIENT")
+				return "OK:" + string.joinv ("\n", target.ipc_get_transient_applications ());
+			if (req.has_prefix ("ADD ")) {
+				string uri = req.substring (4).strip ();
+				return target.ipc_add_item (uri) ? "OK:1" : "OK:0";
+			}
+			if (req.has_prefix ("REMOVE ")) {
+				string uri = req.substring (7).strip ();
+				return target.ipc_remove_item (uri) ? "OK:1" : "OK:0";
+			}
+			if (req.has_prefix ("HOVER ")) {
+				string uri = req.substring (6).strip ();
+				int x = 0, y = 0;
+				Gtk.PositionType pos = Gtk.PositionType.BOTTOM;
+				if (target.ipc_get_hover_position (uri, out x, out y, out pos))
+					return "OK:%d,%d,%d".printf (x, y, (int) pos);
+				return "ERR";
+			}
+			return "ERR";
+		}
+
+		public void dispose_ipc ()
+		{
+			if (is_disposed)
+				return;
+			is_disposed = true;
+			if (active_servers != null && server_id != 0)
+				active_servers.unset (server_id);
+			if (native_handle != null) {
+				Win32SysBridge.ipc_server_stop (native_handle);
+				native_handle = null;
+			}
+			target = null;
+		}
+	}
+
+	class Win32DockIpcClient : GLib.Object, IDockIpcClient
+	{
+		string dock_name = "dock1";
+		bool is_cleaned_up = false;
+
+		~Win32DockIpcClient ()
+		{
+			cleanup ();
+		}
+
+		public bool is_connected {
+			get {
+				if (is_cleaned_up)
+					return false;
+				return Win32SysBridge.ipc_client_is_connected (dock_name) != 0;
+			}
+		}
+
+		public bool add_item (string uri)
+		{
+			if (is_cleaned_up || uri.length == 0)
+				return false;
+			string? resp = null;
+			return Win32SysBridge.ipc_client_call (dock_name, "ADD " + uri, out resp) != 0 && resp == "OK:1";
+		}
+
+		public bool remove_item (string uri)
+		{
+			if (is_cleaned_up || uri.length == 0)
+				return false;
+			string? resp = null;
+			return Win32SysBridge.ipc_client_call (dock_name, "REMOVE " + uri, out resp) != 0 && resp == "OK:1";
+		}
+
+		public int get_count ()
+		{
+			if (is_cleaned_up)
+				return -1;
+			string? resp = null;
+			if (Win32SysBridge.ipc_client_call (dock_name, "GET_COUNT", out resp) == 0 || resp == null || !resp.has_prefix ("OK:"))
+				return -1;
+			return int.parse (resp.substring (3));
+		}
+
+		public string[]? get_persistent_applications ()
+		{
+			if (is_cleaned_up)
+				return null;
+			string? resp = null;
+			if (Win32SysBridge.ipc_client_call (dock_name, "GET_PERSISTENT", out resp) == 0 || resp == null || !resp.has_prefix ("OK:"))
+				return null;
+			string payload = resp.substring (3);
+			if (payload.length == 0)
+				return {};
+			return payload.split ("\n");
+		}
+
+		public string[]? get_transient_applications ()
+		{
+			if (is_cleaned_up)
+				return null;
+			string? resp = null;
+			if (Win32SysBridge.ipc_client_call (dock_name, "GET_TRANSIENT", out resp) == 0 || resp == null || !resp.has_prefix ("OK:"))
+				return null;
+			string payload = resp.substring (3);
+			if (payload.length == 0)
+				return {};
+			return payload.split ("\n");
+		}
+
+		public bool get_hover_position (string uri, out int x, out int y, out Gtk.PositionType dock_position)
+		{
+			x = 0;
+			y = 0;
+			dock_position = Gtk.PositionType.BOTTOM;
+			if (is_cleaned_up || uri.length == 0)
+				return false;
+			string? resp = null;
+			if (Win32SysBridge.ipc_client_call (dock_name, "HOVER " + uri, out resp) == 0 || resp == null || !resp.has_prefix ("OK:"))
+				return false;
+			string[] parts = resp.substring (3).split (",");
+			if (parts.length != 3)
+				return false;
+			x = int.parse (parts[0]);
+			y = int.parse (parts[1]);
+			dock_position = (Gtk.PositionType) int.parse (parts[2]);
+			return true;
+		}
+
+		public void cleanup ()
+		{
+			is_cleaned_up = true;
+		}
+	}
+
 	/**
 	 * Native Windows implementation of `IBusBackend`.
 	 */
 	public class Win32BusBroker : GLib.Object, IBusBackend
 	{
-		IDockIpcClient ipc_client = new NullDockIpcClient ();
+		Win32DockIpcClient ipc_client = new Win32DockIpcClient ();
 		Win32MediaController media = new Win32MediaController ();
 		Win32NotificationBus notifications = new Win32NotificationBus ();
 		Win32DesktopThemeBus theme = new Win32DesktopThemeBus ();
@@ -292,7 +551,7 @@ namespace Plank
 
 		public IDockIpcServer create_dock_ipc_server (IDockIpcTarget target)
 		{
-			return new NullDockIpcServer ();
+			return new Win32DockIpcServer (target);
 		}
 
 		public IDockIpcClient DockIpcClient { get { return ipc_client; } }
@@ -302,8 +561,15 @@ namespace Plank
 		public ILauncherBadgeBus Badges { get { return badges; } }
 		public IAppMenuBus AppMenu { get { return app_menu; } }
 
+		~Win32BusBroker ()
+		{
+			cleanup ();
+		}
+
 		public void cleanup ()
 		{
+			ipc_client.cleanup ();
+			app_menu.cleanup ();
 			theme.cleanup ();
 			media.cleanup ();
 			notifications.cleanup ();

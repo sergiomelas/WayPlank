@@ -28,7 +28,7 @@ extern "C" {
 #endif
 
 typedef void (*Win32RemovableDriveCallback) (const char *drive_root, const char *label, void *user_data);
-typedef void (*Win32TrashItemCallback) (const char *id, const char *display_name, const char *original_path, int is_directory, void *user_data);
+typedef void (*Win32TrashItemCallback) (const char *id, const char *display_name, const char *original_path, const char *deleted_at, int is_directory, void *user_data);
 typedef void (*Win32NetInterfaceCallback) (
 	const char *iface_id,
 	const char *display_name,
@@ -55,11 +55,12 @@ void win32_sys_enum_removable_drives (Win32RemovableDriveCallback cb, void *user
 int win32_sys_eject_drive (const char *drive_root);
 
 /* Battery */
-int win32_sys_query_battery (int *has_battery, int *percent, int *is_charging, int *is_full);
+int win32_sys_query_battery (int *has_battery, int *percent, int *is_charging, int *is_full, int *is_ac_online);
 
 /* CPU, Memory & Disk I/O */
 int win32_sys_sample_cpu_mem (int *cpu_pct, int *ram_pct, double *ram_used_gb, double *ram_total_gb);
 int win32_sys_sample_disk_io (void);
+void win32_sys_cleanup_disk_io (void);
 
 /* CoreAudio Volume */
 int win32_sys_audio_probe (int *volume_percent, int *is_muted);
@@ -85,15 +86,20 @@ void win32_sys_network_list_interfaces (Win32NetInterfaceCallback cb, void *user
 /* Session & Power */
 void win32_sys_get_user_and_host (char **out_user, char **out_host);
 void win32_sys_query_power_caps (int *can_hibernate, int *can_hybrid_sleep);
+int win32_sys_can_reboot_to_firmware (void);
+int win32_sys_switch_user (void);
 void win32_sys_lock_workstation (void);
 void win32_sys_suspend (int hibernate);
 void win32_sys_logout (void);
 
 /* Desktop Theme (AppsUseLightTheme), Accessibility Font Scale, Focus Assist DND & Toast */
+typedef void (*Win32SysDndCallback) (int inhibited);
 int win32_sys_query_prefer_dark (int *out_prefer_dark);
 double win32_sys_query_font_scale_factor (void);
 int win32_sys_query_dnd_inhibited (void);
-void win32_sys_send_toast (const char *summary, const char *body);
+int win32_sys_set_dnd_inhibited (int inhibited);
+int win32_sys_set_dnd_callback (Win32SysDndCallback cb);
+void win32_sys_send_toast (const char *summary, const char *body, const char *icon_name);
 void win32_sys_toast_cleanup (void);
 
 /* Media Keys (VK_MEDIA_*) */
@@ -117,6 +123,13 @@ char *win32_sys_canonicalize_path (const char *path);
 char *win32_sys_get_os_version (void);
 int win32_sys_acquire_single_instance (const char *dock_name);
 void win32_sys_replace_running_instances (void);
+
+/* Per-user Named Pipe IPC Server & Client (\\.\pipe\WayPlank_<SID>_<dock>) */
+typedef char *(*Win32SysIpcHandler) (int server_id, const char *request);
+void *win32_sys_ipc_server_start (int server_id, const char *dock_name, Win32SysIpcHandler handler);
+void win32_sys_ipc_server_stop (void *server_handle);
+int win32_sys_ipc_client_is_connected (const char *dock_name);
+int win32_sys_ipc_client_call (const char *dock_name, const char *request, char **out_response);
 
 #ifdef __cplusplus
 }

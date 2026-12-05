@@ -33,20 +33,20 @@ namespace Plank
 	 */
 	public class Win32TrayBus : GLib.Object, ITrayBus
 	{
-		const uint WINDOW_DEBOUNCE_MS = 400;
-		const uint POLL_INTERVAL_SEC = 3;
-
 		bool started = false;
 		bool app_index_dirty = true;
-		uint debounce_timer_id = 0U;
-		uint poll_timer_id = 0U;
+		uint refresh_idle_id = 0U;
 		ulong windows_signal_id = 0UL;
 		ulong apps_signal_id = 0UL;
+		ulong resume_signal_id = 0UL;
+		IPlatformRuntime? connected_runtime = null;
 		string win_dir_prefix = "c:\\windows\\";
 
 		Gee.HashMap<string, AppDescriptor> apps_by_exe = new Gee.HashMap<string, AppDescriptor> ();
+		Gee.HashMap<string, AppDescriptor> apps_by_aumid = new Gee.HashMap<string, AppDescriptor> ();
 		Gee.HashMap<string, TrayItemInfo> items = new Gee.HashMap<string, TrayItemInfo> ();
 		Gee.HashMap<string, string> launch_uris = new Gee.HashMap<string, string> ();
+		Gee.HashMap<string, int> item_pids = new Gee.HashMap<string, int> ();
 
 		construct
 		{
@@ -73,28 +73,21 @@ namespace Plank
 
 			windows_signal_id = Hal.Windows.state_changed.connect (schedule_refresh);
 			apps_signal_id = Win32AppSystem.get_default ().apps_changed.connect (on_apps_changed);
+			var rt = Hal.Runtime;
+			if (rt != null) {
+				connected_runtime = rt;
+				resume_signal_id = rt.system_resumed.connect (schedule_refresh);
+			}
 
 			refresh ();
-			poll_timer_id = GLib.Timeout.add_seconds (POLL_INTERVAL_SEC, () => {
-				if (!started) {
-					poll_timer_id = 0U;
-					return GLib.Source.REMOVE;
-				}
-				refresh ();
-				return GLib.Source.CONTINUE;
-			});
 		}
 
 		public void cleanup ()
 		{
 			started = false;
-			if (debounce_timer_id != 0U) {
-				GLib.Source.remove (debounce_timer_id);
-				debounce_timer_id = 0U;
-			}
-			if (poll_timer_id != 0U) {
-				GLib.Source.remove (poll_timer_id);
-				poll_timer_id = 0U;
+			if (refresh_idle_id != 0U) {
+				GLib.Source.remove (refresh_idle_id);
+				refresh_idle_id = 0U;
 			}
 			if (windows_signal_id != 0UL) {
 				GLib.SignalHandler.disconnect (Hal.Windows, windows_signal_id);
@@ -104,9 +97,16 @@ namespace Plank
 				GLib.SignalHandler.disconnect (Win32AppSystem.get_default (), apps_signal_id);
 				apps_signal_id = 0UL;
 			}
+			if (resume_signal_id != 0UL && connected_runtime != null) {
+				connected_runtime.disconnect (resume_signal_id);
+				resume_signal_id = 0UL;
+			}
+			connected_runtime = null;
 			apps_by_exe.clear ();
+			apps_by_aumid.clear ();
 			items.clear ();
 			launch_uris.clear ();
+			item_pids.clear ();
 		}
 
 		public Gee.List<string> list_items ()
@@ -150,13 +150,32 @@ namespace Plank
 			open_node.enabled = true;
 			open_node.visible = true;
 			root.children.add (open_node);
+
+			var sep = new TrayMenuNode ();
+			sep.id = 0;
+			sep.is_separator = true;
+			sep.visible = true;
+			root.children.add (sep);
+
+			var quit_node = new TrayMenuNode ();
+			quit_node.id = 2;
+			quit_node.label = _("_Quit");
+			quit_node.icon_name = "application-exit";
+			quit_node.enabled = item_pids.has_key (key) && item_pids.get (key) > 0;
+			quit_node.visible = true;
+			root.children.add (quit_node);
 			return root;
 		}
 
 		public void menu_clicked (string key, int id)
 		{
-			if (id == 1)
+			if (id == 1) {
 				activate (key);
+			} else if (id == 2 && item_pids.has_key (key)) {
+				int pid = item_pids.get (key);
+				if (pid > 0 && Win32AppBridge.quit_process (pid) != 0)
+					schedule_refresh ();
+			}
 		}
 
 		void on_apps_changed ()
@@ -167,14 +186,15 @@ namespace Plank
 
 		void schedule_refresh ()
 		{
-			if (!started)
+			if (!started || refresh_idle_id != 0U)
 				return;
-			if (debounce_timer_id != 0U)
-				GLib.Source.remove (debounce_timer_id);
-			debounce_timer_id = GLib.Timeout.add (WINDOW_DEBOUNCE_MS, () => {
-				debounce_timer_id = 0U;
-				if (started)
-					refresh ();
+			GLib.WeakRef weak_self = GLib.WeakRef (this);
+			refresh_idle_id = GLib.Idle.add (() => {
+				var self = (Win32TrayBus?) weak_self.get ();
+				if (self == null || !self.started)
+					return GLib.Source.REMOVE;
+				self.refresh_idle_id = 0U;
+				self.refresh ();
 				return GLib.Source.REMOVE;
 			});
 		}
@@ -251,10 +271,17 @@ namespace Plank
 		void rebuild_app_index ()
 		{
 			apps_by_exe.clear ();
+			apps_by_aumid.clear ();
 			var app_sys = Win32AppSystem.get_default ();
 			foreach (var app in app_sys.discover_installed_apps (false)) {
 				if (!app.is_launchable || app.is_nodisplay || app.is_hidden || app.uri.length == 0)
 					continue;
+				if (app.uri.down ().has_prefix ("aumid://")) {
+					string aumid_key = app.uri.substring (8).strip ().down ();
+					if (aumid_key.length > 0 && !apps_by_aumid.has_key (aumid_key))
+						apps_by_aumid.set (aumid_key, app);
+					continue;
+				}
 				if (app.exec_command.length == 0)
 					continue;
 				string exec_low = app.exec_command.down ();
@@ -279,28 +306,47 @@ namespace Plank
 		{
 			if (!started)
 				return;
-			if (app_index_dirty || apps_by_exe.size == 0)
+			if (app_index_dirty || (apps_by_exe.size == 0 && apps_by_aumid.size == 0))
 				rebuild_app_index ();
 
 			var visible_exes = new Gee.HashSet<string> ();
+			var visible_aumids = new Gee.HashSet<string> ();
 			foreach (var win in Hal.Windows.get_windows ()) {
 				string wexe = extract_exe_basename (win.Executable);
 				if (wexe.length > 0)
 					visible_exes.add (wexe);
+				if (win.DesktopFileName.length > 0)
+					visible_aumids.add (win.DesktopFileName.down ());
 			}
 
 			var app_sys = Win32AppSystem.get_default ();
 			var active_bg = new Gee.HashMap<string, AppDescriptor> ();
+			var active_pids = new Gee.HashMap<string, int> ();
 			foreach (var proc in app_sys.scan_user_processes ()) {
 				string full_low = proc.exe_realpath.down ().replace ("/", "\\");
 				string exe_base = extract_exe_basename (proc.exe_realpath);
 				if (is_excluded_exe (exe_base, full_low))
 					continue;
-				if (visible_exes.contains (exe_base))
+				if (!visible_exes.contains (exe_base) && apps_by_exe.has_key (exe_base)) {
+					if (!active_bg.has_key (exe_base)) {
+						active_bg.set (exe_base, apps_by_exe[exe_base]);
+						active_pids.set (exe_base, proc.pid);
+					}
 					continue;
-				var app = apps_by_exe[exe_base];
-				if (app != null && !active_bg.has_key (exe_base))
-					active_bg.set (exe_base, app);
+				}
+				if (apps_by_aumid.size > 0 && proc.pid > 0) {
+					string? aumid = Win32AppBridge.get_process_aumid (proc.pid);
+					if (aumid != null && aumid.length > 0) {
+						string alow = aumid.down ();
+						if (!visible_aumids.contains (alow) && apps_by_aumid.has_key (alow)) {
+							string ukey = "aumid:" + alow;
+							if (!active_bg.has_key (ukey)) {
+								active_bg.set (ukey, apps_by_aumid[alow]);
+								active_pids.set (ukey, proc.pid);
+							}
+						}
+					}
+				}
 			}
 
 			// Emit removals first
@@ -312,20 +358,36 @@ namespace Plank
 			foreach (var k in removed) {
 				items.unset (k);
 				launch_uris.unset (k);
+				item_pids.unset (k);
 				item_removed (k);
 			}
 
-			// Emit additions for newly backgrounded installed apps
+			// Emit additions or updates for backgrounded installed apps
 			foreach (var entry in active_bg.entries) {
 				string k = entry.key;
-				if (items.has_key (k))
-					continue;
 				var app = entry.value;
+				int pid = active_pids.has_key (k) ? active_pids.get (k) : 0;
+				string title = (app.display_name.length > 0) ? app.display_name : k;
+
+				if (items.has_key (k)) {
+					item_pids.set (k, pid);
+					var cur = items.get (k);
+					if (cur != null && (cur.title != title || cur.icon_name != app.icon_token)) {
+						cur.title = title;
+						cur.tooltip = title;
+						cur.icon_name = app.icon_token;
+						if (app.icon_token.length > 0)
+							cur.icon_pixbuf = app_sys.load_native_icon (app.icon_token, 64);
+						item_changed (k);
+					}
+					continue;
+				}
+
 				var info = new TrayItemInfo ();
 				info.key = k;
 				info.id = app.base_id;
-				info.title = (app.display_name.length > 0) ? app.display_name : k;
-				info.tooltip = info.title;
+				info.title = title;
+				info.tooltip = title;
 				info.status = "Active";
 				info.icon_name = app.icon_token;
 				if (app.icon_token.length > 0)
@@ -335,6 +397,7 @@ namespace Plank
 
 				items.set (k, info);
 				launch_uris.set (k, app.uri);
+				item_pids.set (k, pid);
 				item_added (k);
 			}
 		}

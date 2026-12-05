@@ -28,6 +28,7 @@ namespace Plank
 	{
 		const int64 CACHE_TTL_USEC = 2500000;
 		const int MAX_CONCURRENT_WORKERS = 4;
+		const int MAX_QUEUED_REQUESTS = 32;
 
 		class CallbackHolder
 		{
@@ -38,9 +39,25 @@ namespace Plank
 			}
 		}
 
+		class QueuedRequest
+		{
+			public string win_id;
+			public uint64 hwnd;
+			public int req_w;
+			public int req_h;
+			public QueuedRequest (string id, uint64 h, int w, int ht)
+			{
+				win_id = id;
+				hwnd = h;
+				req_w = w;
+				req_h = ht;
+			}
+		}
+
 		Gee.HashMap<string, Gdk.Pixbuf> cache;
 		Gee.HashMap<string, int64?> cache_time;
 		Gee.HashMap<string, Gee.ArrayList<CallbackHolder>> pending;
+		Gee.ArrayList<QueuedRequest> overflow_queue;
 		int active_workers = 0;
 		bool is_cleaned_up = false;
 
@@ -49,6 +66,12 @@ namespace Plank
 			cache = new Gee.HashMap<string, Gdk.Pixbuf> ();
 			cache_time = new Gee.HashMap<string, int64?> ();
 			pending = new Gee.HashMap<string, Gee.ArrayList<CallbackHolder>> ();
+			overflow_queue = new Gee.ArrayList<QueuedRequest> ();
+		}
+
+		~Win32ThumbnailProvider ()
+		{
+			cleanup ();
 		}
 
 		public Gdk.Pixbuf? get_cached (string win_id)
@@ -77,24 +100,55 @@ namespace Plank
 				return;
 			}
 
+			/* Fast-path: return fresh cached pixbuf without spawning a worker */
+			if (!is_stale (win_id)) {
+				var hit = get_cached (win_id);
+				if (hit != null) {
+					cb (hit);
+					return;
+				}
+			}
+
 			if (pending.has_key (win_id)) {
 				pending.get (win_id).add (new CallbackHolder ((owned) cb));
 				return;
 			}
 
+			int req_w = (target_w > 0) ? target_w : 240;
+			int req_h = (target_h > 0) ? target_h : 150;
+
 			if (active_workers >= MAX_CONCURRENT_WORKERS) {
-				cb (get_cached (win_id));
+				if (overflow_queue.size >= MAX_QUEUED_REQUESTS) {
+					cb (get_cached (win_id));
+					return;
+				}
+				var q_waiters = new Gee.ArrayList<CallbackHolder> ();
+				q_waiters.add (new CallbackHolder ((owned) cb));
+				pending.set (win_id, q_waiters);
+				overflow_queue.add (new QueuedRequest (win_id, hwnd, req_w, req_h));
 				return;
 			}
 
 			var waiters = new Gee.ArrayList<CallbackHolder> ();
 			waiters.add (new CallbackHolder ((owned) cb));
 			pending.set (win_id, waiters);
-			active_workers++;
+			spawn_worker (win_id, hwnd, req_w, req_h);
+		}
 
-			int req_w = (target_w > 0) ? target_w : 240;
-			int req_h = (target_h > 0) ? target_h : 150;
-			string id_copy = win_id;
+		void drain_queue ()
+		{
+			while (!is_cleaned_up && active_workers < MAX_CONCURRENT_WORKERS && overflow_queue.size > 0) {
+				var next = overflow_queue.remove_at (0);
+				if (!pending.has_key (next.win_id))
+					continue;
+				spawn_worker (next.win_id, next.hwnd, next.req_w, next.req_h);
+			}
+		}
+
+		void spawn_worker (string id_copy, uint64 hwnd, int req_w, int req_h)
+		{
+			active_workers++;
+			GLib.WeakRef weak_self = GLib.WeakRef (this);
 
 			new GLib.Thread<void*> ("win32-thumb", () => {
 				uint8* rgba_ptr = null;
@@ -103,14 +157,15 @@ namespace Plank
 				int ok = Win32Bridge.capture_window_rgba (hwnd, req_w, req_h, out rgba_ptr, out out_w, out out_h);
 
 				GLib.Idle.add (() => {
-					if (active_workers > 0)
-						active_workers--;
-
-					if (is_cleaned_up) {
+					var self = (Win32ThumbnailProvider?) weak_self.get ();
+					if (self == null || self.is_cleaned_up) {
 						if (rgba_ptr != null)
 							Win32Bridge.free_buffer (rgba_ptr);
 						return Source.REMOVE;
 					}
+
+					if (self.active_workers > 0)
+						self.active_workers--;
 
 					Gdk.Pixbuf? result = null;
 					if (ok != 0 && rgba_ptr != null && out_w > 0 && out_h > 0) {
@@ -129,24 +184,25 @@ namespace Plank
 							out_h,
 							rowstride
 						);
-						if (cache.size > 64) {
-							cache.clear ();
-							cache_time.clear ();
+						if (self.cache.size > 64) {
+							self.cache.clear ();
+							self.cache_time.clear ();
 						}
-						cache.set (id_copy, result);
-						cache_time.set (id_copy, GLib.get_monotonic_time ());
+						self.cache.set (id_copy, result);
+						self.cache_time.set (id_copy, GLib.get_monotonic_time ());
 					} else {
 						if (rgba_ptr != null)
 							Win32Bridge.free_buffer (rgba_ptr);
-						result = get_cached (id_copy);
+						result = self.get_cached (id_copy);
 					}
 
-					var list = pending.get (id_copy);
-					pending.unset (id_copy);
+					var list = self.pending.get (id_copy);
+					self.pending.unset (id_copy);
 					if (list != null) {
 						foreach (var h in list)
 							h.cb (result);
 					}
+					self.drain_queue ();
 					return Source.REMOVE;
 				});
 				return null;
@@ -164,6 +220,7 @@ namespace Plank
 			is_cleaned_up = true;
 			cache.clear ();
 			cache_time.clear ();
+			overflow_queue.clear ();
 			pending.clear ();
 		}
 	}

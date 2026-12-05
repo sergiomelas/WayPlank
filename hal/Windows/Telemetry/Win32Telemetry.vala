@@ -42,7 +42,10 @@ namespace Plank
 			Win32SysBridge.query_power_caps (out hib, out hyb);
 			return hyb != 0;
 		}
-		public bool can_reboot_to_firmware () { return true; }
+		public bool can_reboot_to_firmware ()
+		{
+			return Win32SysBridge.can_reboot_to_firmware () != 0;
+		}
 
 		public void lock_screen ()
 		{
@@ -51,7 +54,8 @@ namespace Plank
 
 		public void switch_user ()
 		{
-			Win32AppBridge.shell_execute ("tsdiscon.exe", null, null);
+			if (Win32SysBridge.switch_user () == 0)
+				Win32AppBridge.shell_execute ("tsdiscon.exe", null, null);
 		}
 
 		public void suspend ()
@@ -94,21 +98,23 @@ namespace Plank
 	{
 		public BatteryState query_state ()
 		{
-			int present = 0, pct = 100, charging = 0, full = 1;
-			Win32SysBridge.query_battery (out present, out pct, out charging, out full);
+			int present = 0, pct = 100, charging = 0, full = 1, ac_online = 1;
+			Win32SysBridge.query_battery (out present, out pct, out charging, out full, out ac_online);
+			string status_str = (charging != 0) ? "Charging"
+				: ((full != 0) ? "Full" : ((ac_online != 0) ? "Not charging" : "Discharging"));
 			return BatteryState () {
 				has_battery = (present != 0),
 				percentage = pct,
 				is_charging = (charging != 0),
 				is_full = (full != 0),
-				raw_status = (charging != 0) ? "Charging" : ((full != 0) ? "Full" : "Discharging")
+				raw_status = status_str
 			};
 		}
 
 		public bool has_battery ()
 		{
-			int present = 0, pct = 100, charging = 0, full = 1;
-			Win32SysBridge.query_battery (out present, out pct, out charging, out full);
+			int present = 0, pct = 100, charging = 0, full = 1, ac_online = 1;
+			Win32SysBridge.query_battery (out present, out pct, out charging, out full, out ac_online);
 			return present != 0;
 		}
 	}
@@ -121,9 +127,15 @@ namespace Plank
 		int cached_percent = 100;
 		bool probed = false;
 		bool probe_in_flight = false;
+		bool reprobe_needed = false;
 		bool available = true;
 		bool has_cached_availability = false;
 		bool is_cleaned_up = false;
+		bool watchers_connected = false;
+		ulong monitor_added_id = 0UL;
+		ulong monitor_removed_id = 0UL;
+		ulong resume_handler_id = 0UL;
+		IPlatformRuntime? connected_runtime = null;
 
 		Mutex set_mutex = Mutex ();
 		bool set_worker_running = false;
@@ -132,6 +144,55 @@ namespace Plank
 		int64 last_set_us = 0LL;
 		bool refresh_in_flight = false;
 		int64 last_refresh_us = 0LL;
+
+		~Win32BrightnessProvider ()
+		{
+			cleanup ();
+		}
+
+		void ensure_watchers_connected ()
+		{
+			if (watchers_connected || is_cleaned_up)
+				return;
+			watchers_connected = true;
+
+			GLib.WeakRef weak_self = GLib.WeakRef (this);
+			var display = Gdk.Display.get_default ();
+			if (display != null) {
+				monitor_added_id = display.monitor_added.connect ((m) => {
+					var self = (Win32BrightnessProvider?) weak_self.get ();
+					if (self != null && !self.is_cleaned_up)
+						self.trigger_hotplug_reprobe ();
+				});
+				monitor_removed_id = display.monitor_removed.connect ((m) => {
+					var self = (Win32BrightnessProvider?) weak_self.get ();
+					if (self != null && !self.is_cleaned_up)
+						self.trigger_hotplug_reprobe ();
+				});
+			}
+
+			var rt = Hal.Runtime;
+			if (rt != null) {
+				connected_runtime = rt;
+				resume_handler_id = rt.system_resumed.connect (() => {
+					var self = (Win32BrightnessProvider?) weak_self.get ();
+					if (self != null && !self.is_cleaned_up)
+						self.schedule_async_refresh ();
+				});
+			}
+		}
+
+		void trigger_hotplug_reprobe ()
+		{
+			if (is_cleaned_up)
+				return;
+			probed = false;
+			if (probe_in_flight) {
+				reprobe_needed = true;
+				return;
+			}
+			start_async_probe ();
+		}
 
 		static string get_caps_cache_path ()
 		{
@@ -174,6 +235,7 @@ namespace Plank
 
 		public void start_async_probe ()
 		{
+			ensure_watchers_connected ();
 			if (probed || probe_in_flight || is_cleaned_up)
 				return;
 			probe_in_flight = true;
@@ -196,6 +258,11 @@ namespace Plank
 					save_cached_availability (supp);
 					if (supp)
 						self.brightness_changed (self.cached_percent);
+					if (self.reprobe_needed && !self.is_cleaned_up) {
+						self.reprobe_needed = false;
+						self.probed = false;
+						self.start_async_probe ();
+					}
 					return Source.REMOVE;
 				});
 				return null;
@@ -316,27 +383,60 @@ namespace Plank
 
 		public void adjust_percent (int delta)
 		{
-			set_percent (get_percent () + delta, true);
+			int cur = get_percent ();
+			int target;
+			if (delta > 0)
+				target = ((cur / 5) + 1) * 5;
+			else if (delta < 0)
+				target = (cur % 5 == 0) ? (cur - 5) : ((cur / 5) * 5);
+			else
+				target = cur;
+			set_percent (target.clamp (5, 100), true);
 		}
 
 		public void cleanup ()
 		{
 			set_mutex.lock ();
 			is_cleaned_up = true;
+			reprobe_needed = false;
 			has_pending_set = false;
 			set_mutex.unlock ();
+
+			var display = Gdk.Display.get_default ();
+			if (display != null) {
+				if (monitor_added_id != 0UL) {
+					display.disconnect (monitor_added_id);
+					monitor_added_id = 0UL;
+				}
+				if (monitor_removed_id != 0UL) {
+					display.disconnect (monitor_removed_id);
+					monitor_removed_id = 0UL;
+				}
+			}
+			if (resume_handler_id != 0UL && connected_runtime != null) {
+				connected_runtime.disconnect (resume_handler_id);
+				resume_handler_id = 0UL;
+			}
+			connected_runtime = null;
 		}
 	}
 
 	class Win32CpuMemoryProvider : GLib.Object, ICpuMemoryProvider
 	{
+		~Win32CpuMemoryProvider ()
+		{
+			cleanup ();
+		}
+
 		public CpuMemDiskSample sample ()
 		{
 			int cpu = 0, ram = 0;
 			double used_gb = 0.0, total_gb = 0.0;
 			Win32SysBridge.sample_cpu_mem (out cpu, out ram, out used_gb, out total_gb);
 			int io = Win32SysBridge.sample_disk_io ();
-			int pressure = int.max (int.max (cpu, ram), io);
+			int max_v = int.max (int.max (cpu, ram), io);
+			double mean_v = (cpu + ram + io) / 3.0;
+			int pressure = ((int) Math.round (0.60 * max_v + 0.40 * mean_v)).clamp (0, 100);
 			return CpuMemDiskSample () {
 				cpu_pct = cpu,
 				ram_pct = ram,
@@ -346,10 +446,36 @@ namespace Plank
 				ram_total_gb = total_gb
 			};
 		}
+
+		public void cleanup ()
+		{
+			Win32SysBridge.cleanup_disk_io ();
+		}
 	}
 
 	class Win32NetworkProvider : GLib.Object, INetworkProvider
 	{
+		ulong netmon_handler_id = 0UL;
+		bool is_disposed = false;
+
+		construct
+		{
+			var netmon = GLib.NetworkMonitor.get_default ();
+			if (netmon != null) {
+				GLib.WeakRef weak_self = GLib.WeakRef (this);
+				netmon_handler_id = netmon.network_changed.connect ((available) => {
+					var self = (Win32NetworkProvider?) weak_self.get ();
+					if (self != null && !self.is_disposed)
+						self.network_changed ();
+				});
+			}
+		}
+
+		~Win32NetworkProvider ()
+		{
+			cleanup ();
+		}
+
 		static int kind_rank (string kind)
 		{
 			if (kind == "wifi") return 0;
@@ -413,7 +539,16 @@ namespace Plank
 			};
 		}
 
-		public void cleanup () {}
+		public void cleanup ()
+		{
+			is_disposed = true;
+			if (netmon_handler_id != 0UL) {
+				var netmon = GLib.NetworkMonitor.get_default ();
+				if (netmon != null)
+					netmon.disconnect (netmon_handler_id);
+				netmon_handler_id = 0UL;
+			}
+		}
 	}
 
 	class Win32AudioProvider : GLib.Object, IAudioProvider
@@ -459,15 +594,16 @@ namespace Plank
 		}
 
 		string last_signature = "";
-		uint poll_timer_id = 0U;
 		uint init_idle_id = 0U;
 		bool poll_in_flight = false;
+		bool poll_rescan_needed = false;
 		bool is_cleaned_up = false;
 		uint next_eject_req_id = 1U;
 		Gee.HashMap<uint, EjectCallbackHolder> pending_eject_cbs = new Gee.HashMap<uint, EjectCallbackHolder> ();
 
 		construct
 		{
+			Win32Bridge.set_device_change_callback (on_device_changed);
 			GLib.WeakRef weak_self = GLib.WeakRef (this);
 			init_idle_id = GLib.Idle.add (() => {
 				var self = (Win32EjectorProvider?) weak_self.get ();
@@ -477,12 +613,22 @@ namespace Plank
 				self.trigger_async_poll ();
 				return Source.REMOVE;
 			});
-			poll_timer_id = GLib.Timeout.add_seconds (3, on_poll_tick);
 		}
 
 		~Win32EjectorProvider ()
 		{
 			cleanup ();
+		}
+
+		void on_device_changed ()
+		{
+			if (is_cleaned_up)
+				return;
+			if (poll_in_flight) {
+				poll_rescan_needed = true;
+				return;
+			}
+			trigger_async_poll ();
 		}
 
 		static string build_signature_sync ()
@@ -515,16 +661,14 @@ namespace Plank
 						self.last_signature = cur;
 						self.drives_changed ();
 					}
+					if (self.poll_rescan_needed && !self.is_cleaned_up) {
+						self.poll_rescan_needed = false;
+						self.trigger_async_poll ();
+					}
 					return Source.REMOVE;
 				});
 				return null;
 			});
-		}
-
-		bool on_poll_tick ()
-		{
-			trigger_async_poll ();
-			return Source.CONTINUE;
 		}
 
 		public Gee.ArrayList<RemovableDriveInfo> get_removable_drives ()
@@ -545,6 +689,11 @@ namespace Plank
 			if (is_cleaned_up)
 				return;
 			string target_id = id;
+			string display_name = target_id;
+			Win32SysBridge.enum_removable_drives ((root, label) => {
+				if (root.down () == target_id.down ())
+					display_name = "%s (%s)".printf (label, root.substring (0, int.min (2, root.length)));
+			});
 			uint req_id = 0U;
 			if (callback != null) {
 				req_id = next_eject_req_id++;
@@ -565,7 +714,7 @@ namespace Plank
 						self.pending_eject_cbs.unset (req_id);
 					}
 					if (holder != null)
-						holder.cb (ok, target_id, ok ? "" : _("Drive not available"));
+						holder.cb (ok, display_name, ok ? "" : _("Drive not available"));
 					if (ok)
 						self.drives_changed ();
 					return Source.REMOVE;
@@ -622,14 +771,12 @@ namespace Plank
 		public void cleanup ()
 		{
 			is_cleaned_up = true;
+			poll_rescan_needed = false;
+			Win32Bridge.set_device_change_callback (null);
 			pending_eject_cbs.clear ();
 			if (init_idle_id != 0U) {
 				Source.remove (init_idle_id);
 				init_idle_id = 0U;
-			}
-			if (poll_timer_id != 0U) {
-				Source.remove (poll_timer_id);
-				poll_timer_id = 0U;
 			}
 		}
 	}
@@ -647,7 +794,8 @@ namespace Plank
 
 		public void capture_interactive_region ()
 		{
-			Win32AppBridge.shell_execute ("ms-screenclip:", null, null);
+			if (Win32AppBridge.shell_execute ("ms-screenclip:", null, null) == 0)
+				Win32AppBridge.shell_execute ("SnippingTool.exe", "/clip", null);
 		}
 
 		static void save_rgba_png (uint8* rgba, int w, int h, string prefix)
@@ -664,6 +812,11 @@ namespace Plank
 			string out_path = Path.build_filename (ensure_dir (), fname);
 			try {
 				pixbuf.save (out_path, "png");
+				string saved_path = out_path;
+				GLib.Idle.add (() => {
+					Hal.Bus.Notifications.send_toast (_("Screenshot"), saved_path, "applets-screenshooter");
+					return Source.REMOVE;
+				});
 			} catch (Error e) {
 				warning ("Win32ScreenshotProvider: failed to save screenshot: %s", e.message);
 			}
@@ -723,13 +876,14 @@ namespace Plank
 	class Win32TrashProvider : GLib.Object, ITrashProvider
 	{
 		uint last_count = 0;
-		uint poll_timer_id = 0U;
 		uint init_idle_id = 0U;
 		bool poll_in_flight = false;
+		bool poll_rescan_needed = false;
 		bool is_cleaned_up = false;
 
 		construct
 		{
+			Win32Bridge.set_trash_change_callback (on_os_trash_changed);
 			GLib.WeakRef weak_self = GLib.WeakRef (this);
 			init_idle_id = GLib.Idle.add (() => {
 				var self = (Win32TrashProvider?) weak_self.get ();
@@ -739,12 +893,22 @@ namespace Plank
 				self.trigger_async_poll ();
 				return Source.REMOVE;
 			});
-			poll_timer_id = GLib.Timeout.add_seconds (3, on_poll_tick);
 		}
 
 		~Win32TrashProvider ()
 		{
 			cleanup ();
+		}
+
+		void on_os_trash_changed ()
+		{
+			if (is_cleaned_up)
+				return;
+			if (poll_in_flight) {
+				poll_rescan_needed = true;
+				return;
+			}
+			trigger_async_poll ();
 		}
 
 		void trigger_async_poll ()
@@ -765,16 +929,14 @@ namespace Plank
 						self.last_count = cur;
 						self.trash_changed ();
 					}
+					if (self.poll_rescan_needed && !self.is_cleaned_up) {
+						self.poll_rescan_needed = false;
+						self.trigger_async_poll ();
+					}
 					return Source.REMOVE;
 				});
 				return null;
 			});
-		}
-
-		bool on_poll_tick ()
-		{
-			trigger_async_poll ();
-			return Source.CONTINUE;
 		}
 
 		public uint get_item_count ()
@@ -786,11 +948,12 @@ namespace Plank
 		public Gee.ArrayList<TrashItemInfo> list_items ()
 		{
 			var list = new Gee.ArrayList<TrashItemInfo> ();
-			Win32SysBridge.trash_list_items ((id, display_name, original_path, is_directory) => {
+			Win32SysBridge.trash_list_items ((id, display_name, original_path, deleted_at, is_directory) => {
 				var info = new TrashItemInfo ();
 				info.id = id;
 				info.display_name = display_name;
 				info.original_path = original_path;
+				info.deletion_date = deleted_at;
 				info.is_directory = (is_directory != 0);
 				list.add (info);
 			});
@@ -848,13 +1011,11 @@ namespace Plank
 		public void cleanup ()
 		{
 			is_cleaned_up = true;
+			poll_rescan_needed = false;
+			Win32Bridge.set_trash_change_callback (null);
 			if (init_idle_id != 0U) {
 				Source.remove (init_idle_id);
 				init_idle_id = 0U;
-			}
-			if (poll_timer_id != 0U) {
-				Source.remove (poll_timer_id);
-				poll_timer_id = 0U;
 			}
 		}
 	}
@@ -895,9 +1056,15 @@ namespace Plank
 		public IScreenshotProvider Screenshot { get { return screenshot; } }
 		public ITrashProvider Trash { get { return trash; } }
 
+		~Win32Telemetry ()
+		{
+			cleanup ();
+		}
+
 		public void cleanup ()
 		{
 			brightness.cleanup ();
+			cpu_memory.cleanup ();
 			network.cleanup ();
 			ejector.cleanup ();
 			trash.cleanup ();

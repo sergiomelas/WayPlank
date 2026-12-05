@@ -93,11 +93,20 @@ namespace Win32Bridge
 	[CCode (cname = "win32_bridge_set_resume_callback")]
 	public static void set_resume_callback (WindowEventCallback? cb);
 
+	[CCode (cname = "win32_bridge_set_reconnect_callback")]
+	public static void set_reconnect_callback (WindowEventCallback? cb);
+
 	[CCode (cname = "win32_bridge_set_theme_callback")]
 	public static void set_theme_callback (WindowEventCallback? cb);
 
 	[CCode (cname = "win32_bridge_set_display_callback")]
 	public static void set_display_callback (WindowEventCallback? cb);
+
+	[CCode (cname = "win32_bridge_set_device_change_callback")]
+	public static void set_device_change_callback (WindowEventCallback? cb);
+
+	[CCode (cname = "win32_bridge_set_trash_change_callback")]
+	public static void set_trash_change_callback (WindowEventCallback? cb);
 
 	[CCode (cname = "win32_bridge_set_terminate_callback")]
 	public static void set_terminate_callback (WindowEventCallback? cb);

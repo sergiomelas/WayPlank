@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.5\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-05 22:26+0100\n"
+"POT-Creation-Date: 2026-12-05 23:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,17 +22,17 @@ msgstr ""
 msgid "Wired Connection"
 msgstr ""
 
-#: hal/Freedesktop/FreedesktopHalBootstrap.vala:398
+#: hal/Freedesktop/FreedesktopHalBootstrap.vala:396
 msgid " (Requires KWin)"
 msgstr ""
 
-#: hal/Freedesktop/FreedesktopHalBootstrap.vala:402
+#: hal/Freedesktop/FreedesktopHalBootstrap.vala:400
 msgid ""
 "Not supported by Labwc/wlroots (the zwlr_foreign_toplevel_management_v1 "
 "protocol does not expose virtual workspaces)"
 msgstr ""
 
-#: hal/Freedesktop/FreedesktopHalBootstrap.vala:403
+#: hal/Freedesktop/FreedesktopHalBootstrap.vala:401
 msgid ""
 "Not supported by this compositor (virtual workspace membership is not "
 "exposed)"
@@ -42,7 +42,7 @@ msgstr ""
 msgid "Drive is no longer mounted"
 msgstr ""
 
-#: hal/Freedesktop/Xdg/FreedesktopPlatformRuntime.vala:206
+#: hal/Freedesktop/Xdg/FreedesktopPlatformRuntime.vala:213
 msgid "WayPlank is designed exclusively for Wayland sessions."
 msgstr ""
 

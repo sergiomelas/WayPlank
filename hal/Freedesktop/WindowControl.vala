@@ -178,10 +178,9 @@ namespace Plank
 		/**
 		 * Queues an action for an opaque backend-provided window target.
 		 */
-		public static void queue_command (string target, string action)
+		public static bool queue_command (string target, string action)
 		{
-			if (get_default ().backend != null)
-				get_default ().backend.queue_command (target, action);
+			return get_default ().backend != null && get_default ().backend.queue_command (target, action);
 		}
 
 		public static void handle_system_resume ()

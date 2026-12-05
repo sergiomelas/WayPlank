@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.5\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-05 22:26+0100\n"
-"PO-Revision-Date: 2026-12-05 22:26+0100\n"
+"POT-Creation-Date: 2026-12-05 23:29+0100\n"
+"PO-Revision-Date: 2026-12-05 23:29+0100\n"
 "Last-Translator: Sergio Melas <sergiomelas@gmail.com>\n"
 "Language-Team: French <fr@li.org>\n"
 "Language: fr\n"
@@ -23,17 +23,17 @@ msgstr ""
 msgid "Wired Connection"
 msgstr "Connexion filaire"
 
-#: hal/Freedesktop/FreedesktopHalBootstrap.vala:398
+#: hal/Freedesktop/FreedesktopHalBootstrap.vala:396
 msgid " (Requires KWin)"
 msgstr " (Nécessite KWin)"
 
-#: hal/Freedesktop/FreedesktopHalBootstrap.vala:402
+#: hal/Freedesktop/FreedesktopHalBootstrap.vala:400
 msgid ""
 "Not supported by Labwc/wlroots (the zwlr_foreign_toplevel_management_v1 "
 "protocol does not expose virtual workspaces)"
 msgstr "Non pris en charge par Labwc/wlroots (le protocole zwlr_foreign_toplevel_management_v1 n'expose pas les espaces de travail virtuels)"
 
-#: hal/Freedesktop/FreedesktopHalBootstrap.vala:403
+#: hal/Freedesktop/FreedesktopHalBootstrap.vala:401
 msgid ""
 "Not supported by this compositor (virtual workspace membership is not "
 "exposed)"
@@ -43,7 +43,7 @@ msgstr "Non pris en charge par ce compositeur (l'appartenance aux espaces de tra
 msgid "Drive is no longer mounted"
 msgstr "Le lecteur n'est plus monté"
 
-#: hal/Freedesktop/Xdg/FreedesktopPlatformRuntime.vala:206
+#: hal/Freedesktop/Xdg/FreedesktopPlatformRuntime.vala:213
 msgid "WayPlank is designed exclusively for Wayland sessions."
 msgstr "WayPlank est conçu exclusivement pour les sessions Wayland."
 

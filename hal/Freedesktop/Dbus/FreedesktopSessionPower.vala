@@ -286,9 +286,46 @@ namespace Plank
 			} catch (Error e) { }
 
 			try {
-				Process.spawn_command_line_async ("loginctl lock-sessions");
-				return;
+				var bus = DbusBroker.get_default ().get_system_bus ();
+				if (bus != null) {
+					var cur = bus.call_sync (
+						"org.freedesktop.ConsoleKit",
+						"/org/freedesktop/ConsoleKit/Manager",
+						"org.freedesktop.ConsoleKit.Manager",
+						"GetCurrentSession",
+						null,
+						null,
+						DBusCallFlags.NO_AUTO_START,
+						1000,
+						null
+					);
+					if (cur.is_of_type (new VariantType ("(o)"))) {
+						string sess_path = "";
+						cur.get ("(o)", out sess_path);
+						if (sess_path != "") {
+							bus.call_sync (
+								"org.freedesktop.ConsoleKit",
+								sess_path,
+								"org.freedesktop.ConsoleKit.Session",
+								"Lock",
+								null,
+								null,
+								DBusCallFlags.NO_AUTO_START,
+								1000,
+								null
+							);
+							return;
+						}
+					}
+				}
 			} catch (Error e) { }
+
+			if (Environment.find_program_in_path ("loginctl") != null) {
+				try {
+					Process.spawn_command_line_async ("loginctl lock-sessions");
+					return;
+				} catch (Error e) { }
+			}
 		}
 
 		public void switch_user ()
@@ -449,19 +486,44 @@ namespace Plank
 				} catch (Error e) { }
 			}
 
-			var session_id = Environment.get_variable ("XDG_SESSION_ID");
-			if (session_id != null && session_id != "") {
+			if (Environment.find_program_in_path ("loginctl") != null) {
+				var session_id = Environment.get_variable ("XDG_SESSION_ID");
+				if (session_id != null && session_id != "") {
+					try {
+						Process.spawn_command_line_async ("loginctl terminate-session " + Shell.quote (session_id));
+						return;
+					} catch (Error e) { }
+				}
+
+				var user = Environment.get_user_name ();
 				try {
-					Process.spawn_command_line_async ("loginctl terminate-session " + Shell.quote (session_id));
+					Process.spawn_command_line_async ("loginctl terminate-user " + Shell.quote (user));
 					return;
 				} catch (Error e) { }
 			}
 
-			var user = Environment.get_user_name ();
-			try {
-				Process.spawn_command_line_async ("loginctl terminate-user " + Shell.quote (user));
-			} catch (Error e) {
-				warning ("Failed to log out: %s", e.message);
+			/* ConsoleKit2 session logout fallback (FreeBSD / non-systemd) */
+			var ck_cookie = Environment.get_variable ("XDG_SESSION_COOKIE");
+			if (ck_cookie != null && ck_cookie != "") {
+				try {
+					var bus = DbusBroker.get_default ().get_system_bus ();
+					if (bus != null) {
+						bus.call_sync (
+							"org.freedesktop.ConsoleKit",
+							"/org/freedesktop/ConsoleKit/Manager",
+							"org.freedesktop.ConsoleKit.Manager",
+							"CloseSession",
+							new Variant ("(s)", ck_cookie),
+							null,
+							DBusCallFlags.NO_AUTO_START,
+							1500,
+							null
+						);
+						return;
+					}
+				} catch (Error e) {
+					warning ("ConsoleKit2 CloseSession logout failed: %s", e.message);
+				}
 			}
 		}
 

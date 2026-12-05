@@ -126,27 +126,27 @@ DUAL-STATE ISA-88 TRACKING MODEL (IMPLEMENTATION GATE + LIVE FAT GATE):
   [ok] | [ko->test] | [P2-14] | GAP  | 2.7, 6.15/16   | Win: menu_token HWND match,
        |            |         |      |                | full cleanup, media pid, PDH
   -----+------------+---------+------+----------------+-------------------------------
-  [  ] | [  ]       | [P3-01] | STUB | 10.x (Labwc)   | Labwc: override handle_system_
+  [ok] | [ko->test] | [P3-01] | STUB | 9.9 (Labwc)    | Labwc: override handle_system_
        |            |         |      |                | resume() (from Mutter:2815)
-  [  ] | [  ]       | [P3-02] | STUB | 6.21 (Unix)    | Tray: register_status_notifier
+  [ok] | [ko->test] | [P3-02] | STUB | 6.21 (Unix)    | Tray: register_status_notifier
        |            |         |      |                | _host() + emit signal
-  [  ] | [  ]       | [P3-03] | GAP  | 6.10 (BSD/GNM) | Brightness: fix FreeBSD login1
+  [ok] | [ko->test] | [P3-03] | GAP  | 6.10 (BSD/GNM) | Brightness: fix FreeBSD login1
        |            |         |      |                | shadowing + GNOME D-Bus write
-  [  ] | [  ]       | [P3-04] | GAP  | 2.7 (Unix)     | XdgAppSystem: per-family watch
+  [ok] | [ko->test] | [P3-04] | GAP  | 2.14 (Unix)    | XdgAppSystem: per-family watch
        |            |         |      |                | + Firefox profiles.ini
-  [  ] | [  ]       | [P3-05] | GAP  | 6.8,10.x (BSD) | Freedesktop: ConsoleKit2
+  [ok] | [ko->test] | [P3-05] | GAP  | 6.5,9.9 (BSD)  | Freedesktop: ConsoleKit2
        |            |         |      |                | PrepareForSleep/Unlock/logout
-  [  ] | [  ]       | [P3-06] | GAP  | 6.13 (BSD)     | BSD: live Wi-Fi RSSI via
+  [ok] | [ko->test] | [P3-06] | GAP  | 6.13 (BSD)     | BSD: live Wi-Fi RSSI via
        |            |         |      |                | IEEE80211_IOC_STA_INFO
-  [  ] | [  ]       | [P3-07] | GAP  | 6.5 (Linux)    | Linux: amixer read fallback in
+  [ok] | [ko->test] | [P3-07] | GAP  | 6.16 (Linux)   | Linux: amixer read fallback in
        |            |         |      |                | probe_state_sync()
-  [  ] | [  ]       | [P3-08] | GAP  | 2.1 (Linux)    | Linux: scan_user_processes +
+  [ok] | [ko->test] | [P3-08] | GAP  | 2.1 (Linux)    | Linux: scan_user_processes +
        |            |         |      |                | UID/realpath find_pid parity
-  [  ] | [  ]       | [P3-09] | GAP  | 7.12,14.6 (UX) | KWin/Mutter: primary mon w/h +
-       |            |         |      |                | KWin per-dock reserve tracking
-  [  ] | [  ]       | [P3-10] | GAP  | 3.x,12.x (Lbw) | Wlroots: any_window_intersects
+  [ok] | [ko->test] | [P3-09] | GAP  | 7.12,14.6(KDE) | KWin: primary mon w/h + per-
+       |            |         |      |                | dock reserve (Mutter intact)
+  [ok] | [ko->test] | [P3-10] | GAP  | 3.5,12.3 (Lbw) | Wlroots: any_window_intersects
        |            |         |      |                | + dock_output + frame_transfrm
-  [  ] | [  ]       | [P3-11] | GAP  | 6.18,7.x (UX)  | Freedesktop: KDE font scale +
+  [ok] | [ko->test] | [P3-11] | GAP  | 6.18,7.x (KDE) | Freedesktop: KDE font scale +
        |            |         |      |                | KDE DND badges + real bool ret
 
 ================================================================================
@@ -289,20 +289,20 @@ Build Gate      : WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
 ================================================================================
 4. SUB-GATE P3 — hal/Freedesktop/, hal/Linux/ & hal/BSD/ SYMMETRY & HARDENING
 ================================================================================
-Approval Marker : [P3-APPROVAL] Pending Maintainer OK (after P2 Gate 1/2)
+Approval Marker : [P3-APPROVAL] APPROVED & BUILT (11/11 IMPL [ok], Gate 2 Open)
 Build Gate      : Sequential: BuildDeb.sh -> BuildRpm.sh -> FreeBSD BuildPkg.sh
 
-  [  ]|[  ] [P3-01] LabwcBackend: override `handle_system_resume()`
-  [  ]|[  ] [P3-02] StatusNotifierHost: `register_status_notifier_host()`
-  [  ]|[  ] [P3-03] BrightnessControl: FreeBSD `login1` fix + GNOME D-Bus write
-  [  ]|[  ] [P3-04] XdgAppSystem: per-BrowserFamily watch + Firefox profiles.ini
-  [  ]|[  ] [P3-05] FreedesktopPlatformRuntime & SessionPower: ConsoleKit2
-  [  ]|[  ] [P3-06] bsd-kernel-bridge.c: live Wi-Fi RSSI (`IEEE80211_IOC_STA`)
-  [  ]|[  ] [P3-07] LinuxAudioTelemetry: `amixer` read fallback
-  [  ]|[  ] [P3-08] LinuxProcessInspector: `exe_realpath`/cwd/env + UID filter
-  [  ]|[  ] [P3-09] KWinBackend & MutterBackend: primary mon `w/h` + KWin multi
-  [  ]|[  ] [P3-10] Wlroots: `any_window_intersects` + `dock_output` + transform
-  [  ]|[  ] [P3-11] Freedesktop: KDE font scale + KDE DND badges + bool return
+  [ok]|[ko->test] [P3-01] LabwcBackend: override `handle_system_resume()`
+  [ok]|[ko->test] [P3-02] StatusNotifierHost: `register_status_notifier_host()`
+  [ok]|[ko->test] [P3-03] BrightnessControl: FreeBSD `login1` fix + GNOME D-Bus write
+  [ok]|[ko->test] [P3-04] XdgAppSystem: per-BrowserFamily watch + Firefox profiles.ini
+  [ok]|[ko->test] [P3-05] FreedesktopPlatformRuntime & SessionPower: ConsoleKit2
+  [ok]|[ko->test] [P3-06] bsd-kernel-bridge.c: live Wi-Fi RSSI (`IEEE80211_IOC_STA`)
+  [ok]|[ko->test] [P3-07] LinuxAudioTelemetry: `amixer` read fallback
+  [ok]|[ko->test] [P3-08] LinuxProcessInspector: `exe_realpath`/cwd/env + UID filter
+  [ok]|[ko->test] [P3-09] KWinBackend & KWinBridge: primary mon w/h + per-dock reserve
+  [ok]|[ko->test] [P3-10] Wlroots: `any_window_intersects` + `dock_output` + transform
+  [ok]|[ko->test] [P3-11] Freedesktop: KDE font scale + KDE DND badges + bool return
 
 ================================================================================
 5. LIVE FAT VERIFICATION MATRIX — ALL KNOWN-BROKEN & NEWLY UN-STUBBED CHECKS
@@ -407,7 +407,7 @@ the 36 governed items and identify exact formal `FAT 0.7.5` points affected.
        - Plug in external USB HDD/SSD (`DRIVE_FIXED` + `BusTypeUsb`) -> appears
          in Ejector docklet, ejects cleanly via `CM_Request_Device_EjectW`, and
          toast shows `"LABEL (E:)"`.
-  [ko->testSi b] FAT-P2-12 (Formal FAT 6.3, 6.4 -> [P2-12]):
+  [ko->test] FAT-P2-12 (Formal FAT 6.3, 6.4 -> [P2-12]):
        - Trash hover/menu displays real deletion timestamps for recycled files;
          Screenshot Full/Active Window displays completion toast notification.
   [ko->test] FAT-P2-13 (Formal FAT 6.21 -> [P2-13]):
@@ -418,36 +418,37 @@ the 36 governed items and identify exact formal `FAT 0.7.5` points affected.
          to player PID; clean exit frees PDH handle with zero leaks.
 
 --- 5.3 SUB-GATE P3 LIVE FAT CHECKS (LINUX & FREEBSD) ---
-  [  ] FAT-P3-01 (Formal FAT 10.x Labwc -> [P3-01]):
+  [ko->test] FAT-P3-01 (Formal FAT 9.9 Labwc -> [P3-01]):
        - Suspend/lock & resume on Linux/FreeBSD Labwc -> window list and active
          indicators refresh immediately without stale entries.
-  [  ] FAT-P3-02 (Formal FAT 6.21 Unix -> [P3-02]):
+  [ko->test] FAT-P3-02 (Formal FAT 6.21 Unix -> [P3-02]):
        - Verify SNI tray host registration on minimal Labwc/wlroots session
          where WayPlank owns `org.kde.StatusNotifierWatcher`.
-  [  ] FAT-P3-03 (Formal FAT 6.10 FreeBSD & GNOME -> [P3-03]):
+  [ko->test] FAT-P3-03 (Formal FAT 6.10 FreeBSD & GNOME -> [P3-03]):
        - FreeBSD without `brightnessctl` adjusts `/dev/backlight` natively;
          GNOME adjusts brightness cleanly via `SettingsDaemon.Power` D-Bus.
-  [  ] FAT-P3-04 (Formal FAT 2.7 Linux & FreeBSD -> [P3-04]):
+  [ko->test] FAT-P3-04 (Formal FAT 2.14 Linux & FreeBSD -> [P3-04]):
        - Run Chrome + Firefox simultaneously -> profile changes in BOTH
          browsers trigger live watch updates without cancelling the other.
-  [  ] FAT-P3-05 (Formal FAT 6.8, 10.x FreeBSD -> [P3-05]):
+  [ko->test] FAT-P3-05 (Formal FAT 6.5, 9.9 FreeBSD -> [P3-05]):
        - Suspend/resume & Logout on FreeBSD with ConsoleKit2 emits
          `system_resumed` cleanly.
-  [  ] FAT-P3-06 (Formal FAT 6.19 FreeBSD -> [P3-06]):
+  [ko->test] FAT-P3-06 (Formal FAT 6.13 FreeBSD -> [P3-06]):
        - FreeBSD Wi-Fi interface displays live RSSI signal percentage (not
          static 75%).
-  [  ] FAT-P3-07 (Formal FAT 6.5 Linux -> [P3-07]):
+  [ko->test] FAT-P3-07 (Formal FAT 6.16 Linux -> [P3-07]):
        - ALSA-only Linux fallback reads and writes volume consistently.
-  [  ] FAT-P3-08 (Formal FAT 2.1 Linux -> [P3-08]):
+  [ko->test] FAT-P3-08 (Formal FAT 2.1 Linux -> [P3-08]):
        - Linux process scan & hint lookup respect current UID and `exe_realpath`
          identically to BSD.
-  [  ] FAT-P3-09 (Formal FAT 7.12, 14.6 KDE & GNOME -> [P3-09]):
+  [ko->test] FAT-P3-09 (Formal FAT 7.12, 14.6 KDE -> [P3-09]):
        - Multi-dock on KDE KWin preserves independent Reserve Space per dock;
-         primary monitor geometry reports non-zero `width`/`height`.
-  [  ] FAT-P3-10 (Formal FAT 3.x, 12.x Labwc -> [P3-10]):
+         primary monitor geometry reports non-zero `width`/`height` (Mutter
+         left 100% untouched by Maintainer directive).
+  [ko->test] FAT-P3-10 (Formal FAT 3.5, 12.3 Labwc -> [P3-10]):
        - Multi-monitor Labwc filters window intersections strictly to the dock's
          own `wl_output`; rotated capture frames render upright.
-  [  ] FAT-P3-11 (Formal FAT 6.17, 7.x KDE -> [P3-11]):
+  [ko->test] FAT-P3-11 (Formal FAT 6.18, 7.x KDE -> [P3-11]):
        - KDE DND suppresses launcher badges when active; KDE custom font DPI
          scales cleanly; failed window actions return `false`.
 

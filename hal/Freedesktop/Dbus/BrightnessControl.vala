@@ -863,42 +863,82 @@ namespace Plank
 
 			// 3. For Non-KDE (Mutter / Labwc): Single clean hardware write to internal panel (zero PWM flicker)
 			if (!is_kde) {
-				if (GLib.Environment.find_program_in_path ("brightnessctl") != null) {
-					if (!backlight_devices.is_empty) {
-						foreach (var dev in backlight_devices) {
-							try {
-								GLib.Process.spawn_command_line_async ("brightnessctl -d %s set %d%%".printf (GLib.Shell.quote (dev), target));
-							} catch (GLib.Error e) { }
-						}
-					} else {
-						try {
-							GLib.Process.spawn_command_line_async ("brightnessctl set %d%%".printf (target));
-						} catch (GLib.Error e) { }
-					}
-				} else if (system_bus != null && backlight_device != null && max_raw_brightness > 0) {
-					uint32 target_raw = (uint32) Math.round (((double) target / 100.0) * (double) max_raw_brightness);
-					if (target_raw < 1) target_raw = 1;
-					system_bus.call.begin (
-						"org.freedesktop.login1",
-						"/org/freedesktop/login1/session/auto",
-						"org.freedesktop.login1.Session",
-						"SetBrightness",
-						new GLib.Variant ("(ssu)", "backlight", backlight_device, target_raw),
+				if (session_bus != null && environment_is_session_desktop (XdgSessionDesktop.GNOME)) {
+					var bus = session_bus;
+					GLib.WeakRef weak_self = GLib.WeakRef (this);
+					bus.call.begin (
+						"org.gnome.SettingsDaemon.Power",
+						"/org/gnome/SettingsDaemon/Power",
+						"org.freedesktop.DBus.Properties",
+						"Set",
+						new GLib.Variant ("(ssv)", "org.gnome.SettingsDaemon.Power.Screen", "Brightness", new GLib.Variant.int32 (target)),
 						null,
 						GLib.DBusCallFlags.NONE,
 						500,
-						null
+						null,
+						(obj, res) => {
+							try {
+								bus.call.end (res);
+							} catch (GLib.Error e) {
+								var self = (BrightnessControl?) weak_self.get ();
+								if (self != null)
+									self.write_hardware_backlight (target);
+							}
+						}
 					);
-				} else if (backlight_device != null) {
-					uint32 target_raw = (uint32) Math.round (((double) target / 100.0) * (double) max_raw_brightness);
-					if (target_raw < 1) target_raw = 1;
-					hal_kernel_backlight_write_raw (backlight_device, target_raw);
+				} else {
+					write_hardware_backlight (target);
 				}
 
 				// 4. Non-KDE External Display Synchronization via Dedicated Serialized Coalescing Worker
 				if (!standalone_internal) {
 					queue_ddc_target (target);
 				}
+			}
+		}
+
+		private void write_hardware_backlight (int target)
+		{
+			if (GLib.Environment.find_program_in_path ("brightnessctl") != null) {
+				if (!backlight_devices.is_empty) {
+					foreach (var dev in backlight_devices) {
+						try {
+							GLib.Process.spawn_command_line_async ("brightnessctl -d %s set %d%%".printf (GLib.Shell.quote (dev), target));
+						} catch (GLib.Error e) { }
+					}
+				} else {
+					try {
+						GLib.Process.spawn_command_line_async ("brightnessctl set %d%%".printf (target));
+					} catch (GLib.Error e) { }
+				}
+			} else if (system_bus != null && backlight_device != null && max_raw_brightness > 0) {
+				uint32 target_raw = (uint32) Math.round (((double) target / 100.0) * (double) max_raw_brightness);
+				if (target_raw < 1) target_raw = 1;
+				var bus = system_bus;
+				string dev_copy = backlight_device;
+				bus.call.begin (
+					"org.freedesktop.login1",
+					"/org/freedesktop/login1/session/auto",
+					"org.freedesktop.login1.Session",
+					"SetBrightness",
+					new GLib.Variant ("(ssu)", "backlight", dev_copy, target_raw),
+					null,
+					GLib.DBusCallFlags.NONE,
+					500,
+					null,
+					(obj, res) => {
+						try {
+							bus.call.end (res);
+						} catch (GLib.Error e) {
+							/* FreeBSD / non-systemd fallback: write directly via kernel link-seam */
+							hal_kernel_backlight_write_raw (dev_copy, target_raw);
+						}
+					}
+				);
+			} else if (backlight_device != null) {
+				uint32 target_raw = (uint32) Math.round (((double) target / 100.0) * (double) max_raw_brightness);
+				if (target_raw < 1) target_raw = 1;
+				hal_kernel_backlight_write_raw (backlight_device, target_raw);
 			}
 		}
 

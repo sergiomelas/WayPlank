@@ -27,6 +27,7 @@ namespace Plank
 	public class StatusNotifierWatcherObject : GLib.Object
 	{
 		internal unowned StatusNotifierHost host;
+		Gee.HashSet<string> registered_hosts = new Gee.HashSet<string> ();
 
 		public signal void status_notifier_item_registered (string service);
 		public signal void status_notifier_item_unregistered (string service);
@@ -57,6 +58,20 @@ namespace Plank
 
 		public void register_status_notifier_host (string service) throws GLib.DBusError, GLib.IOError
 		{
+			string clean = service.strip ();
+			if (clean.length > 0 && registered_hosts.add (clean))
+				status_notifier_host_registered ();
+		}
+
+		internal void unregister_host (string name)
+		{
+			if (registered_hosts.remove (name))
+				status_notifier_host_unregistered ();
+		}
+
+		internal void clear_hosts ()
+		{
+			registered_hosts.clear ();
 		}
 	}
 
@@ -296,6 +311,8 @@ namespace Plank
 		{
 			if (!started || new_owner != "")
 				return;
+			if (own_watcher != null)
+				own_watcher.unregister_host (name);
 			foreach (var key in order.to_array ()) {
 				var e = entries[key];
 				if (e != null && (e.bus == name || e.owner == name))
@@ -577,11 +594,18 @@ namespace Plank
 			});
 		}
 
+		~StatusNotifierHost ()
+		{
+			cleanup ();
+		}
+
 		public void cleanup ()
 		{
 			if (!started)
 				return;
 			started = false;
+			if (own_watcher != null)
+				own_watcher.clear_hosts ();
 			if (cancellable != null) {
 				cancellable.cancel ();
 				cancellable = null;

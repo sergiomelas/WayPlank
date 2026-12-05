@@ -117,13 +117,13 @@ namespace Plank
 			return started;
 		}
 
-		uint debounce_timer_id = 0;
+		uint debounce_idle_id = 0U;
 
 		public void cleanup ()
 		{
-			if (debounce_timer_id != 0) {
-				Source.remove (debounce_timer_id);
-				debounce_timer_id = 0;
+			if (debounce_idle_id != 0U) {
+				Source.remove (debounce_idle_id);
+				debounce_idle_id = 0U;
 			}
 			if (started) {
 				WlrBridge.cleanup ();
@@ -180,16 +180,28 @@ namespace Plank
 			return WlrBridge.fullscreen_window_intersects (rect.x, rect.y, rect.width, rect.height);
 		}
 
+		public void handle_system_resume ()
+		{
+			if (!started)
+				return;
+			if (toplevel_pid_cache != null)
+				toplevel_pid_cache.clear ();
+			refresh_window_infos ();
+			state_changed ();
+		}
+
 		void schedule_state_changed ()
 		{
-			if (debounce_timer_id != 0) {
-				Source.remove (debounce_timer_id);
-				debounce_timer_id = 0;
-			}
-			debounce_timer_id = Timeout.add (50, () => {
-				debounce_timer_id = 0;
-				refresh_window_infos ();
-				state_changed ();
+			if (!started || debounce_idle_id != 0U)
+				return;
+			GLib.WeakRef weak_self = GLib.WeakRef (this);
+			debounce_idle_id = GLib.Idle.add (() => {
+				var self = (LabwcBackend?) weak_self.get ();
+				if (self == null || !self.started)
+					return Source.REMOVE;
+				self.debounce_idle_id = 0U;
+				self.refresh_window_infos ();
+				self.state_changed ();
 				return Source.REMOVE;
 			});
 		}

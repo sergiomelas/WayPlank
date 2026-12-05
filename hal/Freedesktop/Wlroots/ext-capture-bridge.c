@@ -76,6 +76,7 @@ typedef struct {
     gboolean have_abgr;
     gboolean have_xbgr;
     uint32_t format;
+    uint32_t transform;
     guint timeout_id;
 } CaptureRequest;
 
@@ -209,6 +210,61 @@ request_timeout (gpointer data)
 }
 
 static GdkPixbuf *
+apply_frame_transform (GdkPixbuf *pixbuf, uint32_t transform)
+{
+    if (!pixbuf || transform == WL_OUTPUT_TRANSFORM_NORMAL)
+        return pixbuf;
+
+    GdkPixbufRotation rot = GDK_PIXBUF_ROTATE_NONE;
+    gboolean flip_h = FALSE;
+    switch (transform) {
+        case WL_OUTPUT_TRANSFORM_90:
+            rot = GDK_PIXBUF_ROTATE_CLOCKWISE;
+            break;
+        case WL_OUTPUT_TRANSFORM_180:
+            rot = GDK_PIXBUF_ROTATE_UPSIDEDOWN;
+            break;
+        case WL_OUTPUT_TRANSFORM_270:
+            rot = GDK_PIXBUF_ROTATE_COUNTERCLOCKWISE;
+            break;
+        case WL_OUTPUT_TRANSFORM_FLIPPED:
+            flip_h = TRUE;
+            break;
+        case WL_OUTPUT_TRANSFORM_FLIPPED_90:
+            rot = GDK_PIXBUF_ROTATE_CLOCKWISE;
+            flip_h = TRUE;
+            break;
+        case WL_OUTPUT_TRANSFORM_FLIPPED_180:
+            rot = GDK_PIXBUF_ROTATE_UPSIDEDOWN;
+            flip_h = TRUE;
+            break;
+        case WL_OUTPUT_TRANSFORM_FLIPPED_270:
+            rot = GDK_PIXBUF_ROTATE_COUNTERCLOCKWISE;
+            flip_h = TRUE;
+            break;
+        default:
+            return pixbuf;
+    }
+
+    GdkPixbuf *cur = pixbuf;
+    if (rot != GDK_PIXBUF_ROTATE_NONE) {
+        GdkPixbuf *rotated = gdk_pixbuf_rotate_simple (cur, rot);
+        if (rotated) {
+            g_object_unref (cur);
+            cur = rotated;
+        }
+    }
+    if (flip_h) {
+        GdkPixbuf *flipped = gdk_pixbuf_flip (cur, TRUE);
+        if (flipped) {
+            g_object_unref (cur);
+            cur = flipped;
+        }
+    }
+    return cur;
+}
+
+static GdkPixbuf *
 pixbuf_from_buffer (CaptureRequest *req)
 {
     if (!req->data || req->buf_width == 0 || req->buf_height == 0 || req->buf_stride <= 0)
@@ -248,6 +304,14 @@ pixbuf_from_buffer (CaptureRequest *req)
     if (!full)
         return NULL;
 
+    full = apply_frame_transform (full, req->transform);
+    bw = (uint32_t) gdk_pixbuf_get_width (full);
+    bh = (uint32_t) gdk_pixbuf_get_height (full);
+    if (bw == 0 || bh == 0) {
+        g_object_unref (full);
+        return NULL;
+    }
+
     double scale = MIN ((double) req->max_w / bw, (double) req->max_h / bh);
     if (scale >= 1.0 || req->max_w <= 0 || req->max_h <= 0)
         return full;
@@ -261,7 +325,10 @@ pixbuf_from_buffer (CaptureRequest *req)
 static void
 frame_transform (void *data, struct ext_image_copy_capture_frame_v1 *frame, uint32_t transform)
 {
-    (void)data; (void)frame; (void)transform;
+    (void)frame;
+    CaptureRequest *req = data;
+    if (req)
+        req->transform = transform;
 }
 
 static void
@@ -360,6 +427,7 @@ start_frame (CaptureRequest *req)
     req->buf_height = req->height;
     req->buf_stride = stride;
     req->buf_format = req->format;
+    req->transform = WL_OUTPUT_TRANSFORM_NORMAL;
 
     req->frame = ext_image_copy_capture_session_v1_create_frame (req->session);
     if (!req->frame)

@@ -36,25 +36,43 @@ namespace Plank
 			KWinBridge.get_default ().bridge_reconnected.disconnect (forward_bridge_reconnected);
 		}
 
-		bool has_reserve_state = false;
-		bool last_reserve_enabled = false;
-		int last_reserve_thickness = 0;
-		Gtk.PositionType last_reserve_pos = Gtk.PositionType.BOTTOM;
+		class DockReserveState {
+			public bool enabled;
+			public int thickness;
+			public Gtk.PositionType position;
+
+			public DockReserveState (bool enabled, int thickness, Gtk.PositionType position)
+			{
+				this.enabled = enabled;
+				this.thickness = thickness;
+				this.position = position;
+			}
+		}
+
+		Gee.HashMap<string, DockReserveState> reserve_states = new Gee.HashMap<string, DockReserveState> ();
 
 		void forward_bridge_reconnected ()
 		{
-			if (has_reserve_state)
-				KWinBridge.set_reserve_space (last_reserve_enabled, last_reserve_thickness, last_reserve_pos);
+			foreach (var entry in reserve_states.entries) {
+				var st = entry.value;
+				KWinBridge.set_reserve_space_for (entry.key, st.enabled, st.thickness, st.position);
+			}
 			bridge_reconnected ();
 		}
 		
 		void forward_state_changed ()
 		{
-			int nx, ny;
-			if (KWinBridge.get_primary_panel_monitor (out nx, out ny)) {
-				bool changed = !has_cached_primary || nx != cached_primary_x || ny != cached_primary_y;
+			int nx, ny, nw, nh;
+			if (KWinBridge.get_primary_panel_monitor_geometry (out nx, out ny, out nw, out nh)) {
+				int rw, rh;
+				resolve_gdk_aligned_size (nx, ny, nw, nh, out rw, out rh);
+				bool changed = !has_cached_primary
+					|| nx != cached_primary_x || ny != cached_primary_y
+					|| rw != cached_primary_w || rh != cached_primary_h;
 				cached_primary_x = nx;
 				cached_primary_y = ny;
+				cached_primary_w = rw;
+				cached_primary_h = rh;
 				has_cached_primary = true;
 				if (changed) {
 					primary_monitor_changed ();
@@ -71,6 +89,7 @@ namespace Plank
 		
 		public void cleanup ()
 		{
+			reserve_states.clear ();
 			KWinBridge.cleanup ();
 		}
 
@@ -91,8 +110,7 @@ namespace Plank
 		
 		public bool queue_command (string target, string action)
 		{
-			KWinBridge.queue_command (target, action);
-			return true;
+			return KWinBridge.queue_command (target, action);
 		}
 		
 		public bool any_window_intersects (Gdk.Rectangle rect)
@@ -122,17 +140,28 @@ namespace Plank
 
 		public override void set_reserve_space (bool enabled, int thickness, Gtk.PositionType position)
 		{
-			if (has_reserve_state
-				&& enabled == last_reserve_enabled
-				&& thickness == last_reserve_thickness
-				&& position == last_reserve_pos)
+			set_reserve_space_for ("default", enabled, thickness, position);
+		}
+
+		public override void set_reserve_space_for (string dock_key, bool enabled, int thickness, Gtk.PositionType position)
+		{
+			string key = (dock_key != "") ? dock_key : "default";
+			var existing = reserve_states.get (key);
+			if (existing != null
+				&& enabled == existing.enabled
+				&& thickness == existing.thickness
+				&& position == existing.position)
 				return;
 
-			has_reserve_state = true;
-			last_reserve_enabled = enabled;
-			last_reserve_thickness = thickness;
-			last_reserve_pos = position;
-			KWinBridge.set_reserve_space (enabled, thickness, position);
+			reserve_states.set (key, new DockReserveState (enabled, thickness, position));
+			KWinBridge.set_reserve_space_for (key, enabled, thickness, position);
+		}
+
+		public override void release_dock_surface (string dock_key)
+		{
+			string key = (dock_key != "") ? dock_key : "default";
+			reserve_states.unset (key);
+			KWinBridge.release_reserve_space_for (key);
 		}
 
 		Gee.HashMap<string, bool> floating_cache = new Gee.HashMap<string, bool> ();
@@ -144,17 +173,61 @@ namespace Plank
 		bool has_cached_primary = false;
 		int cached_primary_x = 0;
 		int cached_primary_y = 0;
+		int cached_primary_w = 0;
+		int cached_primary_h = 0;
+
+		static void resolve_gdk_aligned_size (int px, int py, int kw, int kh, out int rw, out int rh)
+		{
+			rw = kw;
+			rh = kh;
+			var display = Gdk.Display.get_default ();
+			if (display == null)
+				return;
+
+			int fallback_w = 0;
+			int fallback_h = 0;
+			int n_mon = display.get_n_monitors ();
+			for (int i = 0; i < n_mon; i++) {
+				var mon = display.get_monitor (i);
+				if (mon == null)
+					continue;
+				var g = mon.get_geometry ();
+				if (g.x == px && g.y == py) {
+					if (kw > 0 && kh > 0 && g.width == kw && g.height == kh) {
+						rw = kw;
+						rh = kh;
+						return;
+					}
+					if (fallback_w == 0 && g.width > 0 && g.height > 0) {
+						fallback_w = g.width;
+						fallback_h = g.height;
+					}
+				}
+			}
+			// Under fractional scaling (e.g. 125%/150%), align reported dimensions to
+			// GDK logical monitor geometry so Zone 1 PositionManager matches reliably.
+			if (fallback_w > 0 && fallback_h > 0) {
+				rw = fallback_w;
+				rh = fallback_h;
+			}
+		}
 
 		public override bool get_primary_monitor_geometry (out int x, out int y, out int width, out int height)
 		{
 			x = 0; y = 0; width = 0; height = 0;
-			int kx, ky;
-			if (KWinBridge.get_primary_panel_monitor (out kx, out ky)) {
+			int kx, ky, kw, kh;
+			if (KWinBridge.get_primary_panel_monitor_geometry (out kx, out ky, out kw, out kh)) {
+				int rw, rh;
+				resolve_gdk_aligned_size (kx, ky, kw, kh, out rw, out rh);
 				cached_primary_x = kx;
 				cached_primary_y = ky;
+				cached_primary_w = rw;
+				cached_primary_h = rh;
 				has_cached_primary = true;
 				x = kx;
 				y = ky;
+				width = rw;
+				height = rh;
 				return true;
 			}
 
@@ -176,7 +249,7 @@ namespace Plank
 								sg = screenGeometry(0);
 							}
 							if (sg && sg.width > 0) {
-								res = Math.round(sg.x) + "," + Math.round(sg.y);
+								res = Math.round(sg.x) + "," + Math.round(sg.y) + "," + Math.round(sg.width) + "," + Math.round(sg.height);
 							}
 						}
 						print(res);
@@ -199,12 +272,20 @@ namespace Plank
 								res.get ("(s)", out val);
 								if (val != null) {
 									var parts = val.strip ().split (",");
-									if (parts.length == 2) {
+									if (parts.length >= 2) {
 										int nx = int.parse (parts[0]);
 										int ny = int.parse (parts[1]);
-										bool changed = (!has_cached_primary || cached_primary_x != nx || cached_primary_y != ny);
+										int nw = (parts.length >= 4) ? int.parse (parts[2]) : 0;
+										int nh = (parts.length >= 4) ? int.parse (parts[3]) : 0;
+										int rw, rh;
+										resolve_gdk_aligned_size (nx, ny, nw, nh, out rw, out rh);
+										bool changed = (!has_cached_primary
+											|| cached_primary_x != nx || cached_primary_y != ny
+											|| cached_primary_w != rw || cached_primary_h != rh);
 										cached_primary_x = nx;
 										cached_primary_y = ny;
+										cached_primary_w = rw;
+										cached_primary_h = rh;
 										has_cached_primary = true;
 										if (changed)
 											primary_monitor_changed ();
@@ -219,6 +300,8 @@ namespace Plank
 			if (has_cached_primary) {
 				x = cached_primary_x;
 				y = cached_primary_y;
+				width = cached_primary_w;
+				height = cached_primary_h;
 				return true;
 			}
 			return false;

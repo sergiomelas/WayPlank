@@ -6,26 +6,25 @@ Milestone: V0.7.5 (Public Beta 6: Mirrored Add Effect Arrival, World Clock
            Interactive Solar Map & 8x2 Docklets Grid — 100% Zone 1 Core)
 Author & Tester: Sergio Melas
 Platform Validation Status & Qualification Scoreboard (7 Platforms):
-  - FREEBSD GNOME (Mutter — FreeBSD 15.1): [IN PROGRESS — 95.1% (137/144)]
-      136 [ok] | 0 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 6 [  ] | 1 [NA] | 0 [ko]
-  - FREEBSD KDE PLASMA 6 (KWin — FreeBSD 15.1): [IN PROGRESS — 95.1% (137/144)]
-      136 [ok] | 0 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 6 [  ] | 1 [NA] | 0 [ko]
-  - FREEBSD LABWC (wlroots — FreeBSD 15.1): [IN PROGRESS — 95.0% (132/139)]
-      131 [ok] | 0 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 6 [  ] | 6 [NA] | 0 [ko]
+  - FREEBSD GNOME (Mutter — FreeBSD 15.1): [IN PROGRESS — 91.7% (132/144)]
+      131 [ok] | 0 [ko->ok] | 1 [ko->imp] | 6 [ko->test] | 6 [  ] | 1 [NA] | 0 [ko]
+  - FREEBSD KDE PLASMA 6 (KWin — FreeBSD 15.1): [IN PROGRESS — 90.3% (130/144)]
+      129 [ok] | 0 [ko->ok] | 1 [ko->imp] | 8 [ko->test] | 6 [  ] | 1 [NA] | 0 [ko]
+  - FREEBSD LABWC (wlroots — FreeBSD 15.1): [IN PROGRESS — 89.2% (124/139)]
+      123 [ok] | 0 [ko->ok] | 1 [ko->imp] | 9 [ko->test] | 6 [  ] | 6 [NA] | 0 [ko]
   - WINDOWS (Win32 / DWM — Win 7 <-> 11+): [IN PROGRESS — 79.0% (113/143)]
       110 [ok] | 2 [ko->ok] | 1 [ko->imp] | 28 [ko->test] | 2 [  ] | 3 [NA] | 0 [ko]
-  - LINUX GNOME (Mutter Backend): [IN PROGRESS — 95.0% (133/140)]
-      132 [ok] | 0 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 6 [  ] | 0 [NA] | 0 [ko]
-  - LINUX KDE PLASMA 6 (KWin Backend): [IN PROGRESS — 97.1% (136/140)]
-      132 [ok] | 3 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 3 [  ] | 0 [NA] | 0 [ko]
-  - LINUX LABWC (wlroots Backend): [IN PROGRESS — 94.8% (127/134)]
-      126 [ok] | 0 [ko->ok] | 1 [ko->imp] | 1 [ko->test] | 6 [  ] | 5 [NA] | 0 [ko]
+  - LINUX GNOME (Mutter Backend): [IN PROGRESS — 92.1% (129/140)]
+      128 [ok] | 0 [ko->ok] | 1 [ko->imp] | 5 [ko->test] | 6 [  ] | 0 [NA] | 0 [ko]
+  - LINUX KDE PLASMA 6 (KWin Backend): [IN PROGRESS — 92.9% (130/140)]
+      126 [ok] | 3 [ko->ok] | 1 [ko->imp] | 7 [ko->test] | 3 [  ] | 0 [NA] | 0 [ko]
+  - LINUX LABWC (wlroots Backend): [IN PROGRESS — 89.6% (120/134)]
+      119 [ok] | 0 [ko->ok] | 1 [ko->imp] | 8 [ko->test] | 6 [  ] | 5 [NA] | 0 [ko]
   - TOTAL SCOREBOARD (7 PLATFORMS: 3 FREEBSD + 1 WINDOWS + 3 LINUX):
-      1000 Tests Defined | 984 Applicable | 903 [ok] | 5 [ko->ok] |
+      1000 Tests Defined | 984 Applicable | 866 [ok] | 5 [ko->ok] |
       7 [ko->imp] (1.8 x7 folder contrast) |
-      34 [ko->test] (6.14 x7; Win P1-01..P2-14: 1.4/5/6/9/10/14, 2.1/7,
-      6.1/3/4/5/9/10ab/13/15/16/18/21, 7.12/17, 12.3, 14.6, 15.3/5/6) | 35
-      STATUS: OPEN — 93.0% (915/984 PASSED, 0 [ko], 34 [ko->test], 35 PENDING)
+      71 [ko->test] (6.14 x7; Win P1..P2 x27; P3-01..11: Unix x37)
+      STATUS: OPEN — 89.2% (878/984 PASSED, 0 [ko], 71 [ko->test], 35 PENDING)
 
 Test Status Legend (ISA-88 Qualification Standard):
   - [ok]        : Compliant / Passed (Phase B.1: {[ok], [ko->ok]} from frozen
@@ -39,8 +38,8 @@ Test Status Legend (ISA-88 Qualification Standard):
   - [NA]        : Not Applicable / Compositor or OS protocol limitation
 ================================================================================
 SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [IN PROGRESS — 95.1% (137/144)] | 136 [ok] | 0 [ko->ok]
-          1 [ko->imp] | 1 [ko->test] | 6 [  ] | 1 [NA] | 0 [ko]
+Status: [IN PROGRESS — 91.7% (132/144) | 131 [ok] | 0 [ko->ok] |
+        1 [ko->imp] | 6 [ko->test] | 6 [  ] | 1 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
@@ -186,7 +185,7 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
         (e.g. 'è, é, à, ò', emoji, or non-Latin script) -> dock indicators and
         window list remain intact,
         no JSON parse errors or vanished indicators
-   [ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
+   [ko->test] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
         - Launch Chromium/Chrome PWAs (including multiple PWAs under the same
           browser profile) alongside native/Flatpak apps: verify each spawns
           its own isolated icon and running count.
@@ -295,7 +294,9 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
         Click triggers rectangular selection (stationary animation,
         AnimationType.NONE - no mid-air leap); context menu triggers
         area/full/window/folder
-   [ok] 6.5 Session & Power Docklet (docklet://session):
+   [ko->test] 6.5 Session & Power Docklet (docklet://session):
+        - FIX [P3-05] (V0.7.5 Zone 3A): ConsoleKit2 CloseSession logout and
+          Session.Lock fallbacks + loginctl path guard on FreeBSD.
         - Left-click opens Centered Session Dialog (SessionWindow).
         - Test Lock Screen (loginctl / swaylock fallback).
         - Test Logout (labwc --exit / loginctl terminate-session).
@@ -329,7 +330,9 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           removed").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
-   [ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+   [ko->test] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+        - FIX [P3-03] (V0.7.5 Zone 3A): Fixed FreeBSD login1 async fallback ->
+          hal_kernel_backlight_write_raw + GNOME SettingsDaemon.Power Set.
         - Verify direct internal panel (/sys/class/backlight) control with %
           badge, 5% mouse-wheel steps, left-click presets (25/50/75/100%), and
           real-time sync with physical Fn keys.
@@ -362,7 +365,9 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           checkbox toggles (mouse click or Space/Enter) and applies all
           checked/unchecked docklets and animations in one single batch upon
           closing the menu.
-   [ok] 6.13 Network & Wi-Fi Docklet (docklet://network):
+   [ko->test] 6.13 Network & Wi-Fi Docklet (docklet://network):
+        - FIX [P3-06] (V0.7.5 Zone 3C): Live FreeBSD Wi-Fi RSSI signal % via
+          SIOCG80211 IEEE80211_IOC_BSSID + IEEE80211_IOC_STA_INFO.
         - Verify live Wi-Fi (5 signal icons + % badge), Ethernet, and Offline
           states, SSID/IP tooltip, left-click Network Settings, middle-click
           Copy IP, and context menu.
@@ -574,7 +579,9 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
    [ok] 9.8 (Cross-Compositor) Window Title & State Flood Debounce:
         Rapid burst of window title changes or fast open/close cycle -> absorbed
         by 50ms debouncer without CPU spikes, JSON thrashing, or UI stutter
-   [ok] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
+   [ko->test] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
+        - FIX [P3-05] (V0.7.5 Zone 3A): ConsoleKit2 PrepareForSleep and
+          Session.Unlock D-Bus subscriptions -> system_resumed().
         Upgrade Reload (Issue #18):
         - Lock screen, trigger DPMS monitor sleep/wake or output reconnect,
           and unlock: verify dock restores visibility, anchoring, and
@@ -883,8 +890,8 @@ SESSION 1 RESULT: (FREEBSD / GNOME-Mutter)
 
 ================================================================================
 SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [IN PROGRESS — 95.1% (137/144)] | 136 [ok] | 0 [ko->ok]
-          1 [ko->imp] | 1 [ko->test] | 6 [  ] | 1 [NA] | 0 [ko]
+Status: [IN PROGRESS — 90.3% (130/144) | 129 [ok] | 0 [ko->ok] |
+        1 [ko->imp] | 8 [ko->test] | 6 [  ] | 1 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
@@ -1030,7 +1037,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         (e.g. 'è, é, à, ò', emoji, or non-Latin script) -> dock indicators and
         window list remain intact,
         no JSON parse errors or vanished indicators
-   [ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
+   [ko->test] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
         - Launch Chromium/Chrome PWAs (including multiple PWAs under the same
           browser profile) alongside native/Flatpak apps: verify each spawns
           its own isolated icon and running count.
@@ -1139,7 +1146,9 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         Click triggers rectangular selection (stationary animation,
         AnimationType.NONE - no mid-air leap); context menu triggers
         area/full/window/folder
-   [ok] 6.5 Session & Power Docklet (docklet://session):
+   [ko->test] 6.5 Session & Power Docklet (docklet://session):
+        - FIX [P3-05] (V0.7.5 Zone 3A): ConsoleKit2 CloseSession logout and
+          Session.Lock fallbacks + loginctl path guard on FreeBSD.
         - Left-click opens Centered Session Dialog (SessionWindow).
         - Test Lock Screen (loginctl / swaylock fallback).
         - Test Logout (labwc --exit / loginctl terminate-session).
@@ -1206,7 +1215,9 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           checkbox toggles (mouse click or Space/Enter) and applies all
           checked/unchecked docklets and animations in one single batch upon
           closing the menu.
-   [ok] 6.13 Network & Wi-Fi Docklet (docklet://network):
+   [ko->test] 6.13 Network & Wi-Fi Docklet (docklet://network):
+        - FIX [P3-06] (V0.7.5 Zone 3C): Live FreeBSD Wi-Fi RSSI signal % via
+          SIOCG80211 IEEE80211_IOC_BSSID + IEEE80211_IOC_STA_INFO.
         - Verify live Wi-Fi (5 signal icons + % badge), Ethernet, and Offline
           states, SSID/IP tooltip, left-click Network Settings, middle-click
           Copy IP, and context menu.
@@ -1240,7 +1251,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
           integers on Ejector/unread) across all icon sizes and zoom.
-   [ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
+   [ko->test] 6.18 Do Not Disturb Docklet (docklet://dnd):
         - Verify left-click toggles notification mute (bell <-> muted icon),
           syncs bidirectionally with desktop DND state, and suppresses
           'FAT/Test Files/Freedesktop/Testers/test_notification.py' banners when active.
@@ -1353,7 +1364,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         - Interactive Shortcuts & Gestures window and terminal cheatsheet
           ('wayplank --help') document Accordion controls, directional
           indicators, retention, right-click shortcuts, and icon chooser.
-   [ok] 7.12 Shortcuts & Gestures Centering:
+   [ko->test] 7.12 Shortcuts & Gestures Centering:
         - Does not apply (no window positioning possible in Labwc).
    [ok] 7.13 Capability-Gated 'Workspace Only' Filtering:
         - On KWin, Mutter & Windows 10/11+: verify 'Workspace Only' switch is
@@ -1418,7 +1429,9 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
    [ok] 9.8 (Cross-Compositor) Window Title & State Flood Debounce:
         Rapid burst of window title changes or fast open/close cycle -> absorbed
         by 50ms debouncer without CPU spikes, JSON thrashing, or UI stutter
-   [ok] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
+   [ko->test] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
+        - FIX [P3-05] (V0.7.5 Zone 3A): ConsoleKit2 PrepareForSleep and
+          Session.Unlock D-Bus subscriptions -> system_resumed().
         Upgrade Reload (Issue #18):
         - Lock screen, trigger DPMS monitor sleep/wake or output reconnect,
           and unlock: verify dock restores visibility, anchoring, and
@@ -1661,7 +1674,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           & AppImage discovery (#14, #16), folder drawer indicators, and URI/file
           drop launching operate cleanly through Hal.Apps (IAppSystem) with zero
           direct Posix / DesktopAppInfo / /proc / /sys leaks in Zone 1.
-   [ok] 14.6 Multi-Dock Engine (dock1..dock4), Empty-Dock Lifecycle, Cross-Dock
+   [ko->test] 14.6 Multi-Dock Engine (dock1..dock4), Empty-Dock Lifecycle, Cross-Dock
         Drag/Pinning, Zone-Matched Accordion Unfold & Folder UX:
         - Verify single-process Multi-Dock ('Open Dock...', 'Close This Dock'
           preserving config, 'Delete This Dock...' wiping config; 'dock1'
@@ -1727,8 +1740,8 @@ SESSION 2 RESULT: (FREEBSD / KDE-KWin)
 
 ================================================================================
 SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD)
-  Status: [IN PROGRESS — 95.0% (132/139)] | 131 [ok] | 0 [ko->ok]
-          1 [ko->imp] | 1 [ko->test] | 6 [  ] | 6 [NA] | 0 [ko]
+Status: [IN PROGRESS — 89.2% (124/139) | 123 [ok] | 0 [ko->ok] |
+        1 [ko->imp] | 9 [ko->test] | 6 [  ] | 6 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
@@ -1874,7 +1887,7 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         (e.g. 'è, é, à, ò', emoji, or non-Latin script) -> dock indicators and
         window list remain intact,
         no JSON parse errors or vanished indicators
-   [ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
+   [ko->test] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
         - Launch Chromium/Chrome PWAs (including multiple PWAs under the same
           browser profile) alongside native/Flatpak apps: verify each spawns
           its own isolated icon and running count.
@@ -1901,7 +1914,7 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         - Hides only if focused active window overlaps dock.
         - Focusing an owned/transient or same-PID/child dialog popup keeps
           the dock hidden when its parent window overlaps the dock.
-   [ok] 3.5 Dodge Maximized: Hides only when a window is maximized
+   [ko->test] 3.5 Dodge Maximized: Hides only when a window is maximized
    [NA] 3.6 Window Dodge: Hides if any window (active or inactive) overlaps dock
    [ok] 3.7 Pressure / Hover Reveal & Preferences Switch Tooltips:
         - With Hide Dock enabled, verify 'Pressure Reveal' OFF gives a 10px
@@ -1983,7 +1996,9 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         Click triggers rectangular selection (stationary animation,
         AnimationType.NONE - no mid-air leap); context menu triggers
         area/full/window/folder
-   [ok] 6.5 Session & Power Docklet (docklet://session):
+   [ko->test] 6.5 Session & Power Docklet (docklet://session):
+        - FIX [P3-05] (V0.7.5 Zone 3A): ConsoleKit2 CloseSession logout and
+          Session.Lock fallbacks + loginctl path guard on FreeBSD.
         - Left-click opens Centered Session Dialog (SessionWindow).
         - Test Lock Screen (loginctl / swaylock fallback).
         - Test Logout (labwc --exit / loginctl terminate-session).
@@ -2017,7 +2032,9 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           removed").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
-   [ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+   [ko->test] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+        - FIX [P3-03] (V0.7.5 Zone 3A): Fixed FreeBSD login1 async fallback ->
+          hal_kernel_backlight_write_raw + GNOME SettingsDaemon.Power Set.
         - Verify direct internal panel (/sys/class/backlight) control with %
           badge, 5% mouse-wheel steps, left-click presets (25/50/75/100%), and
           real-time sync with physical Fn keys.
@@ -2050,7 +2067,9 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           checkbox toggles (mouse click or Space/Enter) and applies all
           checked/unchecked docklets and animations in one single batch upon
           closing the menu.
-   [ok] 6.13 Network & Wi-Fi Docklet (docklet://network):
+   [ko->test] 6.13 Network & Wi-Fi Docklet (docklet://network):
+        - FIX [P3-06] (V0.7.5 Zone 3C): Live FreeBSD Wi-Fi RSSI signal % via
+          SIOCG80211 IEEE80211_IOC_BSSID + IEEE80211_IOC_STA_INFO.
         - Verify live Wi-Fi (5 signal icons + % badge), Ethernet, and Offline
           states, SSID/IP tooltip, left-click Network Settings, middle-click
           Copy IP, and context menu.
@@ -2111,7 +2130,7 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
-   [ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->test] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -2262,7 +2281,9 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
    [ok] 9.8 (Cross-Compositor) Window Title & State Flood Debounce:
         Rapid burst of window title changes or fast open/close cycle -> absorbed
         by 50ms debouncer without CPU spikes, JSON thrashing, or UI stutter
-   [ok] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
+   [ko->test] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
+        - FIX [P3-01] (V0.7.5 Zone 3A): LabwcBackend.handle_system_resume()
+          clears toplevel_pid_cache, refreshes windows + zero-timer Idle coalescer.
         Upgrade Reload (Issue #18):
         - Lock screen, trigger DPMS monitor sleep/wake or output reconnect,
           and unlock: verify dock restores visibility, anchoring, and
@@ -2404,7 +2425,7 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         - Right-clicking compatible applications in dock displays 'Recent
           Documents' submenu powered by FreeDesktop Gtk.RecentManager
         - Selecting a recent document opens it directly in target application
-   [ok] 12.3 Multi-Window Cairo Preview Cards Across Compositors:
+   [ko->test] 12.3 Multi-Window Cairo Preview Cards Across Compositors:
         - Left-click on app icon with 2+ open windows displays floating Cairo
           preview cards with live window thumbnails.
         - Dynamic bounds recalculation operates cleanly across KWin, Mutter,
@@ -2571,8 +2592,8 @@ SESSION 3 RESULT: (FREEBSD / Labwc-wlroots)
 
 ================================================================================
 SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
-  Status: [IN PROGRESS — 79.0% (113/143)] | 110 [ok] | 2 [ko->ok]
-          1 [ko->imp] | 28 [ko->test] | 2 [  ] | 3 [NA] | 0 [ko]
+Status: [IN PROGRESS — 79.0% (113/143) | 110 [ok] | 2 [ko->ok] |
+        1 [ko->imp] | 28 [ko->test] | 2 [  ] | 3 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
@@ -3520,8 +3541,8 @@ SESSION 4 RESULT: (Windows / Win32-DWM)
 
 ================================================================================
 SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
-  Status: [IN PROGRESS — 95.0% (133/140)] | 132 [ok] | 0 [ko->ok]
-          1 [ko->imp] | 1 [ko->test] | 6 [  ] | 0 [NA] | 0 [ko]
+Status: [IN PROGRESS — 92.1% (129/140) | 128 [ok] | 0 [ko->ok] |
+        1 [ko->imp] | 5 [ko->test] | 6 [  ] | 0 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
@@ -3623,7 +3644,9 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           silent migration initializes PinAnimation = UnpinAnimation with
           zero 'Load environment failed' dialog.
 2. WINDOW MANAGEMENT & RUNNING STATES
-   [ok] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
+   [ko->test] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
+        - FIX [P3-08] (V0.7.5 Zone 3B): LinuxProcessInspector scan_user_processes
+          populates exe_realpath/cwd; find_pid filters st_uid + exe basename.
    [ok] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
    [ok] 2.3 Left Click (Single Window - Toggle Minimize/Restore):
         Click running app icon -> activates & brings to front; click already
@@ -3665,7 +3688,7 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
         (e.g. 'è, é, à, ò', emoji, or non-Latin script) -> dock indicators and
         window list remain intact, no JSON parse errors
         or vanished indicators
-   [ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
+   [ko->test] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
         - Launch Chromium/Chrome PWAs (including multiple PWAs under the same
           browser profile) alongside native/Flatpak apps: verify each spawns
           its own isolated icon and running count.
@@ -3814,7 +3837,9 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           removed").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
-   [ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+   [ko->test] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+        - FIX [P3-03] (V0.7.5 Zone 3A): Fixed FreeBSD login1 async fallback ->
+          hal_kernel_backlight_write_raw + GNOME SettingsDaemon.Power Set.
         - Verify direct internal panel (/sys/class/backlight) control with %
           badge, 5% mouse-wheel steps, left-click presets (25/50/75/100%), and
           real-time sync with physical Fn keys.
@@ -3873,7 +3898,9 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->test] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+        - FIX [P3-07] (V0.7.5 Zone 3B): Added ALSA amixer get Master read
+          fallback in LinuxAudioTelemetry.probe_state_sync().
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
@@ -4339,8 +4366,8 @@ SESSION 5 RESULT: (GNOME / Mutter Linux)
 
 ================================================================================
 SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
-  Status: [IN PROGRESS — 97.1% (136/140)] | 132 [ok] | 3 [ko->ok]
-          1 [ko->imp] | 1 [ko->test] | 3 [  ] | 0 [NA] | 0 [ko]
+Status: [IN PROGRESS — 92.9% (130/140) | 126 [ok] | 3 [ko->ok] |
+        1 [ko->imp] | 7 [ko->test] | 3 [  ] | 0 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
@@ -4453,7 +4480,9 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           PoofWindow.render_effect_frame() at live zoomed draw_region +
           skip_slot_expand + 5-level cascade hardening (live KWin OK).
 2. WINDOW MANAGEMENT & RUNNING STATES
-   [ok] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
+   [ko->test] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
+        - FIX [P3-08] (V0.7.5 Zone 3B): LinuxProcessInspector scan_user_processes
+          populates exe_realpath/cwd; find_pid filters st_uid + exe basename.
    [ok] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
    [ok] 2.3 Left Click (Single Window - Toggle Minimize/Restore):
         Click running app icon -> activates & brings to front; click already
@@ -4496,7 +4525,7 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
         (e.g. 'è, é, à, ò', emoji, or non-Latin script) -> dock indicators and
         window list remain intact,
         no JSON parse errors or vanished indicators
-   [ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
+   [ko->test] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
         - Launch Chromium/Chrome PWAs (including multiple PWAs under the same
           browser profile) alongside native/Flatpak apps: verify each spawns
           its own isolated icon and running count.
@@ -4703,7 +4732,9 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->test] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+        - FIX [P3-07] (V0.7.5 Zone 3B): Added ALSA amixer get Master read
+          fallback in LinuxAudioTelemetry.probe_state_sync().
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
@@ -4711,7 +4742,7 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
           integers on Ejector/unread) across all icon sizes and zoom.
-   [ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
+   [ko->test] 6.18 Do Not Disturb Docklet (docklet://dnd):
         - Verify left-click toggles notification mute (bell <-> muted icon),
           syncs bidirectionally with desktop DND state, and suppresses
           'FAT/Test Files/Freedesktop/Testers/test_notification.py' banners when active.
@@ -4836,7 +4867,7 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
         - Interactive Shortcuts & Gestures window and terminal cheatsheet
           ('wayplank --help') document Accordion controls, directional
           indicators, retention, right-click shortcuts, and icon chooser.
-   [ok] 7.12 Shortcuts & Gestures Centering:
+   [ko->test] 7.12 Shortcuts & Gestures Centering:
         - Window opens properly centered on screen under KWin.
    [ok] 7.13 Capability-Gated 'Workspace Only' Filtering:
         - On KWin, Mutter & Windows 10/11+: verify 'Workspace Only' switch is
@@ -5158,7 +5189,7 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           & AppImage discovery (#14, #16), folder drawer indicators, and URI/file
           drop launching operate cleanly through Hal.Apps (IAppSystem) with zero
           direct Posix / DesktopAppInfo / /proc leaks in Zone 1.
-   [ok] 14.6 Multi-Dock Engine (dock1..dock4), Empty-Dock Lifecycle, Cross-Dock
+   [ko->test] 14.6 Multi-Dock Engine (dock1..dock4), Empty-Dock Lifecycle, Cross-Dock
         Drag/Pinning, Zone-Matched Accordion Unfold & Folder UX:
         - Verify single-process Multi-Dock ('Open Dock...', 'Close This Dock'
           preserving config, 'Delete This Dock...' wiping config; 'dock1'
@@ -5191,8 +5222,8 @@ SESSION 6 RESULT: (KDE Plasma / KWin Linux)
 
 ================================================================================
 SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
-  Status: [IN PROGRESS — 94.8% (127/134)] | 126 [ok] | 0 [ko->ok]
-          1 [ko->imp] | 1 [ko->test] | 6 [  ] | 5 [NA] | 0 [ko]
+Status: [IN PROGRESS — 89.6% (120/134) | 119 [ok] | 0 [ko->ok] |
+        1 [ko->imp] | 8 [ko->test] | 6 [  ] | 5 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
@@ -5294,7 +5325,9 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           silent migration initializes PinAnimation = UnpinAnimation with
           zero 'Load environment failed' dialog.
 2. WINDOW MANAGEMENT & RUNNING STATES
-   [ok] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
+   [ko->test] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
+        - FIX [P3-08] (V0.7.5 Zone 3B): LinuxProcessInspector scan_user_processes
+          populates exe_realpath/cwd; find_pid filters st_uid + exe basename.
    [ok] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
    [ok] 2.3 Left Click (Single Window - Toggle Minimize/Restore):
         Click running app icon -> activates & brings to front; click already
@@ -5338,7 +5371,7 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
         (e.g. 'è, é, à, ò', emoji, or non-Latin script) -> dock indicators and
         window list remain intact,
         no JSON parse errors or vanished indicators
-   [ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
+   [ko->test] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
         - Launch Chromium/Chrome PWAs (including multiple PWAs under the same
           browser profile) alongside native/Flatpak apps: verify each spawns
           its own isolated icon and running count.
@@ -5365,7 +5398,7 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
         - Hides only if focused active window overlaps dock.
         - Focusing an owned/transient or same-PID/child dialog popup keeps
           the dock hidden when its parent window overlaps the dock.
-   [ok] 3.5 Dodge Maximized: Hides only when a window is maximized
+   [ko->test] 3.5 Dodge Maximized: Hides only when a window is maximized
    [NA] 3.6 Window Dodge: Hides if any window (active or inactive) overlaps dock
    [ok] 3.7 Pressure / Hover Reveal & Preferences Switch Tooltips:
         - With Hide Dock enabled, verify 'Pressure Reveal' OFF gives a 10px
@@ -5540,7 +5573,9 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->test] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+        - FIX [P3-07] (V0.7.5 Zone 3B): Added ALSA amixer get Master read
+          fallback in LinuxAudioTelemetry.probe_state_sync().
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
@@ -5575,7 +5610,7 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
-   [ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->test] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -5726,7 +5761,9 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
    [ok] 9.8 (Cross-Compositor) Window Title & State Flood Debounce:
         Rapid burst of window title changes or fast open/close cycle -> absorbed
         by 50ms debouncer without CPU spikes, JSON thrashing, or UI stutter
-   [ok] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
+   [ko->test] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
+        - FIX [P3-01] (V0.7.5 Zone 3A): LabwcBackend.handle_system_resume()
+          clears toplevel_pid_cache, refreshes windows + zero-timer Idle coalescer.
         Upgrade Reload (Issue #18):
         - Lock screen, trigger DPMS monitor sleep/wake or output reconnect,
           and unlock: verify dock restores visibility, anchoring, and
@@ -5870,7 +5907,7 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
         - Right-clicking compatible applications in dock displays 'Recent
           Documents' submenu powered by FreeDesktop Gtk.RecentManager
         - Selecting a recent document opens it directly in target application
-   [ok] 12.3 Multi-Window Cairo Preview Cards Across Compositors:
+   [ko->test] 12.3 Multi-Window Cairo Preview Cards Across Compositors:
         - Left-click on app icon with 2+ open windows displays floating Cairo
           preview cards with live window thumbnails.
         - Dynamic bounds recalculation operates cleanly across KWin, Mutter,

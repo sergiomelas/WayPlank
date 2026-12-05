@@ -160,7 +160,28 @@ namespace Plank
 		static bool dnd_enter_hook_installed = false;
 		static bool[] mutter_dock_slot_used = new bool[16];
 		static int next_mutter_dock_slot = 15;
+		static int next_layer_dock_id = 0;
 		bool monitor_signal_connected = false;
+
+		static void on_layer_dock_destroyed (Gtk.Widget widget)
+		{
+			var key = widget.get_data<string> ("wayplank-layer-dock-key");
+			if (key != null && key != "")
+				WindowControl.release_dock_surface (key);
+		}
+
+		static string ensure_layer_dock_key (Gtk.Window window)
+		{
+			var existing = window.get_data<string> ("wayplank-layer-dock-key");
+			if (existing != null && existing != "")
+				return existing;
+
+			int pid = Hal.Runtime.get_current_pid ();
+			string key = "layer:%d:%d".printf (pid, ++next_layer_dock_id);
+			window.set_data<string> ("wayplank-layer-dock-key", key);
+			window.destroy.connect (on_layer_dock_destroyed);
+			return key;
+		}
 
 		static void on_mutter_dock_destroyed (Gtk.Widget widget)
 		{
@@ -453,7 +474,7 @@ namespace Plank
 					cache.disconnect_frame_clock ();
 					GtkLayerShell.set_exclusive_zone (window, 0);
 				}
-				WindowControl.set_reserve_space (enabled, thickness, position);
+				WindowControl.set_reserve_space_for (ensure_layer_dock_key (window), enabled, thickness, position);
 				return;
 			}
 

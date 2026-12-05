@@ -138,6 +138,10 @@ namespace Plank
 				);
 			}
 
+			if (badge_settings == null && environment_is_session_desktop (XdgSessionDesktop.KDE)) {
+				show_badges = !probe_dnd_inhibited_sync ();
+			}
+
 			if (environment_is_session_desktop (XdgSessionDesktop.GNOME | XdgSessionDesktop.UBUNTU) && schema_src != null) {
 				var notif_schema = schema_src.lookup ("org.gnome.desktop.notifications", true);
 				if (notif_schema != null && notif_schema.has_key ("show-banners")) {
@@ -163,15 +167,19 @@ namespace Plank
 			return badge_invert_boolean ? !val : val;
 		}
 
+		void update_show_badges (bool next_val)
+		{
+			if (is_disposed || show_badges == next_val)
+				return;
+			show_badges = next_val;
+			show_launcher_badges_changed ();
+		}
+
 		void on_badge_notifications_changed ()
 		{
 			if (is_disposed || badge_settings == null)
 				return;
-			bool next_val = read_badge_setting ();
-			if (show_badges != next_val) {
-				show_badges = next_val;
-				show_launcher_badges_changed ();
-			}
+			update_show_badges (read_badge_setting ());
 		}
 
 		public bool has_instant_dnd_settings ()
@@ -406,7 +414,10 @@ namespace Plank
 				string key = entry.get_child_value (0).get_string ();
 				if (key == "Inhibited") {
 					var val = entry.get_child_value (1).get_variant ();
-					dnd_state_changed (val.get_boolean ());
+					bool inhibited = val.get_boolean ();
+					dnd_state_changed (inhibited);
+					if (badge_settings == null && environment_is_session_desktop (XdgSessionDesktop.KDE))
+						update_show_badges (!inhibited);
 					break;
 				}
 			}
@@ -439,6 +450,8 @@ namespace Plank
 					);
 					inhibit_cookie = res.get_child_value (0).get_uint32 ();
 					dnd_state_changed (true);
+					if (badge_settings == null && environment_is_session_desktop (XdgSessionDesktop.KDE))
+						update_show_badges (false);
 					return;
 				} catch (Error e) {
 					debug ("DoNotDisturb: DBus Inhibit unavailable: %s", e.message);
@@ -536,6 +549,8 @@ namespace Plank
 					);
 					inhibit_cookie = 0U;
 					dnd_state_changed (false);
+					if (badge_settings == null && environment_is_session_desktop (XdgSessionDesktop.KDE))
+						update_show_badges (true);
 					return;
 				} catch (Error e) {
 					debug ("DoNotDisturb: DBus UnInhibit failed: %s", e.message);
@@ -545,6 +560,8 @@ namespace Plank
 			if (environment_is_session_desktop (XdgSessionDesktop.KDE)) {
 				inhibit_cookie = 0U;
 				dnd_state_changed (false);
+				if (badge_settings == null)
+					update_show_badges (true);
 				return;
 			}
 

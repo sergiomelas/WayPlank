@@ -42,8 +42,8 @@ namespace Plank
 		{
 			int out_vol = 70;
 			bool out_muted = false;
-			int exit_status;
-			string output;
+			int exit_status = -1;
+			string output = "";
 
 			init_mutex.lock ();
 			if (!wpctl_probed) {
@@ -77,7 +77,8 @@ namespace Plank
 			}
 
 			try {
-				if (Process.spawn_command_line_sync ("sh -c 'LC_ALL=C pactl get-sink-mute @DEFAULT_SINK@; LC_ALL=C pactl get-sink-volume @DEFAULT_SINK@'", out output, null, out exit_status) && exit_status == 0) {
+				if (Environment.find_program_in_path ("pactl") != null
+					&& Process.spawn_command_line_sync ("sh -c 'LC_ALL=C pactl get-sink-mute @DEFAULT_SINK@; LC_ALL=C pactl get-sink-volume @DEFAULT_SINK@'", out output, null, out exit_status) && exit_status == 0) {
 					var idx = output.index_of ("%");
 					if (idx > 0) {
 						bool parsed_muted = output.contains ("Mute: yes");
@@ -93,6 +94,25 @@ namespace Plank
 					}
 				}
 			} catch (Error e) { }
+
+			string? amixer_path = Environment.find_program_in_path ("amixer");
+			if (amixer_path != null) {
+				try {
+					string[] am_argv = { amixer_path, "get", "Master" };
+					if (Process.spawn_sync (null, am_argv, locale_env, SpawnFlags.STDERR_TO_DEV_NULL, null, out output, null, out exit_status) && exit_status == 0) {
+						int pct_end = output.index_of ("%]");
+						if (pct_end > 0) {
+							int pct_start = output.last_index_of ("[", pct_end);
+							if (pct_start >= 0 && pct_start + 1 < pct_end) {
+								int v = int.parse (output.slice (pct_start + 1, pct_end).strip ());
+								bool parsed_muted = output.contains ("[off]");
+								if (v >= 0)
+									return AudioState () { ok = true, volume_percent = v.clamp (0, 150), is_muted = parsed_muted };
+							}
+						}
+					}
+				} catch (Error e) { }
+			}
 
 			return AudioState () { ok = false, volume_percent = out_vol, is_muted = out_muted };
 		}

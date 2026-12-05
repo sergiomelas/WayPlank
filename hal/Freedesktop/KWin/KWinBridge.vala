@@ -26,9 +26,14 @@ namespace Plank
 			"var wayplankMinimizeSequence = 0;\n"
 			+ "var wayplankMinimizedWindows = {};\n"
 			+ "var wayplankTrackedUuids = {};\n"
-			+ "var wayplankReserveEnabled = false;\n"
-			+ "var wayplankReserveThickness = 0;\n"
-			+ "var wayplankReservePos = 3;\n"
+			+ "var wayplankReserves = {};\n"
+			+ "function hasActiveWayplankReserves () {\n"
+			+ "    for (var k in wayplankReserves) {\n"
+			+ "        if (wayplankReserves.hasOwnProperty(k) && wayplankReserves[k] && wayplankReserves[k].enabled && wayplankReserves[k].thickness > 0)\n"
+			+ "            return true;\n"
+			+ "    }\n"
+			+ "    return false;\n"
+			+ "}\n"
 			+ "\n"
 			+ "function findWayplankDockOutput () {\n"
 			+ "    var allClients = getAllWindows();\n"
@@ -48,7 +53,7 @@ namespace Plank
 			+ "}\n"
 			+ "\n"
 			+ "function clampWindowToReserve (client, cachedDockOut, cachedArea) {\n"
-			+ "    if (!wayplankReserveEnabled || wayplankReserveThickness <= 0) return;\n"
+			+ "    if (!hasActiveWayplankReserves()) return;\n"
 			+ "    if (!client || client.deleted === true || isWayplankOrIgnoredClient(client)) return;\n"
 			+ "    if (client.specialWindow === true || client.popupWindow === true || client.skipTaskbar === true) return;\n"
 			+ "    if (typeof client.normalWindow !== \"undefined\" && client.normalWindow === false && client.dialog !== true) return;\n"
@@ -71,33 +76,43 @@ namespace Plank
 			+ "            if (pa.x + pa.width < maxRight) maxRight = pa.x + pa.width;\n"
 			+ "            if (pa.y + pa.height < maxBottom) maxBottom = pa.y + pa.height;\n"
 			+ "        }\n"
-			+ "        if (wayplankReservePos === 3)\n"
-			+ "            maxBottom = Math.min(maxBottom, og.y + og.height - wayplankReserveThickness);\n"
-			+ "        else if (wayplankReservePos === 2)\n"
-			+ "            minY = Math.max(minY, og.y + wayplankReserveThickness);\n"
-			+ "        else if (wayplankReservePos === 0)\n"
-			+ "            minX = Math.max(minX, og.x + wayplankReserveThickness);\n"
-			+ "        else if (wayplankReservePos === 1)\n"
-			+ "            maxRight = Math.min(maxRight, og.x + og.width - wayplankReserveThickness);\n"
+			+ "        var clampBottom = false, clampTop = false, clampLeft = false, clampRight = false;\n"
+			+ "        for (var rk in wayplankReserves) {\n"
+			+ "            if (!wayplankReserves.hasOwnProperty(rk)) continue;\n"
+			+ "            var rv = wayplankReserves[rk];\n"
+			+ "            if (!rv || !rv.enabled || rv.thickness <= 0) continue;\n"
+			+ "            if (rv.pos === 3) {\n"
+			+ "                maxBottom = Math.min(maxBottom, og.y + og.height - rv.thickness);\n"
+			+ "                clampBottom = true;\n"
+			+ "            } else if (rv.pos === 2) {\n"
+			+ "                minY = Math.max(minY, og.y + rv.thickness);\n"
+			+ "                clampTop = true;\n"
+			+ "            } else if (rv.pos === 0) {\n"
+			+ "                minX = Math.max(minX, og.x + rv.thickness);\n"
+			+ "                clampLeft = true;\n"
+			+ "            } else if (rv.pos === 1) {\n"
+			+ "                maxRight = Math.min(maxRight, og.x + og.width - rv.thickness);\n"
+			+ "                clampRight = true;\n"
+			+ "            }\n"
+			+ "        }\n"
 			+ "        var g = client.frameGeometry;\n"
 			+ "        if (!g || g.width <= 0 || g.height <= 0) return;\n"
 			+ "        var nx = g.x, ny = g.y, nw = g.width, nh = g.height;\n"
-			+ "        if (wayplankReservePos === 3 || wayplankReservePos === 2) {\n"
-			+ "            if (wayplankReservePos === 3 && ny + nh > maxBottom) {\n"
-			+ "                if (client.moveable !== false) ny = Math.max(minY, maxBottom - nh);\n"
-			+ "                if (ny + nh > maxBottom && client.resizable !== false) nh = Math.max(120, maxBottom - ny);\n"
-			+ "            } else if (wayplankReservePos === 2 && ny < minY) {\n"
-			+ "                if (client.moveable !== false) ny = minY;\n"
-			+ "                if (ny + nh > maxBottom && client.resizable !== false) nh = Math.max(120, maxBottom - ny);\n"
-			+ "            }\n"
-			+ "        } else if (wayplankReservePos === 0 || wayplankReservePos === 1) {\n"
-			+ "            if (wayplankReservePos === 1 && nx + nw > maxRight) {\n"
-			+ "                if (client.moveable !== false) nx = Math.max(minX, maxRight - nw);\n"
-			+ "                if (nx + nw > maxRight && client.resizable !== false) nw = Math.max(160, maxRight - nx);\n"
-			+ "            } else if (wayplankReservePos === 0 && nx < minX) {\n"
-			+ "                if (client.moveable !== false) nx = minX;\n"
-			+ "                if (nx + nw > maxRight && client.resizable !== false) nw = Math.max(160, maxRight - nx);\n"
-			+ "            }\n"
+			+ "        if (clampBottom && ny + nh > maxBottom) {\n"
+			+ "            if (client.moveable !== false) ny = Math.max(minY, maxBottom - nh);\n"
+			+ "            if (ny + nh > maxBottom && client.resizable !== false) nh = Math.max(120, maxBottom - ny);\n"
+			+ "        }\n"
+			+ "        if (clampTop && ny < minY) {\n"
+			+ "            if (client.moveable !== false) ny = minY;\n"
+			+ "            if (ny + nh > maxBottom && client.resizable !== false) nh = Math.max(120, maxBottom - ny);\n"
+			+ "        }\n"
+			+ "        if (clampRight && nx + nw > maxRight) {\n"
+			+ "            if (client.moveable !== false) nx = Math.max(minX, maxRight - nw);\n"
+			+ "            if (nx + nw > maxRight && client.resizable !== false) nw = Math.max(160, maxRight - nx);\n"
+			+ "        }\n"
+			+ "        if (clampLeft && nx < minX) {\n"
+			+ "            if (client.moveable !== false) nx = minX;\n"
+			+ "            if (nx + nw > maxRight && client.resizable !== false) nw = Math.max(160, maxRight - nx);\n"
 			+ "        }\n"
 			+ "        if (Math.abs(nx - g.x) >= 1 || Math.abs(ny - g.y) >= 1 || Math.abs(nw - g.width) >= 1 || Math.abs(nh - g.height) >= 1) {\n"
 			+ "            g.x = Math.round(nx);\n"
@@ -110,7 +125,7 @@ namespace Plank
 			+ "}\n"
 			+ "\n"
 			+ "function clampAllWindowsToReserve () {\n"
-			+ "    if (!wayplankReserveEnabled || wayplankReserveThickness <= 0) return;\n"
+			+ "    if (!hasActiveWayplankReserves()) return;\n"
 			+ "    var dockOut = findWayplankDockOutput();\n"
 			+ "    if (!dockOut || !dockOut.geometry) return;\n"
 			+ "    var cachedArea = null;\n"
@@ -169,12 +184,17 @@ namespace Plank
 			+ "        if (!panelReported && client.dock === true && String(client.resourceClass || \"\").toLowerCase() === \"plasmashell\") {\n"
 			+ "            if (client.internalId)\n"
 			+ "                wayplankTrackedUuids[String(client.internalId)] = true;\n"
-			+ "            var ox = (client.output && client.output.geometry) ? client.output.geometry.x : client.frameGeometry.x;\n"
-			+ "            var oy = (client.output && client.output.geometry) ? client.output.geometry.y : client.frameGeometry.y;\n"
+			+ "            var og = (client.output && client.output.geometry) ? client.output.geometry : null;\n"
+			+ "            var ox = og ? og.x : client.frameGeometry.x;\n"
+			+ "            var oy = og ? og.y : client.frameGeometry.y;\n"
+			+ "            var ow = og ? og.width : 0;\n"
+			+ "            var oh = og ? og.height : 0;\n"
 			+ "            windows.push({\n"
 			+ "                uuid: \"__wayplank_primary_panel__\",\n"
 			+ "                x: ox,\n"
-			+ "                y: oy\n"
+			+ "                y: oy,\n"
+			+ "                width: ow,\n"
+			+ "                height: oh\n"
 			+ "            });\n"
 			+ "            panelReported = true;\n"
 			+ "            return;\n"
@@ -317,7 +337,7 @@ namespace Plank
 			+ "                if (window.onAllDesktops !== true) window.onAllDesktops = true;\n"
 			+ "                if (window.skipTaskbar !== true) window.skipTaskbar = true;\n"
 			+ "                if (window.skipPager !== true) window.skipPager = true;\n"
-			+ "                if (wayplankReserveEnabled && !isOverlay && window.dialog !== true)\n"
+			+ "                if (hasActiveWayplankReserves() && !isOverlay && window.dialog !== true)\n"
 			+ "                    clampAllWindowsToReserve();\n"
 			+ "            }\n"
 			+ "        } catch (e) { }\n"
@@ -461,15 +481,27 @@ namespace Plank
 			+ "}\n"
 			+ "\n"
 			+ "function applyWindowCommand (uuid, action) {\n"
-			+ "    if (uuid === \"__reserve__\" && action && String(action).indexOf(\"set_reserve:\") === 0) {\n"
-			+ "        var parts = String(action).split(\":\");\n"
-			+ "        if (parts.length >= 4) {\n"
-			+ "            wayplankReserveEnabled = (parts[1] === \"1\");\n"
-			+ "            wayplankReserveThickness = parseInt(parts[2], 10) || 0;\n"
-			+ "            wayplankReservePos = parseInt(parts[3], 10);\n"
-			+ "            if (isNaN(wayplankReservePos)) wayplankReservePos = 3;\n"
-			+ "            if (wayplankReserveEnabled && wayplankReserveThickness > 0)\n"
-			+ "                clampAllWindowsToReserve();\n"
+			+ "    if (uuid === \"__reserve__\" || (uuid && String(uuid).indexOf(\"__reserve__:\") === 0)) {\n"
+			+ "        var rKey = (String(uuid).indexOf(\"__reserve__:\") === 0) ? String(uuid).substring(\"__reserve__:\".length) : \"default\";\n"
+			+ "        if (!rKey) rKey = \"default\";\n"
+			+ "        if (action === \"release_reserve\") {\n"
+			+ "            delete wayplankReserves[rKey];\n"
+			+ "            return;\n"
+			+ "        }\n"
+			+ "        if (action && String(action).indexOf(\"set_reserve:\") === 0) {\n"
+			+ "            var parts = String(action).split(\":\");\n"
+			+ "            if (parts.length >= 4) {\n"
+			+ "                var rEn = (parts[1] === \"1\");\n"
+			+ "                var rTh = parseInt(parts[2], 10) || 0;\n"
+			+ "                var rPos = parseInt(parts[3], 10);\n"
+			+ "                if (isNaN(rPos)) rPos = 3;\n"
+			+ "                if (!rEn || rTh <= 0) {\n"
+			+ "                    delete wayplankReserves[rKey];\n"
+			+ "                } else {\n"
+			+ "                    wayplankReserves[rKey] = { enabled: true, thickness: rTh, pos: rPos };\n"
+			+ "                    clampAllWindowsToReserve();\n"
+			+ "                }\n"
+			+ "            }\n"
 			+ "        }\n"
 			+ "        return;\n"
 			+ "    }\n"
@@ -578,6 +610,8 @@ namespace Plank
 		static bool has_panel_mon = false;
 		static int panel_mon_x = 0;
 		static int panel_mon_y = 0;
+		static int panel_mon_w = 0;
+		static int panel_mon_h = 0;
 		public signal void state_changed ();
 		public signal void bridge_reconnected ();
 
@@ -585,6 +619,15 @@ namespace Plank
 		{
 			x = panel_mon_x;
 			y = panel_mon_y;
+			return has_panel_mon;
+		}
+
+		public static bool get_primary_panel_monitor_geometry (out int x, out int y, out int width, out int height)
+		{
+			x = panel_mon_x;
+			y = panel_mon_y;
+			width = panel_mon_w;
+			height = panel_mon_h;
 			return has_panel_mon;
 		}
 
@@ -661,6 +704,8 @@ namespace Plank
 						if (json.has_member ("x") && json.has_member ("y")) {
 							panel_mon_x = (int) json.get_double_member ("x");
 							panel_mon_y = (int) json.get_double_member ("y");
+							panel_mon_w = (json.has_member ("width") && !json.get_null_member ("width")) ? (int) json.get_double_member ("width") : 0;
+							panel_mon_h = (json.has_member ("height") && !json.get_null_member ("height")) ? (int) json.get_double_member ("height") : 0;
 							has_panel_mon = true;
 						}
 						continue;
@@ -736,11 +781,16 @@ namespace Plank
 		 * Queues a window command (e.g. "activate", "toggle", or "close") to be applied
 		 * the next time the KWin script polls for pending commands.
 		 */
-		public static void queue_command (string uuid, string action)
+		public static bool queue_command (string uuid, string action)
 		{
+			if (is_shutting_down || script_id < 0 || uuid == "" || action == "")
+				return false;
+			if (DbusBroker.get_default ().get_session_bus () == null)
+				return false;
 			debug ("Wayplank: queued KWin command uuid=%s action=%s", uuid, action);
 			pending_commands.add (new CommandEntry (uuid, action));
 			invoke_apply_shortcut ();
+			return true;
 		}
 
 		static bool is_shutting_down = false;
@@ -753,27 +803,66 @@ namespace Plank
 			return "wayplank-bridge-%s".printf (active_shortcut_name);
 		}
 
-		static bool last_reserve_set = false;
-		static bool last_reserve_enabled = false;
-		static int last_reserve_thickness = 0;
-		static Gtk.PositionType last_reserve_position = Gtk.PositionType.BOTTOM;
+		class ReserveEntry {
+			public bool enabled;
+			public int thickness;
+			public Gtk.PositionType position;
+
+			public ReserveEntry (bool enabled, int thickness, Gtk.PositionType position)
+			{
+				this.enabled = enabled;
+				this.thickness = thickness;
+				this.position = position;
+			}
+		}
+
+		static Gee.HashMap<string, ReserveEntry> reserve_states = new Gee.HashMap<string, ReserveEntry> ();
 
 		public static void set_reserve_space (bool enabled, int thickness, Gtk.PositionType position)
 		{
-			last_reserve_set = true;
-			last_reserve_enabled = enabled;
-			last_reserve_thickness = thickness;
-			last_reserve_position = position;
+			set_reserve_space_for ("default", enabled, thickness, position);
+		}
+
+		public static void set_reserve_space_for (string dock_key, bool enabled, int thickness, Gtk.PositionType position)
+		{
+			string key = (dock_key != "") ? dock_key : "default";
+			reserve_states.set (key, new ReserveEntry (enabled, thickness, position));
 			if (is_shutting_down)
 				return;
+			string target_uuid = "__reserve__:%s".printf (key);
 			for (int i = pending_commands.size - 1; i >= 0; i--) {
-				if (pending_commands.get (i).uuid == "__reserve__")
+				if (pending_commands.get (i).uuid == target_uuid)
 					pending_commands.remove_at (i);
 			}
 			string act = "set_reserve:%d:%d:%d".printf (enabled ? 1 : 0, thickness, (int) position);
-			pending_commands.add (new CommandEntry ("__reserve__", act));
+			pending_commands.add (new CommandEntry (target_uuid, act));
 			if (script_id >= 0)
 				invoke_apply_shortcut ();
+		}
+
+		public static void release_reserve_space_for (string dock_key)
+		{
+			string key = (dock_key != "") ? dock_key : "default";
+			reserve_states.unset (key);
+			if (is_shutting_down)
+				return;
+			string target_uuid = "__reserve__:%s".printf (key);
+			for (int i = pending_commands.size - 1; i >= 0; i--) {
+				if (pending_commands.get (i).uuid == target_uuid)
+					pending_commands.remove_at (i);
+			}
+			pending_commands.add (new CommandEntry (target_uuid, "release_reserve"));
+			if (script_id >= 0)
+				invoke_apply_shortcut ();
+		}
+
+		static void replay_active_reserves ()
+		{
+			foreach (var entry in reserve_states.entries) {
+				var st = entry.value;
+				if (st.enabled && st.thickness > 0)
+					set_reserve_space_for (entry.key, st.enabled, st.thickness, st.position);
+			}
 		}
 		
 		/**
@@ -878,6 +967,7 @@ namespace Plank
 			is_shutting_down = true;
 			last_script_start_us = 0;
 			cancel_reload_retry ();
+			reserve_states.clear ();
 			window_state = null;
 			window_state_array = null;
 			if (showing_desktop_signal_id > 0U || plasma_edit_mode_signal_id > 0U) {
@@ -930,8 +1020,7 @@ namespace Plank
 
 			start ();
 			if (script_id >= 0) {
-				if (last_reserve_set && last_reserve_enabled && last_reserve_thickness > 0)
-					set_reserve_space (last_reserve_enabled, last_reserve_thickness, last_reserve_position);
+				replay_active_reserves ();
 				get_default ().bridge_reconnected ();
 			} else {
 				schedule_reload_retry ();
@@ -951,8 +1040,7 @@ namespace Plank
 				start ();
 				if (script_id >= 0) {
 					reload_retry_attempts = 0;
-					if (last_reserve_set && last_reserve_enabled && last_reserve_thickness > 0)
-						set_reserve_space (last_reserve_enabled, last_reserve_thickness, last_reserve_position);
+					replay_active_reserves ();
 					get_default ().bridge_reconnected ();
 				} else {
 					schedule_reload_retry ();

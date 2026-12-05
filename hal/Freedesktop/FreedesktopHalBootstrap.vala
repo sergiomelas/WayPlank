@@ -131,14 +131,12 @@ namespace Plank
 
 		public bool perform_window_action (string win_id, WindowAction action)
 		{
-			WindowControl.queue_command (win_id, action.to_command_name ());
-			return true;
+			return WindowControl.queue_command (win_id, action.to_command_name ());
 		}
 
 		public bool toggle_show_desktop ()
 		{
-			WindowControl.queue_command ("desktop", "toggle_desktop");
-			return true;
+			return WindowControl.queue_command ("desktop", "toggle_desktop");
 		}
 
 		public bool any_window_intersects (Gdk.Rectangle rect)

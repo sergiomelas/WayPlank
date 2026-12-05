@@ -40,7 +40,14 @@ namespace Plank
 		bool session_watchers_installed = false;
 		uint login_sleep_sub_id = 0U;
 		uint login_unlock_sub_id = 0U;
+		uint ck_sleep_sub_id = 0U;
+		uint ck_unlock_sub_id = 0U;
 		Gee.ArrayList<uint>? screensaver_sub_ids = null;
+
+		~FreedesktopPlatformRuntime ()
+		{
+			cleanup ();
+		}
 
 		construct
 		{
@@ -296,6 +303,37 @@ namespace Plank
 						}
 					);
 					debug ("Subscribed to systemd-logind Session.Unlock signal");
+
+					// 1b. ConsoleKit2 sleep/resume + session unlock signals (FreeBSD / non-systemd)
+					ck_sleep_sub_id = system_bus.signal_subscribe (
+						"org.freedesktop.ConsoleKit",
+						"org.freedesktop.ConsoleKit.Manager",
+						"PrepareForSleep",
+						"/org/freedesktop/ConsoleKit/Manager",
+						null,
+						DBusSignalFlags.NONE,
+						(conn, sender, path, iface, signal_name, parameters) => {
+							bool is_sleeping = false;
+							parameters.get ("(b)", out is_sleeping);
+							if (!is_sleeping) {
+								message ("ConsoleKit2 resume detected! Scheduling dock refresh...");
+								system_resumed (800);
+							}
+						}
+					);
+					ck_unlock_sub_id = system_bus.signal_subscribe (
+						"org.freedesktop.ConsoleKit",
+						"org.freedesktop.ConsoleKit.Session",
+						"Unlock",
+						null,
+						null,
+						DBusSignalFlags.NONE,
+						(conn, sender, path, iface, signal_name, parameters) => {
+							message ("ConsoleKit2 Session Unlock detected! Scheduling dock refresh...");
+							system_resumed (500);
+						}
+					);
+					debug ("Subscribed to ConsoleKit2 PrepareForSleep and Session.Unlock signals");
 				} else {
 					debug ("Unable to subscribe to systemd-logind signals: system bus unavailable");
 				}
@@ -372,6 +410,14 @@ namespace Plank
 				if (login_unlock_sub_id > 0U) {
 					system_bus.signal_unsubscribe (login_unlock_sub_id);
 					login_unlock_sub_id = 0U;
+				}
+				if (ck_sleep_sub_id > 0U) {
+					system_bus.signal_unsubscribe (ck_sleep_sub_id);
+					ck_sleep_sub_id = 0U;
+				}
+				if (ck_unlock_sub_id > 0U) {
+					system_bus.signal_unsubscribe (ck_unlock_sub_id);
+					ck_unlock_sub_id = 0U;
 				}
 			}
 

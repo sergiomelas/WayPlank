@@ -109,10 +109,44 @@ namespace Plank
 			}
 		}
 
+		static double read_kde_font_scale ()
+		{
+			var kcmfonts_path = Path.build_filename (Environment.get_user_config_dir (), "kcmfonts");
+			if (!FileUtils.test (kcmfonts_path, FileTest.EXISTS))
+				return 0.0;
+			try {
+				string contents;
+				FileUtils.get_contents (kcmfonts_path, out contents);
+				bool in_general = false;
+				foreach (unowned string line in contents.split ("\n")) {
+					var trimmed = line.strip ();
+					if (trimmed.has_prefix ("[") && trimmed.has_suffix ("]")) {
+						in_general = (trimmed == "[General]");
+						continue;
+					}
+					if (in_general && trimmed.has_prefix ("forceFontDPI=")) {
+						double dpi = double.parse (trimmed.substring ("forceFontDPI=".length).strip ());
+						if (dpi >= 48.0 && dpi <= 480.0)
+							return dpi / 96.0;
+						break;
+					}
+				}
+			} catch (Error e) { }
+			return 0.0;
+		}
+
 		public double get_font_scale_factor ()
 		{
-			if (gnome_settings != null && gnome_settings.settings_schema.has_key ("text-scaling-factor"))
-				return gnome_settings.get_double ("text-scaling-factor");
+			if (environment_is_session_desktop (XdgSessionDesktop.KDE)) {
+				double kde_scale = read_kde_font_scale ();
+				if (kde_scale > 0.0)
+					return kde_scale;
+			}
+			if (gnome_settings != null && gnome_settings.settings_schema.has_key ("text-scaling-factor")) {
+				double scale = gnome_settings.get_double ("text-scaling-factor");
+				if (scale > 0.0)
+					return scale;
+			}
 			return 1.0;
 		}
 

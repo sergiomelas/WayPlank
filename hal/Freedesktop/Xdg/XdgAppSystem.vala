@@ -145,9 +145,8 @@ namespace Plank
 
 		Gee.HashMap<string, CachedLauncher> launcher_cache = new Gee.HashMap<string, CachedLauncher> ();
 		Gee.ArrayList<FileMonitor> dir_monitors = new Gee.ArrayList<FileMonitor> ();
-		Gee.ArrayList<FileMonitor> browser_session_monitors = new Gee.ArrayList<FileMonitor> ();
-		Gee.HashSet<string> watched_browser_session_dirs = new Gee.HashSet<string> ();
-		bool browser_session_watch_active = false;
+		Gee.HashMap<BrowserFamily, Gee.ArrayList<FileMonitor>> browser_session_monitors = new Gee.HashMap<BrowserFamily, Gee.ArrayList<FileMonitor>> ();
+		Gee.HashMap<BrowserFamily, Gee.HashSet<string>> watched_browser_session_dirs = new Gee.HashMap<BrowserFamily, Gee.HashSet<string>> ();
 		Gee.ArrayList<string> extra_watched_uris = new Gee.ArrayList<string> ();
 		uint debounce_timer_id = 0U;
 
@@ -2530,29 +2529,44 @@ namespace Plank
 			return list.to_array ();
 		}
 
-		void cancel_browser_session_monitors ()
+		void cancel_browser_session_monitors_for (BrowserFamily family)
 		{
-			foreach (var mon in browser_session_monitors)
-				mon.cancel ();
-			browser_session_monitors.clear ();
-			watched_browser_session_dirs.clear ();
-			browser_session_watch_active = false;
+			if (browser_session_monitors.has_key (family)) {
+				foreach (var mon in browser_session_monitors.get (family))
+					mon.cancel ();
+				browser_session_monitors.unset (family);
+			}
+			watched_browser_session_dirs.unset (family);
 		}
 
-		static void attach_browser_session_dir_monitor (XdgAppSystem target, string dir_path, int level)
+		void cancel_browser_session_monitors ()
 		{
-			if (dir_path == "" || target.watched_browser_session_dirs.contains (dir_path))
+			foreach (var list in browser_session_monitors.values) {
+				foreach (var mon in list)
+					mon.cancel ();
+			}
+			browser_session_monitors.clear ();
+			watched_browser_session_dirs.clear ();
+		}
+
+		static void attach_browser_session_dir_monitor (XdgAppSystem target, BrowserFamily family, string dir_path, int level)
+		{
+			if (dir_path == "" || !target.watched_browser_session_dirs.has_key (family))
+				return;
+			var dirs = target.watched_browser_session_dirs.get (family);
+			var mons = target.browser_session_monitors.get (family);
+			if (dirs == null || mons == null || dirs.contains (dir_path))
 				return;
 			if (!FileUtils.test (dir_path, FileTest.IS_DIR))
 				return;
 			try {
 				var mon = File.new_for_path (dir_path).monitor_directory (FileMonitorFlags.NONE, null);
-				target.watched_browser_session_dirs.add (dir_path);
-				target.browser_session_monitors.add (mon);
+				dirs.add (dir_path);
+				mons.add (mon);
 				GLib.WeakRef weak_self = GLib.WeakRef (target);
 				mon.changed.connect ((f, other, ev) => {
 					var self = (XdgAppSystem?) weak_self.get ();
-					if (self == null || !self.browser_session_watch_active)
+					if (self == null || !self.browser_session_monitors.has_key (family))
 						return;
 					string? p = f.get_path ();
 					if (p == null || p == "")
@@ -2560,22 +2574,39 @@ namespace Plank
 					string bname = Path.get_basename (p);
 					string bdown = bname.down ();
 					if (level == 0) {
-						if (bname == "Local State") {
+						if (bname == "Local State" || bdown == "profiles.ini") {
 							self.browser_sessions_changed ();
+						} else if (family == BrowserFamily.FIREFOX) {
+							if (FileUtils.test (p, FileTest.IS_DIR) && !bdown.has_prefix (".")) {
+								attach_browser_session_dir_monitor (self, family, p, 1);
+								attach_browser_session_dir_monitor (self, family, Path.build_filename (p, "sessionstore-backups"), 2);
+								self.browser_sessions_changed ();
+							}
 						} else if (bdown == "default" || bdown.has_prefix ("profile ")) {
-							attach_browser_session_dir_monitor (self, p, 1);
-							attach_browser_session_dir_monitor (self, Path.build_filename (p, "Sessions"), 2);
-							attach_browser_session_dir_monitor (self, Path.build_filename (p, "Sessions_Encrypted"), 2);
+							attach_browser_session_dir_monitor (self, family, p, 1);
+							attach_browser_session_dir_monitor (self, family, Path.build_filename (p, "Sessions"), 2);
+							attach_browser_session_dir_monitor (self, family, Path.build_filename (p, "Sessions_Encrypted"), 2);
 							self.browser_sessions_changed ();
 						}
 					} else if (level == 1) {
-						if (bdown == "sessions" || bdown == "sessions_encrypted") {
-							attach_browser_session_dir_monitor (self, p, 2);
+						if (family == BrowserFamily.FIREFOX) {
+							if (bdown == "sessionstore-backups") {
+								attach_browser_session_dir_monitor (self, family, p, 2);
+								self.browser_sessions_changed ();
+							} else if (bdown.has_prefix ("sessionstore")) {
+								self.browser_sessions_changed ();
+							}
+						} else if (bdown == "sessions" || bdown == "sessions_encrypted") {
+							attach_browser_session_dir_monitor (self, family, p, 2);
 							self.browser_sessions_changed ();
 						}
 					} else {
-						if (bdown.has_prefix ("session_"))
+						if (family == BrowserFamily.FIREFOX) {
+							if (bdown.has_prefix ("recovery.") || bdown.has_prefix ("previous."))
+								self.browser_sessions_changed ();
+						} else if (bdown.has_prefix ("session_")) {
 							self.browser_sessions_changed ();
+						}
 					}
 				});
 			} catch { }
@@ -2584,29 +2615,38 @@ namespace Plank
 		public void set_browser_session_watch (BrowserFamily family, bool active)
 		{
 			if (!active) {
-				if (browser_session_watch_active)
-					cancel_browser_session_monitors ();
+				cancel_browser_session_monitors_for (family);
 				return;
 			}
-			if (browser_session_watch_active)
+			if (browser_session_monitors.has_key (family))
 				return;
 
-			browser_session_watch_active = true;
+			browser_session_monitors.set (family, new Gee.ArrayList<FileMonitor> ());
+			watched_browser_session_dirs.set (family, new Gee.HashSet<string> ());
+
 			foreach (unowned string ls_path in get_browser_local_state_paths (family)) {
 				string user_data_dir = Path.get_dirname (ls_path);
 				if (!FileUtils.test (user_data_dir, FileTest.IS_DIR))
 					continue;
-				attach_browser_session_dir_monitor (this, user_data_dir, 0);
+				attach_browser_session_dir_monitor (this, family, user_data_dir, 0);
 				try {
 					var d = Dir.open (user_data_dir, 0);
 					unowned string? entry = null;
 					while ((entry = d.read_name ()) != null) {
 						string edown = entry.down ();
-						if (edown == "default" || edown.has_prefix ("profile ")) {
+						if (family == BrowserFamily.FIREFOX) {
+							if (edown.has_prefix (".") || edown == "crash reports" || edown == "pending pings")
+								continue;
 							string prof_dir = Path.build_filename (user_data_dir, entry);
-							attach_browser_session_dir_monitor (this, prof_dir, 1);
-							attach_browser_session_dir_monitor (this, Path.build_filename (prof_dir, "Sessions"), 2);
-							attach_browser_session_dir_monitor (this, Path.build_filename (prof_dir, "Sessions_Encrypted"), 2);
+							if (FileUtils.test (prof_dir, FileTest.IS_DIR)) {
+								attach_browser_session_dir_monitor (this, family, prof_dir, 1);
+								attach_browser_session_dir_monitor (this, family, Path.build_filename (prof_dir, "sessionstore-backups"), 2);
+							}
+						} else if (edown == "default" || edown.has_prefix ("profile ")) {
+							string prof_dir = Path.build_filename (user_data_dir, entry);
+							attach_browser_session_dir_monitor (this, family, prof_dir, 1);
+							attach_browser_session_dir_monitor (this, family, Path.build_filename (prof_dir, "Sessions"), 2);
+							attach_browser_session_dir_monitor (this, family, Path.build_filename (prof_dir, "Sessions_Encrypted"), 2);
 						}
 					}
 				} catch { }

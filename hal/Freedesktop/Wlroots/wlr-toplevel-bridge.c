@@ -237,6 +237,8 @@ handle_toplevel_state (void *data, struct zwlr_foreign_toplevel_handle_v1 *handl
     t->minimized = is_min;
     t->active = is_act;
     t->fullscreen = is_full;
+    if (!is_min && is_act && !is_wayplank_toplevel (t))
+        showing_desktop = FALSE;
 }
 
 static void
@@ -664,38 +666,12 @@ wlr_toplevel_bridge_queue_command (const gchar *target, const gchar *action)
     return TRUE;
 }
 
-gboolean
-wlr_toplevel_bridge_any_window_intersects (int x, int y, int width, int height)
-{
-    (void)x; (void)y; (void)width; (void)height;
-    for (GList *l = toplevel_list; l != NULL; l = l->next) {
-        WlrToplevel *t = (WlrToplevel *)l->data;
-        if (t->active && !t->minimized && !is_wayplank_toplevel (t)) {
-            return TRUE;
-        }
-    }
-    return FALSE;
-}
-
-gboolean
-wlr_toplevel_bridge_active_window_intersects (int x, int y, int width, int height)
-{
-    (void)x; (void)y; (void)width; (void)height;
-    for (GList *l = toplevel_list; l != NULL; l = l->next) {
-        WlrToplevel *t = (WlrToplevel *)l->data;
-        if (t->active && !t->minimized && !is_wayplank_toplevel (t)) {
-            return TRUE;
-        }
-    }
-    return FALSE;
-}
-
 /*
  * wlr-foreign-toplevel exposes no window coordinates, only the outputs a
  * toplevel is on (HAL_BUSES.md §3.6 "active-output approximation"). Resolve
- * the dock's output from the global dock rect so maximized/fullscreen windows
- * on another monitor never hide the dock. Unknown output info keeps the
- * previous behaviour (window counted).
+ * the dock's output from the global dock rect so windows on another monitor
+ * never hide the dock. Unknown output info keeps the previous behaviour
+ * (window counted).
  */
 static struct wl_output *
 resolve_dock_output (int x, int y, int width, int height)
@@ -724,6 +700,36 @@ toplevel_on_output (WlrToplevel *t, struct wl_output *output)
     for (guint i = 0; i < t->outputs->len; i++) {
         if (g_ptr_array_index (t->outputs, i) == output)
             return TRUE;
+    }
+    return FALSE;
+}
+
+gboolean
+wlr_toplevel_bridge_any_window_intersects (int x, int y, int width, int height)
+{
+    if (showing_desktop)
+        return FALSE;
+    struct wl_output *dock_output = resolve_dock_output (x, y, width, height);
+    for (GList *l = toplevel_list; l != NULL; l = l->next) {
+        WlrToplevel *t = (WlrToplevel *)l->data;
+        if (!t->minimized && !is_wayplank_toplevel (t)
+            && toplevel_on_output (t, dock_output)) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+gboolean
+wlr_toplevel_bridge_active_window_intersects (int x, int y, int width, int height)
+{
+    struct wl_output *dock_output = resolve_dock_output (x, y, width, height);
+    for (GList *l = toplevel_list; l != NULL; l = l->next) {
+        WlrToplevel *t = (WlrToplevel *)l->data;
+        if (t->active && !t->minimized && !is_wayplank_toplevel (t)
+            && toplevel_on_output (t, dock_output)) {
+            return TRUE;
+        }
     }
     return FALSE;
 }

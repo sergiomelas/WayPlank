@@ -457,6 +457,8 @@ namespace Plank
 					snap.is_alive = true;
 					snap.uid_matches_self = true;
 					snap.executable_comm = get_process_comm (pid);
+					snap.exe_realpath = get_process_exe_realpath (pid);
+					snap.working_dir = get_process_cwd (pid);
 					snap.full_cmdline = get_process_cmdline (pid);
 					if (snap.full_cmdline != "")
 						snap.cmdline_argv = Hal.Runtime.parse_command_argv (snap.full_cmdline);
@@ -499,6 +501,7 @@ namespace Plank
 				short_cls = target_cls.has_prefix ("chromium-") ? "chromium" : "chrome";
 			string short_prefix = short_cls.length > 15 ? short_cls.substring (0, 15) : short_cls;
 
+			var my_uid = Posix.getuid ();
 			try {
 				var proc_dir = Dir.open ("/proc", 0);
 				unowned string? entry = null;
@@ -507,21 +510,31 @@ namespace Plank
 					if (pid <= 0)
 						continue;
 
+					Posix.Stat st;
+					if (Posix.stat ("/proc/%s".printf (entry), out st) != 0 || st.st_uid != my_uid)
+						continue;
+
 					var comm = get_process_comm (pid).down ();
 					if (comm == "")
 						continue;
 
+					var exe_path = get_process_exe_realpath (pid);
+					var exe_base = (exe_path != "") ? Path.get_basename (exe_path).down () : "";
 					var cmdline = get_process_cmdline (pid);
 					var cmd_lower = cmdline.down ();
 
-					bool exact_match = (comm == target_cls || comm == comm_prefix || cmd_lower.contains (target_cls));
+					bool exact_match = (comm == target_cls || comm == comm_prefix
+						|| (exe_base != "" && (exe_base == target_cls || exe_base == short_cls))
+						|| cmd_lower.contains (target_cls));
 					bool tail_match = (!exact_match && short_cls.length >= 3
-						&& (comm == short_cls || comm == short_prefix || cmd_lower.contains ("/" + short_cls) || cmd_lower.has_prefix (short_cls + " ") || cmd_lower == short_cls));
+						&& (comm == short_cls || comm == short_prefix
+							|| (exe_base != "" && exe_base == short_cls)
+							|| cmd_lower.contains ("/" + short_cls) || cmd_lower.has_prefix (short_cls + " ") || cmd_lower == short_cls));
 					if (!exact_match && !tail_match)
 						continue;
 
 					int score = exact_match ? 15 : 10;
-					if (comm == target_cls || (short_cls.length >= 3 && comm == short_cls))
+					if (comm == target_cls || exe_base == target_cls || (short_cls.length >= 3 && (comm == short_cls || exe_base == short_cls)))
 						score += 15;
 					if (!cmd_lower.contains ("--type=") && !comm.contains ("crashpad"))
 						score += 25;

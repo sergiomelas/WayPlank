@@ -141,11 +141,11 @@ The Zone 1 Core hooks into Zone 2 exclusively through pure, OS-blind Vala transl
 5. **`IDesktopThemeBus` *(Replaces Freedesktop-Biased `IPortalThemeBus`)*:**
    - Signal: `color_scheme_changed (bool prefer_dark)`
    - Method: `prefers_dark_scheme () -> bool`, `get_desktop_font_scale () -> double`
-   - Consumed by `SystemTheme` and `DockRenderer` (translating XDG Portal `color-scheme` + GNOME/Pantheon GSettings + `kdeglobals` on Freedesktop vs Registry `AppsUseLightTheme` + `WM_SETTINGCHANGE` on Windows).
+   - Consumed by `SystemTheme` and `DockRenderer` (translating XDG Portal `color-scheme` + GNOME/Pantheon GSettings + `kdeglobals` + KDE `kcmfonts` `forceFontDPI` (`dpi/96.0`) on Freedesktop vs Registry `AppsUseLightTheme` + `WM_SETTINGCHANGE` on Windows).
 6. **`ILauncherBadgeBus` & `ILauncherBadgeClient` *(Replaces `UnityClient` `GLib.Variant` Leak)*:**
    - Struct: `LauncherBadgeState` (`launcher_uri`, `count`, `count_visible`, `progress`, `progress_visible`, `urgent`).
    - Signal: `badge_state_changed (string sender_id, LauncherBadgeState state)`, `sender_vanished (string sender_id)`.
-   - `ApplicationDockItemProvider` implements `ILauncherBadgeClient` receiving pre-unpacked `LauncherBadgeState` — **zero `'(sa{sv})'` `GLib.Variant` unpacking in `lib/`**.
+   - `ApplicationDockItemProvider` implements `ILauncherBadgeClient` receiving pre-unpacked `LauncherBadgeState` — **zero `'(sa{sv})'` `GLib.Variant` unpacking in `lib/`** (with KDE DND `Inhibited` state suppressing launcher badges on Plasma).
 7. **`ISystemTelemetry` (9 Pure Hardware, Storage & Session Providers for the 16 Docklets):**
    - `ISessionPowerProvider` (`SessionDockItem` + `SessionWindow` 3×3 power actions & `can_hibernate` / `can_hybrid_sleep` / `can_reboot_to_firmware` flags).
    - `IBatteryProvider`, `IAudioProvider`, `IBrightnessProvider`, `INetworkProvider` (including `NetworkInterfaceInfo` / `list_interfaces_sync()` for multi-interface priority & 64-bit RX/TX byte counters), `ICpuMemoryProvider`, `IScreenshotProvider`.
@@ -272,8 +272,8 @@ On GNOME Shell (Mutter 45–48+), the companion extension **`wayplank-bridge@way
 ### 3.4 Labwc / wlroots Data-Path: Direct Wayland Wire Protocol (`zwlr_foreign_toplevel_management_v1` & `gtk-layer-shell`)
 
 - **Dock & Popup Positioning (`LayerShellDockShell`):** Uses `gtk-layer-shell` anchors, margins, and `set_exclusive_zone(thickness)`.
-- **Window State Stream (`wlr-toplevel-bridge.c`):** Streams `title`, `app_id`, `activated`, `minimized`, `maximized`, and `fullscreen`.
-- **Capabilities & Compensation:** Resolves `PID` via `LinuxProcessInspector`/`BsdProcessInspector`, gates overlap checks on `t->active`, enables `supports_live_thumbnails = true` on Labwc/wlroots `0.20+` (`WlrootsThumbnailService` + `ext-capture-bridge.c` via `ext-image-copy-capture-v1`, `#43`; `false` fallback on `< 0.20`), and sets `supports_poof_overlay = false` in `PlatformCapabilities`.
+- **Window State Stream (`wlr-toplevel-bridge.c`):** Streams `title`, `app_id`, `activated`, `minimized`, `maximized`, and `fullscreen`, filtering multi-monitor `any_window_intersects` checks strictly to the dock's `wl_output` (`dock_output`); `LabwcBackend.handle_system_resume()` immediately refreshes window state on `system_resumed`.
+- **Capabilities & Compensation:** Resolves `PID` via `LinuxProcessInspector`/`BsdProcessInspector`, gates overlap checks on `t->active` / `dock_output`, enables `supports_live_thumbnails = true` on Labwc/wlroots `0.20+` (`WlrootsThumbnailService` + `ext-capture-bridge.c` via `ext-image-copy-capture-v1` with `frame_transform` upright pixel rotation, `#43`; `false` fallback on `< 0.20`), and sets `supports_poof_overlay = false` in `PlatformCapabilities`.
 
 ---
 
@@ -300,8 +300,8 @@ Because WayPlank renders **100% of its dock graphics, parabolic zoom, 35 visual 
 | **`IDockShell.update_exclusive_zone`** | `gtk_layer_shell_set_exclusive_zone(thickness)` | Extension `Main.layoutManager.addChrome({ affectsStruts: true })` | `gtk_layer_shell_set_exclusive_zone(thickness)` | `SHAppBarMessage(ABM_NEW / ABM_SETPOS)` |
 | **`IDockShell.apply_input_region` (`#34`)** | `window.input_shape_combine_region(region)` | `window.input_shape_combine_region(region)` | `window.input_shape_combine_region(region)` | `SetWindowRgn` + `WM_NCHITTEST` (`HTTRANSPARENT`) |
 | **`IDockShell.position_popup_surface` & `place_transient_overlay`** | `gtk-layer-shell` margins + `PositionHover` (`PoofWindow` VSync 3-Beat) | Extension `PositionHover(exact_title, x, y)` (`move_frame`) | `gtk-layer-shell` edge anchors + margins (`supports_poof_overlay = false`) | `SetWindowPos(popup_hwnd, HWND_TOPMOST, x, y, ...)` |
-| **`IWindowBackend` Foreign Window Rect** | KWin JS `client.frameGeometry` | Extension JS `win.get_frame_rect()` | Active-output approximation (`t->active`) | `DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)` / `GetWindowRect` |
-| **`IThumbnailProvider` Live Capture** | `org.kde.KWin.ScreenShot2` UNIX pipe (`alpha = 255`) | Extension `CaptureWindowPreview` via `/dev/shm/*.png` | On-demand `wl_shm` via `ext-image-copy-capture-v1` on Labwc/wlroots `0.20+` (`#43`; icon cards on `< 0.20`) | `PrintWindow(PW_RENDERFULLCONTENT)` / `BitBlt` (`alpha = 255`) |
+| **`IWindowBackend` Foreign Window Rect** | KWin JS `client.frameGeometry` | Extension JS `win.get_frame_rect()` | Output-scoped (`dock_output`) approximation (`t->active`) | `DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)` / `GetWindowRect` |
+| **`IThumbnailProvider` Live Capture** | `org.kde.KWin.ScreenShot2` UNIX pipe (`alpha = 255`) | Extension `CaptureWindowPreview` via `/dev/shm/*.png` | On-demand `wl_shm` via `ext-image-copy-capture-v1` (+ `frame_transform` upright rotation) on Labwc/wlroots `0.20+` (`#43`; icon cards on `< 0.20`) | `PrintWindow(PW_RENDERFULLCONTENT)` / `BitBlt` (`alpha = 255`) |
 
 ---
 
@@ -397,14 +397,14 @@ flowchart TD
 
 | Zone 1 Core Consumer (`src/` + `lib/`) | Zone 2 Translator Contract (`hal/Interfaces/`) | `v0.7.2` Linux / BSD Driver (`hal/Freedesktop/` & `hal/Linux/`) | `v0.7.3` Windows `7 ⟷ 11+` Driver (`hal/Windows/{Bus,Telemetry}/`) |
 | :--- | :--- | :--- | :--- |
-| **`Main`, `AbstractMain` & `DockController`** | `IPlatformRuntime` & `IDockIpcServer` | `DockIpcServer` (`/net/launchpad/plank/dock1`) + `Unix.signal_add` + `/proc/self/exe` | Win32 Named Mutex + Named Pipe `\\.\pipe\WayPlank_<SID>` + `GetModuleFileNameW` |
+| **`Main`, `AbstractMain` & `DockController`** | `IPlatformRuntime` & `IDockIpcServer` | `DockIpcServer` (`/net/launchpad/plank/dock1`) + `Unix.signal_add` + `/proc/self/exe` | Win32 Named Mutex + Named Pipe `\\.\pipe\WayPlank_<SID>` + `SetConsoleCtrlHandler`/`WM_ENDSESSION` + `GetModuleFileNameW` |
 | **`ApplicationIdentity` (Browser Profile)** | `IAppMenuBus` | `com.canonical.dbusmenu` (`id=61`) + `/proc/<pid>/fd` + `~/.config/google-chrome/Local State` | `UIAutomation` / `HWND` property + `%LOCALAPPDATA%\Google\Chrome\User Data\Local State` |
 | **`MprisDockItem` (`docklet://mpris`)** | `IMediaController` (`MediaPlayerSnapshot`) | `org.mpris.MediaPlayer2.Player` (`NameOwnerChanged` + `PropertiesChanged`) | `SendInput(VK_MEDIA_*)` + optional WinRT `GSMTC` metadata via `GetProcAddress` |
-| **`DoNotDisturbDockItem` (`docklet://dnd`)** | `INotificationBus` | `org.freedesktop.Notifications` / KDE `plasmashell` / `dunstctl` | Windows Focus Assist (`WNF_SHEL_QUIETHOURS`) / `WpnNotifications` |
-| **`SystemTheme` & `DockRenderer`** | **`IDesktopThemeBus`** | XDG Portal `color-scheme` + GNOME/Pantheon GSettings + `kdeglobals` | `WM_SETTINGCHANGE` (`ImmersiveColorSet`) + Registry `AppsUseLightTheme` |
-| **`DockController` & `ApplicationDockItemProvider`** | `ILauncherBadgeBus` (`LauncherBadgeState`) | `com.canonical.Unity.LauncherEntry` (`'(sa{sv})'` unpacked in `LauncherEntryDbusService`) | `ITaskbarList3::SetOverlayIcon` / `SetProgressValue` + UWP Badge notifications |
+| **`DoNotDisturbDockItem` (`docklet://dnd`)** | `INotificationBus` | `org.freedesktop.Notifications` / KDE `plasmashell` / `dunstctl` | Real `HKCU` Notifications registry write (`NOC_GLOBAL_SETTING_TOASTS_ENABLED`) + bidirectional Focus Assist sync + toast icons |
+| **`SystemTheme` & `DockRenderer`** | **`IDesktopThemeBus`** | XDG Portal `color-scheme` + GNOME/Pantheon GSettings + `kdeglobals` + KDE `kcmfonts` `forceFontDPI` | `WM_SETTINGCHANGE` (`ImmersiveColorSet`) + Registry `AppsUseLightTheme` |
+| **`DockController` & `ApplicationDockItemProvider`** | `ILauncherBadgeBus` (`LauncherBadgeState`) | `com.canonical.Unity.LauncherEntry` (`'(sa{sv})'` unpacked in `LauncherEntryDbusService` + KDE DND badge suppression) | `ITaskbarList3::SetOverlayIcon` / `SetProgressValue` + UWP Badge notifications |
 | **`TrashDockItem` (`docklet://trash`)** | **`ITrashProvider`** (`TrashItemInfo`) | GVFS `trash:///`, `~/.local/share/Trash/{files,info}`, `file.trash()`, `KWinTrashBridge` | `SHQueryRecycleBinW`, `SHEmptyRecycleBinW`, `SHFileOperationW(FO_DELETE \| FOF_ALLOWUNDO)` |
-| **`EjectorDockItem` (`docklet://ejector`)** | **`IEjectorProvider`** (`RemovableDriveInfo`) | GIO `VolumeMonitor` + `/media` / `/run/media` / `/mnt` filter | `GetLogicalDrives` (`DRIVE_REMOVABLE`) + `CM_Request_Device_EjectW` + `WM_DEVICECHANGE` |
+| **`EjectorDockItem` (`docklet://ejector`)** | **`IEjectorProvider`** (`RemovableDriveInfo`) | GIO `VolumeMonitor` + `/media` / `/run/media` / `/mnt` filter | `GetLogicalDrives` (`DRIVE_REMOVABLE` + `DRIVE_FIXED` `BusTypeUsb`) + `CM_Request_Device_EjectW` + `"LABEL (E:)"` + `WM_DEVICECHANGE` |
 | **`Session`, `Battery`, `Volume`, `Brightness`, `Network`, `Cpu`, `Screenshot` Docklets** | `ISystemTelemetry` + `DesktopUtilityKind` | `FreedesktopSessionPower`, `LinuxBatteryProvider`/`BsdBatteryProvider`, `LinuxAudioTelemetry`/`BsdAudioTelemetry`, `BrightnessControl`, `NetworkManagerDbusService`, `LinuxCpuMemDiskTelemetry`/`BsdCpuMemDiskTelemetry`, `FreedesktopScreenshotProvider`, `LinuxPlatformRuntime`/`BsdPlatformRuntime` | `ExitWindowsEx`/`PowrProf`, `GetSystemPowerStatus`, CoreAudio, `dxva2.dll`, `iphlpapi`, `GetSystemTimes`, `BitBlt`, `ms-settings:*` |
 | **`TrayManager` & `TrayDockItem`** | **`ITrayBus`** (`TrayItemInfo`, `TrayMenuNode`) | `StatusNotifierHost` (`org.kde.StatusNotifierWatcher` / `StatusNotifierItem` / `com.canonical.dbusmenu`) | `Win32TrayBus` (lightweight background-app tray bridge reusing `Win32AppSystem` + `Hal.Windows`, zero `explorer.exe` hooks) |
 | **`Weather*`, `WeatherMapWindow`, `WorldClockWindow` & `ThemeManager`** | `IPlatformRuntime` (`http_get_sync`, `http_get_file_sync`, `open_uri`, `extract_archive`) | `curl` / `/usr/bin/fetch` / `Gtk.show_uri_on_window` / `unzip` & `tar` | Stock `WinHTTP.dll` / `ShellExecuteW` / native static `libz` ZIP & TAR |

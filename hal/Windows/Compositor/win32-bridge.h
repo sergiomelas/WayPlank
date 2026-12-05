@@ -47,6 +47,7 @@ extern "C" {
 
 typedef void (*Win32WindowEventCallback) (void *user_data);
 typedef void (*Win32IpcActionCallback) (int action_code, void *user_data);
+typedef void (*Win32DropUriCallback) (const char *uri, void *user_data);
 
 typedef void (*Win32EnumWindowCallback) (
 	uint64_t hwnd,
@@ -114,6 +115,7 @@ void win32_bridge_remove_appbar_strut (GdkWindow *gdk_window);
 void win32_bridge_move_topmost (GdkWindow *gdk_window, int x, int y, int w, int h, int scale_factor);
 int win32_bridge_get_primary_monitor_rect (int *out_x, int *out_y, int *out_w, int *out_h);
 uint32_t win32_bridge_get_topology_gen (void);
+void win32_bridge_take_last_drop_uris (Win32DropUriCallback cb, void *user_data);
 
 #ifdef __cplusplus
 }

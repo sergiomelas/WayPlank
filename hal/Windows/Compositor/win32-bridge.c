@@ -100,11 +100,20 @@ win32_attach_parent_console (void)
 #define WM_DPICHANGED 0x02E0
 #endif
 
+#ifndef WM_COPYGLOBALDATA
+#define WM_COPYGLOBALDATA 0x0049
+#endif
+
+#ifndef MSGFLT_ALLOW
+#define MSGFLT_ALLOW 1
+#endif
+
 #define WAYPLANK_APPBAR_CALLBACK_MSG (WM_USER + 0x410)
 #define WAYPLANK_IPC_MSG             (WM_USER + 0x411)
 #define WAYPLANK_LEAVE_TIMER_ID  ((UINT_PTR) 0x57504C56)
 #define WAYPLANK_REVEAL_TIMER_ID ((UINT_PTR) 0x57505256)
-#define WAYPLANK_PROP_STATE L"WayPlankWin32ShellState"
+#define WAYPLANK_PROP_STATE      L"WayPlankWin32ShellState"
+#define WAYPLANK_PROP_OWN_TB_HIDE L"WayPlankOwnTbHide"
 #define WAYPLANK_MAX_CACHED_MONITORS 16
 
 static UINT g_msg_taskbar_created = 0;
@@ -130,6 +139,7 @@ typedef HRESULT (WINAPI *PFN_DwmGetWindowAttribute) (HWND, DWORD, PVOID, DWORD);
 typedef UINT    (WINAPI *PFN_GetDpiForWindow) (HWND);
 typedef HRESULT (WINAPI *PFN_GetDpiForMonitor) (HMONITOR, int, UINT *, UINT *);
 typedef HRESULT (WINAPI *PFN_SHGetPropertyStoreForWindow) (HWND, REFIID, void **);
+typedef BOOL    (WINAPI *PFN_ChangeWindowMessageFilterEx) (HWND, UINT, DWORD, void *);
 
 static const GUID WP_IID_IPropertyStore =
 	{ 0x886D8EEB, 0x8CF2, 0x4446, { 0x8D, 0x02, 0xCD, 0xBA, 0x1D, 0xBD, 0xCF, 0x99 } };
@@ -159,6 +169,7 @@ static PFN_DwmGetWindowAttribute pfn_DwmGetWindowAttribute = NULL;
 static PFN_GetDpiForWindow pfn_GetDpiForWindow = NULL;
 static PFN_GetDpiForMonitor pfn_GetDpiForMonitor = NULL;
 static PFN_SHGetPropertyStoreForWindow pfn_SHGetPropertyStoreForWindow = NULL;
+static PFN_ChangeWindowMessageFilterEx pfn_ChangeWindowMessageFilterEx = NULL;
 static int g_dyn_resolved = 0;
 
 static void
@@ -178,6 +189,8 @@ ensure_dynamic_apis (void)
 	if (hUser != NULL) {
 		pfn_GetDpiForWindow = (PFN_GetDpiForWindow)
 			GetProcAddress (hUser, "GetDpiForWindow");
+		pfn_ChangeWindowMessageFilterEx = (PFN_ChangeWindowMessageFilterEx)
+			GetProcAddress (hUser, "ChangeWindowMessageFilterEx");
 	}
 
 	HMODULE hShcore = LoadLibraryW (L"shcore.dll");
@@ -371,10 +384,103 @@ static HWINEVENTHOOK g_hook_sys = NULL;
 static HWINEVENTHOOK g_hook_obj = NULL;
 static HWINEVENTHOOK g_hook_loc = NULL;
 static HWINEVENTHOOK g_hook_cloak = NULL;
+static HWINEVENTHOOK g_hook_own = NULL;
+static volatile gint g_own_hooks_active = 0;
 static Win32WindowEventCallback g_event_cb = NULL;
 static void *g_event_user_data = NULL;
 static volatile gint g_event_pending = 0;
 static guint g_event_idle_id = 0;
+
+static void hide_from_windows_taskbar (HWND hwnd);
+
+static gboolean
+hide_own_toplevel_taskbar_idle (gpointer user_data)
+{
+	if (!g_atomic_int_get (&g_own_hooks_active))
+		return G_SOURCE_REMOVE;
+	HWND hwnd = (HWND) user_data;
+	if (hwnd != NULL && IsWindow (hwnd) && IsWindowVisible (hwnd))
+		hide_from_windows_taskbar (hwnd);
+	return G_SOURCE_REMOVE;
+}
+
+static gboolean
+hide_own_toplevel_taskbar_retry (gpointer user_data)
+{
+	HWND hwnd = (HWND) user_data;
+	if (hwnd != NULL && IsWindow (hwnd)) {
+		RemovePropW (hwnd, WAYPLANK_PROP_OWN_TB_HIDE);
+		if (g_atomic_int_get (&g_own_hooks_active) && IsWindowVisible (hwnd))
+			hide_from_windows_taskbar (hwnd);
+	}
+	return G_SOURCE_REMOVE;
+}
+
+/* GTK+ 3.24.43 gdk_win32_window_set_skip_taskbar_hint() is an unimplemented stub.
+ * Suppress Windows Taskbar buttons for every WayPlank-owned top-level window
+ * (Weather, Atlas, World Clock, Preferences, Help, Dialogs) via ITaskbarList::DeleteTab
+ * while preserving normal titlebars, min/max buttons, and Alt+Tab. */
+static void
+schedule_hide_own_toplevel_taskbar (HWND hwnd)
+{
+	if (hwnd == NULL || !IsWindow (hwnd) || !IsWindowVisible (hwnd))
+		return;
+	if (GetAncestor (hwnd, GA_ROOT) != hwnd)
+		return;
+	if (GetPropW (hwnd, WAYPLANK_PROP_STATE) != NULL)
+		return;
+	LONG_PTR ex = GetWindowLongPtrW (hwnd, GWL_EXSTYLE);
+	if ((ex & WS_EX_TOOLWINDOW) != 0)
+		return;
+	HWND owner = GetWindow (hwnd, GW_OWNER);
+	if (owner != NULL && (ex & WS_EX_APPWINDOW) == 0)
+		return;
+	if ((ex & WS_EX_APPWINDOW) != 0)
+		SetWindowLongPtrW (hwnd, GWL_EXSTYLE, ex & ~WS_EX_APPWINDOW);
+	if (GetPropW (hwnd, WAYPLANK_PROP_OWN_TB_HIDE) != NULL)
+		return;
+	SetPropW (hwnd, WAYPLANK_PROP_OWN_TB_HIDE, (HANDLE) (intptr_t) 1);
+	g_idle_add (hide_own_toplevel_taskbar_idle, (gpointer) hwnd);
+	g_timeout_add (150, hide_own_toplevel_taskbar_retry, (gpointer) hwnd);
+}
+
+static BOOL CALLBACK
+enum_own_toplevels_proc (HWND hwnd, LPARAM lParam)
+{
+	DWORD self_pid = (DWORD) lParam;
+	DWORD pid = 0;
+	GetWindowThreadProcessId (hwnd, &pid);
+	if (pid == self_pid)
+		schedule_hide_own_toplevel_taskbar (hwnd);
+	return TRUE;
+}
+
+static void
+hide_all_own_toplevels_from_taskbar (void)
+{
+	EnumWindows (enum_own_toplevels_proc, (LPARAM) GetCurrentProcessId ());
+}
+
+static void CALLBACK
+own_win_event_proc (
+	HWINEVENTHOOK hook,
+	DWORD event,
+	HWND hwnd,
+	LONG idObject,
+	LONG idChild,
+	DWORD dwEventThread,
+	DWORD dwmsEventTime
+)
+{
+	(void) hook;
+	(void) event;
+	(void) dwEventThread;
+	(void) dwmsEventTime;
+
+	if (hwnd == NULL || idChild != CHILDID_SELF || idObject != OBJID_WINDOW)
+		return;
+	schedule_hide_own_toplevel_taskbar (hwnd);
+}
 
 static Win32WindowEventCallback g_resume_cb = NULL;
 static void *g_resume_user_data = NULL;
@@ -618,6 +724,13 @@ win32_bridge_start_window_hooks (Win32WindowEventCallback cb, void *user_data)
 		EVENT_OBJECT_UNCLOAKED,
 		NULL, win_event_proc, 0, 0, flags
 	);
+	g_atomic_int_set (&g_own_hooks_active, 1);
+	g_hook_own = SetWinEventHook (
+		EVENT_OBJECT_SHOW,
+		EVENT_OBJECT_SHOW,
+		NULL, own_win_event_proc, GetCurrentProcessId (), 0, WINEVENT_OUTOFCONTEXT
+	);
+	hide_all_own_toplevels_from_taskbar ();
 
 	return (g_hook_sys != NULL || g_hook_obj != NULL || g_hook_loc != NULL || g_hook_cloak != NULL) ? 1 : 0;
 #else
@@ -642,6 +755,11 @@ win32_bridge_stop_window_hooks (void)
 	if (g_hook_loc != NULL) {
 		UnhookWinEvent (g_hook_loc);
 		g_hook_loc = NULL;
+	}
+	g_atomic_int_set (&g_own_hooks_active, 0);
+	if (g_hook_own != NULL) {
+		UnhookWinEvent (g_hook_own);
+		g_hook_own = NULL;
 	}
 	if (g_hook_cloak != NULL) {
 		UnhookWinEvent (g_hook_cloak);
@@ -1541,11 +1659,73 @@ schedule_hide_from_windows_taskbar (HWND hwnd, Win32ShellState *st)
 	st->taskbar_hide_idle_id = g_idle_add (hide_from_windows_taskbar_idle, (gpointer) hwnd);
 }
 
+static char **g_last_drop_uris = NULL;
+static int g_last_drop_count = 0;
+static gint64 g_last_drop_time_us = 0;
+
+static void
+clear_last_drop_uris (void)
+{
+	if (g_last_drop_uris != NULL) {
+		for (int i = 0; i < g_last_drop_count; i++)
+			g_free (g_last_drop_uris[i]);
+		g_free (g_last_drop_uris);
+		g_last_drop_uris = NULL;
+	}
+	g_last_drop_count = 0;
+	g_last_drop_time_us = 0;
+}
+
+/* Non-destructive WM_DROPFILES peek BEFORE GTK+ 3.24.43 gdk_dropfiles_filter calls
+ * resolve_link() (which strips .lnk paths and yields empty strings for UWP/MSI .lnk). */
+static void
+capture_dropfiles_uris (HDROP hdrop)
+{
+	if (hdrop == NULL)
+		return;
+	clear_last_drop_uris ();
+	UINT count = DragQueryFileW (hdrop, 0xFFFFFFFFU, NULL, 0);
+	if (count == 0 || count > 256U)
+		return;
+
+	char **uris = (char **) g_malloc0 (sizeof (char *) * (gsize) count);
+	int out_n = 0;
+	for (UINT i = 0; i < count; i++) {
+		UINT len = DragQueryFileW (hdrop, i, NULL, 0);
+		if (len == 0 || len > 32767U)
+			continue;
+		WCHAR *wpath = (WCHAR *) g_malloc0 (sizeof (WCHAR) * ((gsize) len + 2));
+		if (DragQueryFileW (hdrop, i, wpath, len + 1) > 0 && wpath[0] != L'\0') {
+			char *utf8 = wide_to_utf8 (wpath);
+			if (utf8 != NULL && utf8[0] != '\0') {
+				char *uri = g_filename_to_uri (utf8, NULL, NULL);
+				if (uri != NULL && uri[0] != '\0')
+					uris[out_n++] = uri;
+				else
+					g_free (uri);
+			}
+			g_free (utf8);
+		}
+		g_free (wpath);
+	}
+	if (out_n > 0) {
+		g_last_drop_uris = uris;
+		g_last_drop_count = out_n;
+		g_last_drop_time_us = g_get_monotonic_time ();
+	} else {
+		g_free (uris);
+	}
+}
+
 static LRESULT CALLBACK
 wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	Win32ShellState *st = (Win32ShellState *) GetPropW (hwnd, WAYPLANK_PROP_STATE);
 	WNDPROC orig = (st != NULL && st->orig_proc != NULL) ? st->orig_proc : DefWindowProcW;
+
+	if (msg == WM_DROPFILES && wParam != 0) {
+		capture_dropfiles_uris ((HDROP) wParam);
+	}
 
 	UINT ipc_msg = get_ipc_action_msg ();
 	if (msg == WAYPLANK_IPC_MSG || (ipc_msg != 0 && msg == ipc_msg)) {
@@ -1563,6 +1743,7 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			st->last_thickness = -1;
 			schedule_hide_from_windows_taskbar (hwnd, st);
 		}
+		hide_all_own_toplevels_from_taskbar ();
 		notify_window_event_async ();
 		notify_resume_async ();
 		return 0;
@@ -1785,6 +1966,15 @@ win32_bridge_configure_window (GdkWindow *gdk_window, int is_popup, int no_activ
 
 	if (target_ex != ex)
 		SetWindowLongPtrW (hwnd, GWL_EXSTYLE, target_ex);
+
+	if (!is_popup) {
+		ensure_dynamic_apis ();
+		DragAcceptFiles (hwnd, TRUE);
+		if (pfn_ChangeWindowMessageFilterEx != NULL) {
+			pfn_ChangeWindowMessageFilterEx (hwnd, WM_DROPFILES, MSGFLT_ALLOW, NULL);
+			pfn_ChangeWindowMessageFilterEx (hwnd, WM_COPYGLOBALDATA, MSGFLT_ALLOW, NULL);
+		}
+	}
 
 	UINT swp_flags = SWP_NOMOVE | SWP_NOSIZE | SWP_FRAMECHANGED | SWP_NOACTIVATE;
 	if (is_popup)
@@ -2061,6 +2251,34 @@ win32_bridge_get_topology_gen (void)
 	return (uint32_t) g_atomic_int_get (&g_topology_gen);
 #else
 	return 1U;
+#endif
+}
+
+void
+win32_bridge_take_last_drop_uris (Win32DropUriCallback cb, void *user_data)
+{
+#ifdef _WIN32
+	gint64 now = g_get_monotonic_time ();
+	if (cb != NULL && g_last_drop_uris != NULL && g_last_drop_count > 0
+		&& (now - g_last_drop_time_us) <= 5000000LL) {
+		char **uris = g_last_drop_uris;
+		int count = g_last_drop_count;
+		g_last_drop_uris = NULL;
+		g_last_drop_count = 0;
+		g_last_drop_time_us = 0;
+		for (int i = 0; i < count; i++) {
+			if (uris[i] != NULL) {
+				cb (uris[i], user_data);
+				g_free (uris[i]);
+			}
+		}
+		g_free (uris);
+	} else {
+		clear_last_drop_uris ();
+	}
+#else
+	(void) cb;
+	(void) user_data;
 #endif
 }
 

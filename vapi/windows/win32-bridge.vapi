@@ -51,6 +51,9 @@ namespace Win32Bridge
 	[CCode (cname = "Win32IpcActionCallback", has_target = true)]
 	public delegate void IpcActionCallback (int action_code);
 
+	[CCode (cname = "Win32DropUriCallback", has_target = true)]
+	public delegate void DropUriCallback (string uri);
+
 	[CCode (cname = "Win32EnumWindowCallback", has_target = true)]
 	public delegate void EnumWindowCallback (
 		uint64 hwnd,
@@ -153,4 +156,7 @@ namespace Win32Bridge
 
 	[CCode (cname = "win32_bridge_get_topology_gen")]
 	public static uint32 get_topology_gen ();
+
+	[CCode (cname = "win32_bridge_take_last_drop_uris")]
+	public static void take_last_drop_uris (DropUriCallback cb);
 }

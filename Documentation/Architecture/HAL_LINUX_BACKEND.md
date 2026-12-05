@@ -128,7 +128,7 @@ flowchart TD
 - **Backend Cascade:**
   1. **PipeWire (`wpctl`):** Caches binary path + `LC_ALL=C` environment behind `GLib.Mutex` (eliminating comma-decimal locale bugs); runs `wpctl get-volume @DEFAULT_AUDIO_SINK@`, `set-mute`, `set-volume -l 1.5` (0–150%).
   2. **PulseAudio (`pactl`):** Runs `LC_ALL=C pactl get-sink-mute` / `get-sink-volume` and `set-sink-*`.
-  3. **ALSA (`amixer`):** Write fallback (`amixer set Master ...`).
+  3. **ALSA (`amixer`):** Read & write fallback (`amixer get Master` in `probe_state_sync()` + `amixer set Master ...`).
 
 ### 3.7 `hal/Linux/LinuxPlatformRuntime.vala` (`496` LOC)
 - **Process Identity & Signals:** `getpid()`, `set_process_title()` (`prctl(PR_SET_NAME)` when `HAVE_SYS_PRCTL_H`, else `setproctitle()` via [`vapi/freedesktop/unix-compat.vapi`](../../vapi/freedesktop/unix-compat.vapi)), `Posix.utsname().release`, and `GLib.Unix.signal_add` handlers for `SIGINT`, `SIGTERM`, `SIGHUP` (cleaned up on `cleanup()`).

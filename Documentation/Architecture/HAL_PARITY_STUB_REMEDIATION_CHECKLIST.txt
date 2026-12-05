@@ -1,0 +1,494 @@
+================================================================================
+WAYPLANK V0.7.5 — CROSS-OS HAL PARITY & STUB REMEDIATION EXECUTION PROTOCOL
+================================================================================
+Maintainer / Author : Sergio Melas <sergiomelas@gmail.com>
+ISA-88 MOC Control  : MOC-0.7.5-HAL-PARITY-001 (Full-HAL Zero-Stub Convergence)
+Audit Scope         : 100% of hal/ (71 files audited across 8 frozen contracts
+                      in hal/Interfaces/: 16 Windows + 8 BSD + 8 Linux +
+                      39 Freedesktop files)
+Branch / Baseline   : main @ 3485314 ("V0.7.5:Before Stub Removal")
+Prior Reference     : Documentation/Architecture/HAL_DIFFUSED_CHUNKS_CHECKLIST.txt
+                      Documentation/Architecture/HAL_DIFFUSED_CHUNKS_CHECKLIST
+                        - M123 - Remediation.txt
+                      Documentation/Architecture/HAL_DIFFUSED_CHUNKS_CHECKLIST
+                        - M4 - Implementation.txt
+
+DUAL-STATE ISA-88 TRACKING MODEL (IMPLEMENTATION GATE + LIVE FAT GATE):
+  Every item tracks TWO independent states (`IMPL | FAT`):
+    - IMPL (Gate 1 — Engineering Build):
+        [  ] Pending implementation
+        [ok] Implemented & built cleanly (0 warnings, Firewall/Zero-DLL GREEN)
+    - FAT  (Gate 2 — Exclusive Human Live Qualification):
+        [  ] Pending live test (or not yet implemented)
+        [ko->test] Built & ready for human live FAT check
+        [ko] Failed live test (re-opens IMPL)
+        [ko->ok] Defect squashed & verified live by Maintainer
+        [ok] Passed live on first check
+        [NA] Deferred / OS protocol ceiling
+
+================================================================================
+0. GOVERNANCE, TRANSLATION LAW & SUB-GATE EXECUTION RULES
+================================================================================
+  1. Two-Stage Workflow (Checklist Implementation -> Live FAT Check):
+     - Stage 1 (IMPL): Obtain `[P1/P2/P3-APPROVAL]`, implement all items in the
+       Sub-Gate, pass clean non-interactive build + Firewall + Zero-DLL Gate,
+       flip `IMPL: [  ] -> [ok]` and `FAT: [  ] -> [ko->test]`, and commit
+       locally.
+     - Stage 2 (FAT): Human Maintainer runs the exact Live FAT Checks in
+       Section 5 on target OS(es) and signs off `FAT: [ko->test] -> [ko->ok]`
+       (or `[ok]` / `[ko]`). Formal `FAT/2026-12-04 FAT 0.7.5.txt` (and 4-way
+       FAT template/register/README if new permanent FAT points are promoted)
+       is updated ONLY upon explicit Maintainer command.
+
+  2. Iron Law of Cross-OS Translation (`Vala-Linux -> Vala-Windows / BSD`):
+     - Translate canonical `hal/Freedesktop/` + `hal/Linux/` logic LINE BY LINE
+       into `hal/Windows/` and `hal/BSD/` using official native OS APIs.
+     - ZERO SILENT STUBS: Never leave empty bodies `{}`, dummy returns
+       (`return "";`, `return false;`, `return true;`, `return 0;`), or
+       un-emitted signals unless proven as an OS ceiling in Appendix A.
+     - PLATFORM-DEFECT ISOLATION: 100% Zone 3 (`hal/` + `vapi/`). ZERO edits
+       to Zone 1 Core (`src/`, `lib/`, `vapi/core/`) and ZERO edits to Zone 2
+       (`hal/Interfaces/`).
+
+  3. Build Gates & Zero-Hack Hygiene:
+     - Sub-Gate P1 (Win): WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
+     - Sub-Gate P2 (Win): WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
+     - Sub-Gate P3 (Unix): BuildDeb.sh -> BuildRpm.sh -> FreeBSD BuildPkg.sh
+     - Dynamic `GetProcAddress` for Vista/Win8/Win10+ Win32 APIs (Win 7..11+
+       compatibility, Zero-DLL Gate GREEN <= 25-32 stock Windows OS DLLs).
+
+================================================================================
+1. MASTER 36-ITEM DUAL-STATE SCOREBOARD (`IMPL | FAT`, ZERO ITEMS OMITTED)
+================================================================================
+  Sub-Gate P1 (hal/Windows AppSystem, Shell & Runtime) : 11 items [P1-01..11]
+  Sub-Gate P2 (hal/Windows Bus, Compositor & Telemetry): 14 items [P2-01..14]
+  Sub-Gate P3 (hal/Freedesktop, hal/Linux & hal/BSD)   : 11 items [P3-01..11]
+  ------------------------------------------------------------------------------
+  TOTAL ACTIONABLE ITEMS GOVERNED                      : 36 items
+  (Plus 22 documented Decorator-Masked / OS-Ceiling items in Appendix A.)
+
+  IMPL | FAT  | ID      | Class | FAT Ref(s)     | Scope Summary
+  -----+------+---------+-------+----------------+------------------------------
+  [  ] | [  ] | [P1-01] | STUB  | 1.4, 2.x, 15.6 | Win: read_wrapper_script() +
+       |      |         |       |                | .lnk->.bat/.cmd/.ps1 nested +
+       |      |         |       |                | icon 1).lnk 2).exe 3)fallback
+  [  ] | [  ] | [P1-02] | STUB  | 1.8, 15.6      | Win: set_extra_watched_dirs()
+       |      |         |       |                | live FileMonitor (250ms)
+  [  ] | [  ] | [P1-03] | STUB  | 7.12, 15.5     | Win: Win32Shell emit
+       |      |         |       |                | primary_monitor_changed
+  [  ] | [  ] | [P1-04] | STUB  | 7.17, 15.3     | Win: validate_keyfile_isolated
+       |      |         |       |                | CreateProcessW(--validate-ltch)
+  [  ] | [  ] | [P1-05] | STUB  | 11.x, 15.5     | Win: install_lifecycle_signals
+       |      |         |       |                | ConsoleCtrl + WM_ENDSESSION
+  [  ] | [  ] | [P1-06] | STUB  | 2.x, 15.6      | Win: invalidate_process_cache
+       |      |         |       |                | per-PID cache eviction hook
+  [  ] | [  ] | [P1-07] | GAP   | 1.8, 1.9, 1.10 | Win: ensure_launcher_folder &
+       |      |         |       |                | get_folder_display_name +
+       |      |         |       |                | custom folder icon metadata
+  [  ] | [  ] | [P1-08] | GAP   | 1.10, 15.6     | Win: persist custom_icon_overr
+       |      |         |       |                | custom-icons.ini + UWP sync
+  [  ] | [  ] | [P1-09] | GAP   | 1.4, 1.6, 14.6 | Win: launcher_uris_match, DOS
+       |      |         |       |                | stems, relocate dedup, drop
+       |      |         |       |                | URL/text fallback
+  [  ] | [  ] | [P1-10] | GAP   | 1.9, 2.7, 15.6 | Win: Chromium/Opera/Firefox,
+       |      |         |       |                | 3-lvl watch, AssocQueryString,
+       |      |         |       |                | seeds, priority_ids, terminal
+  [  ] | [  ] | [P1-11] | GAP   | 1.5, 1.14,15.5 | Win: canonicalize/expand_path,
+       |      |         |       |                | RtlGetVersion, overlay clamp,
+       |      |         |       |                | AppBar workarea feedback fix
+  -----+------+---------+-------+----------------+------------------------------
+  [  ] | [  ] | [P2-01] | STUB  | 2.5, 15.5      | Win: DemandsAttention (urgent)
+       |      |         |       |                | RegisterShellHook+HSHELL_FLASH
+  [  ] | [  ] | [P2-02] | STUB  | 6.19           | Win: Win32NetworkProvider
+       |      |         |       |                | network_changed + cleanup
+  [  ] | [  ] | [P2-03] | STUB  | 6.17           | Win: Win32NotificationBus real
+       |      |         |       |                | DND reg write + sync + toast
+  [  ] | [  ] | [P2-04] | STUB  | 11.x (IPC)     | Win: Named Pipe DockIpcServer
+       |      |         |       |                | & Client (or [NA] ruling)
+  [  ] | [  ] | [P2-05] | GAP   | 2.1, 2.5, 15.5 | Win: windows_snapshot_equal
+       |      |         |       |                | Desktop/AppId/Urgent + reconn
+  [  ] | [  ] | [P2-06] | GAP   | 2.1, 2.7, 15.6 | Win: real PEB Cmdline + CWD +
+       |      |         |       |                | session filter + PID scoring
+  [  ] | [  ] | [P2-07] | GAP   | 12.1, 12.6     | Win: Win32ThumbnailProvider
+       |      |         |       |                | FIFO >4 queue + cache + WeakRf
+  [  ] | [  ] | [P2-08] | GAP   | 6.8            | Win: UEFI GetFirmwareType,
+       |      |         |       |                | WTSDisconnectSession, DisplayN
+  [  ] | [  ] | [P2-09] | GAP   | 6.1, 6.6       | Win: BATTERY_FLAG_CHARGING +
+       |      |         |       |                | 60/40 system_pressure formula
+  [  ] | [  ] | [P2-10] | GAP   | 6.10           | Win: Brightness hotplug probe
+       |      |         |       |                | + 5% snapping + external sync
+  [  ] | [  ] | [P2-11] | GAP   | 6.9            | Win: USB DRIVE_FIXED BusType +
+       |      |         |       |                | CM_Request_Device_EjectW+label
+  [  ] | [  ] | [P2-12] | GAP   | 6.3, 6.7       | Win: Trash DateDeleted + >100
+       |      |         |       |                | + Screenshot toast + Win7/8
+  [  ] | [  ] | [P2-13] | GAP   | 6.21           | Win: Win32TrayBus _Quit, UWP
+       |      |         |       |                | map, restore HWND, item_changd
+  [  ] | [  ] | [P2-14] | GAP   | 2.7, 6.4, 6.1  | Win: menu_token HWND match,
+       |      |         |       |                | full cleanup, media pid, PDH
+  -----+------+---------+-------+----------------+------------------------------
+  [  ] | [  ] | [P3-01] | STUB  | 10.x (Labwc)   | Labwc: override handle_system_
+       |      |         |       |                | resume() (from Mutter:2815)
+  [  ] | [  ] | [P3-02] | STUB  | 6.21 (Unix)    | Tray: register_status_notifier
+       |      |         |       |                | _host() + emit signal
+  [  ] | [  ] | [P3-03] | GAP   | 6.10 (BSD/GNM) | Brightness: fix FreeBSD login1
+       |      |         |       |                | shadowing + GNOME D-Bus write
+  [  ] | [  ] | [P3-04] | GAP   | 2.7 (Unix)     | XdgAppSystem: per-family watch
+       |      |         |       |                | + Firefox profiles.ini
+  [  ] | [  ] | [P3-05] | GAP   | 6.8,10.x (BSD) | Freedesktop: ConsoleKit2
+       |      |         |       |                | PrepareForSleep/Unlock/logout
+  [  ] | [  ] | [P3-06] | GAP   | 6.19 (BSD)     | BSD: live Wi-Fi RSSI via
+       |      |         |       |                | IEEE80211_IOC_STA_INFO
+  [  ] | [  ] | [P3-07] | GAP   | 6.5 (Linux)    | Linux: amixer read fallback in
+       |      |         |       |                | probe_state_sync()
+  [  ] | [  ] | [P3-08] | GAP   | 2.1 (Linux)    | Linux: scan_user_processes +
+       |      |         |       |                | UID/realpath find_pid parity
+  [  ] | [  ] | [P3-09] | GAP   | 7.12,14.6 (UX) | KWin/Mutter: primary mon w/h +
+       |      |         |       |                | KWin per-dock reserve tracking
+  [  ] | [  ] | [P3-10] | GAP   | 3.x,12.x (Lbw) | Wlroots: any_window_intersects
+       |      |         |       |                | + dock_output + frame_transfrm
+  [  ] | [  ] | [P3-11] | GAP   | 6.17,7.x (UX)  | Freedesktop: KDE font scale +
+       |      |         |       |                | KDE DND badges + real bool ret
+
+================================================================================
+2. SUB-GATE P1 — hal/Windows/ APPSYSTEM, SHELL & RUNTIME PARITY (WINDOWS-ONLY)
+================================================================================
+Approval Marker : [P1-APPROVAL] Pending Maintainer OK
+Files Modified  : hal/Windows/AppSystem/Win32AppSystem.vala
+                  hal/Windows/AppSystem/win32-app-bridge.{c,h}
+                  hal/Windows/Compositor/Win32Shell.vala
+                  hal/Windows/Compositor/win32-bridge.{c,h}
+                  hal/Windows/WindowsHalBootstrap.vala
+                  hal/Windows/Telemetry/win32-sys-bridge.{c,h}
+                  vapi/windows/win32-{app,bridge,sys}-bridge.vapi
+Unix Impact     : ZERO (0 files modified outside hal/Windows/ & vapi/windows/)
+Build Gate      : WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
+
+  [  ]|[  ] [P1-01] Win32AppSystem: read_wrapper_script() + .lnk->.bat/.cmd/.ps1
+       - Peer Ref : hal/Freedesktop/Xdg/XdgAppSystem.vala:2616-2674
+                    lib/Services/ApplicationIdentity.vala:379-390, 731-965
+       - Details  :
+         (a) Accept `.bat`, `.cmd`, `.ps1`, `.vbs`, `.wsf`, `.js` in
+             `build_descriptor_from_record`, `is_launcher_uri`, `load_launcher`,
+             `strip_launcher_extension`, `launch_app` (`powershell.exe
+             -NoProfile -ExecutionPolicy Bypass -File` for `.ps1`;
+             `ShellExecuteW` for `.lnk`/`.bat`/`.cmd`).
+         (b) Force `use_lnk_stem = true` for any `.lnk` targeting a script or
+             wrapper (`cmd.exe`, `powershell.exe`, `pwsh.exe`, `wscript.exe`,
+             `cscript.exe`, `wt.exe`, `rundll32.exe`, `mshta.exe`) so
+             `base_id`/`display_name` = `.lnk` name and `exec_command` = full
+             script path + args.
+         (c) Real `read_wrapper_script()`: resolve path or `PATH`/`PATHEXT`,
+             cap `<= 16384` bytes, decode UTF-16LE/BE BOM (PowerShell) or
+             UTF-8/ANSI, reject binary NUL, follow nested scripts recursively
+             (max depth 4 + cycle guard on `call`, `start`, `cmd /c`,
+             `powershell -File`, `Start-Process`, `& "..."`), and normalize
+             syntax (`set VAR=val`, `$var = ...`, `^`/backtick continuations,
+             `rem`/`::`, `start "" "app.exe"`) for Zone 1 `ApplicationIdentity`.
+         (d) Icon Priority (exact Linux parity, including nested scripts):
+             1. Explicit custom icon in `.lnk` (`rec.icon_exists && icon_path`)
+             2. First real local `.exe` invoked inside the script (depth <= 4)
+             3. Target `.exe` / `aumidico:` / `.lnk` / shell icon fallback.
+         (e) Expand `is_os_wrapper_binary()` (`rundll32.exe`, `mshta.exe`,
+             `conhost.exe`, `wt.exe`, `javaw.exe`, `java.exe`, `python.exe`,
+             `pythonw.exe`, `py.exe`, `node.exe`).
+
+  [  ]|[  ] [P1-02] Win32AppSystem: set_extra_watched_directories() Monitors
+       - Peer Ref : hal/Freedesktop/Xdg/XdgAppSystem.vala:184-228, 367-387
+       - Details  : Attach `GLib.File.monitor_directory` on Start Menu roots,
+         Desktop, `synthetic-launchers`, and caller `folder_uris`; debounce
+         250 ms -> `schedule_bg_delta_sync(250)` + `apps_changed()`; cancel in
+         `cleanup()`.
+
+  [  ]|[  ] [P1-03] Win32Shell: Emit `primary_monitor_changed`
+       - Peer Ref : hal/Freedesktop/Shell/LayerShellDockShell.vala:225, 242-245
+       - Details  : Add `win32_bridge_set_display_callback` on
+         `WM_DISPLAYCHANGE`/`SPI_SETWORKAREA` + `Gdk.Display.monitor_added`/
+         `removed`; emit `primary_monitor_changed()` when primary rect changes.
+
+  [  ]|[  ] [P1-04] Win32BootstrapRuntime: Real `validate_keyfile_isolated()`
+       - Peer Ref : hal/Linux/LinuxPlatformRuntime.vala:140-166
+                    HAL_WINDOWS_BACKEND.md §2.0, §6 (`CreateProcessW`)
+       - Details  : Spawn hidden child `CreateProcessW(self_exe,
+         "--validate-latch <path>", CREATE_NO_WINDOW)` with timeout wait
+         (exact 1:1 process-isolated equivalent of Linux/BSD `fork()`) verifying
+         `"LatchState"` or `"DockPreferences"` group and readable keys cleanly.
+
+  [  ]|[  ] [P1-05] Win32BootstrapRuntime: `install_lifecycle_signals()`
+       - Peer Ref : hal/Linux/LinuxPlatformRuntime.vala:414-435
+       - Details  : `SetConsoleCtrlHandler` (`CTRL_C`/`BREAK`/`CLOSE`/`LOGOFF`/
+         `SHUTDOWN`) + `WM_ENDSESSION` -> `g_idle_add` ->
+         `termination_requested (15)`.
+
+  [  ]|[  ] [P1-06] Win32BootstrapRuntime: Override `invalidate_process_cache()`
+       - Peer Ref : hal/Linux/LinuxPlatformRuntime.vala:529-532
+       - Details  : Delegate to `Win32AppSystem.evict_process_cache (pid)`.
+
+  [  ]|[  ] [P1-07] Win32AppSystem: Folder Metadata & Localization Parity
+       - Peer Ref : hal/Freedesktop/Xdg/XdgAppSystem.vala:1663-1743, 2961-2996
+       - Details  : Persist `display_name` & `icon_token` in `.wayplank-folder`
+         (hidden INI in folder, ignored by `is_folder_metadata_file`); return
+         `""` from `get_folder_display_name()` when no override exists so Zone 1
+         localizes default category folders; read custom icon in
+         `get_file_icon_token()`.
+
+  [  ]|[  ] [P1-08] Win32AppSystem: Persistent Custom Launcher Icons + Sync
+       - Peer Ref : hal/Freedesktop/Xdg/XdgAppSystem.vala:2243-2386
+       - Details  : Persist `custom_icon_overrides` in `%LOCALAPPDATA%\WayPlank
+         \custom-icons.ini`, update `.wayplank-app` `Icon`/`OriginalIcon`, and
+         refresh `lnk_cache`, `uwp_apps_by_aumid`, and `cached_apps`.
+
+  [  ]|[  ] [P1-09] Win32AppSystem: URI/Stem/Relocate/Drop Hygiene
+       - Peer Ref : hal/Freedesktop/Xdg/XdgAppSystem.vala:902-984, 1771, 3003
+       - Details  : `paths_equal()` in `launcher_uris_match()`, DOS reserved
+         name guard + `"item"` fallback in `launcher_id_stem()`, dedup in
+         `relocate_launcher_for_dock_pin()`, `selection_data` fallback in
+         `decode_native_drop_selection()`.
+
+  [  ]|[  ] [P1-10] Win32AppSystem: Browsers, Watch, Defaults & Categories
+       - Peer Ref : hal/Freedesktop/Xdg/XdgAppSystem.vala:1503-1661, 2388-2614
+       - Details  : Add `CHROMIUM`/`OPERA`/`FIREFOX`, 3-level browser session
+         watch, `AssocQueryStringW` (`shlwapi.dll`) default roles, 4 seed apps,
+         `priority_ids` in `populate_category_folder()`, `is_terminal_emulator`,
+         `.url` `IconFile=`, and `include_nodisplay` filtering.
+
+  [  ]|[  ] [P1-11] Win32Runtime & Win32Shell Path/Version/Overlay Parity
+       - Peer Ref : hal/Linux/LinuxPlatformRuntime.vala:326-412
+                    hal/Freedesktop/Shell/SurfaceCoordinateService.vala:128-200
+       - Details  : `GetFullPathNameW`+`GetLongPathNameW`, `expand_path_vars`
+         (`~`, `${VAR}`, `%ENV%`), `RtlGetVersion`, `place_transient_overlay`
+         clamping + `canvas_cx/cy`, AppBar self-strut workarea compensation.
+
+================================================================================
+3. SUB-GATE P2 — hal/Windows/ BUS, COMPOSITOR & TELEMETRY PARITY (WINDOWS-ONLY)
+================================================================================
+Approval Marker : [P2-APPROVAL] Pending Maintainer OK (after P1 Gate 1/2)
+Unix Impact     : ZERO (0 files modified outside hal/Windows/ & vapi/windows/)
+Build Gate      : WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
+
+  [  ]|[  ] [P2-01] win32-bridge.c: Real `DemandsAttention` (`HSHELL_FLASH`)
+  [  ]|[  ] [P2-02] Win32NetworkProvider: `GLib.NetworkMonitor` + `cleanup()`
+  [  ]|[  ] [P2-03] Win32NotificationBus: Real DND reg write + sync + toast icon
+  [  ]|[  ] [P2-04] Win32BusBroker: Named Pipe IPC server/client (or [NA])
+  [  ]|[  ] [P2-05] Win32Backend: snapshot eq (`Desktop`/`AppId`/`Urgent`) +
+                    `bridge_reconnected` + `IShellDispatch4::ToggleDesktop`
+  [  ]|[  ] [P2-06] Win32Backend + AppSystem: PEB Cmdline/CWD + session filter +
+                    caption/cmdline PID scoring (skip `--type=`/`crashpad`)
+  [  ]|[  ] [P2-07] Win32ThumbnailProvider: FIFO >4 queue + fresh hit + WeakRef
+  [  ]|[  ] [P2-08] Win32SessionPower: `GetFirmwareType` UEFI, `WTSDisconnect
+                    Session` (Win Home), `GetUserNameExW` display name
+  [  ]|[  ] [P2-09] Win32Battery (`BATTERY_FLAG_CHARGING`) + 60/40 CPU pressure
+  [  ]|[  ] [P2-10] Win32Brightness: monitor hotplug re-probe + 5% snapping
+  [  ]|[  ] [P2-11] Win32Ejector: USB `DRIVE_FIXED` + `CM_Request_Device_EjectW`
+                    + `"LABEL (E:)"` callback name
+  [  ]|[  ] [P2-12] Win32Trash (`DateDeleted`, 500 cap) + Screenshot toast +
+                    Win 7/8 `SnippingTool.exe /clip` fallback
+  [  ]|[  ] [P2-13] Win32TrayBus: `_Quit` menu, UWP map, restore HWND, changed
+  [  ]|[  ] [P2-14] Win32BusBroker: `menu_token` match + full `cleanup()`,
+                    media `owner_pid`, PDH `hQuery` teardown close
+
+================================================================================
+4. SUB-GATE P3 — hal/Freedesktop/, hal/Linux/ & hal/BSD/ SYMMETRY & HARDENING
+================================================================================
+Approval Marker : [P3-APPROVAL] Pending Maintainer OK (after P2 Gate 1/2)
+Build Gate      : Sequential: BuildDeb.sh -> BuildRpm.sh -> FreeBSD BuildPkg.sh
+
+  [  ]|[  ] [P3-01] LabwcBackend: override `handle_system_resume()`
+  [  ]|[  ] [P3-02] StatusNotifierHost: `register_status_notifier_host()`
+  [  ]|[  ] [P3-03] BrightnessControl: FreeBSD `login1` fix + GNOME D-Bus write
+  [  ]|[  ] [P3-04] XdgAppSystem: per-BrowserFamily watch + Firefox profiles.ini
+  [  ]|[  ] [P3-05] FreedesktopPlatformRuntime & SessionPower: ConsoleKit2
+  [  ]|[  ] [P3-06] bsd-kernel-bridge.c: live Wi-Fi RSSI (`IEEE80211_IOC_STA`)
+  [  ]|[  ] [P3-07] LinuxAudioTelemetry: `amixer` read fallback
+  [  ]|[  ] [P3-08] LinuxProcessInspector: `exe_realpath`/cwd/env + UID filter
+  [  ]|[  ] [P3-09] KWinBackend & MutterBackend: primary mon `w/h` + KWin multi
+  [  ]|[  ] [P3-10] Wlroots: `any_window_intersects` + `dock_output` + transform
+  [  ]|[  ] [P3-11] Freedesktop: KDE font scale + KDE DND badges + bool return
+
+================================================================================
+5. LIVE FAT VERIFICATION MATRIX — ALL KNOWN-BROKEN & NEWLY UN-STUBBED CHECKS
+================================================================================
+Human Maintainer executes each section live AFTER the corresponding Sub-Gate
+build passes (`IMPL: [ok]`, `FAT: [ko->test]`). Checkboxes below map 1:1 to
+the 36 governed items and identify exact formal `FAT 0.7.5` points affected.
+
+--- 5.1 SUB-GATE P1 LIVE FAT CHECKS (WINDOWS 7 <-> 11+) ---
+  [  ] FAT-P1-01 (Formal FAT 1.4, 2.x, 15.6 -> [P1-01]):
+       - Drag `.lnk -> .exe` onto dock -> pins & launches cleanly.
+       - Drag `.lnk -> .bat` (and `.lnk -> .cmd`) onto dock -> pins with link
+         name as identity, runs `.bat` on click, matches spawned app window.
+       - Drag `.lnk -> .ps1` (and `.lnk -> powershell.exe -File foo.ps1`) onto
+         dock -> pins, launches PowerShell script, matches spawned app window.
+       - Drag nested `.lnk -> a.bat -> call b.bat -> start "" "notepad.exe"`
+         with NO custom icon on `.lnk` -> icon resolves to `notepad.exe`!
+       - Set custom icon on `.lnk` -> `.lnk` icon wins (Priority 1 > 2 > 3).
+  [  ] FAT-P1-02 (Formal FAT 1.8, 15.6 -> [P1-02]):
+       - While WayPlank is running, create/delete a new `.lnk` on Desktop or
+         Start Menu or inside a pinned Folder -> Applications Menu & Folder
+         Drawer update automatically within ~1s without restarting WayPlank.
+  [  ] FAT-P1-03 (Formal FAT 7.12, 15.5 -> [P1-03]):
+       - On dual-monitor Windows, set dock to "On Primary Display", then swap
+         Primary Display in Windows Display Settings -> dock relocates to the
+         new primary display automatically without restarting.
+  [  ] FAT-P1-04 (Formal FAT 7.17, 15.3 -> [P1-04]):
+       - Corrupt/truncate a `.dockitem` or latch file -> verify WayPlank
+         detects invalid KeyFile (`validate_keyfile_isolated == false`) and
+         recovers cleanly without crash or broken preferences.
+  [  ] FAT-P1-05 (Formal FAT 11.x, 15.5 -> [P1-05]):
+       - Launch `wayplank.exe` from PowerShell/cmd with Reserve Screen Space ON,
+         press Ctrl+C (or Windows Sign Out) -> clean teardown, AppBar strut
+         immediately removed (Windows workarea restored).
+  [  ] FAT-P1-06 (Formal FAT 2.x, 15.6 -> [P1-06]):
+       - Open and close apps repeatedly (including PID reuse) -> zero stale
+         process cache matches.
+  [  ] FAT-P1-07 (Formal FAT 1.8, 1.9, 1.10 -> [P1-07]):
+       - Switch WayPlank UI language to Italian -> Explorer default category
+         folders ("Internet", "Ufficio", "Media", "Giochi", "Utilità") localize
+         correctly (not stuck in English basename).
+       - Right-click a Folder -> Change Icon... -> custom icon persists across
+         WayPlank restarts; Reset Icon restores default folder icon cleanly.
+  [  ] FAT-P1-08 (Formal FAT 1.10, 15.6 -> [P1-08]):
+       - Right-click a pinned `.lnk`, `.exe`, and UWP `aumid://` app -> Change
+         Icon... -> restart WayPlank -> custom icon persists for all 3 types;
+         Reset Icon restores original icon cleanly.
+  [  ] FAT-P1-09 (Formal FAT 1.4, 1.6, 14.6 -> [P1-09]):
+       - Drag a web URL from Chrome/Edge onto dock -> opens in browser cleanly
+         (`decode_native_drop_selection` fallback).
+       - Move a Start Menu app from Folder Drawer to dock -> no duplicate file
+         created in `synthetic-launchers`.
+  [  ] FAT-P1-10 (Formal FAT 1.9, 2.7, 15.6 -> [P1-10]):
+       - Onboarding Explorer/Classic seeds File Manager + real Windows default
+         browser (`AssocQueryStringW`) + Terminal + Text Editor.
+       - Multi-profile detection works on Chrome, Edge, Brave, Opera, Firefox.
+       - Default Explorer category folders honor `priority_ids` ordering.
+  [  ] FAT-P1-11 (Formal FAT 1.5, 1.14, 15.5 -> [P1-11]):
+       - Trigger Poof / Add Effect near left/right screen edge -> animation
+         stays clamped inside monitor centered on icon (never clipped or spilled
+         to adjacent monitor).
+       - Toggle Reserve Screen Space ON/OFF -> zero self-strut oscillation loop.
+
+--- 5.2 SUB-GATE P2 LIVE FAT CHECKS (WINDOWS 7 <-> 11+) ---
+  [  ] FAT-P2-01 (Formal FAT 2.5, 15.5 -> [P2-01]):
+       - Trigger background window alert/flash (`FlashWindowEx`, e.g. chat/
+         terminal bell) -> dock icon bounces / shows attention indicator and
+         clears when window is focused.
+  [  ] FAT-P2-02 (Formal FAT 6.19 -> [P2-02]):
+       - Disconnect / reconnect Wi-Fi or Ethernet -> Network docklet icon &
+         tooltip update immediately via `network_changed`.
+  [  ] FAT-P2-03 (Formal FAT 6.17 -> [P2-03]):
+       - Toggle Do Not Disturb docklet ON/OFF -> Windows Notifications toggle
+         changes in Windows Settings (real OS state, not RAM fake) and external
+         Windows Focus Assist / Notifications changes sync back to docklet.
+  [  ] FAT-P2-04 (Formal FAT 11.x -> [P2-04]):
+       - If Named Pipe IPC implemented: verify CLI/pipe query returns live item
+         count & pinned URIs; if deferred `[NA]`, mark `[NA]`.
+  [  ] FAT-P2-05 (Formal FAT 2.1, 2.5, 15.5 -> [P2-05]):
+       - Move an open window to Virtual Desktop 2 (Win+Tab) -> dock indicator
+         updates immediately; restart `explorer.exe` -> dock recovers AppBar,
+         hides all own windows from taskbar, and stays responsive.
+  [  ] FAT-P2-06 (Formal FAT 2.1, 2.7, 15.6 -> [P2-06]):
+       - Launch Firefox `-P work` vs `-P personal` (or VS Code / Java `-jar` /
+         Python script) -> real PEB Cmdline isolates windows to their exact
+         pinned launcher with zero cross-matching.
+  [  ] FAT-P2-07 (Formal FAT 12.1, 12.6 -> [P2-07]):
+       - Open 6+ windows of the same app (e.g. 6 Notepad/Explorer windows) ->
+         hover dock icon -> ALL 6+ preview cards populate thumbnails via FIFO
+         queue (0 blank cards).
+  [  ] FAT-P2-08 (Formal FAT 6.8 -> [P2-08]):
+       - Session docklet shows user full display name, hides "Reboot to UEFI"
+         on Legacy BIOS VMs, and Switch User disconnects session cleanly even
+         on Windows Home.
+  [  ] FAT-P2-09 (Formal FAT 6.1, 6.6 -> [P2-09]):
+       - Laptop at 80% AC conservation threshold shows "Not charging" (not
+         falsely "Charging"); CPU docklet pressure matches Linux 60/40 curve.
+  [  ] FAT-P2-10 (Formal FAT 6.10 -> [P2-10]):
+       - Plug/unplug external DDC/CI monitor while running -> Brightness
+         docklet re-probes and adjusts smoothly in 5% snapped steps.
+  [  ] FAT-P2-11 (Formal FAT 6.9 -> [P2-11]):
+       - Plug in external USB HDD/SSD (`DRIVE_FIXED` + `BusTypeUsb`) -> appears
+         in Ejector docklet, ejects cleanly via `CM_Request_Device_EjectW`, and
+         toast shows `"LABEL (E:)"`.
+  [  ] FAT-P2-12 (Formal FAT 6.3, 6.7 -> [P2-12]):
+       - Trash hover/menu displays real deletion timestamps for recycled files;
+         Screenshot Full/Active Window displays completion toast notification.
+  [  ] FAT-P2-13 (Formal FAT 6.21 -> [P2-13]):
+       - Background tray app right-click offers `_Open` and `_Quit`; clicking
+         `_Open` restores hidden window; UWP background apps appear cleanly.
+  [  ] FAT-P2-14 (Formal FAT 2.7, 6.4, 6.1 -> [P2-14]):
+       - Multi-profile browser label matches specific HWND; Media docklet links
+         to player PID; clean exit frees PDH handle with zero leaks.
+
+--- 5.3 SUB-GATE P3 LIVE FAT CHECKS (LINUX & FREEBSD) ---
+  [  ] FAT-P3-01 (Formal FAT 10.x Labwc -> [P3-01]):
+       - Suspend/lock & resume on Linux/FreeBSD Labwc -> window list and active
+         indicators refresh immediately without stale entries.
+  [  ] FAT-P3-02 (Formal FAT 6.21 Unix -> [P3-02]):
+       - Verify SNI tray host registration on minimal Labwc/wlroots session
+         where WayPlank owns `org.kde.StatusNotifierWatcher`.
+  [  ] FAT-P3-03 (Formal FAT 6.10 FreeBSD & GNOME -> [P3-03]):
+       - FreeBSD without `brightnessctl` adjusts `/dev/backlight` natively;
+         GNOME adjusts brightness cleanly via `SettingsDaemon.Power` D-Bus.
+  [  ] FAT-P3-04 (Formal FAT 2.7 Linux & FreeBSD -> [P3-04]):
+       - Run Chrome + Firefox simultaneously -> profile changes in BOTH
+         browsers trigger live watch updates without cancelling the other.
+  [  ] FAT-P3-05 (Formal FAT 6.8, 10.x FreeBSD -> [P3-05]):
+       - Suspend/resume & Logout on FreeBSD with ConsoleKit2 emits
+         `system_resumed` cleanly.
+  [  ] FAT-P3-06 (Formal FAT 6.19 FreeBSD -> [P3-06]):
+       - FreeBSD Wi-Fi interface displays live RSSI signal percentage (not
+         static 75%).
+  [  ] FAT-P3-07 (Formal FAT 6.5 Linux -> [P3-07]):
+       - ALSA-only Linux fallback reads and writes volume consistently.
+  [  ] FAT-P3-08 (Formal FAT 2.1 Linux -> [P3-08]):
+       - Linux process scan & hint lookup respect current UID and `exe_realpath`
+         identically to BSD.
+  [  ] FAT-P3-09 (Formal FAT 7.12, 14.6 KDE & GNOME -> [P3-09]):
+       - Multi-dock on KDE KWin preserves independent Reserve Space per dock;
+         primary monitor geometry reports non-zero `width`/`height`.
+  [  ] FAT-P3-10 (Formal FAT 3.x, 12.x Labwc -> [P3-10]):
+       - Multi-monitor Labwc filters window intersections strictly to the dock's
+         own `wl_output`; rotated capture frames render upright.
+  [  ] FAT-P3-11 (Formal FAT 6.17, 7.x KDE -> [P3-11]):
+       - KDE DND suppresses launcher badges when active; KDE custom font DPI
+         scales cleanly; failed window actions return `false`.
+
+================================================================================
+APPENDIX A — VERIFIED `[NA]` DECORATOR-MASKED & OS/COMPOSITOR PROTOCOL CEILINGS
+================================================================================
+These 22 items from the 71-file cross-OS audit are INTENTIONAL and must NOT be
+modified (documented here for 100% audit traceability):
+
+  [NA] Decorator-Masked Kernel Methods (implemented once in FreedesktopRuntime):
+       - hal/Linux/LinuxPlatformRuntime.vala:48,168,173,301
+         (open_system_utility, {is,set}_autostart_enabled, verify_supported_disp)
+       - hal/BSD/BsdPlatformRuntime.vala:51,200,205,300
+         (open_system_utility, {is,set}_autostart_enabled, verify_supported_disp)
+
+  [NA] Windows Win32 OS Ceilings:
+       - `Win32AppSystem.get_extra_data_dirs()` (Snap/Flatpak are Unix-only)
+       - `Win32AppSystem.get_extra_drop_target_atoms()` (X11/Wayland MIME atoms)
+       - `Win32BusBroker.Badges` (`ITaskbarList3` private to `explorer.exe`;
+         WinRT `UserNotificationListener` requires MSIX `PackageIdentity`)
+       - `Win32TrayBus` native `Shell_NotifyIcon` enumeration & `scroll()`
+         (private to `explorer.exe`; scraping violates Zero-Hack Mandate)
+       - `Win32Shell`: `set_surface_monitor`, `update_dock_anchors`,
+         `cancel_popup_sync`, `begin/end_drag_pointer_grab`,
+         `get_top_panel_floating_offset`, `invalidate_panel_cache`
+         (Wayland layer-shell / X11 / KDE Plasma 6 hooks)
+       - `Win32ThumbnailProvider` pre-minimized `IsIconic` HWNDs (`PrintWindow`
+         OS ceiling; mitigated by pre-minimize snapshot)
+       - `Win32AudioProvider` >100% overdrive (WASAPI scalar bounded `[0.0..1.0]`)
+       - `Win32BootstrapRuntime`: `set_process_title()` (no `prctl`),
+         `reexec_self_on_upgrade()` (Windows locks live `.exe` image),
+         `restore_process_environment()` (keeps `GTK_USE_PORTAL=0`)
+
+  [NA] FreeBSD / Linux / Wayland Protocol Ceilings:
+       - `BsdBacklight.monitor_device()` (`/dev/backlight/*` is an ioctl char
+         device; 5s polling in `BrightnessControl` is the clean kernel ceiling)
+       - `LabwcBackend`: `register_dbus`, `DemandsAttention`, `CurrentDesktop`,
+         `Geometry`, `get_primary_monitor_geometry`, `set_reserve_space*`
+         (`zwlr_foreign_toplevel_management_v1` protocol ceiling)
+       - `XdgAppSystem.list_native_icon_tokens()` (Unix enumerates `Gtk.IconTheme`)
+       - `LayerShellDockShell.begin/end_drag_pointer_grab` on Wayland (forbidden)
+       - `Linux/BsdPlatformRuntime`: `uses_native_single_instance_ipc` /
+         `try_forward_cli_to_running_instance` (Unix uses `Gtk.Application` D-Bus)
+================================================================================

@@ -294,8 +294,9 @@ namespace Plank
 			if (Win32AppBridge.resolve_lnk (path, out target, out args, out workdir, out desc_str, out icon_path, out icon_idx, out aumid) == 0)
 				return null;
 
-			string tgt = target ?? "";
-			if (tgt.length == 0)
+			string tgt = (target != null) ? target.strip () : "";
+			string aumid_clean = (aumid != null) ? aumid.strip () : "";
+			if (tgt.length == 0 && aumid_clean.length == 0)
 				return null;
 
 			var rec = new CachedLnkRecord ();
@@ -308,11 +309,14 @@ namespace Plank
 			rec.description = desc_str ?? "";
 			rec.icon_path = (icon_path != null) ? icon_path.strip () : "";
 			rec.icon_idx = icon_idx;
-			rec.aumid = (aumid != null) ? aumid.strip () : "";
+			rec.aumid = aumid_clean;
 
 			/* Never call stat() on UNC, mapped network (DRIVE_REMOTE), optical, or removable
 			 * drives — avoids 20-45s SMB/hardware stalls on offline or sleeping targets. */
-			if (Win32AppBridge.is_fixed_local_drive (tgt) != 0) {
+			if (tgt.length == 0) {
+				rec.is_dir = false;
+				rec.tgt_exists = (rec.aumid.length > 0);
+			} else if (Win32AppBridge.is_fixed_local_drive (tgt) != 0) {
 				rec.is_dir = FileUtils.test (tgt, FileTest.IS_DIR);
 				rec.tgt_exists = rec.is_dir || FileUtils.test (tgt, FileTest.EXISTS);
 			} else {
@@ -334,7 +338,7 @@ namespace Plank
 			d.uri = to_file_uri (rec.path);
 			string lnk_stem = path_stem (rec.path);
 			string tgt = rec.target;
-			string tgt_stem = path_stem (tgt);
+			string tgt_stem = (tgt.length > 0) ? path_stem (tgt) : "";
 
 			if (rec.is_dir) {
 				d.display_name = lnk_stem;
@@ -345,8 +349,10 @@ namespace Plank
 				return d;
 			}
 
+			bool has_aumid = (rec.aumid.length > 0);
 			string lower_tgt = tgt.down ();
-			bool is_exec = lower_tgt.has_suffix (".exe")
+			bool is_exec = has_aumid
+				|| lower_tgt.has_suffix (".exe")
 				|| lower_tgt.has_suffix (".bat")
 				|| lower_tgt.has_suffix (".cmd")
 				|| lower_tgt.has_suffix (".com")
@@ -354,15 +360,15 @@ namespace Plank
 
 			string arg_str = rec.args;
 			string arg_low = arg_str.down ();
-			string tgt_base = Path.get_basename (tgt);
+			string tgt_base = (tgt.length > 0) ? Path.get_basename (tgt) : "";
 			string tgt_base_low = tgt_base.down ();
-			bool is_wrapper_shortcut = (arg_str.length > 0 && is_os_wrapper_binary (tgt_base));
+			bool is_wrapper_shortcut = (tgt_base.length > 0 && arg_str.length > 0 && is_os_wrapper_binary (tgt_base));
 			bool is_pwa_or_specialized = (tgt_base_low == "chrome_proxy.exe"
 				|| tgt_base_low == "msedge_proxy.exe"
 				|| tgt_base_low == "brave_proxy.exe"
 				|| arg_low.contains ("--app-id=")
 				|| arg_low.contains ("--app="));
-			bool use_lnk_stem = (is_wrapper_shortcut || is_pwa_or_specialized);
+			bool use_lnk_stem = (is_wrapper_shortcut || is_pwa_or_specialized || tgt_stem.length == 0);
 
 			d.display_name = lnk_stem;
 			d.unlocalized_name = lnk_stem;
@@ -376,15 +382,19 @@ namespace Plank
 			d.alias_ids.add (normalize_app_id (lnk_stem).replace (" ", "-"));
 			if (!use_lnk_stem && tgt_stem.length > 0)
 				d.wm_classes_or_aumids.add (normalize_app_id (tgt_stem));
-			if (rec.aumid.length > 0) {
+			if (has_aumid) {
 				d.startup_wm_class_or_aumid = rec.aumid;
 				if (!d.wm_classes_or_aumids.contains (rec.aumid.down ()))
 					d.wm_classes_or_aumids.add (rec.aumid.down ());
 			}
 
-			d.exec_command = (arg_str.length > 0)
-				? "%s %s".printf (quote_win_arg (tgt), arg_str)
-				: quote_win_arg (tgt);
+			if (tgt.length > 0) {
+				d.exec_command = (arg_str.length > 0)
+					? "%s %s".printf (quote_win_arg (tgt), arg_str)
+					: quote_win_arg (tgt);
+			} else {
+				d.exec_command = rec.aumid;
+			}
 
 			string chosen_icon = "";
 			if (rec.icon_exists && rec.icon_path.length > 0) {
@@ -392,8 +402,10 @@ namespace Plank
 					? ("winico:" + rec.icon_path)
 					: ((rec.icon_idx != 0) ? "%s,%d".printf (rec.icon_path, rec.icon_idx) : rec.icon_path);
 			}
-			if (chosen_icon.length == 0 && rec.tgt_exists)
+			if (chosen_icon.length == 0 && tgt.length > 0 && rec.tgt_exists)
 				chosen_icon = tgt;
+			if (chosen_icon.length == 0 && has_aumid)
+				chosen_icon = "aumidico:" + rec.aumid;
 			if (chosen_icon.length == 0 && !is_network_path (rec.path))
 				chosen_icon = rec.path;
 			d.icon_token = (chosen_icon.length > 0) ? chosen_icon : "application-default-icon";
@@ -601,7 +613,8 @@ namespace Plank
 						continue;
 					string p = kf.has_key (grp, "Path") ? kf.get_string (grp, "Path") : "";
 					string tgt = kf.has_key (grp, "Target") ? kf.get_string (grp, "Target") : "";
-					if (p.length == 0 || tgt.length == 0)
+					string aumid_val = kf.has_key (grp, "Aumid") ? kf.get_string (grp, "Aumid") : "";
+					if (p.length == 0 || (tgt.length == 0 && aumid_val.length == 0))
 						continue;
 
 					var rec = new CachedLnkRecord ();
@@ -614,7 +627,7 @@ namespace Plank
 					rec.description = kf.has_key (grp, "Desc") ? kf.get_string (grp, "Desc") : "";
 					rec.icon_path = kf.has_key (grp, "Icon") ? kf.get_string (grp, "Icon") : "";
 					rec.icon_idx = kf.has_key (grp, "IconIdx") ? kf.get_integer (grp, "IconIdx") : 0;
-					rec.aumid = kf.has_key (grp, "Aumid") ? kf.get_string (grp, "Aumid") : "";
+					rec.aumid = aumid_val;
 					rec.is_dir = kf.has_key (grp, "IsDir") && kf.get_boolean (grp, "IsDir");
 					rec.tgt_exists = !kf.has_key (grp, "TgtExists") || kf.get_boolean (grp, "TgtExists");
 					rec.icon_exists = kf.has_key (grp, "IconExists") && kf.get_boolean (grp, "IconExists");
@@ -1109,12 +1122,32 @@ namespace Plank
 			return raw_id;
 		}
 
+		static string sanitize_filename_stem (string raw)
+		{
+			if (raw.length == 0)
+				return "";
+			var sb = new StringBuilder.sized (raw.length);
+			for (int i = 0; i < raw.length; i++) {
+				char c = raw[i];
+				if (c == '\\' || c == '/' || c == ':' || c == '*' || c == '?'
+					|| c == '"' || c == '<' || c == '>' || c == '|' || (uchar) c < 0x20) {
+					sb.append_c ('_');
+				} else {
+					sb.append_c (c);
+				}
+			}
+			string cleaned = sb.str.strip ();
+			while (cleaned.has_suffix (".") || cleaned.has_suffix (" "))
+				cleaned = cleaned.substring (0, cleaned.length - 1);
+			return cleaned;
+		}
+
 		public string launcher_id_stem (string uri_or_id)
 		{
 			if (uri_or_id.has_prefix ("aumid://"))
-				return uri_or_id.substring (8);
+				return sanitize_filename_stem (uri_or_id.substring (8));
 			string path = to_local_path (uri_or_id);
-			return strip_launcher_extension (path_stem (path));
+			return sanitize_filename_stem (strip_launcher_extension (path_stem (path)));
 		}
 
 		public bool launcher_exists (string uri_or_path)
@@ -2526,7 +2559,12 @@ namespace Plank
 
 		public Gee.ArrayList<string> decode_native_drop_selection (Gtk.SelectionData selection_data)
 		{
-			return new Gee.ArrayList<string> ();
+			var uris = new Gee.ArrayList<string> ();
+			Win32Bridge.take_last_drop_uris ((uri) => {
+				if (uri.length > 0 && !uris.contains (uri))
+					uris.add (uri);
+			});
+			return uris;
 		}
 
 		public void cleanup ()

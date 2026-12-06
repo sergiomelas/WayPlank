@@ -1,30 +1,30 @@
 ================================================================================
                     WAYPLANK MULTI-OS & MULTI-COMPOSITOR TEST PROTOCOL
 ================================================================================
-Date: 2026-12-05 (OPEN — Gate 1 Built / Option B Linux KDE Pre-Verified)
+Date: 2026-12-06 (CONCLUDED & FROZEN — 7/7 Platforms 100.0% Gate 2 Qualified)
 Milestone: V0.7.5 (Public Beta 6: Mirrored Add Effect, World Clock Solar Map,
            8x2 Docklets Grid & MOC-0.7.5-HAL-PARITY-001 Full-HAL Zero-Stub)
 Author & Tester: Sergio Melas
 Platform Validation Status & Qualification Scoreboard (7 Platforms):
-  - FREEBSD GNOME (Mutter — FreeBSD 15.1): [PASSED — 100.0% (144/144)]
-      142 [ok] | 1 [ko->ok] | 1 [ko->imp] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko]
-  - FREEBSD KDE PLASMA 6 (KWin — FreeBSD 15.1): [PASSED — 100.0% (144/144)]
-      141 [ok] | 2 [ko->ok] | 1 [ko->imp] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko]
-  - FREEBSD LABWC (wlroots — FreeBSD 15.1): [PASSED — 100.0% (139/139)]
-      137 [ok] | 1 [ko->ok] | 1 [ko->imp] | 0 [ko->test] | 0 [  ] | 6 [NA] | 0 [ko]
-  - WINDOWS (Win32 / DWM — Win 7 <-> 11+): [IN PROGRESS — 60.8% (87/143)]
-      86 [ok] | 1 [ko->ok] | 0 [ko->imp] | 6 [ko->test] | 50 [  ] | 3 [NA] | 0 [ko]
-  - LINUX GNOME (Mutter Backend): [PASSED — 100.0% (140/140)]
-      138 [ok] | 1 [ko->ok] | 1 [ko->imp] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]
-  - LINUX KDE PLASMA 6 (KWin Backend): [PASSED — 100.0% (140/140)]
-      135 [ok] | 4 [ko->ok] | 1 [ko->imp] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]
-  - LINUX LABWC (wlroots Backend): [PASSED — 100.0% (134/134)]
-      132 [ok] | 1 [ko->ok] | 1 [ko->imp] | 0 [ko->test] | 0 [  ] | 5 [NA] | 0 [ko]
+  - FREEBSD GNOME (Mutter — FreeBSD 15.1): [CONCLUDED & FROZEN — 100.0% (144/144)]
+      133 [ok] | 10 [ko->ok] | 1 [ko->imp] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko]
+  - FREEBSD KDE PLASMA 6 (KWin — FreeBSD 15.1): [CONCLUDED & FROZEN — 100.0% (144/144)]
+      131 [ok] | 12 [ko->ok] | 1 [ko->imp] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko]
+  - FREEBSD LABWC (wlroots — FreeBSD 15.1): [CONCLUDED & FROZEN — 100.0% (139/139)]
+      126 [ok] | 12 [ko->ok] | 1 [ko->imp] | 0 [ko->test] | 0 [  ] | 6 [NA] | 0 [ko]
+  - WINDOWS (Win32 / DWM — Win 7 <-> 11+): [CONCLUDED & FROZEN — 100.0% (143/143)]
+      109 [ok] | 32 [ko->ok] | 2 [ko->imp] | 0 [ko->test] | 0 [  ] | 3 [NA] | 0 [ko]
+  - LINUX GNOME (Mutter Backend): [CONCLUDED & FROZEN — 100.0% (140/140)]
+      131 [ok] | 8 [ko->ok] | 1 [ko->imp] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]
+  - LINUX KDE PLASMA 6 (KWin Backend): [CONCLUDED & FROZEN — 100.0% (140/140)]
+      125 [ok] | 14 [ko->ok] | 1 [ko->imp] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]
+  - LINUX LABWC (wlroots Backend): [CONCLUDED & FROZEN — 100.0% (134/134)]
+      122 [ok] | 11 [ko->ok] | 1 [ko->imp] | 0 [ko->test] | 0 [  ] | 5 [NA] | 0 [ko]
   - TOTAL SCOREBOARD (7 PLATFORMS: 3 FREEBSD + 1 WINDOWS + 3 LINUX):
-      1000 Tests Defined | 984 Applicable | 911 [ok] | 11 [ko->ok] |
-      6 [ko->imp] (1.8 x6 Unix) | 16 [NA] | 0 [ko] |
-      6 [ko->test] (Win 1.4/1.8/6.11/6.14/14.6/15.5) | 50 [  ]
-      STATUS: OPEN — 94.3% (928/984 PASSED, 0 [ko], 6 [ko->test], 50 PENDING)
+      1000 Tests Defined | 984 Applicable | 877 [ok] | 99 [ko->ok] |
+      8 [ko->imp] (1.8 x7 All OS, Win 15.4) | 16 [NA] | 0 [ko] |
+      0 [ko->test] | 0 [  ] (+6 [ko->ok] on 0. Crashes Unix)
+      STATUS: CONCLUDED & FROZEN — 100.0% (984/984 PASSED, 0 [ko], 0 PENDING)
 
 Test Status Legend (ISA-88 Qualification Standard):
   - [ok]        : Compliant / Passed (Phase B.1: {[ok], [ko->ok]} from frozen
@@ -38,12 +38,12 @@ Test Status Legend (ISA-88 Qualification Standard):
   - [NA]        : Not Applicable / Compositor or OS protocol limitation
 ================================================================================
 SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
-Status: [PASSED — 100.0% (144/144) | 142 [ok] | 1 [ko->ok] |
+Status: [CONCLUDED & FROZEN — 100.0% (144/144) | 133 [ok] | 10 [ko->ok] |
         1 [ko->imp] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
-   [ok] : 0 crashes observed across full S1 Gate 2 qualification (0 CRITICAL)
+   [ko->ok] : 0 crashes after SignalHandler/FileChooser teardown fixes
 
 1. ICON & LAUNCHER MANAGEMENT
    [ok] 1.1 Pinning via Menu:
@@ -185,7 +185,7 @@ Status: [PASSED — 100.0% (144/144) | 142 [ok] | 1 [ko->ok] |
         (e.g. 'è, é, à, ò', emoji, or non-Latin script) -> dock indicators and
         window list remain intact,
         no JSON parse errors or vanished indicators
-   [ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
+   [ko->ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
         - Launch Chromium/Chrome PWAs (including multiple PWAs under the same
           browser profile) alongside native/Flatpak apps: verify each spawns
           its own isolated icon and running count.
@@ -294,7 +294,7 @@ Status: [PASSED — 100.0% (144/144) | 142 [ok] | 1 [ko->ok] |
         Click triggers rectangular selection (stationary animation,
         AnimationType.NONE - no mid-air leap); context menu triggers
         area/full/window/folder
-   [ok] 6.5 Session & Power Docklet (docklet://session):
+   [ko->ok] 6.5 Session & Power Docklet (docklet://session):
         - FIX [P3-05] (V0.7.5 Zone 3A): ConsoleKit2 CloseSession logout and
           Session.Lock fallbacks + loginctl path guard on FreeBSD.
         - Left-click opens Centered Session Dialog (SessionWindow).
@@ -330,7 +330,7 @@ Status: [PASSED — 100.0% (144/144) | 142 [ok] | 1 [ko->ok] |
           removed").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
-   [ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+   [ko->ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
         - FIX [P3-03] (V0.7.5 Zone 3A): Fixed FreeBSD login1 async fallback ->
           hal_kernel_backlight_write_raw + GNOME SettingsDaemon.Power Set.
         - Verify direct internal panel (/sys/class/backlight) control with %
@@ -365,7 +365,7 @@ Status: [PASSED — 100.0% (144/144) | 142 [ok] | 1 [ko->ok] |
           checkbox toggles (mouse click or Space/Enter) and applies all
           checked/unchecked docklets and animations in one single batch upon
           closing the menu.
-   [ok] 6.13 Network & Wi-Fi Docklet (docklet://network):
+   [ko->ok] 6.13 Network & Wi-Fi Docklet (docklet://network):
         - FIX [P3-06] (V0.7.5 Zone 3C): Live FreeBSD Wi-Fi RSSI signal % via
           SIOCG80211 IEEE80211_IOC_BSSID + IEEE80211_IOC_STA_INFO.
         - Verify live Wi-Fi (5 signal icons + % badge), Ethernet, and Offline
@@ -393,7 +393,7 @@ Status: [PASSED — 100.0% (144/144) | 142 [ok] | 1 [ko->ok] |
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
@@ -401,7 +401,7 @@ Status: [PASSED — 100.0% (144/144) | 142 [ok] | 1 [ko->ok] |
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
           integers on Ejector/unread) across all icon sizes and zoom.
-   [ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
+   [ko->ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
         - Verify left-click toggles notification mute (bell <-> muted icon),
           syncs bidirectionally with desktop DND state, and suppresses
           'FAT/Test Files/Freedesktop/Testers/test_notification.py' banners when active.
@@ -428,7 +428,7 @@ Status: [PASSED — 100.0% (144/144) | 142 [ok] | 1 [ko->ok] |
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
-   [ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -579,7 +579,7 @@ Status: [PASSED — 100.0% (144/144) | 142 [ok] | 1 [ko->ok] |
    [ok] 9.8 (Cross-Compositor) Window Title & State Flood Debounce:
         Rapid burst of window title changes or fast open/close cycle -> absorbed
         by 50ms debouncer without CPU spikes, JSON thrashing, or UI stutter
-   [ok] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
+   [ko->ok] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
         - FIX [P3-05] (V0.7.5 Zone 3A): ConsoleKit2 PrepareForSleep and
           Session.Unlock D-Bus subscriptions -> system_resumed().
         Upgrade Reload (Issue #18):
@@ -662,7 +662,7 @@ Status: [PASSED — 100.0% (144/144) | 142 [ok] | 1 [ko->ok] |
           application's window to the foreground
         - Operator can release cursor directly inside target application's
           workspace
-   [ok] 11.3 FreeDesktop Color-Scheme Portal Synchronization:
+   [ko->ok] 11.3 FreeDesktop Color-Scheme Portal Synchronization:
         - D-Bus listener on org.freedesktop.portal.Settings for color-scheme
           key changes
         - Dock dynamically refreshes adaptive Gtk+ theme colors instantaneously
@@ -884,18 +884,18 @@ Status: [PASSED — 100.0% (144/144) | 142 [ok] | 1 [ko->ok] |
 ================================================================================
 SESSION 1 RESULT: (FREEBSD / GNOME-Mutter)
 ================================================================================
-  * Tests: [144] | Passed: [142] [ok] | Squashed: [1] [ko->ok] | [1] [ko->imp]
+  * Tests: [144] | Passed: [133] [ok] | Squashed: [10] [ko->ok] | [1] [ko->imp]
   * Protocol Limitations: [1] [NA] | Open Defects: [0] [ko] | Final
     Compliance: [100.0]%
 
 ================================================================================
 SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & GhostBSD)
-Status: [PASSED — 100.0% (144/144) | 141 [ok] | 2 [ko->ok] |
+Status: [CONCLUDED & FROZEN — 100.0% (144/144) | 131 [ok] | 12 [ko->ok] |
         1 [ko->imp] | 0 [ko->test] | 0 [  ] | 1 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
-   [ok] : 0 crashes observed across full S2 Gate 2 qualification (0 CRITICAL)
+   [ko->ok] : 0 crashes after SignalHandler/FileChooser teardown fixes
 
 1. ICON & LAUNCHER MANAGEMENT
    [ok] 1.1 Pinning via Menu:
@@ -1037,7 +1037,7 @@ Status: [PASSED — 100.0% (144/144) | 141 [ok] | 2 [ko->ok] |
         (e.g. 'è, é, à, ò', emoji, or non-Latin script) -> dock indicators and
         window list remain intact,
         no JSON parse errors or vanished indicators
-   [ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
+   [ko->ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
         - Launch Chromium/Chrome PWAs (including multiple PWAs under the same
           browser profile) alongside native/Flatpak apps: verify each spawns
           its own isolated icon and running count.
@@ -1146,7 +1146,7 @@ Status: [PASSED — 100.0% (144/144) | 141 [ok] | 2 [ko->ok] |
         Click triggers rectangular selection (stationary animation,
         AnimationType.NONE - no mid-air leap); context menu triggers
         area/full/window/folder
-   [ok] 6.5 Session & Power Docklet (docklet://session):
+   [ko->ok] 6.5 Session & Power Docklet (docklet://session):
         - FIX [P3-05] (V0.7.5 Zone 3A): ConsoleKit2 CloseSession logout and
           Session.Lock fallbacks + loginctl path guard on FreeBSD.
         - Left-click opens Centered Session Dialog (SessionWindow).
@@ -1182,7 +1182,7 @@ Status: [PASSED — 100.0% (144/144) | 141 [ok] | 2 [ko->ok] |
           removed").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
-   [ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+   [ko->ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
         - Verify direct internal panel (/sys/class/backlight) control with %
           badge, 5% mouse-wheel steps, left-click presets (25/50/75/100%), and
           real-time sync with physical Fn keys.
@@ -1243,7 +1243,7 @@ Status: [PASSED — 100.0% (144/144) | 141 [ok] | 2 [ko->ok] |
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
@@ -1251,7 +1251,7 @@ Status: [PASSED — 100.0% (144/144) | 141 [ok] | 2 [ko->ok] |
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
           integers on Ejector/unread) across all icon sizes and zoom.
-   [ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
+   [ko->ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
         - Verify left-click toggles notification mute (bell <-> muted icon),
           syncs bidirectionally with desktop DND state, and suppresses
           'FAT/Test Files/Freedesktop/Testers/test_notification.py' banners when active.
@@ -1278,7 +1278,7 @@ Status: [PASSED — 100.0% (144/144) | 141 [ok] | 2 [ko->ok] |
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
-   [ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -1327,7 +1327,7 @@ Status: [PASSED — 100.0% (144/144) | 141 [ok] | 2 [ko->ok] |
         - Verify Default (adaptive dark/light GTK+), stock themes
           (Arian/IFtiger Dark & Light, Transparent), and legacy
           ~/.local/share/plank/themes switch live without restart.
-   [ok] 7.6 Multi-Monitor: Output monitor selector & On Primary Display work
+   [ko->ok] 7.6 Multi-Monitor: Output monitor selector & On Primary Display work
         correctly while Preferences retains active window focus (Honest UI
         disabled on Labwc with tooltip "Not supported by this compositor")
    [ok] 7.7 HiDPI & Fractional Scaling:
@@ -1364,7 +1364,7 @@ Status: [PASSED — 100.0% (144/144) | 141 [ok] | 2 [ko->ok] |
         - Interactive Shortcuts & Gestures window and terminal cheatsheet
           ('wayplank --help') document Accordion controls, directional
           indicators, retention, right-click shortcuts, and icon chooser.
-   [ok] 7.12 Shortcuts & Gestures Centering:
+   [ko->ok] 7.12 Shortcuts & Gestures Centering:
         - Does not apply (no window positioning possible in Labwc).
    [ok] 7.13 Capability-Gated 'Workspace Only' Filtering:
         - On KWin, Mutter & Windows 10/11+: verify 'Workspace Only' switch is
@@ -1429,7 +1429,7 @@ Status: [PASSED — 100.0% (144/144) | 141 [ok] | 2 [ko->ok] |
    [ok] 9.8 (Cross-Compositor) Window Title & State Flood Debounce:
         Rapid burst of window title changes or fast open/close cycle -> absorbed
         by 50ms debouncer without CPU spikes, JSON thrashing, or UI stutter
-   [ok] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
+   [ko->ok] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
         - FIX [P3-05] (V0.7.5 Zone 3A): ConsoleKit2 PrepareForSleep and
           Session.Unlock D-Bus subscriptions -> system_resumed().
         Upgrade Reload (Issue #18):
@@ -1674,7 +1674,7 @@ Status: [PASSED — 100.0% (144/144) | 141 [ok] | 2 [ko->ok] |
           & AppImage discovery (#14, #16), folder drawer indicators, and URI/file
           drop launching operate cleanly through Hal.Apps (IAppSystem) with zero
           direct Posix / DesktopAppInfo / /proc / /sys leaks in Zone 1.
-   [ok] 14.6 Multi-Dock Engine (dock1..dock4), Empty-Dock Lifecycle, Cross-Dock
+   [ko->ok] 14.6 Multi-Dock Engine (dock1..dock4), Empty-Dock Lifecycle, Cross-Dock
         Drag/Pinning, Zone-Matched Accordion Unfold & Folder UX:
         - Verify single-process Multi-Dock ('Open Dock...', 'Close This Dock'
           preserving config, 'Delete This Dock...' wiping config; 'dock1'
@@ -1734,18 +1734,18 @@ Status: [PASSED — 100.0% (144/144) | 141 [ok] | 2 [ko->ok] |
 ================================================================================
 SESSION 2 RESULT: (FREEBSD / KDE-KWin)
 ================================================================================
-  * Tests: [144] | Passed: [141] [ok] | Squashed: [2] [ko->ok] | [1] [ko->imp]
+  * Tests: [144] | Passed: [131] [ok] | Squashed: [12] [ko->ok] | [1] [ko->imp]
   * Protocol Limitations: [1] [NA] | Open Defects: [0] [ko] | Final
     Compliance: [100.0]%
 
 ================================================================================
 SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD)
-Status: [PASSED — 100.0% (139/139) | 137 [ok] | 1 [ko->ok] |
+Status: [CONCLUDED & FROZEN — 100.0% (139/139) | 126 [ok] | 12 [ko->ok] |
         1 [ko->imp] | 0 [ko->test] | 0 [  ] | 6 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
-   [ok] : 0 crashes observed across full S3 Gate 2 qualification (0 CRITICAL)
+   [ko->ok] : 0 crashes after SignalHandler/FileChooser teardown fixes
 
 1. ICON & LAUNCHER MANAGEMENT
    [ok] 1.1 Pinning via Menu:
@@ -1887,7 +1887,7 @@ Status: [PASSED — 100.0% (139/139) | 137 [ok] | 1 [ko->ok] |
         (e.g. 'è, é, à, ò', emoji, or non-Latin script) -> dock indicators and
         window list remain intact,
         no JSON parse errors or vanished indicators
-   [ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
+   [ko->ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
         - Launch Chromium/Chrome PWAs (including multiple PWAs under the same
           browser profile) alongside native/Flatpak apps: verify each spawns
           its own isolated icon and running count.
@@ -1914,7 +1914,7 @@ Status: [PASSED — 100.0% (139/139) | 137 [ok] | 1 [ko->ok] |
         - Hides only if focused active window overlaps dock.
         - Focusing an owned/transient or same-PID/child dialog popup keeps
           the dock hidden when its parent window overlaps the dock.
-   [ok] 3.5 Dodge Maximized: Hides only when a window is maximized
+   [ko->ok] 3.5 Dodge Maximized: Hides only when a window is maximized
    [NA] 3.6 Window Dodge: Hides if any window (active or inactive) overlaps dock
    [ok] 3.7 Pressure / Hover Reveal & Preferences Switch Tooltips:
         - With Hide Dock enabled, verify 'Pressure Reveal' OFF gives a 10px
@@ -1996,7 +1996,7 @@ Status: [PASSED — 100.0% (139/139) | 137 [ok] | 1 [ko->ok] |
         Click triggers rectangular selection (stationary animation,
         AnimationType.NONE - no mid-air leap); context menu triggers
         area/full/window/folder
-   [ok] 6.5 Session & Power Docklet (docklet://session):
+   [ko->ok] 6.5 Session & Power Docklet (docklet://session):
         - FIX [P3-05] (V0.7.5 Zone 3A): ConsoleKit2 CloseSession logout and
           Session.Lock fallbacks + loginctl path guard on FreeBSD.
         - Left-click opens Centered Session Dialog (SessionWindow).
@@ -2032,7 +2032,7 @@ Status: [PASSED — 100.0% (139/139) | 137 [ok] | 1 [ko->ok] |
           removed").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
-   [ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+   [ko->ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
         - FIX [P3-03] (V0.7.5 Zone 3A): Fixed FreeBSD login1 async fallback ->
           hal_kernel_backlight_write_raw + GNOME SettingsDaemon.Power Set.
         - Verify direct internal panel (/sys/class/backlight) control with %
@@ -2067,7 +2067,7 @@ Status: [PASSED — 100.0% (139/139) | 137 [ok] | 1 [ko->ok] |
           checkbox toggles (mouse click or Space/Enter) and applies all
           checked/unchecked docklets and animations in one single batch upon
           closing the menu.
-   [ok] 6.13 Network & Wi-Fi Docklet (docklet://network):
+   [ko->ok] 6.13 Network & Wi-Fi Docklet (docklet://network):
         - FIX [P3-06] (V0.7.5 Zone 3C): Live FreeBSD Wi-Fi RSSI signal % via
           SIOCG80211 IEEE80211_IOC_BSSID + IEEE80211_IOC_STA_INFO.
         - Verify live Wi-Fi (5 signal icons + % badge), Ethernet, and Offline
@@ -2095,7 +2095,7 @@ Status: [PASSED — 100.0% (139/139) | 137 [ok] | 1 [ko->ok] |
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
           Media Player render theme icons with embedded GResource SVG
           fallbacks and % badges.
@@ -2103,7 +2103,7 @@ Status: [PASSED — 100.0% (139/139) | 137 [ok] | 1 [ko->ok] |
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
           integers on Ejector/unread) across all icon sizes and zoom.
-   [ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
+   [ko->ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
         - Verify left-click toggles notification mute (bell <-> muted icon),
           syncs bidirectionally with desktop DND state, and suppresses
           'FAT/Test Files/Freedesktop/Testers/test_notification.py' banners when active.
@@ -2130,7 +2130,7 @@ Status: [PASSED — 100.0% (139/139) | 137 [ok] | 1 [ko->ok] |
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
-   [ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -2281,7 +2281,7 @@ Status: [PASSED — 100.0% (139/139) | 137 [ok] | 1 [ko->ok] |
    [ok] 9.8 (Cross-Compositor) Window Title & State Flood Debounce:
         Rapid burst of window title changes or fast open/close cycle -> absorbed
         by 50ms debouncer without CPU spikes, JSON thrashing, or UI stutter
-   [ok] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
+   [ko->ok] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
         - FIX [P3-01] (V0.7.5 Zone 3A): LabwcBackend.handle_system_resume()
           clears toplevel_pid_cache, refreshes windows + zero-timer Idle coalescer.
         Upgrade Reload (Issue #18):
@@ -2364,7 +2364,7 @@ Status: [PASSED — 100.0% (139/139) | 137 [ok] | 1 [ko->ok] |
           application's window to the foreground
         - Operator can release cursor directly inside target application's
           workspace
-   [ok] 11.3 FreeDesktop Color-Scheme Portal Synchronization:
+   [ko->ok] 11.3 FreeDesktop Color-Scheme Portal Synchronization:
         - D-Bus listener on org.freedesktop.portal.Settings for color-scheme
           key changes
         - Dock dynamically refreshes adaptive Gtk+ theme colors instantaneously
@@ -2425,7 +2425,7 @@ Status: [PASSED — 100.0% (139/139) | 137 [ok] | 1 [ko->ok] |
         - Right-clicking compatible applications in dock displays 'Recent
           Documents' submenu powered by FreeDesktop Gtk.RecentManager
         - Selecting a recent document opens it directly in target application
-   [ok] 12.3 Multi-Window Cairo Preview Cards Across Compositors:
+   [ko->ok] 12.3 Multi-Window Cairo Preview Cards Across Compositors:
         - Left-click on app icon with 2+ open windows displays floating Cairo
           preview cards with live window thumbnails.
         - Dynamic bounds recalculation operates cleanly across KWin, Mutter,
@@ -2586,18 +2586,18 @@ Status: [PASSED — 100.0% (139/139) | 137 [ok] | 1 [ko->ok] |
 ================================================================================
 SESSION 3 RESULT: (FREEBSD / Labwc-wlroots)
 ================================================================================
-  * Tests: [139] | Passed: [137] [ok] | Squashed: [1] [ko->ok] | [1] [ko->imp]
+  * Tests: [139] | Passed: [126] [ok] | Squashed: [12] [ko->ok] | [1] [ko->imp]
   * Protocol Limitations: [6] [NA] | Open Defects: [0] [ko] | Final
     Compliance: [100.0]%
 
 ================================================================================
 SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
-Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
-        0 [ko->imp] | 6 [ko->test] | 50 [  ] | 3 [NA] | 0 [ko]]
+Status: [CONCLUDED & FROZEN — 100.0% (143/143) | 109 [ok] | 32 [ko->ok] |
+        2 [ko->imp] | 0 [ko->test] | 0 [  ] | 3 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
-   [  ] : Pending Gate 2 qualification (0 crashes observed so far)
+   [ok] : 0 crashes observed across full S4 Gate 2 & 23m soak (0 CRITICAL)
 
 1. ICON & LAUNCHER MANAGEMENT
    [ok] 1.1 Pinning via Menu:
@@ -2607,7 +2607,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
    [ok] 1.3 Drag & Drop Rearranging: Drag icon along dock to reorder
         - In Free Mode, dragging an app past Trash strictly clamps before
           Trash; Trash is never displaced.
-   [ko->test] 1.4 Pin via External Drag & Drop:
+   [ko->ok] 1.4 Pin via External Drag & Drop:
         Drag .lnk / .exe / Start Menu shortcut onto dock
         - LIVE DEFECT (2026-12-05): Drag and drop of .lnk files onto dock is
           still broken on Windows.
@@ -2620,14 +2620,23 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           support, recursive read_wrapper_script() (depth <= 4, UTF-16/UTF-8),
           3-tier icon priority (1 .lnk -> 2 inner .exe -> 3 fallback), and
           PowerShell -ExecutionPolicy Bypass -File launch in Win32AppSystem.
-   [  ] 1.5 Drag-Off Removal (Poof):
+        - GATE 2 (2026-12-06): .lnk->.exe & .lnk->.bat/.ps1 pin/launch OK;
+          external drag hovered without opening drop gap or Pinned Accordion
+          (GTK3 WM_DROPFILES fires only on mouse release).
+        - FIX (V0.7.5 Zone 3D win32-bridge.c): Native COM IDropTarget
+          (RegisterDragDrop/RevokeDragDrop) emitting live drag-motion/leave
+          pre-drop while keeping GDK_DRAG_PROTO_LOCAL for internal drags.
+        - GATE 2 (2026-12-06): Verified live pre-drop gap, Pinned Accordion
+          auto-unfold, and Add Effect at Medium Integrity; NSIS Finish launch
+          de-elevation tracked under 15.4.
+   [ko->ok] 1.5 Drag-Off Removal (Poof):
         - FIX [P1-11] (V0.7.5 Zone 3D): Clamped Win32Shell overlay bounds +
           exact canvas_cx/cy compensation & AppBar self-strut workarea fix.
         - Drag pinned icon away from dock -> poof animation.
         - Drag a running pinned app off dock (or onto Trash): poof
           animation plays, app unpins and moves to running transient
           section BEFORE Trash (never past Trash or into trash zone).
-   [  ] 1.6 Drag & Drop Onto Icon: Drag compatible file onto app icon to open it
+   [ko->ok] 1.6 Drag & Drop Onto Icon: Drag compatible file onto app icon to open it
         - FIX [P1-09] (V0.7.5 Zone 3D): Added selection_data.get_uris()/text()
           fallback in decode_native_drop_selection() for browser URL drops.
         - Verified 0-byte files (application/x-zerosize filename fallback),
@@ -2639,7 +2648,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           and locked items (Preferences, Separator, Trash) abort drag cleanly.
         - Verify dragging apps across the Pinned/Unpinned divider pins or
           unpins them without crossing into Folders, Docklets, or Trash.
-   [ko->test] 1.8 Folder Launcher Popup Menu (Cairo-Dock Style):
+   [ko->imp] 1.8 Folder Launcher Popup Menu (Cairo-Dock Style):
         - ZONE 1 POLISH (2026-12-05 — Option 1 -> V0.8.0 RC1): Black/dark
           monochrome alpha icons (e.g. ChatGPT) disappear on dark folders;
           add dynamic theme-aware DrawingService.ensure_icon_contrast()
@@ -2650,7 +2659,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Right-click opens dock management menu ('Keep in Dock', 'Open in
           File Browser', 'Preferences'); hovering other icons or leaving dock
           auto-dismisses popup.
-   [  ] 1.9 First-Run Onboarding Popup (Classic vs Explorer) & Read-Only Legacy
+   [ko->ok] 1.9 First-Run Onboarding Popup (Classic vs Explorer) & Read-Only Legacy
         Plank Migration:
         - FIX [P1-07] (V0.7.5 Zone 3D): get_folder_display_name() returns ""
           when no .wayplank-folder override exists (restores Zone 1 category
@@ -2664,7 +2673,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           (Categorized + 4 Smart Drawers + 4 Default Docklets + Trash +
           Accordions + Window Cards) without ever deleting existing user items
           or folders.
-   [  ] 1.10 Universal 'Change Icon...' & Metadata Storage:
+   [ko->ok] 1.10 Universal 'Change Icon...' & Metadata Storage:
         - FIX [P1-07..08] (V0.7.5 Zone 3D): Persisted custom folder Name & Icon
           in hidden .wayplank-folder INI (get_file_icon_token), plus persisted
           custom launcher icons in custom-icons.ini + .wayplank-app OriginalIcon
@@ -2678,7 +2687,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           LockItems compliance, and 'Restore Default'.
         - Verify empty folders show a default folder icon and dropping a
           folder anywhere on the dock pins it as a drawer.
-   [  ] 1.11 Running Indicator Dots for Folder Items, Drawer Rows,
+   [ok] 1.11 Running Indicator Dots for Folder Items, Drawer Rows,
         Wrapper/PWA/Sibling Parity & Folder DnD:
         - Verify running apps inside a folder show 1 or 2 dots on the folder
           dock icon and per-row dots inside the open popup without clipping.
@@ -2703,7 +2712,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Custom name persists in launcher-names.ini without touching
           .desktop/.lnk files, survives Move to Folder <-> Move to Dock,
           respects LockItems, and 'Reset Default' restores original name.
-   [  ] 1.14 Mirrored 'Add Effect' Pin/Drop Arrival Animation, Live 60 FPS
+   [ko->ok] 1.14 Mirrored 'Add Effect' Pin/Drop Arrival Animation, Live 60 FPS
         Zoom Tracking, Silent Migration & Pre-Drop Pinned Accordion:
         - FIX [P1-11] (V0.7.5 Zone 3D): Clamped Win32Shell overlay bounds +
           canvas_cx/cy + GetFullPathNameW/RtlGetVersion/AppBar workarea fix.
@@ -2719,7 +2728,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           silent migration initializes PinAnimation = UnpinAnimation with
           zero 'Load environment failed' dialog.
 2. WINDOW MANAGEMENT & RUNNING STATES
-   [  ] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
+   [ko->ok] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
         - FIX [P2-05] (V0.7.5 Zone 3D): Extended windows_snapshot_equal() with
           CurrentDesktop/AppId/DesktopFileName/Cmdline + zero-timer Idle coalescer.
    [ok] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
@@ -2731,7 +2740,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         through open instances using 'activate' (NEVER minimizes the currently
         focused window in between cycles)
    [ok] 2.5 Middle Click: Middle-click icon -> launches new instance
-   [  ] 2.6 Context Menu (Right Click) & Browser Auto-Translated User Guide:
+   [ok] 2.6 Context Menu (Right Click) & Browser Auto-Translated User Guide:
         - Shows window list, quicklists, and "Close".
         - Right-click dock -> 'User Guide...': opens wayplank_user_guide.html
           in browser with working Table of Contents anchor jumps, automatic
@@ -2741,13 +2750,13 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           untranslated <pre>/<code>/.mermaid blocks.
         - Right-click on ANY item or dock background includes
           '_Shortcuts & Gestures...', '_Preferences...', and '_Quit'.
-   [  ] 2.7 Attention / Urgent State:
+   [ko->ok] 2.7 Attention / Urgent State:
         - FIX [P1-10, P2-01] (V0.7.5 Zone 3D): Added Chromium/Opera/Firefox +
           3-level watch, AssocQueryStringW defaults, 4 seeds, priority_ids,
           plus RegisterShellHookWindow(dock HWND) + HSHELL_FLASH urgent state.
         Window requesting attention -> bounce/pulse effect using test_urgency.py
         in FAT folder
-   [  ] 2.8 Close All (Multiple Windows):
+   [ok] 2.8 Close All (Multiple Windows):
         Right-click app with 2+ windows -> "Close All" closes all instances
    [ok] 2.9 Window List Selection:
         Right-click app with 2+ windows -> click window title in list brings
@@ -2758,7 +2767,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
    [ok] 2.11 Fullscreen Window Inhibit:
         Fullscreen app or video (F11 / MPV) -> dock stays hidden and never
         steals input
-   [  ] 2.12 Sandbox & Complex Launcher Matching:
+   [ok] 2.12 Sandbox & Complex Launcher Matching:
         Launch Flatpak/Snap, Firejail, or shell wrapper app -> shows running
         indicator dot on pinned launcher (no duplicate icons)
    [ok] 2.13 (Cross-Compositor) Non-ASCII / UTF-8 Window Titles & Indicators:
@@ -2766,13 +2775,13 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         (e.g. 'è, é, à, ò', emoji, or non-Latin script) -> dock indicators and
         window list remain intact, no JSON parse errors
         or vanished indicators
-   [  ] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
+   [ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
         - Launch Chromium/Chrome PWAs (including multiple PWAs under the same
           browser profile) alongside native/Flatpak apps: verify each spawns
           its own isolated icon and running count.
         - Verify short app names ('Gram', 'Web') never hijack substring titles
           ('Instagram', 'Open WebUI').
-   [  ] 2.15 CLI-Launched GUI Apps, Virtual Machines, Multi-VM & Zero-Hardcoding
+   [ok] 2.15 CLI-Launched GUI Apps, Virtual Machines, Multi-VM & Zero-Hardcoding
         Dialog Masking (Issues #14, #16):
         - Run '"FAT/Test Files/Windows/Testers/test_fullscreen.ps1" 1' and '2': verify
           two
@@ -2812,7 +2821,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           F11 from unmaximized window: verify dock hides across all HideModes
           (including 'None') and 100% of 0px edge clicks reach the tester; Esc
           restores dock.
-   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop & Reboot
+   [ok] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop & Reboot
         Persistence (Issues #9, #17):
         - Verify 'Reserve Screen Space', 'Hide Dock', and 'Icon Zoom' remain
           100% clickable (never greyed out) in Preferences -> Behaviour.
@@ -2859,7 +2868,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Master Preferences anchor tooltip dynamically displays directional
           arrow (▸ / ◂) indicating the docklet accordion expansion state.
 6. DOCKLETS & SPECIAL ITEMS (v0.5.2 FOCUS)
-   [  ] 6.1 Show Desktop Docklet, Global Shortcut (Super + D) & Desktop
+   [ko->ok] 6.1 Show Desktop Docklet, Global Shortcut (Super + D) & Desktop
         - FIX [P2-05] (V0.7.5 Zone 3D): Official COM IShellDispatch4::ToggleDesktop
           primary path in win32_bridge_toggle_show_desktop() + fallback.
         Edit/Overview Mode:
@@ -2870,20 +2879,27 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           while keeping dock visible and interactive on the desktop surface;
           desktop-initiated Overview/Edit Mode passes through without conflict.
         - Second trigger restores all previously minimized windows.
-   [  ] 6.2 Trash Docklet:
+   [ok] 6.2 Trash Docklet:
         Displays state; click opens; drag files to trash; right-click empty
-   [  ] 6.3 External Trash Sync:
+   [ko->ok] 6.3 External Trash Sync:
+        - LIVE DEFECT (2026-12-06): Right-click Delete in Explorer did
+          not refresh dock Trash icon (virtual RecycleBin PIDL missed).
+        - FIX (V0.7.5 Zone 3D Win32Telemetry/win32-sys-bridge/bridge):
+          Kernel FileMonitor on <Drive>:\$Recycle.Bin\<SID> + 150ms
+          debounce + SHCNE_UPDATEIMAGE (symmetric cancel/disconnect).
+        - GATE 2 (2026-12-06): Verified Explorer Delete/Restore/Empty live
+          sync, drag-to-Trash, and dock Empty Trash on Windows 11.
         - FIX [P2-12] (V0.7.5 Zone 3D): PKEY_Recycle_DateDeleted, 500-item cap,
           and zero-timer SHChangeNotifyRegister Recycle Bin sync on dock HWND.
         Empty/fill trash from external file manager (Nautilus) -> icon updates
         state via D-Bus
-   [  ] 6.4 Screenshot Docklet:
+   [ko->ok] 6.4 Screenshot Docklet:
         - FIX [P2-12] (V0.7.5 Zone 3D): Added completion toast on full/window
           capture + Win 7/8 SnippingTool.exe /clip fallback.
         Click triggers rectangular selection (stationary animation,
         AnimationType.NONE - no mid-air leap); context menu triggers
         area/full/window/folder
-   [  ] 6.5 Session & Power Docklet (docklet://session):
+   [ko->ok] 6.5 Session & Power Docklet (docklet://session):
         - FIX [P2-08] (V0.7.5 Zone 3D): GetUserNameExW(NameDisplay) display
           name, GetFirmwareType UEFI probe, WTSDisconnectSession (Win Home).
         - Left-click opens Centered Session Dialog (SessionWindow).
@@ -2915,7 +2931,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           render properly from binary.
         - Verify zero file pollution in /usr/share/icons/hicolor/ (only
           wayplank.svg/plank.svg installed).
-   [  ] 6.9 Drive Ejector Docklet (docklet://ejector):
+   [ko->ok] 6.9 Drive Ejector Docklet (docklet://ejector):
         - FIX [P2-11] (V0.7.5 Zone 3D): USB DRIVE_FIXED (BusTypeUsb) detection,
           CM_Request_Device_EjectW hardware eject, 'LABEL (E:)' toast name, and
           zero-timer WM_DEVICECHANGE handshake.
@@ -2927,7 +2943,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           removed").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
-   [  ] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+   [ko->ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
         - FIX [P2-10] (V0.7.5 Zone 3D): Monitor hotplug re-probe, 5% wheel step
           snapping, system_resumed refresh & destructor handler disconnect.
         - Verify direct internal panel (/sys/class/backlight) control with %
@@ -2936,7 +2952,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Windows (Issue #38): verify WMI ROOT\WMI (Active==TRUE preference) &
           kernel \\.\LCD IOCTL level snapping, hw-caps-cache.ini ProbeVersion=2,
           and coalesced async wheel scrolling (0 UI freeze / 0 snap-back).
-   [  ] 6.10b Screen Brightness - Multi-Monitor Synchronization & External
+   [ko->ok] 6.10b Screen Brightness - Multi-Monitor Synchronization & External
         - FIX [P2-10] (V0.7.5 Zone 3D): External display plug/unplug triggers
           automatic async MTA brightness re-probe (0 timers).
         Displays (DDC/CI):
@@ -2945,7 +2961,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           ddcutil with 350ms I2C settle debounce and clamshell support.
         - Windows (Issue #38): verify external DDC/CI displays via dxva2.dll
           High-Level Get/SetMonitorBrightness & Low-Level VCP 0x10 fallback.
-   [ko->test] 6.11 Weather Forecast Docklet (docklet://weather), Interactive Synoptic
+   [ko->ok] 6.11 Weather Forecast Docklet (docklet://weather), Interactive Synoptic
         Weather Map & Zero-Ban Multi-Server Engine:
         - LIVE DEFECT (2026-12-05): Spawned Weather & Weather Map windows
           appear in the Windows taskbar instead of staying taskbar-hidden.
@@ -2974,13 +2990,20 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           checkbox toggles (mouse click or Space/Enter) and applies all
           checked/unchecked docklets and animations in one single batch upon
           closing the menu.
-   [  ] 6.13 Network & Wi-Fi Docklet (docklet://network):
+   [ko->ok] 6.13 Network & Wi-Fi Docklet (docklet://network):
+        - LIVE DEFECT (2026-12-06): Disconnecting Wi-Fi showed VMware
+          host-only virtual adapter (VMnet, no gateway) as Ethernet.
+        - FIX [P2-02] (V0.7.5 Zone 3D win32-sys-bridge.c): Skip virtual
+          adapters without a default gateway (is_virt && gw == \"\"),
+          matching Linux while preserving real guest VM NICs.
+        - GATE 2 (2026-12-06): Verified Wi-Fi -> Offline (VMnet filtered) ->
+          Wi-Fi live recovery, Settings launch, and middle-click IP copy.
         - FIX [P2-02] (V0.7.5 Zone 3D): Wired GLib.NetworkMonitor.network_changed
           zero-timer handshake + destructor/cleanup() disconnect in Win32Telemetry.
         - Verify live Wi-Fi (5 signal icons + % badge), Ethernet, and Offline
           states, SSID/IP tooltip, left-click Network Settings, middle-click
           Copy IP, and context menu.
-   [ko->test] 6.14 Docklets Accordion, Pinned Apps Accordion (Auto-Fit / Top-N),
+   [ko->ok] 6.14 Docklets Accordion, Pinned Apps Accordion (Auto-Fit / Top-N),
         Unified '›|' / '«|' Toggle & Live Preferences Interaction:
         - Docklets Accordion and Pinned Apps Accordion ('Off', 'Auto-Fit
           Capacity', 'Top Most Used' 1..20) share the unified half-slot '›|' /
@@ -2995,7 +3018,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           AccordionCollapseDelay) while Preferences, Shortcuts & Gestures, or
           About windows are open, holding open only during active context
           menus, folder/preview popups, or modal sub-dialogs.
-   [  ] 6.15 Global System Pressure Engine (docklet://cpu):
+   [ko->ok] 6.15 Global System Pressure Engine (docklet://cpu):
         - FIX [P2-09, P2-14] (V0.7.5 Zone 3D): Aligned Win32CpuMemoryProvider
           to 0.60*max + 0.40*mean + PDH PdhCloseQuery teardown cleanup.
         - Replaces custom dual-gauge card with standard theme icon
@@ -3004,7 +3027,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [  ] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - FIX [P2-09, P2-14] (V0.7.5 Zone 3D): BATTERY_FLAG_CHARGING (0x08) +
           'Not charging', media owner_pid fallback, menu_token HWND match.
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
@@ -3014,7 +3037,15 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
           integers on Ejector/unread) across all icon sizes and zoom.
-   [  ] 6.18 Do Not Disturb Docklet (docklet://dnd):
+   [ko->ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
+        - LIVE DEFECT (2026-12-06): Windows 11 ignored legacy Win8 key
+          NOC_GLOBAL_SETTING_TOASTS_ENABLED (no bidirectional sync).
+        - FIX [P2-03] (V0.7.5 Zone 3D win32-sys-bridge.c): OS-version
+          dispatch via RtlGetVersion (Win10/11 WNF QuietHours push/unsub +
+          COM IQuietHoursSettings put_UserSelectedProfile live toggle;
+          Win8 NOC_GLOBAL; Win7 EnableBalloonTips).
+        - GATE 2 (2026-12-06): Verified bidirectional Dock <-> Windows 11
+          Do Not Disturb toggle and live WNF sync.
         - FIX [P2-03] (V0.7.5 Zone 3D): Real HKCU Notifications\Settings
           NOC_GLOBAL_SETTING_TOASTS_ENABLED write + zero-timer kernel
           RegNotifyChangeKeyValue bidirectional watcher + toast icon mapping.
@@ -3044,7 +3075,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
-   [  ] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -3098,7 +3129,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Verify Default (adaptive dark/light GTK+), stock themes
           (Arian/IFtiger Dark & Light, Transparent), and legacy
           ~/.local/share/plank/themes switch live without restart.
-   [  ] 7.6 Multi-Monitor: Output monitor selector & On Primary Display work
+   [ko->ok] 7.6 Multi-Monitor: Output monitor selector & On Primary Display work
         correctly while Preferences retains active window focus (Honest UI
         disabled on Labwc with tooltip "Not supported by this compositor")
    [ok] 7.7 HiDPI & Fractional Scaling:
@@ -3135,7 +3166,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Interactive Shortcuts & Gestures window and terminal cheatsheet
           ('wayplank --help') document Accordion controls, directional
           indicators, retention, right-click shortcuts, and icon chooser.
-   [  ] 7.12 Shortcuts & Gestures Centering:
+   [ko->ok] 7.12 Shortcuts & Gestures Centering:
         - FIX [P1-03] (V0.7.5 Zone 3D): Wired win32_bridge_set_display_callback
           (WM_DISPLAYCHANGE/DPICHANGED/SPI_SETWORKAREA) + Gdk.Display monitors
           in Win32Shell to emit primary_monitor_changed() on real primary swap.
@@ -3165,7 +3196,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Open About WayPlank dialog from dock context menu on GNOME Shell.
         - Verify window renders complete HeaderBar, title, and functional Close
           button; verify dialog can be closed with mouse click or Escape.
-   [  ] 7.17 Full Profile Disk Persistence in
+   [ko->ok] 7.17 Full Profile Disk Persistence in
         %LOCALAPPDATA%\wayplank\latch-state.ini, Startup Validation & 'Load
         environment failed' Popup:
         - FIX [P1-04] (V0.7.5 Zone 3D): Implemented real isolated validation in
@@ -3186,7 +3217,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
    [ok] 8.1 Cross-Compositor FAT Validation Matrix:
         move to all screens and all edges
 9. SYSTEM RESUME, HOTPLUG & EVENT FLOOD RESILIENCY
-   [  ] 9.1 Sleep & Resume Wakeup:
+   [ok] 9.1 Sleep & Resume Wakeup:
         Suspend machine -> resume from sleep; compositor remains responsive
    [ok] 9.2 Monitor Hotplug / Cable Reconnect:
         Screen layout storm absorbed by debouncer
@@ -3195,7 +3226,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
    [NA] 9.4 Single Script Instance:
         Check D-Bus scripting state after resume/restart (isScriptLoaded) ->
         exactly ONE script instance alive
-   [  ] 9.5 Process Lifecycle (--replace / kill):
+   [ok] 9.5 Process Lifecycle (--replace / kill):
         Restart dock via 'wayplank --replace' -> cleanly takes over
    [ok] 9.6 Signal Disconnect Safety:
         Opening and closing Preferences multiple times leaves no dangling
@@ -3211,7 +3242,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Verify MutterBackend detects GNOME Safety Mode
           ('disable-user-extensions = true') on startup, re-enables
           'wayplank-bridge@wayplank.org', and anchors dock cleanly.
-   [  ] 9.10 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
+   [ok] 9.10 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
         Upgrade Reload (Issue #18):
         - Lock screen (Super + L), trigger DPMS monitor sleep/wake or output
           reconnect, and unlock: verify dock restores visibility, anchoring,
@@ -3280,7 +3311,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
 
 11. ERGONOMIC ENHANCEMENTS, DND REMOTE URLS & PORTAL COLOR-SCHEME (v0.6.2.2
   FOCUS)
-   [  ] 11.1 DND Remote URL Delivery (http:// and https:// Web URLs):
+   [ko->ok] 11.1 DND Remote URL Delivery (http:// and https:// Web URLs):
         - Dragging a remote web URL from browser address bar or link over
           compatible dock item (browser or web-enabled app)
         - Dispatches cleanly via Hal.Apps.launch_app() (including Type=Link/.url
@@ -3292,7 +3323,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           application's window to the foreground
         - Operator can release cursor directly inside target application's
           workspace
-   [  ] 11.3 FreeDesktop Color-Scheme Portal Synchronization:
+   [ok] 11.3 FreeDesktop Color-Scheme Portal Synchronization:
         - D-Bus listener on org.freedesktop.portal.Settings for color-scheme
           key changes
         - Dock dynamically refreshes adaptive Gtk+ theme colors instantaneously
@@ -3303,7 +3334,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Theme catalog cleanup (Default promoted to top adaptive GTK engine,
           Arian Theme Dark/Light pairs, IFtiger Theme Dark/Light imported,
           Matte purged, natural fallback to Default for missing themes)
-   [  ] 11.5 Interactive Theme Manager (Install Archives & Native File Chooser):
+   [ok] 11.5 Interactive Theme Manager (Install Archives & Native File Chooser):
         - Click '+' in Preferences -> Appearance -> Theme to install
           '.zip'/'.tar.gz' archives from 'FAT/Test Files/Themes/' via portal
           chooser; verify user theme trash deletion and system theme lock.
@@ -3314,7 +3345,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           attempt to open, does not fall back to pinning).
         - Drag compatible file (e.g. text file or folder) onto Kate / Dolphin ->
           accepted and opened properly.
-   [  ] 11.7 Canonical Launcher Deduplication & Desktop Pinning Precedence:
+   [ok] 11.7 Canonical Launcher Deduplication & Desktop Pinning Precedence:
         - Drag .url internet shortcut (e.g. 'Youtube.url' from FAT/Test
           Files/Windows/Links/)
           onto dock while hovering near/over a web browser icon.
@@ -3325,7 +3356,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Canonical URI & runtime-identity matching handles percent-encoding,
           symlinks, and bidirectional web-app siblings (--app=URL vs --app-id=),
           replacing any equivalent pinned sibling in place (last pinned wins).
-   [  ] 11.8 Clean Drag-Off Removal, VSync 3-Beat Unpin Pipeline & Destruction
+   [ok] 11.8 Clean Drag-Off Removal, VSync 3-Beat Unpin Pipeline & Destruction
         Animation:
         - Drag pinned icon off dock (or right-click -> uncheck 'Keep in
           Dock'): verify slot holds in place, plays Remove Effect 0..7 at
@@ -3349,11 +3380,11 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Real-time automatic Light/Dark mode switching on KDE Plasma, GNOME &
           Labwc via portal SettingChanged, GSettings color-scheme, kdeglobals
           monitoring, and Theme.vala dynamic palette luminance fallback.
-   [  ] 12.2 Recent Files Jump List in Context Menus:
+   [ok] 12.2 Recent Files Jump List in Context Menus:
         - Right-clicking compatible applications in dock displays 'Recent
           Documents' submenu powered by FreeDesktop Gtk.RecentManager
         - Selecting a recent document opens it directly in target application
-   [  ] 12.3 Multi-Window Cairo Preview Cards Across Compositors:
+   [ko->ok] 12.3 Multi-Window Cairo Preview Cards Across Compositors:
         - FIX [P2-07] (V0.7.5 Zone 3D): Added >4 FIFO overflow queue, O(1) fresh
           cache hit fast-path, GLib.WeakRef worker safety & destructor cleanup.
         - Left-click on app icon with 2+ open windows displays floating Cairo
@@ -3404,7 +3435,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Run '"FAT/Test Files/Windows/Localization/switch_lang.ps1" <lang>' across
           zh_CN, it, es, fr, ca, de, uk, and en: verify 100% UI translation
           from in-RAM GResource (.mo) with zero '/usr/share/locale/' files.
-   [  ] 13.8 Permanent Icons Visual Effects Suite (4-Card Bar), 2x3 Item
+   [ok] 13.8 Permanent Icons Visual Effects Suite (4-Card Bar), 2x3 Item
         Management & 300-1500ms Effect Duration:
         - Verify compact 2x3 'Item Management' grid and permanent 4-column
           'Icons Visual Effects' bar ([Launch Effect], [Focused App], [Add
@@ -3415,7 +3446,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
           across edges, HiDPI, and all 9 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
-   [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
+   [ok] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
         (IWindowBackend.is_compositor_managed):
         - Cold start and hot restart ('sudo dpkg -i build/wayplank_0.7.2_amd64.deb'
@@ -3425,7 +3456,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           requiring any window open/close event, and headless background daemons
           (e.g. 'easyeffects --gapplication-service') or unmapped browser helper
           processes never inflate running state via '/proc' fallback.
-   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34 Input-Region
+   [ok] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34 Input-Region
         Translator Parity:
         - Verify DockWindow anchoring (Bottom/Top/Left/Right), Panel Mode
           exclusive-zone / strut reservation, #34 AnticipateZoom input-region
@@ -3434,7 +3465,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           (WindowCardsWindow), and POOF_ANIMATION (PoofWindow) operate cleanly
           through Hal.Shell (IDockShell) with zero direct GtkLayerShell calls in
           Zone 1.
-   [  ] 14.3 Zone 2 IWindowBackend, IThumbnailProvider & PlatformCapabilities
+   [ok] 14.3 Zone 2 IWindowBackend, IThumbnailProvider & PlatformCapabilities
         Translator Parity:
         - Verify window enumeration, running/active/urgent indicators,
           WindowAction dispatch (ACTIVATE, MINIMIZE, MAXIMIZE, RESTORE, CLOSE),
@@ -3442,20 +3473,20 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           live RGBA window preview thumbnails (Hal.Thumbnails), and capability-
           driven Preferences UI sensitivity (Hal.Caps) operate cleanly through
           Zone 2 translators.
-   [  ] 14.4 Zone 2 IBusBackend, ISystemTelemetry & IPlatformRuntime
+   [ok] 14.4 Zone 2 IBusBackend, ISystemTelemetry & IPlatformRuntime
         Docklet/Portal Translator Parity:
         - Verify all 14 docklets + Trash (Volume, Brightness, Battery, System
           Pressure CPU/RAM/Disk, Network, Weather, MPRIS, DND, Screenshot,
           Session & Power, Drive Ejector, Clocks, Show Desktop), FreeDesktop
           color-scheme portal sync, and single-instance / autostart lifecycle
           operate cleanly through Zone 2 bus, telemetry, and runtime translators.
-   [  ] 14.5 Zone 2 IAppSystem & Cross-OS Application Identity Translator Parity:
+   [ok] 14.5 Zone 2 IAppSystem & Cross-OS Application Identity Translator Parity:
         - Verify 6-layer ApplicationIdentity window-to-launcher matching,
           Chrome/Brave/Firefox multi-profile & PWA isolation (#20, #30), CLI VM
           & AppImage discovery (#14, #16), folder drawer indicators, and URI/file
           drop launching operate cleanly through Hal.Apps (IAppSystem) with zero
           direct Posix / DesktopAppInfo / /proc leaks in Zone 1.
-   [ko->test] 14.6 Multi-Dock Engine (dock1..dock4), Empty-Dock Lifecycle, Cross-Dock
+   [ko->ok] 14.6 Multi-Dock Engine (dock1..dock4), Empty-Dock Lifecycle, Cross-Dock
         Drag/Pinning, Zone-Matched Accordion Unfold & Folder UX:
         - LIVE DEFECT (2026-12-05): Transferring an app across docks on Windows
           spawns an unpinnable running app item (drag-off / drag-to-trash works).
@@ -3488,7 +3519,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
 15. WINDOWS ZERO-DLL MONOLITH, NSIS INSTALLER & CROSS-BUILD (v0.7.3 FOCUS)
-   [  ] 15.1 Zero-DLL PE32+ Monolith & Evergreen OS Allowlist (BuildWin.sh):
+   [ok] 15.1 Zero-DLL PE32+ Monolith & Evergreen OS Allowlist (BuildWin.sh):
         - Verify 'WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildWin.sh' cross-compiles
           'build/wayplank.exe' 100% on Linux with Dual-Zone HAL Firewall GREEN
           (0 leaks) and 'x86_64-w64-mingw32-objdump -p' importing ONLY stock
@@ -3497,18 +3528,21 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
         - Verify all 63 embedded WayPlank SVG icons (16 docklets, battery,
           volume, weather, brightness, session, WayPlank anchor, poof) render
           crisply at HiDPI scale with zero external 'loaders.cache' or DLLs.
-   [  ] 15.3 Embedded GSettings Schema Extraction & Portable Double-Click Run:
+   [ko->ok] 15.3 Embedded GSettings Schema Extraction & Portable Double-Click Run:
         - FIX [P1-04] (V0.7.5 Zone 3D): Replaced validate_keyfile_isolated()
           stub with real CreateProcessW(--validate-latch) child process check.
         - Copy standalone 'wayplank.exe' to a clean Windows 10/11 folder and
           double-click; verify automatic extraction of 'gschemas.compiled' to
           '%LOCALAPPDATA%\WayPlank\glib-2.0\schemas\' and clean dock boot.
-   [  ] 15.4 64-Bit NSIS Installer (BuildNsis.sh -> WayPlank-0.7.5-Setup.exe):
+   [ko->imp] 15.4 64-Bit NSIS Installer (BuildNsis.sh -> WayPlank-0.7.5-Setup.exe):
+        - ZONE 3D POLISH (2026-12-06 -> V0.8.0 RC1 Next Steps.md): System-Wide
+          & Per-User install, shortcuts, Installed Apps, App Paths, de-elevated
+          Finish launch & clean Uninstall work; PATH CLI polish deferred to RC1.
         - Verify System-Wide Admin install into 'C:\Program Files\WayPlank\'
           and Per-User install into '%LOCALAPPDATA%\Programs\WayPlank\',
           Start Menu / Desktop shortcuts, Windows Installed Apps registration,
           and clean 'Uninstall.exe' preserving user dock profiles.
-   [ko->test] 15.5 Win32Shell Layered Click-Through, AppBar Struts & Per-Monitor V2:
+   [ko->ok] 15.5 Win32Shell Layered Click-Through, AppBar Struts & Per-Monitor V2:
         - LIVE DEFECT (2026-12-05): All spawned WayPlank windows (Weather,
           Weather Map, World Clock, etc.) appear in the Windows taskbar.
         - FIX (V0.7.5 Zone 3D): Own-PID EVENT_OBJECT_SHOW hook + TaskbarCreated
@@ -3523,7 +3557,7 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           'WM_NCHITTEST -> HTTRANSPARENT' click-through outside the dock pill,
           'SHAppBarMessage' ReserveSpace struts, popup/tooltip anchoring, and
           Per-Monitor V2 HiDPI crispness across 100%/125%/150% scaling.
-   [  ] 15.6 Win32AppSystem (.lnk IShellLinkW, aumid://, SHIL_JUMBO & Argv):
+   [ko->ok] 15.6 Win32AppSystem (.lnk IShellLinkW, aumid://, SHIL_JUMBO & Argv):
         - FIX [P1-01..02, P1-06, P2-06] (V0.7.5 Zone 3D): Implemented
           read_wrapper_script() nested unwrapping + 3-tier icons, zero-timer
           FileMonitor watching, per-PID cache, and real PEB Cmdline/CWD +
@@ -3533,20 +3567,20 @@ Status: [IN PROGRESS — 60.8% (87/143) | 86 [ok] | 1 [ko->ok] |
           'CommandLineToArgvW' backslash preservation, and 'HKCU\...\Run'
           self-healing Autostart.
 ================================================================================
-SESSION 4 RESULT: (Windows / Win32-DWM)
+SESSION 4 RESULT: [CONCLUDED & FROZEN] (Windows / Win32-DWM — 100.0% PASS)
 ================================================================================
-  * Tests: [  ] | Passed: [  ] [ok] | Squashed: [  ] [ko->ok]
-  * Protocol Limitations: [  ] [NA] | Open Defects: [  ] [ko] | Final
-    Compliance: [  ]%
+  * Tests: [143] | Passed: [109] [ok] | Squashed: [32] [ko->ok] | [2] [ko->imp]
+  * Protocol Limitations: [3] [NA] | Open Defects: [0] [ko] | Final
+    Compliance: [100.0]%
 
 ================================================================================
 SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
-Status: [PASSED — 100.0% (140/140) | 138 [ok] | 1 [ko->ok] |
+Status: [CONCLUDED & FROZEN — 100.0% (140/140) | 131 [ok] | 8 [ko->ok] |
         1 [ko->imp] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
-   [ok] : 0 crashes observed across full S5 Gate 2 qualification (0 CRITICAL)
+   [ko->ok] : 0 crashes after SignalHandler/FileChooser teardown fixes
 
 1. ICON & LAUNCHER MANAGEMENT
    [ok] 1.1 Pinning via Menu:
@@ -3644,7 +3678,7 @@ Status: [PASSED — 100.0% (140/140) | 138 [ok] | 1 [ko->ok] |
           silent migration initializes PinAnimation = UnpinAnimation with
           zero 'Load environment failed' dialog.
 2. WINDOW MANAGEMENT & RUNNING STATES
-   [ok] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
+   [ko->ok] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
         - FIX [P3-08] (V0.7.5 Zone 3B): LinuxProcessInspector scan_user_processes
           populates exe_realpath/cwd; find_pid filters st_uid + exe basename.
    [ok] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
@@ -3688,7 +3722,7 @@ Status: [PASSED — 100.0% (140/140) | 138 [ok] | 1 [ko->ok] |
         (e.g. 'è, é, à, ò', emoji, or non-Latin script) -> dock indicators and
         window list remain intact, no JSON parse errors
         or vanished indicators
-   [ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
+   [ko->ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
         - Launch Chromium/Chrome PWAs (including multiple PWAs under the same
           browser profile) alongside native/Flatpak apps: verify each spawns
           its own isolated icon and running count.
@@ -3837,7 +3871,7 @@ Status: [PASSED — 100.0% (140/140) | 138 [ok] | 1 [ko->ok] |
           removed").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
-   [ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+   [ko->ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
         - FIX [P3-03] (V0.7.5 Zone 3A): Fixed FreeBSD login1 async fallback ->
           hal_kernel_backlight_write_raw + GNOME SettingsDaemon.Power Set.
         - Verify direct internal panel (/sys/class/backlight) control with %
@@ -3898,7 +3932,7 @@ Status: [PASSED — 100.0% (140/140) | 138 [ok] | 1 [ko->ok] |
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - FIX [P3-07] (V0.7.5 Zone 3B): Added ALSA amixer get Master read
           fallback in LinuxAudioTelemetry.probe_state_sync().
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
@@ -3908,7 +3942,7 @@ Status: [PASSED — 100.0% (140/140) | 138 [ok] | 1 [ko->ok] |
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
           integers on Ejector/unread) across all icon sizes and zoom.
-   [ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
+   [ko->ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
         - Verify left-click toggles notification mute (bell <-> muted icon),
           syncs bidirectionally with desktop DND state, and suppresses
           'FAT/Test Files/Freedesktop/Testers/test_notification.py' banners when active.
@@ -3935,7 +3969,7 @@ Status: [PASSED — 100.0% (140/140) | 138 [ok] | 1 [ko->ok] |
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
-   [ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -4172,7 +4206,7 @@ Status: [PASSED — 100.0% (140/140) | 138 [ok] | 1 [ko->ok] |
           application's window to the foreground
         - Operator can release cursor directly inside target application's
           workspace
-   [ok] 11.3 FreeDesktop Color-Scheme Portal Synchronization:
+   [ko->ok] 11.3 FreeDesktop Color-Scheme Portal Synchronization:
         - D-Bus listener on org.freedesktop.portal.Settings for color-scheme
           key changes
         - Dock dynamically refreshes adaptive Gtk+ theme colors instantaneously
@@ -4358,20 +4392,20 @@ Status: [PASSED — 100.0% (140/140) | 138 [ok] | 1 [ko->ok] |
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
 ================================================================================
-SESSION 5 RESULT: (GNOME / Mutter Linux)
+SESSION 5 RESULT: [CONCLUDED & FROZEN] (GNOME / Mutter Linux — 100.0% PASS)
 ================================================================================
-  * Tests: [  ] | Passed: [  ] [ok] | Squashed: [  ] [ko->ok]
-  * Protocol Limitations: [  ] [NA] | Open Defects: [  ] [ko] | Final
-    Compliance: [  ]%
+  * Tests: [140] | Passed: [131] [ok] | Squashed: [8] [ko->ok] | [1] [ko->imp]
+  * Protocol Limitations: [0] [NA] | Open Defects: [0] [ko] | Final
+    Compliance: [100.0]%
 
 ================================================================================
 SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
-Status: [PASSED — 100.0% (140/140) | 135 [ok] | 4 [ko->ok] |
+Status: [CONCLUDED & FROZEN — 100.0% (140/140) | 125 [ok] | 14 [ko->ok] |
         1 [ko->imp] | 0 [ko->test] | 0 [  ] | 0 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
-   [ok] : Verified Gate 2 qualification (0 crashes observed)
+   [ko->ok] : 0 crashes after SignalHandler/FileChooser teardown fixes
           KWin 6.7.4 Sid click-freeze exonerated — persisted 10 min with
           WayPlank exited & script unloaded, cleared by KDE tray/Wacom reset)
 
@@ -4480,7 +4514,7 @@ Status: [PASSED — 100.0% (140/140) | 135 [ok] | 4 [ko->ok] |
           PoofWindow.render_effect_frame() at live zoomed draw_region +
           skip_slot_expand + 5-level cascade hardening (live KWin OK).
 2. WINDOW MANAGEMENT & RUNNING STATES
-   [ok] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
+   [ko->ok] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
         - FIX [P3-08] (V0.7.5 Zone 3B): LinuxProcessInspector scan_user_processes
           populates exe_realpath/cwd; find_pid filters st_uid + exe basename.
    [ok] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
@@ -4525,7 +4559,7 @@ Status: [PASSED — 100.0% (140/140) | 135 [ok] | 4 [ko->ok] |
         (e.g. 'è, é, à, ò', emoji, or non-Latin script) -> dock indicators and
         window list remain intact,
         no JSON parse errors or vanished indicators
-   [ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
+   [ko->ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
         - Launch Chromium/Chrome PWAs (including multiple PWAs under the same
           browser profile) alongside native/Flatpak apps: verify each spawns
           its own isolated icon and running count.
@@ -4673,7 +4707,7 @@ Status: [PASSED — 100.0% (140/140) | 135 [ok] | 4 [ko->ok] |
           removed").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
-   [ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+   [ko->ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
         - Verify direct internal panel (/sys/class/backlight) control with %
           badge, 5% mouse-wheel steps, left-click presets (25/50/75/100%), and
           real-time sync with physical Fn keys.
@@ -4706,7 +4740,7 @@ Status: [PASSED — 100.0% (140/140) | 135 [ok] | 4 [ko->ok] |
           checkbox toggles (mouse click or Space/Enter) and applies all
           checked/unchecked docklets and animations in one single batch upon
           closing the menu.
-   [ok] 6.13 Network & Wi-Fi Docklet (docklet://network):
+   [ko->ok] 6.13 Network & Wi-Fi Docklet (docklet://network):
         - Verify live Wi-Fi (5 signal icons + % badge), Ethernet, and Offline
           states, SSID/IP tooltip, left-click Network Settings, middle-click
           Copy IP, and context menu.
@@ -4732,7 +4766,7 @@ Status: [PASSED — 100.0% (140/140) | 135 [ok] | 4 [ko->ok] |
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - FIX [P3-07] (V0.7.5 Zone 3B): Added ALSA amixer get Master read
           fallback in LinuxAudioTelemetry.probe_state_sync().
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
@@ -4742,7 +4776,7 @@ Status: [PASSED — 100.0% (140/140) | 135 [ok] | 4 [ko->ok] |
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
           integers on Ejector/unread) across all icon sizes and zoom.
-   [ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
+   [ko->ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
         - Verify left-click toggles notification mute (bell <-> muted icon),
           syncs bidirectionally with desktop DND state, and suppresses
           'FAT/Test Files/Freedesktop/Testers/test_notification.py' banners when active.
@@ -4769,7 +4803,7 @@ Status: [PASSED — 100.0% (140/140) | 135 [ok] | 4 [ko->ok] |
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
-   [ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -4830,7 +4864,7 @@ Status: [PASSED — 100.0% (140/140) | 135 [ok] | 4 [ko->ok] |
         - Verify Default (adaptive dark/light GTK+), stock themes
           (Arian/IFtiger Dark & Light, Transparent), and legacy
           ~/.local/share/plank/themes switch live without restart.
-   [ok] 7.6 Multi-Monitor: Output monitor selector & On Primary Display work
+   [ko->ok] 7.6 Multi-Monitor: Output monitor selector & On Primary Display work
         correctly while Preferences retains active window focus (Honest UI
         disabled on Labwc with tooltip "Not supported by this compositor")
    [ok] 7.7 HiDPI & Fractional Scaling:
@@ -4867,7 +4901,7 @@ Status: [PASSED — 100.0% (140/140) | 135 [ok] | 4 [ko->ok] |
         - Interactive Shortcuts & Gestures window and terminal cheatsheet
           ('wayplank --help') document Accordion controls, directional
           indicators, retention, right-click shortcuts, and icon chooser.
-   [ok] 7.12 Shortcuts & Gestures Centering:
+   [ko->ok] 7.12 Shortcuts & Gestures Centering:
         - Window opens properly centered on screen under KWin.
    [ok] 7.13 Capability-Gated 'Workspace Only' Filtering:
         - On KWin, Mutter & Windows 10/11+: verify 'Workspace Only' switch is
@@ -5189,7 +5223,7 @@ Status: [PASSED — 100.0% (140/140) | 135 [ok] | 4 [ko->ok] |
           & AppImage discovery (#14, #16), folder drawer indicators, and URI/file
           drop launching operate cleanly through Hal.Apps (IAppSystem) with zero
           direct Posix / DesktopAppInfo / /proc leaks in Zone 1.
-   [ok] 14.6 Multi-Dock Engine (dock1..dock4), Empty-Dock Lifecycle, Cross-Dock
+   [ko->ok] 14.6 Multi-Dock Engine (dock1..dock4), Empty-Dock Lifecycle, Cross-Dock
         Drag/Pinning, Zone-Matched Accordion Unfold & Folder UX:
         - Verify single-process Multi-Dock ('Open Dock...', 'Close This Dock'
           preserving config, 'Delete This Dock...' wiping config; 'dock1'
@@ -5214,20 +5248,20 @@ Status: [PASSED — 100.0% (140/140) | 135 [ok] | 4 [ko->ok] |
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
 ================================================================================
-SESSION 6 RESULT: (KDE Plasma / KWin Linux)
+SESSION 6 RESULT: [CONCLUDED & FROZEN] (KDE / KWin Linux — 100.0% PASS)
 ================================================================================
-  * Tests: [  ] | Passed: [  ] [ok] | Squashed: [  ] [ko->ok]
-  * Protocol Limitations: [  ] [NA] | Open Defects: [  ] [ko] | Final
-    Compliance: [  ]%
+  * Tests: [140] | Passed: [125] [ok] | Squashed: [14] [ko->ok] | [1] [ko->imp]
+  * Protocol Limitations: [0] [NA] | Open Defects: [0] [ko] | Final
+    Compliance: [100.0]%
 
 ================================================================================
 SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
-Status: [PASSED — 100.0% (134/134) | 132 [ok] | 1 [ko->ok] |
+Status: [CONCLUDED & FROZEN — 100.0% (134/134) | 122 [ok] | 11 [ko->ok] |
         1 [ko->imp] | 0 [ko->test] | 0 [  ] | 5 [NA] | 0 [ko]]
 ================================================================================
 
 0. Crashes during test
-   [ok] : 0 crashes observed across full S7 Gate 2 qualification (0 CRITICAL)
+   [ko->ok] : 0 crashes after SignalHandler/FileChooser teardown fixes
 
 1. ICON & LAUNCHER MANAGEMENT
    [ok] 1.1 Pinning via Menu:
@@ -5325,7 +5359,7 @@ Status: [PASSED — 100.0% (134/134) | 132 [ok] | 1 [ko->ok] |
           silent migration initializes PinAnimation = UnpinAnimation with
           zero 'Load environment failed' dialog.
 2. WINDOW MANAGEMENT & RUNNING STATES
-   [ok] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
+   [ko->ok] 2.1 Running Indicator: Running dot / glow appears beneath/beside icon
         - FIX [P3-08] (V0.7.5 Zone 3B): LinuxProcessInspector scan_user_processes
           populates exe_realpath/cwd; find_pid filters st_uid + exe basename.
    [ok] 2.2 Multiple Windows: Multi-window dots appear when 2+ windows are open
@@ -5371,7 +5405,7 @@ Status: [PASSED — 100.0% (134/134) | 132 [ok] | 1 [ko->ok] |
         (e.g. 'è, é, à, ò', emoji, or non-Latin script) -> dock indicators and
         window list remain intact,
         no JSON parse errors or vanished indicators
-   [ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
+   [ko->ok] 2.14 Application Identity, Chromium PWA & Word-Boundary Matching:
         - Launch Chromium/Chrome PWAs (including multiple PWAs under the same
           browser profile) alongside native/Flatpak apps: verify each spawns
           its own isolated icon and running count.
@@ -5398,7 +5432,7 @@ Status: [PASSED — 100.0% (134/134) | 132 [ok] | 1 [ko->ok] |
         - Hides only if focused active window overlaps dock.
         - Focusing an owned/transient or same-PID/child dialog popup keeps
           the dock hidden when its parent window overlaps the dock.
-   [ok] 3.5 Dodge Maximized: Hides only when a window is maximized
+   [ko->ok] 3.5 Dodge Maximized: Hides only when a window is maximized
    [NA] 3.6 Window Dodge: Hides if any window (active or inactive) overlaps dock
    [ok] 3.7 Pressure / Hover Reveal & Preferences Switch Tooltips:
         - With Hide Dock enabled, verify 'Pressure Reveal' OFF gives a 10px
@@ -5514,7 +5548,7 @@ Status: [PASSED — 100.0% (134/134) | 132 [ok] | 1 [ko->ok] |
           removed").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
-   [ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
+   [ko->ok] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
         - Verify direct internal panel (/sys/class/backlight) control with %
           badge, 5% mouse-wheel steps, left-click presets (25/50/75/100%), and
           real-time sync with physical Fn keys.
@@ -5573,7 +5607,7 @@ Status: [PASSED — 100.0% (134/134) | 132 [ok] | 1 [ko->ok] |
           (e.g. 12%) calculated as 0.60 * max(CPU, RAM, Disk) + 0.40 * mean(CPU,
           RAM, Disk).
         - Tooltip shows detailed per-resource breakdown (CPU, RAM, Disk I/O).
-   [ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
+   [ko->ok] 6.16 Docklet Icon Standardization & Two-Tier Resolution:
         - FIX [P3-07] (V0.7.5 Zone 3B): Added ALSA amixer get Master read
           fallback in LinuxAudioTelemetry.probe_state_sync().
         - Verify Battery, Volume (up to 150% overamplified icon), and MPRIS
@@ -5583,7 +5617,7 @@ Status: [PASSED — 100.0% (134/134) | 132 [ok] | 1 [ko->ok] |
         - Verify compact top badges (~34% icon height) show crisp units (°C/°F
           on Weather, % on CPU/Battery/Volume/Network/Brightness, plain
           integers on Ejector/unread) across all icon sizes and zoom.
-   [ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
+   [ko->ok] 6.18 Do Not Disturb Docklet (docklet://dnd):
         - Verify left-click toggles notification mute (bell <-> muted icon),
           syncs bidirectionally with desktop DND state, and suppresses
           'FAT/Test Files/Freedesktop/Testers/test_notification.py' banners when active.
@@ -5610,7 +5644,7 @@ Status: [PASSED — 100.0% (134/134) | 132 [ok] | 1 [ko->ok] |
           clicking an app launches it and records usage in AppUsageService.
         - Right-click opens menu + 'Remove from Dock' (when unlocked); drag &
           drop, Accordion, and HideManager post-popup recovery work cleanly.
-   [ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
+   [ko->ok] 6.21 System Tray (PR #47 Option A, Per-Dock ShowTray & Win32TrayBus):
         - Toggle 'System Tray' per dock from Preferences -> Docklets (Row 10 +
           wide Tray Icon Size 50-100% slider) or right-click Docklets submenu;
           verify independent Dock1..4ShowTray persistence and 0% CPU when OFF.
@@ -5761,7 +5795,7 @@ Status: [PASSED — 100.0% (134/134) | 132 [ok] | 1 [ko->ok] |
    [ok] 9.8 (Cross-Compositor) Window Title & State Flood Debounce:
         Rapid burst of window title changes or fast open/close cycle -> absorbed
         by 50ms debouncer without CPU spikes, JSON thrashing, or UI stutter
-   [ok] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
+   [ko->ok] 9.9 Screen Lock / Unlock, Idle, DPMS Sleep/Wake Self-Healing & Live
         - FIX [P3-01] (V0.7.5 Zone 3A): LabwcBackend.handle_system_resume()
           clears toplevel_pid_cache, refreshes windows + zero-timer Idle coalescer.
         Upgrade Reload (Issue #18):
@@ -5846,7 +5880,7 @@ Status: [PASSED — 100.0% (134/134) | 132 [ok] | 1 [ko->ok] |
           application's window to the foreground
         - Operator can release cursor directly inside target application's
           workspace
-   [ok] 11.3 FreeDesktop Color-Scheme Portal Synchronization:
+   [ko->ok] 11.3 FreeDesktop Color-Scheme Portal Synchronization:
         - D-Bus listener on org.freedesktop.portal.Settings for color-scheme
           key changes
         - Dock dynamically refreshes adaptive Gtk+ theme colors instantaneously
@@ -5907,7 +5941,7 @@ Status: [PASSED — 100.0% (134/134) | 132 [ok] | 1 [ko->ok] |
         - Right-clicking compatible applications in dock displays 'Recent
           Documents' submenu powered by FreeDesktop Gtk.RecentManager
         - Selecting a recent document opens it directly in target application
-   [ok] 12.3 Multi-Window Cairo Preview Cards Across Compositors:
+   [ko->ok] 12.3 Multi-Window Cairo Preview Cards Across Compositors:
         - Left-click on app icon with 2+ open windows displays floating Cairo
           preview cards with live window thumbnails.
         - Dynamic bounds recalculation operates cleanly across KWin, Mutter,
@@ -6033,8 +6067,8 @@ Status: [PASSED — 100.0% (134/134) | 132 [ok] | 1 [ko->ok] |
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
 ================================================================================
-SESSION 7 RESULT: (Labwc / wlroots Linux)
+SESSION 7 RESULT: [CONCLUDED & FROZEN] (Labwc / wlroots Linux — 100.0% PASS)
 ================================================================================
-  * Tests: [  ] | Passed: [  ] [ok] | Squashed: [  ] [ko->ok]
-  * Protocol Limitations: [  ] [NA] | Open Defects: [  ] [ko] | Final
-    Compliance: [  ]%
+  * Tests: [134] | Passed: [122] [ok] | Squashed: [11] [ko->ok] | [1] [ko->imp]
+  * Protocol Limitations: [5] [NA] | Open Defects: [0] [ko] | Final
+    Compliance: [100.0]%

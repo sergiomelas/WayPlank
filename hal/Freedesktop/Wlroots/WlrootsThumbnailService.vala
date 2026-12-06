@@ -1,4 +1,5 @@
 //
+//  Copyright (C) 2026 Sergio Melas
 //  Copyright (C) 2026 sfs
 //
 //  This file is part of WayPlank.

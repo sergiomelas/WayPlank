@@ -49,6 +49,7 @@ int win32_sys_trash_delete_item (const char *id);
 int win32_sys_trash_move_path (const char *path);
 int win32_sys_trash_empty (void);
 void win32_sys_trash_open_ui (void);
+char *win32_sys_trash_get_watch_dirs (void);
 
 /* Removable Drives / Ejector */
 void win32_sys_enum_removable_drives (Win32RemovableDriveCallback cb, void *user_data);
@@ -135,6 +136,9 @@ int win32_sys_ipc_client_call (const char *dock_name, const char *request, char 
 typedef void (*Win32SysPidExitCallback) (int pid);
 void *win32_sys_watch_pid_exit (int pid, Win32SysPidExitCallback cb);
 void win32_sys_unwatch_pid_exit (void *watch_handle);
+
+/* Native Win32 early-exit PATH registration CLI (--register-path / --unregister-path) */
+void win32_sys_handle_path_cli_if_requested (void);
 
 #ifdef __cplusplus
 }

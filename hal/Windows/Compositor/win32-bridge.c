@@ -30,6 +30,7 @@
 #include <windows.h>
 #include <windowsx.h>
 #include <objbase.h>
+#include <ole2.h>
 #include <propsys.h>
 #include <shellapi.h>
 #include <shldisp.h>
@@ -39,6 +40,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <gtk/gtk.h>
 #include <gdk/gdkwin32.h>
 #endif
 
@@ -835,8 +837,8 @@ register_trash_change_notify (HWND hwnd)
 		entry.fRecursive = TRUE;
 		g_trash_notify_id = SHChangeNotifyRegister (
 			hwnd,
-			SHCNRF_ShellLevel | SHCNRF_InterruptLevel,
-			SHCNE_UPDATEITEM | SHCNE_UPDATEDIR | SHCNE_DELETE | SHCNE_RMDIR | SHCNE_CREATE | SHCNE_RENAMEITEM | SHCNE_RENAMEFOLDER,
+			SHCNRF_ShellLevel,
+			SHCNE_UPDATEIMAGE | SHCNE_UPDATEITEM | SHCNE_UPDATEDIR | SHCNE_DELETE | SHCNE_RMDIR | SHCNE_CREATE | SHCNE_RENAMEITEM | SHCNE_RENAMEFOLDER,
 			WAYPLANK_TRASH_NOTIFY_MSG,
 			1,
 			&entry
@@ -1951,6 +1953,8 @@ win32_bridge_free_buffer (void *ptr)
 
 #ifdef _WIN32
 
+typedef struct _WayPlankDropTarget WayPlankDropTarget;
+
 typedef struct {
 	WNDPROC orig_proc;
 	GdkWindow *gdk_window;
@@ -1971,6 +1975,8 @@ typedef struct {
 	int last_vy;
 	int last_vw;
 	int last_vh;
+	int ole_initialized;
+	WayPlankDropTarget *drop_target;
 } Win32ShellState;
 
 static Win32ShellState *
@@ -2122,6 +2128,7 @@ schedule_hide_from_windows_taskbar (HWND hwnd, Win32ShellState *st)
 static char **g_last_drop_uris = NULL;
 static int g_last_drop_count = 0;
 static gint64 g_last_drop_time_us = 0;
+static int g_synthetic_dropfiles = 0;
 
 static void
 clear_last_drop_uris (void)
@@ -2134,6 +2141,18 @@ clear_last_drop_uris (void)
 	}
 	g_last_drop_count = 0;
 	g_last_drop_time_us = 0;
+}
+
+static void
+set_single_drop_uri (const char *uri)
+{
+	if (uri == NULL || uri[0] == '\0')
+		return;
+	clear_last_drop_uris ();
+	g_last_drop_uris = (char **) g_malloc0 (sizeof (char *));
+	g_last_drop_uris[0] = g_strdup (uri);
+	g_last_drop_count = 1;
+	g_last_drop_time_us = g_get_monotonic_time ();
 }
 
 /* Non-destructive WM_DROPFILES peek BEFORE GTK+ 3.24.43 gdk_dropfiles_filter calls
@@ -2177,13 +2196,417 @@ capture_dropfiles_uris (HDROP hdrop)
 	}
 }
 
+/* Native Zone 3D OLE2 IDropTarget for dock HWNDs.
+ * GTK+ 3.24.43 gdkdnd-win32.c defaults to use_ole2_dnd = FALSE (WM_DROPFILES
+ * only on mouse release), so external Explorer/browser drags never emit
+ * drag-motion before drop. Keeping use_ole2_dnd = FALSE preserves rock-solid
+ * GDK_DRAG_PROTO_LOCAL internal icon reorder/poof/cross-dock, while this
+ * lightweight COM IDropTarget delivers live DragEnter/DragOver/DragLeave
+ * hover motion (opening drop gaps & unfolding Pinned Accordion pre-drop)
+ * and extracts raw .lnk/file/URL payloads on Drop without resolve_link(). */
+struct _WayPlankDropTarget {
+	IDropTarget iface;
+	LONG ref_count;
+	HWND hwnd;
+	Win32ShellState *st;
+	GdkDragContext *hover_ctx;
+	int accepts_drop;
+	int last_lx;
+	int last_ly;
+};
+
+static const GUID WP_IID_IUnknown =
+	{ 0x00000000, 0x0000, 0x0000, { 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46 } };
+static const GUID WP_IID_IDropTarget =
+	{ 0x00000122, 0x0000, 0x0000, { 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46 } };
+
+static CLIPFORMAT
+wp_get_url_w_format (void)
+{
+	static CLIPFORMAT cf = 0;
+	if (cf == 0)
+		cf = (CLIPFORMAT) RegisterClipboardFormatW (L"UniformResourceLocatorW");
+	return cf;
+}
+
+static int
+wp_data_object_is_supported (IDataObject *pDataObj)
+{
+	if (pDataObj == NULL)
+		return 0;
+	FORMATETC fmt;
+	memset (&fmt, 0, sizeof (fmt));
+	fmt.dwAspect = DVASPECT_CONTENT;
+	fmt.lindex = -1;
+	fmt.tymed = TYMED_HGLOBAL;
+
+	fmt.cfFormat = CF_HDROP;
+	if (IDataObject_QueryGetData (pDataObj, &fmt) == S_OK)
+		return 1;
+
+	CLIPFORMAT cf_url = wp_get_url_w_format ();
+	if (cf_url != 0) {
+		fmt.cfFormat = cf_url;
+		if (IDataObject_QueryGetData (pDataObj, &fmt) == S_OK)
+			return 1;
+	}
+
+	fmt.cfFormat = CF_UNICODETEXT;
+	if (IDataObject_QueryGetData (pDataObj, &fmt) == S_OK)
+		return 1;
+
+	return 0;
+}
+
+static DWORD
+wp_choose_drop_effect (DWORD allowed_effects)
+{
+	if ((allowed_effects & DROPEFFECT_COPY) != 0)
+		return DROPEFFECT_COPY;
+	if ((allowed_effects & DROPEFFECT_LINK) != 0)
+		return DROPEFFECT_LINK;
+	if ((allowed_effects & DROPEFFECT_MOVE) != 0)
+		return DROPEFFECT_MOVE;
+	return DROPEFFECT_NONE;
+}
+
+static GtkWidget *
+wp_drop_target_get_widget (WayPlankDropTarget *self)
+{
+	if (self == NULL || self->st == NULL || self->st->gdk_window == NULL)
+		return NULL;
+	if (gdk_window_is_destroyed (self->st->gdk_window))
+		return NULL;
+	gpointer user_data = NULL;
+	gdk_window_get_user_data (self->st->gdk_window, &user_data);
+	if (user_data == NULL || !GTK_IS_WIDGET (user_data))
+		return NULL;
+	return (GtkWidget *) user_data;
+}
+
+static void
+wp_drop_target_ensure_hover_ctx (WayPlankDropTarget *self)
+{
+	if (self == NULL || self->hover_ctx != NULL || self->st == NULL || self->st->gdk_window == NULL)
+		return;
+	GdkDisplay *display = gdk_window_get_display (self->st->gdk_window);
+	if (display == NULL)
+		return;
+	GdkSeat *seat = gdk_display_get_default_seat (display);
+	GdkDevice *ptr = (seat != NULL) ? gdk_seat_get_pointer (seat) : NULL;
+	GdkWindow *root = gdk_get_default_root_window ();
+	if (ptr == NULL || root == NULL)
+		return;
+	self->hover_ctx = gdk_drag_begin_for_device (root, ptr, NULL);
+}
+
+static void
+wp_drop_target_clear_hover_ctx (WayPlankDropTarget *self)
+{
+	if (self == NULL)
+		return;
+	if (self->hover_ctx != NULL) {
+		g_object_unref (self->hover_ctx);
+		self->hover_ctx = NULL;
+	}
+	self->accepts_drop = 0;
+	self->last_lx = -99999;
+	self->last_ly = -99999;
+}
+
+static void
+wp_drop_target_emit_motion (WayPlankDropTarget *self, POINTL pt, int force)
+{
+	GtkWidget *widget = wp_drop_target_get_widget (self);
+	if (widget == NULL || self->hwnd == NULL || !IsWindow (self->hwnd))
+		return;
+	wp_drop_target_ensure_hover_ctx (self);
+	if (self->hover_ctx == NULL)
+		return;
+
+	POINT client_pt;
+	client_pt.x = pt.x;
+	client_pt.y = pt.y;
+	ScreenToClient (self->hwnd, &client_pt);
+
+	int sf = gdk_window_get_scale_factor (self->st->gdk_window);
+	if (sf < 1)
+		sf = 1;
+	int lx = client_pt.x / sf;
+	int ly = client_pt.y / sf;
+
+	if (!force && lx == self->last_lx && ly == self->last_ly)
+		return;
+	self->last_lx = lx;
+	self->last_ly = ly;
+
+	gboolean ret = FALSE;
+	g_signal_emit_by_name (widget, "drag-motion", self->hover_ctx, lx, ly, (guint) GetMessageTime (), &ret);
+}
+
+static void
+wp_drop_target_emit_leave (WayPlankDropTarget *self)
+{
+	GtkWidget *widget = wp_drop_target_get_widget (self);
+	if (widget != NULL && self->hover_ctx != NULL) {
+		g_signal_emit_by_name (widget, "drag-leave", self->hover_ctx, (guint) GetMessageTime ());
+	}
+	wp_drop_target_clear_hover_ctx (self);
+}
+
+static int
+wp_extract_drop_payload (IDataObject *pDataObj)
+{
+	if (pDataObj == NULL)
+		return 0;
+	clear_last_drop_uris ();
+
+	FORMATETC fmt;
+	STGMEDIUM stg;
+	memset (&fmt, 0, sizeof (fmt));
+	fmt.dwAspect = DVASPECT_CONTENT;
+	fmt.lindex = -1;
+	fmt.tymed = TYMED_HGLOBAL;
+
+	/* Priority 1: Raw CF_HDROP preserving exact .lnk / .bat / .ps1 / folder paths */
+	fmt.cfFormat = CF_HDROP;
+	memset (&stg, 0, sizeof (stg));
+	if (SUCCEEDED (IDataObject_GetData (pDataObj, &fmt, &stg))) {
+		if (stg.tymed == TYMED_HGLOBAL && stg.hGlobal != NULL)
+			capture_dropfiles_uris ((HDROP) stg.hGlobal);
+		ReleaseStgMedium (&stg);
+		if (g_last_drop_count > 0)
+			return 1;
+	}
+
+	/* Priority 2: Browser UniformResourceLocatorW or CF_UNICODETEXT (http/https/file) */
+	CLIPFORMAT text_fmts[2];
+	text_fmts[0] = wp_get_url_w_format ();
+	text_fmts[1] = CF_UNICODETEXT;
+	for (int i = 0; i < 2; i++) {
+		if (text_fmts[i] == 0)
+			continue;
+		fmt.cfFormat = text_fmts[i];
+		memset (&stg, 0, sizeof (stg));
+		if (SUCCEEDED (IDataObject_GetData (pDataObj, &fmt, &stg))) {
+			if (stg.tymed == TYMED_HGLOBAL && stg.hGlobal != NULL) {
+				const WCHAR *wtext = (const WCHAR *) GlobalLock (stg.hGlobal);
+				if (wtext != NULL && wtext[0] != L'\0') {
+					char *utf8 = wide_to_utf8 (wtext);
+					if (utf8 != NULL) {
+						g_strstrip (utf8);
+						if (utf8[0] != '\0')
+							set_single_drop_uri (utf8);
+						g_free (utf8);
+					}
+				}
+				GlobalUnlock (stg.hGlobal);
+			}
+			ReleaseStgMedium (&stg);
+			if (g_last_drop_count > 0)
+				return 1;
+		}
+	}
+
+	return 0;
+}
+
+static HRESULT STDMETHODCALLTYPE
+wp_dt_query_interface (IDropTarget *This, REFIID riid, void **ppvObject)
+{
+	if (ppvObject == NULL)
+		return E_POINTER;
+	if (IsEqualIID (riid, &WP_IID_IUnknown) || IsEqualIID (riid, &WP_IID_IDropTarget)) {
+		*ppvObject = This;
+		This->lpVtbl->AddRef (This);
+		return S_OK;
+	}
+	*ppvObject = NULL;
+	return E_NOINTERFACE;
+}
+
+static ULONG STDMETHODCALLTYPE
+wp_dt_add_ref (IDropTarget *This)
+{
+	WayPlankDropTarget *self = (WayPlankDropTarget *) This;
+	return (ULONG) InterlockedIncrement (&self->ref_count);
+}
+
+static ULONG STDMETHODCALLTYPE
+wp_dt_release (IDropTarget *This)
+{
+	WayPlankDropTarget *self = (WayPlankDropTarget *) This;
+	LONG rc = InterlockedDecrement (&self->ref_count);
+	if (rc == 0) {
+		wp_drop_target_clear_hover_ctx (self);
+		self->st = NULL;
+		self->hwnd = NULL;
+		g_free (self);
+	}
+	return (ULONG) rc;
+}
+
+static HRESULT STDMETHODCALLTYPE
+wp_dt_drag_enter (IDropTarget *This, IDataObject *pDataObj, DWORD grfKeyState, POINTL pt, DWORD *pdwEffect)
+{
+	(void) grfKeyState;
+	WayPlankDropTarget *self = (WayPlankDropTarget *) This;
+	if (pdwEffect == NULL)
+		return E_INVALIDARG;
+
+	wp_drop_target_clear_hover_ctx (self);
+	if (!wp_data_object_is_supported (pDataObj)) {
+		*pdwEffect = DROPEFFECT_NONE;
+		return S_OK;
+	}
+
+	self->accepts_drop = 1;
+	wp_drop_target_emit_motion (self, pt, 1);
+	*pdwEffect = wp_choose_drop_effect (*pdwEffect);
+	return S_OK;
+}
+
+static HRESULT STDMETHODCALLTYPE
+wp_dt_drag_over (IDropTarget *This, DWORD grfKeyState, POINTL pt, DWORD *pdwEffect)
+{
+	(void) grfKeyState;
+	WayPlankDropTarget *self = (WayPlankDropTarget *) This;
+	if (pdwEffect == NULL)
+		return E_INVALIDARG;
+
+	if (!self->accepts_drop) {
+		*pdwEffect = DROPEFFECT_NONE;
+		return S_OK;
+	}
+
+	wp_drop_target_emit_motion (self, pt, 0);
+	*pdwEffect = wp_choose_drop_effect (*pdwEffect);
+	return S_OK;
+}
+
+static HRESULT STDMETHODCALLTYPE
+wp_dt_drag_leave (IDropTarget *This)
+{
+	WayPlankDropTarget *self = (WayPlankDropTarget *) This;
+	wp_drop_target_emit_leave (self);
+	return S_OK;
+}
+
+static HRESULT STDMETHODCALLTYPE
+wp_dt_drop (IDropTarget *This, IDataObject *pDataObj, DWORD grfKeyState, POINTL pt, DWORD *pdwEffect)
+{
+	(void) grfKeyState;
+	WayPlankDropTarget *self = (WayPlankDropTarget *) This;
+	if (pdwEffect == NULL)
+		return E_INVALIDARG;
+
+	if (self->hwnd == NULL || !IsWindow (self->hwnd) || !wp_extract_drop_payload (pDataObj)) {
+		wp_drop_target_emit_leave (self);
+		*pdwEffect = DROPEFFECT_NONE;
+		return S_OK;
+	}
+
+	/* Keep ExternalDragActive / unfolded accordion / open drop gap intact until
+	 * gdk_dropfiles_filter -> DragManager.drag_drop -> accept_external_drop runs;
+	 * only release our hover GdkDragContext cleanly. */
+	wp_drop_target_clear_hover_ctx (self);
+
+	POINT client_pt;
+	client_pt.x = pt.x;
+	client_pt.y = pt.y;
+	ScreenToClient (self->hwnd, &client_pt);
+
+	HGLOBAL hdrop_mem = GlobalAlloc (GHND, sizeof (DROPFILES) + 2 * sizeof (WCHAR));
+	if (hdrop_mem != NULL) {
+		DROPFILES *df = (DROPFILES *) GlobalLock (hdrop_mem);
+		if (df != NULL) {
+			df->pFiles = sizeof (DROPFILES);
+			df->pt = client_pt;
+			df->fNC = FALSE;
+			df->fWide = TRUE;
+			GlobalUnlock (hdrop_mem);
+			g_synthetic_dropfiles = 1;
+			SendMessageW (self->hwnd, WM_DROPFILES, (WPARAM) hdrop_mem, 0);
+			g_synthetic_dropfiles = 0;
+		} else {
+			GlobalFree (hdrop_mem);
+		}
+	}
+
+	*pdwEffect = wp_choose_drop_effect (*pdwEffect);
+	return S_OK;
+}
+
+static IDropTargetVtbl wp_drop_target_vtbl = {
+	wp_dt_query_interface,
+	wp_dt_add_ref,
+	wp_dt_release,
+	wp_dt_drag_enter,
+	wp_dt_drag_over,
+	wp_dt_drag_leave,
+	wp_dt_drop
+};
+
+static void
+wp_drop_target_register (HWND hwnd, Win32ShellState *st)
+{
+	if (hwnd == NULL || !IsWindow (hwnd) || st == NULL || st->drop_target != NULL)
+		return;
+	HRESULT hr_ole = OleInitialize (NULL);
+	if (hr_ole == S_OK || hr_ole == S_FALSE)
+		st->ole_initialized = 1;
+
+	WayPlankDropTarget *dt = (WayPlankDropTarget *) g_malloc0 (sizeof (WayPlankDropTarget));
+	dt->iface.lpVtbl = &wp_drop_target_vtbl;
+	dt->ref_count = 1;
+	dt->hwnd = hwnd;
+	dt->st = st;
+	dt->last_lx = -99999;
+	dt->last_ly = -99999;
+
+	CoLockObjectExternal ((IUnknown *) &dt->iface, TRUE, FALSE);
+	HRESULT hr = RegisterDragDrop (hwnd, &dt->iface);
+	if (SUCCEEDED (hr)) {
+		st->drop_target = dt;
+	} else {
+		CoLockObjectExternal ((IUnknown *) &dt->iface, FALSE, TRUE);
+		dt->iface.lpVtbl->Release (&dt->iface);
+		if (st->ole_initialized) {
+			OleUninitialize ();
+			st->ole_initialized = 0;
+		}
+	}
+}
+
+static void
+wp_drop_target_unregister (HWND hwnd, Win32ShellState *st)
+{
+	if (st == NULL)
+		return;
+	if (st->drop_target != NULL) {
+		WayPlankDropTarget *dt = st->drop_target;
+		st->drop_target = NULL;
+		wp_drop_target_clear_hover_ctx (dt);
+		dt->st = NULL;
+		dt->hwnd = NULL;
+		if (hwnd != NULL && IsWindow (hwnd))
+			RevokeDragDrop (hwnd);
+		CoLockObjectExternal ((IUnknown *) &dt->iface, FALSE, TRUE);
+		dt->iface.lpVtbl->Release (&dt->iface);
+	}
+	if (st->ole_initialized) {
+		OleUninitialize ();
+		st->ole_initialized = 0;
+	}
+}
+
 static LRESULT CALLBACK
 wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	Win32ShellState *st = (Win32ShellState *) GetPropW (hwnd, WAYPLANK_PROP_STATE);
 	WNDPROC orig = (st != NULL && st->orig_proc != NULL) ? st->orig_proc : DefWindowProcW;
 
-	if (msg == WM_DROPFILES && wParam != 0) {
+	if (msg == WM_DROPFILES && wParam != 0 && !g_synthetic_dropfiles) {
 		capture_dropfiles_uris ((HDROP) wParam);
 	}
 
@@ -2405,6 +2828,8 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	}
 
 	if (msg == WM_NCDESTROY && st != NULL) {
+		wp_drop_target_unregister (hwnd, st);
+		clear_last_drop_uris ();
 		if (hwnd == g_shell_hook_hwnd) {
 			unregister_trash_change_notify ();
 			DeregisterShellHookWindow (hwnd);
@@ -2481,6 +2906,7 @@ win32_bridge_configure_window (GdkWindow *gdk_window, int is_popup, int no_activ
 			pfn_ChangeWindowMessageFilterEx (hwnd, WM_DROPFILES, MSGFLT_ALLOW, NULL);
 			pfn_ChangeWindowMessageFilterEx (hwnd, WM_COPYGLOBALDATA, MSGFLT_ALLOW, NULL);
 		}
+		wp_drop_target_register (hwnd, st);
 		if (g_shell_hook_hwnd == NULL) {
 			if (RegisterShellHookWindow (hwnd)) {
 				g_shell_hook_hwnd = hwnd;

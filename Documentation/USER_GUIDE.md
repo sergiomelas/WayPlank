@@ -738,16 +738,16 @@ flowchart TD
 
     subgraph BUS_TARGETS ["🚌 System, Kernel & IPC Bus Drivers Below the Interface"]
         DBUS["Freedesktop D-Bus + Linux Kernel (hal/Linux/)"]
-        BSD["Freedesktop D-Bus + FreeBSD Kernel (hal/BSD/ — v0.7.4 Qualified)"]
+        BSD["Freedesktop D-Bus + FreeBSD Kernel (hal/BSD/ — V0.7.5 Qualified)"]
         WINBUS["Windows Bus (Named Pipes / SetWinEventHook / CoreAudio / DXVA2)"]
     end
 
     UI & DOCKLETS & ID ==> HAL_IFACE
     C_IFACE ==>|"Zero-Config Auto-Bind (Linux & FreeBSD)"| KWIN & MUTTER & LABWC
-    C_IFACE ==>|"Native Win32 Zero-DLL (v0.7.4 Qualified)"| WINCOMP
+    C_IFACE ==>|"Native Win32 Zero-DLL (V0.7.5 Qualified)"| WINCOMP
     B_IFACE ==>|"Event-Driven Broker + /proc & /sys"| DBUS
     B_IFACE ==>|"libprocstat / sysctl / OpenZFS ARC / OSS"| BSD
-    B_IFACE ==>|"Native Win32 Telemetry & IPC (v0.7.4 Qualified)"| WINBUS
+    B_IFACE ==>|"Native Win32 Telemetry & IPC (V0.7.5 Qualified)"| WINBUS
 ```
 
 ### What Users Get Out of the Box (Zero Configuration)

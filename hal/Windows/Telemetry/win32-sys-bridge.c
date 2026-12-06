@@ -1689,6 +1689,14 @@ win32_sys_network_list_interfaces (Win32NetInterfaceCallback cb, void *user_data
 		char *friendly = sys_wide_to_utf8 (cur->FriendlyName);
 		char *desc = sys_wide_to_utf8 (cur->Description);
 		int is_virt = win32_is_virtual_adapter (cur->IfType, desc, friendly);
+		/* Skip host-only / local virtual adapters (e.g. VMware VMnet1/8, VirtualBox
+		 * Host-Only, WSL) that have no default gateway; virtual guest NICs with a
+		 * real default gateway remain visible inside Windows VMs. */
+		if (is_virt && gw_buf[0] == '\0') {
+			g_free (friendly);
+			g_free (desc);
+			continue;
+		}
 		int is_wifi = (cur->IfType == IF_TYPE_IEEE80211 && !is_virt) ? 1 : 0;
 		const char *kind = is_wifi ? "wifi" : (is_virt ? "virtual" : "ethernet");
 
@@ -2026,21 +2034,87 @@ win32_sys_query_font_scale_factor (void)
 }
 
 #ifdef _WIN32
-#define WP_NOTIF_REG_PATH L"Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings"
-#define WP_NOTIF_TOASTS_VALUE L"NOC_GLOBAL_SETTING_TOASTS_ENABLED"
+#define WP_NOTIF_REG_PATH_WIN10 L"Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications"
+#define WP_NOTIF_VAL_WIN10      L"ToastEnabled"
+#define WP_NOTIF_REG_PATH_WIN8  L"Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings"
+#define WP_NOTIF_VAL_WIN8       L"NOC_GLOBAL_SETTING_TOASTS_ENABLED"
+#define WP_NOTIF_REG_PATH_WIN7  L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced"
+#define WP_NOTIF_VAL_WIN7       L"EnableBalloonTips"
+#define WP_WNF_QUIETHOURS_NAME  0x0D83063EA3BF1C75ULL
+
+static int
+wp_get_windows_version_cached (DWORD *out_major, DWORD *out_minor, DWORD *out_build)
+{
+	static gsize ver_init = 0;
+	static int ver_ok = 0;
+	static DWORD s_major = 0;
+	static DWORD s_minor = 0;
+	static DWORD s_build = 0;
+
+	if (g_once_init_enter (&ver_init)) {
+		typedef LONG (WINAPI *PFN_RtlGetVersion) (OSVERSIONINFOW *);
+		HMODULE hNt = GetModuleHandleW (L"ntdll.dll");
+		if (hNt != NULL) {
+			PFN_RtlGetVersion pfn = (PFN_RtlGetVersion) (void *) GetProcAddress (hNt, "RtlGetVersion");
+			if (pfn != NULL) {
+				OSVERSIONINFOW ovi;
+				memset (&ovi, 0, sizeof (ovi));
+				ovi.dwOSVersionInfoSize = sizeof (ovi);
+				if (pfn (&ovi) == 0) {
+					s_major = ovi.dwMajorVersion;
+					s_minor = ovi.dwMinorVersion;
+					s_build = ovi.dwBuildNumber;
+					ver_ok = 1;
+				}
+			}
+		}
+		g_once_init_leave (&ver_init, 1);
+	}
+	if (out_major != NULL) *out_major = s_major;
+	if (out_minor != NULL) *out_minor = s_minor;
+	if (out_build != NULL) *out_build = s_build;
+	return ver_ok;
+}
+
+static void
+wp_select_dnd_reg_target (const WCHAR **out_path, const WCHAR **out_value)
+{
+	DWORD major = 0, minor = 0, build = 0;
+	if (wp_get_windows_version_cached (&major, &minor, &build)) {
+		if (major >= 10) {
+			*out_path = WP_NOTIF_REG_PATH_WIN10;
+			*out_value = WP_NOTIF_VAL_WIN10;
+			return;
+		}
+		if (major == 6 && minor <= 1) {
+			*out_path = WP_NOTIF_REG_PATH_WIN7;
+			*out_value = WP_NOTIF_VAL_WIN7;
+			return;
+		}
+		*out_path = WP_NOTIF_REG_PATH_WIN8;
+		*out_value = WP_NOTIF_VAL_WIN8;
+		return;
+	}
+	*out_path = WP_NOTIF_REG_PATH_WIN10;
+	*out_value = WP_NOTIF_VAL_WIN10;
+}
 #endif
 
 int
 win32_sys_query_dnd_inhibited (void)
 {
 #ifdef _WIN32
-	/* 0. Explicit Windows global notifications toggle (HKCU\...\Notifications\Settings) */
+	/* 0. OS-version-dispatched HKCU notifications master switch (Win 7 / Win 8-8.1 / Win 10-11+) */
+	const WCHAR *reg_path = NULL;
+	const WCHAR *reg_val = NULL;
+	wp_select_dnd_reg_target (&reg_path, &reg_val);
+
 	DWORD toasts_enabled = 1;
 	DWORD reg_sz = sizeof (toasts_enabled);
 	if (RegGetValueW (
 		HKEY_CURRENT_USER,
-		WP_NOTIF_REG_PATH,
-		WP_NOTIF_TOASTS_VALUE,
+		reg_path,
+		reg_val,
 		RRF_RT_REG_DWORD,
 		NULL,
 		&toasts_enabled,
@@ -2050,29 +2124,32 @@ win32_sys_query_dnd_inhibited (void)
 			return 1;
 	}
 
-	/* 1. Windows 10/11 Focus Assist / Quiet Hours via WNF (ntdll.dll, dynamic) */
-	typedef LONG (WINAPI *PFN_NtQueryWnfStateData) (const ULONG *, const void *, const void *, ULONG *, void *, ULONG *);
-	static gsize wnf_init = 0;
-	static PFN_NtQueryWnfStateData pNtWnf = NULL;
-	if (g_once_init_enter (&wnf_init)) {
-		HMODULE hNt = GetModuleHandleW (L"ntdll.dll");
-		if (hNt != NULL)
-			pNtWnf = (PFN_NtQueryWnfStateData) (void *) GetProcAddress (hNt, "NtQueryWnfStateData");
-		g_once_init_leave (&wnf_init, 1);
-	}
-	if (pNtWnf != NULL) {
-		/* WNF_SHEL_QUIETHOURS_ACTIVE_PROFILE_CHANGED */
-		static const ULONG wnf_qh[2] = { 0xA3BF1C75U, 0x0D83063EU };
-		ULONG stamp = 0;
-		DWORD profile = 0;
-		ULONG buf_sz = sizeof (profile);
-		if (pNtWnf (wnf_qh, NULL, NULL, &stamp, &profile, &buf_sz) == 0 && buf_sz >= sizeof (DWORD)) {
-			if (profile > 0)
-				return 1;
+	/* 1. Windows 10 (1803+) / Windows 11 Focus Assist / Do Not Disturb via WNF (ntdll.dll, dynamic) */
+	DWORD major = 0, minor = 0, build = 0;
+	if (!wp_get_windows_version_cached (&major, &minor, &build) || (major >= 10 && build >= 17134)) {
+		typedef LONG (WINAPI *PFN_NtQueryWnfStateData) (const ULONG *, const void *, const void *, ULONG *, void *, ULONG *);
+		static gsize wnf_init = 0;
+		static PFN_NtQueryWnfStateData pNtWnf = NULL;
+		if (g_once_init_enter (&wnf_init)) {
+			HMODULE hNt = GetModuleHandleW (L"ntdll.dll");
+			if (hNt != NULL)
+				pNtWnf = (PFN_NtQueryWnfStateData) (void *) GetProcAddress (hNt, "NtQueryWnfStateData");
+			g_once_init_leave (&wnf_init, 1);
+		}
+		if (pNtWnf != NULL) {
+			/* WNF_SHEL_QUIETHOURS_ACTIVE_PROFILE_CHANGED */
+			static const ULONG wnf_qh[2] = { 0xA3BF1C75U, 0x0D83063EU };
+			ULONG stamp = 0;
+			DWORD profile = 0;
+			ULONG buf_sz = sizeof (profile);
+			if (pNtWnf (wnf_qh, NULL, NULL, &stamp, &profile, &buf_sz) == 0 && buf_sz >= sizeof (DWORD)) {
+				if (profile > 0)
+					return 1;
+			}
 		}
 	}
 
-	/* 2. Official Shell user notification state (busy / D3D fullscreen / presentation) */
+	/* 2. Official Shell user notification state (busy / D3D fullscreen / presentation, Win 7..11+) */
 	typedef HRESULT (WINAPI *PFN_SHQueryUserNotificationState) (int *);
 	static gsize sh_init = 0;
 	static PFN_SHQueryUserNotificationState pQuns = NULL;
@@ -2096,14 +2173,92 @@ win32_sys_query_dnd_inhibited (void)
 #endif
 }
 
+#ifdef _WIN32
+typedef struct _WP_IQuietHoursSettings WP_IQuietHoursSettings;
+typedef struct _WP_IQuietHoursSettingsVtbl {
+	HRESULT (STDMETHODCALLTYPE *QueryInterface) (WP_IQuietHoursSettings *This, REFIID riid, void **ppvObject);
+	ULONG   (STDMETHODCALLTYPE *AddRef) (WP_IQuietHoursSettings *This);
+	ULONG   (STDMETHODCALLTYPE *Release) (WP_IQuietHoursSettings *This);
+	HRESULT (STDMETHODCALLTYPE *get_UserSelectedProfile) (WP_IQuietHoursSettings *This, LPWSTR *profileId);
+	HRESULT (STDMETHODCALLTYPE *put_UserSelectedProfile) (WP_IQuietHoursSettings *This, LPCWSTR profileId);
+} WP_IQuietHoursSettingsVtbl;
+struct _WP_IQuietHoursSettings {
+	const WP_IQuietHoursSettingsVtbl *lpVtbl;
+};
+
+static const CLSID WP_CLSID_QuietHoursSettings =
+	{ 0xf53321fa, 0x34f8, 0x4b7f, { 0xb9, 0xa3, 0x36, 0x18, 0x77, 0xcb, 0x94, 0xcf } };
+static const IID WP_IID_IQuietHoursSettings =
+	{ 0x6bff4732, 0x81ec, 0x4ffb, { 0xae, 0x67, 0xb6, 0xc1, 0xbc, 0x29, 0x63, 0x1f } };
+
+static int
+wp_set_win10_quiet_hours_com (int inhibited)
+{
+	HRESULT hr_co = CoInitializeEx (NULL, COINIT_APARTMENTTHREADED);
+	int did_init = (hr_co == S_OK || hr_co == S_FALSE);
+	if (FAILED (hr_co) && hr_co != RPC_E_CHANGED_MODE)
+		return 0;
+
+	int ok = 0;
+	WP_IQuietHoursSettings *qh = NULL;
+	HRESULT hr = CoCreateInstance (
+		&WP_CLSID_QuietHoursSettings,
+		NULL,
+		CLSCTX_LOCAL_SERVER,
+		&WP_IID_IQuietHoursSettings,
+		(void **) &qh
+	);
+	if (SUCCEEDED (hr) && qh != NULL) {
+		LPCWSTR target_profile = inhibited
+			? L"Microsoft.QuietHoursProfile.PriorityOnly"
+			: L"Microsoft.QuietHoursProfile.Unrestricted";
+		hr = qh->lpVtbl->put_UserSelectedProfile (qh, target_profile);
+		if (SUCCEEDED (hr))
+			ok = 1;
+		qh->lpVtbl->Release (qh);
+	}
+
+	if (did_init)
+		CoUninitialize ();
+	return ok;
+}
+#endif
+
 int
 win32_sys_set_dnd_inhibited (int inhibited)
 {
 #ifdef _WIN32
+	DWORD major = 0, minor = 0, build = 0;
+	int is_win10_plus = (wp_get_windows_version_cached (&major, &minor, &build) && major >= 10);
+
+	/* On Windows 10/11+, drive WpnUserService's live Do Not Disturb / Focus Assist
+	 * profile directly via IQuietHoursSettings so Windows Settings & Notification
+	 * Center toggle immediately and broadcast WNF_SHEL_QUIETHOURS_ACTIVE_PROFILE_CHANGED. */
+	if (is_win10_plus && wp_set_win10_quiet_hours_com (inhibited)) {
+		if (!inhibited) {
+			/* Ensure an older PushNotifications\ToastEnabled=0 does not keep DND latched */
+			HKEY hToast = NULL;
+			if (RegOpenKeyExW (HKEY_CURRENT_USER, WP_NOTIF_REG_PATH_WIN10, 0, KEY_QUERY_VALUE | KEY_SET_VALUE, &hToast) == ERROR_SUCCESS && hToast != NULL) {
+				DWORD cur = 1, type = 0, cb = sizeof (cur);
+				if (RegQueryValueExW (hToast, WP_NOTIF_VAL_WIN10, NULL, &type, (LPBYTE) &cur, &cb) == ERROR_SUCCESS && type == REG_DWORD && cur == 0) {
+					DWORD one = 1U;
+					RegSetValueExW (hToast, WP_NOTIF_VAL_WIN10, 0, REG_DWORD, (const BYTE *) &one, sizeof (one));
+				}
+				RegCloseKey (hToast);
+			}
+		}
+		return 1;
+	}
+
+	/* Fallback for Windows 7 / 8 / 8.1 (or restricted Win 10 where COM server is unavailable) */
+	const WCHAR *reg_path = NULL;
+	const WCHAR *reg_val = NULL;
+	wp_select_dnd_reg_target (&reg_path, &reg_val);
+
 	HKEY hKey = NULL;
 	LONG rc = RegCreateKeyExW (
 		HKEY_CURRENT_USER,
-		WP_NOTIF_REG_PATH,
+		reg_path,
 		0,
 		NULL,
 		REG_OPTION_NON_VOLATILE,
@@ -2118,7 +2273,7 @@ win32_sys_set_dnd_inhibited (int inhibited)
 	DWORD val = inhibited ? 0U : 1U;
 	rc = RegSetValueExW (
 		hKey,
-		WP_NOTIF_TOASTS_VALUE,
+		reg_val,
 		0,
 		REG_DWORD,
 		(const BYTE *) &val,
@@ -2128,8 +2283,17 @@ win32_sys_set_dnd_inhibited (int inhibited)
 	if (rc != ERROR_SUCCESS)
 		return 0;
 
+	/* On Win 10/11+, mirror legacy Win8 key only if already present for older listeners */
+	if (is_win10_plus) {
+		HKEY hLegacy = NULL;
+		if (RegOpenKeyExW (HKEY_CURRENT_USER, WP_NOTIF_REG_PATH_WIN8, 0, KEY_SET_VALUE, &hLegacy) == ERROR_SUCCESS && hLegacy != NULL) {
+			RegSetValueExW (hLegacy, WP_NOTIF_VAL_WIN8, 0, REG_DWORD, (const BYTE *) &val, sizeof (val));
+			RegCloseKey (hLegacy);
+		}
+	}
+
 	/* Non-blocking broadcast so Windows Settings & listeners refresh immediately */
-	SendNotifyMessageW (HWND_BROADCAST, WM_SETTINGCHANGE, 0, (LPARAM) WP_NOTIF_REG_PATH);
+	SendNotifyMessageW (HWND_BROADCAST, WM_SETTINGCHANGE, 0, (LPARAM) reg_path);
 	return 1;
 #else
 	(void) inhibited;
@@ -2175,6 +2339,29 @@ static guint g_dnd_idle_id = 0;
 static int g_dnd_pending_state = 0;
 static HANDLE g_dnd_thread = NULL;
 static DndWatchCtx *g_dnd_ctx = NULL;
+static void *g_dnd_wnf_sub = NULL;
+
+typedef LONG (WINAPI *PFN_WpWnfUserCallback) (
+	ULONGLONG state_name,
+	ULONG change_stamp,
+	const void *type_id,
+	void *callback_context,
+	const void *buffer,
+	ULONG buffer_size
+);
+typedef LONG (WINAPI *PFN_RtlSubscribeWnfStateChangeNotification) (
+	void **subscription,
+	ULONGLONG state_name,
+	ULONG change_stamp,
+	PFN_WpWnfUserCallback callback,
+	void *callback_context,
+	const void *type_id,
+	ULONG serialization_group,
+	ULONG flags
+);
+typedef LONG (WINAPI *PFN_RtlUnsubscribeWnfNotificationWaitForCompletion) (
+	void *subscription
+);
 
 static gboolean
 dispatch_dnd_idle (gpointer user_data)
@@ -2190,6 +2377,30 @@ dispatch_dnd_idle (gpointer user_data)
 	if (cb != NULL)
 		cb (state);
 	return G_SOURCE_REMOVE;
+}
+
+static LONG WINAPI
+wp_wnf_dnd_callback (
+	ULONGLONG state_name,
+	ULONG change_stamp,
+	const void *type_id,
+	void *callback_context,
+	const void *buffer,
+	ULONG buffer_size)
+{
+	(void) state_name;
+	(void) change_stamp;
+	(void) type_id;
+	(void) callback_context;
+	(void) buffer;
+	(void) buffer_size;
+	int state = win32_sys_query_dnd_inhibited ();
+	G_LOCK (dnd_watch);
+	g_dnd_pending_state = state;
+	if (g_dnd_cb != NULL && g_dnd_idle_id == 0)
+		g_dnd_idle_id = g_idle_add (dispatch_dnd_idle, NULL);
+	G_UNLOCK (dnd_watch);
+	return 0;
 }
 
 static DWORD WINAPI
@@ -2236,8 +2447,20 @@ stop_dnd_watcher_internal (void)
 	g_dnd_ctx = NULL;
 	HANDLE h_thr = g_dnd_thread;
 	g_dnd_thread = NULL;
+	void *wnf_sub = g_dnd_wnf_sub;
+	g_dnd_wnf_sub = NULL;
 	G_UNLOCK (dnd_watch);
 
+	if (wnf_sub != NULL) {
+		HMODULE hNt = GetModuleHandleW (L"ntdll.dll");
+		if (hNt != NULL) {
+			PFN_RtlUnsubscribeWnfNotificationWaitForCompletion pUnsub =
+				(PFN_RtlUnsubscribeWnfNotificationWaitForCompletion) (void *)
+					GetProcAddress (hNt, "RtlUnsubscribeWnfNotificationWaitForCompletion");
+			if (pUnsub != NULL)
+				pUnsub (wnf_sub);
+		}
+	}
 	if (ctx != NULL && ctx->h_stop != NULL)
 		SetEvent (ctx->h_stop);
 	if (h_thr != NULL) {
@@ -2272,10 +2495,14 @@ win32_sys_set_dnd_callback (Win32SysDndCallback cb)
 	if (need_restart)
 		stop_dnd_watcher_internal ();
 
+	const WCHAR *reg_path = NULL;
+	const WCHAR *reg_val = NULL;
+	wp_select_dnd_reg_target (&reg_path, &reg_val);
+
 	HKEY hKey = NULL;
 	LONG rc = RegCreateKeyExW (
 		HKEY_CURRENT_USER,
-		WP_NOTIF_REG_PATH,
+		reg_path,
 		0,
 		NULL,
 		REG_OPTION_NON_VOLATILE,
@@ -2306,6 +2533,25 @@ win32_sys_set_dnd_callback (Win32SysDndCallback cb)
 	g_dnd_ctx = ctx;
 	g_dnd_cb = cb;
 	G_UNLOCK (dnd_watch);
+
+	/* On Windows 10 (1803+) / 11+, also subscribe to Focus Assist / Do Not Disturb WNF push */
+	DWORD major = 0, minor = 0, build = 0;
+	if (!wp_get_windows_version_cached (&major, &minor, &build) || (major >= 10 && build >= 17134)) {
+		HMODULE hNt = GetModuleHandleW (L"ntdll.dll");
+		if (hNt != NULL) {
+			PFN_RtlSubscribeWnfStateChangeNotification pSub =
+				(PFN_RtlSubscribeWnfStateChangeNotification) (void *)
+					GetProcAddress (hNt, "RtlSubscribeWnfStateChangeNotification");
+			if (pSub != NULL) {
+				void *sub = NULL;
+				if (pSub (&sub, WP_WNF_QUIETHOURS_NAME, 0, wp_wnf_dnd_callback, NULL, NULL, 0, 0) == 0 && sub != NULL) {
+					G_LOCK (dnd_watch);
+					g_dnd_wnf_sub = sub;
+					G_UNLOCK (dnd_watch);
+				}
+			}
+		}
+	}
 
 	HANDLE hThr = CreateThread (NULL, 0, dnd_watch_thread_proc, dnd_watch_ctx_ref (ctx), 0, NULL);
 	if (hThr == NULL) {
@@ -3080,31 +3326,22 @@ char *
 win32_sys_get_os_version (void)
 {
 #ifdef _WIN32
-	typedef LONG (WINAPI *PFN_RtlGetVersion) (OSVERSIONINFOW *);
-	HMODULE hNt = GetModuleHandleW (L"ntdll.dll");
-	if (hNt != NULL) {
-		PFN_RtlGetVersion pfn = (PFN_RtlGetVersion) (void *) GetProcAddress (hNt, "RtlGetVersion");
-		if (pfn != NULL) {
-			OSVERSIONINFOW ovi;
-			memset (&ovi, 0, sizeof (ovi));
-			ovi.dwOSVersionInfoSize = sizeof (ovi);
-			if (pfn (&ovi) == 0) {
-				const char *brand = "Windows";
-				if (ovi.dwMajorVersion >= 10)
-					brand = (ovi.dwBuildNumber >= 22000) ? "Windows 11" : "Windows 10";
-				else if (ovi.dwMajorVersion == 6 && ovi.dwMinorVersion == 3)
-					brand = "Windows 8.1";
-				else if (ovi.dwMajorVersion == 6 && ovi.dwMinorVersion == 2)
-					brand = "Windows 8";
-				else if (ovi.dwMajorVersion == 6 && ovi.dwMinorVersion == 1)
-					brand = "Windows 7";
-				return g_strdup_printf ("%s (%lu.%lu.%lu)",
-					brand,
-					(unsigned long) ovi.dwMajorVersion,
-					(unsigned long) ovi.dwMinorVersion,
-					(unsigned long) ovi.dwBuildNumber);
-			}
-		}
+	DWORD major = 0, minor = 0, build = 0;
+	if (wp_get_windows_version_cached (&major, &minor, &build)) {
+		const char *brand = "Windows";
+		if (major >= 10)
+			brand = (build >= 22000) ? "Windows 11" : "Windows 10";
+		else if (major == 6 && minor == 3)
+			brand = "Windows 8.1";
+		else if (major == 6 && minor == 2)
+			brand = "Windows 8";
+		else if (major == 6 && minor == 1)
+			brand = "Windows 7";
+		return g_strdup_printf ("%s (%lu.%lu.%lu)",
+			brand,
+			(unsigned long) major,
+			(unsigned long) minor,
+			(unsigned long) build);
 	}
 	return g_strdup ("Windows (Win32 HAL)");
 #else
@@ -3153,6 +3390,39 @@ get_current_user_sid_string (WCHAR *sid_buf, size_t sid_cch)
 		}
 		CloseHandle (hToken);
 	}
+}
+
+char *
+win32_sys_trash_get_watch_dirs (void)
+{
+	WCHAR sid_w[256];
+	get_current_user_sid_string (sid_w, 256);
+	if (sid_w[0] == L'\0')
+		return g_strdup ("");
+
+	GString *out = g_string_new ("");
+	DWORD mask = GetLogicalDrives ();
+	for (int i = 0; i < 26; i++) {
+		if ((mask & (1U << i)) == 0)
+			continue;
+		WCHAR root[4] = { (WCHAR) (L'A' + i), L':', L'\\', L'\0' };
+		if (GetDriveTypeW (root) != DRIVE_FIXED)
+			continue;
+		WCHAR bin_path[512];
+		_snwprintf (bin_path, 511, L"%c:\\$Recycle.Bin\\%ls", (WCHAR) (L'A' + i), sid_w);
+		bin_path[511] = L'\0';
+		DWORD attrs = GetFileAttributesW (bin_path);
+		if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY) != 0) {
+			char *utf8 = sys_wide_to_utf8 (bin_path);
+			if (utf8 != NULL && utf8[0] != '\0') {
+				if (out->len > 0)
+					g_string_append_c (out, '|');
+				g_string_append (out, utf8);
+			}
+			g_free (utf8);
+		}
+	}
+	return g_string_free (out, FALSE);
 }
 
 static void
@@ -3758,5 +4028,211 @@ win32_sys_unwatch_pid_exit (void *watch_handle)
 	pid_watch_unref (w);
 #else
 	(void) watch_handle;
+#endif
+}
+
+#ifdef _WIN32
+static void
+wp_trim_trailing_backslashes_w (WCHAR *s)
+{
+	if (s == NULL)
+		return;
+	size_t n = wcslen (s);
+	while (n > 1 && s[n - 1] == L'\\') {
+		if (n == 3 && s[1] == L':')
+			break;
+		s[--n] = L'\0';
+	}
+}
+
+static int
+wp_update_registry_path (int is_machine, int do_add)
+{
+	const size_t exe_cap = 32768;
+	WCHAR *exe_buf = (WCHAR *) g_malloc0 (exe_cap * sizeof (WCHAR));
+	DWORD exe_len = GetModuleFileNameW (NULL, exe_buf, (DWORD) (exe_cap - 1));
+	if (exe_len == 0 || exe_len >= exe_cap - 1) {
+		g_free (exe_buf);
+		return 0;
+	}
+	exe_buf[exe_len] = L'\0';
+
+	WCHAR *last_sep = wcsrchr (exe_buf, L'\\');
+	WCHAR *last_fsep = wcsrchr (exe_buf, L'/');
+	if (last_fsep != NULL && (last_sep == NULL || last_fsep > last_sep))
+		last_sep = last_fsep;
+	if (last_sep == NULL) {
+		g_free (exe_buf);
+		return 0;
+	}
+	*last_sep = L'\0';
+	wp_trim_trailing_backslashes_w (exe_buf);
+	if (exe_buf[0] == L'\0') {
+		g_free (exe_buf);
+		return 0;
+	}
+
+	HKEY root = is_machine ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER;
+	const WCHAR *subkey = is_machine
+		? L"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment"
+		: L"Environment";
+
+	HKEY hKey = NULL;
+	LONG rc = RegOpenKeyExW (root, subkey, 0, KEY_QUERY_VALUE | KEY_SET_VALUE | KEY_WOW64_64KEY, &hKey);
+	if (rc != ERROR_SUCCESS || hKey == NULL) {
+		g_free (exe_buf);
+		return 0;
+	}
+
+	DWORD reg_type = REG_EXPAND_SZ;
+	DWORD cb_data = 0;
+	WCHAR *old_val = NULL;
+	rc = RegQueryValueExW (hKey, L"Path", NULL, &reg_type, NULL, &cb_data);
+	if (rc == ERROR_SUCCESS && cb_data > 0) {
+		old_val = (WCHAR *) g_malloc0 ((size_t) cb_data + 2 * sizeof (WCHAR));
+		DWORD cb_read = cb_data;
+		rc = RegQueryValueExW (hKey, L"Path", NULL, &reg_type, (LPBYTE) old_val, &cb_read);
+		if (rc != ERROR_SUCCESS) {
+			g_free (old_val);
+			RegCloseKey (hKey);
+			g_free (exe_buf);
+			return 0;
+		}
+		old_val[cb_read / sizeof (WCHAR)] = L'\0';
+	} else if (rc == ERROR_FILE_NOT_FOUND || (rc == ERROR_SUCCESS && cb_data == 0)) {
+		old_val = (WCHAR *) g_malloc0 (sizeof (WCHAR));
+	} else {
+		RegCloseKey (hKey);
+		g_free (exe_buf);
+		return 0;
+	}
+
+	/* Split on ';', deduplicate case-insensitively (trimming trailing '\'),
+	 * and rebuild preserving REG_EXPAND_SZ (never expanding %SystemRoot%). */
+	GPtrArray *entries = g_ptr_array_new_with_free_func (g_free);
+	WCHAR *p = old_val;
+	while (p != NULL && *p != L'\0') {
+		WCHAR *semi = wcschr (p, L';');
+		size_t seg_len = (semi != NULL) ? (size_t) (semi - p) : wcslen (p);
+		if (seg_len > 0) {
+			WCHAR *orig_seg = (WCHAR *) g_malloc ((seg_len + 1) * sizeof (WCHAR));
+			memcpy (orig_seg, p, seg_len * sizeof (WCHAR));
+			orig_seg[seg_len] = L'\0';
+
+			WCHAR *norm_seg = (WCHAR *) g_malloc ((seg_len + 1) * sizeof (WCHAR));
+			memcpy (norm_seg, p, seg_len * sizeof (WCHAR));
+			norm_seg[seg_len] = L'\0';
+			wp_trim_trailing_backslashes_w (norm_seg);
+
+			int skip = (norm_seg[0] == L'\0' || _wcsicmp (norm_seg, exe_buf) == 0);
+			if (!skip) {
+				for (guint i = 0; i < entries->len; i++) {
+					const WCHAR *existing = (const WCHAR *) g_ptr_array_index (entries, i);
+					size_t ex_len = wcslen (existing);
+					WCHAR *norm_ex = (WCHAR *) g_malloc ((ex_len + 1) * sizeof (WCHAR));
+					memcpy (norm_ex, existing, (ex_len + 1) * sizeof (WCHAR));
+					wp_trim_trailing_backslashes_w (norm_ex);
+					int dup = (_wcsicmp (norm_ex, norm_seg) == 0);
+					g_free (norm_ex);
+					if (dup) {
+						skip = 1;
+						break;
+					}
+				}
+			}
+			g_free (norm_seg);
+
+			if (skip)
+				g_free (orig_seg);
+			else
+				g_ptr_array_add (entries, orig_seg);
+		}
+		p = (semi != NULL) ? (semi + 1) : NULL;
+	}
+
+	if (do_add) {
+		size_t dir_len = wcslen (exe_buf);
+		WCHAR *dir_copy = (WCHAR *) g_malloc ((dir_len + 1) * sizeof (WCHAR));
+		memcpy (dir_copy, exe_buf, (dir_len + 1) * sizeof (WCHAR));
+		g_ptr_array_add (entries, dir_copy);
+	}
+
+	size_t total_wchars = 1;
+	for (guint i = 0; i < entries->len; i++) {
+		if (i > 0)
+			total_wchars += 1;
+		total_wchars += wcslen ((const WCHAR *) g_ptr_array_index (entries, i));
+	}
+
+	WCHAR *new_val = (WCHAR *) g_malloc (total_wchars * sizeof (WCHAR));
+	WCHAR *dst = new_val;
+	for (guint i = 0; i < entries->len; i++) {
+		if (i > 0)
+			*dst++ = L';';
+		const WCHAR *seg = (const WCHAR *) g_ptr_array_index (entries, i);
+		size_t slen = wcslen (seg);
+		memcpy (dst, seg, slen * sizeof (WCHAR));
+		dst += slen;
+	}
+	*dst = L'\0';
+
+	DWORD write_bytes = (DWORD) ((wcslen (new_val) + 1) * sizeof (WCHAR));
+	rc = RegSetValueExW (hKey, L"Path", 0, REG_EXPAND_SZ, (const BYTE *) new_val, write_bytes);
+	RegCloseKey (hKey);
+
+	int ok = (rc == ERROR_SUCCESS);
+	if (ok) {
+		DWORD_PTR msg_res = 0;
+		SendMessageTimeoutW (
+			HWND_BROADCAST,
+			WM_SETTINGCHANGE,
+			0,
+			(LPARAM) L"Environment",
+			SMTO_ABORTIFHUNG,
+			5000,
+			&msg_res
+		);
+	}
+
+	g_free (new_val);
+	g_ptr_array_unref (entries);
+	g_free (old_val);
+	g_free (exe_buf);
+	return ok;
+}
+#endif
+
+void
+win32_sys_handle_path_cli_if_requested (void)
+{
+#ifdef _WIN32
+	int argc = 0;
+	LPWSTR *argv = CommandLineToArgvW (GetCommandLineW (), &argc);
+	if (argv == NULL)
+		return;
+
+	int matched = 0;
+	int is_machine = 0;
+	int do_add = 0;
+	for (int i = 1; i < argc; i++) {
+		if (wcscmp (argv[i], L"--") == 0)
+			break;
+		if (wcscmp (argv[i], L"--register-path=machine") == 0) {
+			matched = 1; is_machine = 1; do_add = 1; break;
+		} else if (wcscmp (argv[i], L"--register-path=user") == 0) {
+			matched = 1; is_machine = 0; do_add = 1; break;
+		} else if (wcscmp (argv[i], L"--unregister-path=machine") == 0) {
+			matched = 1; is_machine = 1; do_add = 0; break;
+		} else if (wcscmp (argv[i], L"--unregister-path=user") == 0) {
+			matched = 1; is_machine = 0; do_add = 0; break;
+		}
+	}
+	LocalFree (argv);
+
+	if (!matched)
+		return;
+
+	int ok = wp_update_registry_path (is_machine, do_add);
+	ExitProcess (ok ? 0U : 1U);
 #endif
 }

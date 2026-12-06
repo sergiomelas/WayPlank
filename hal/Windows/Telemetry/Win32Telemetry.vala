@@ -881,13 +881,17 @@ namespace Plank
 	{
 		uint last_count = 0;
 		uint init_idle_id = 0U;
+		uint fs_debounce_id = 0U;
 		bool poll_in_flight = false;
 		bool poll_rescan_needed = false;
 		bool is_cleaned_up = false;
+		Gee.ArrayList<FileMonitor> bin_monitors = new Gee.ArrayList<FileMonitor> ();
+		Gee.ArrayList<ulong> bin_monitor_handlers = new Gee.ArrayList<ulong> ();
 
 		construct
 		{
 			Win32Bridge.set_trash_change_callback (on_os_trash_changed);
+			install_recycle_bin_monitors ();
 			GLib.WeakRef weak_self = GLib.WeakRef (this);
 			init_idle_id = GLib.Idle.add (() => {
 				var self = (Win32TrashProvider?) weak_self.get ();
@@ -895,6 +899,47 @@ namespace Plank
 					return Source.REMOVE;
 				self.init_idle_id = 0U;
 				self.trigger_async_poll ();
+				return Source.REMOVE;
+			});
+		}
+
+		void install_recycle_bin_monitors ()
+		{
+			string dirs_raw = Win32SysBridge.trash_get_watch_dirs ();
+			if (dirs_raw.length == 0)
+				return;
+			foreach (unowned string dir in dirs_raw.split ("|")) {
+				if (dir.length == 0)
+					continue;
+				try {
+					var f = File.new_for_path (dir);
+					var mon = f.monitor_directory (FileMonitorFlags.NONE, null);
+					ulong hid = mon.changed.connect ((file, other, ev) => {
+						schedule_fs_trash_refresh ();
+					});
+					bin_monitors.add (mon);
+					bin_monitor_handlers.add (hid);
+				} catch (Error e) {
+					// Ignore drives without accessible $Recycle.Bin\<SID>
+				}
+			}
+		}
+
+		void schedule_fs_trash_refresh ()
+		{
+			if (is_cleaned_up)
+				return;
+			if (fs_debounce_id != 0U) {
+				Source.remove (fs_debounce_id);
+				fs_debounce_id = 0U;
+			}
+			GLib.WeakRef weak_self = GLib.WeakRef (this);
+			fs_debounce_id = Timeout.add (150, () => {
+				var self = (Win32TrashProvider?) weak_self.get ();
+				if (self == null || self.is_cleaned_up)
+					return Source.REMOVE;
+				self.fs_debounce_id = 0U;
+				self.on_os_trash_changed ();
 				return Source.REMOVE;
 			});
 		}
@@ -1020,6 +1065,21 @@ namespace Plank
 				Source.remove (init_idle_id);
 				init_idle_id = 0U;
 			}
+			if (fs_debounce_id != 0U) {
+				Source.remove (fs_debounce_id);
+				fs_debounce_id = 0U;
+			}
+			for (int i = 0; i < bin_monitors.size; i++) {
+				var mon = bin_monitors.get (i);
+				if (i < bin_monitor_handlers.size) {
+					ulong hid = bin_monitor_handlers.get (i);
+					if (hid != 0UL && SignalHandler.is_connected (mon, hid))
+						SignalHandler.disconnect (mon, hid);
+				}
+				mon.cancel ();
+			}
+			bin_monitors.clear ();
+			bin_monitor_handlers.clear ();
 		}
 	}
 

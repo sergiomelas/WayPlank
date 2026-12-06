@@ -457,6 +457,7 @@ namespace Plank
 		[CCode (cname = "wayplank_hal_platform_early_runtime")]
 		public static IPlatformRuntime early_runtime ()
 		{
+			Win32SysBridge.handle_path_cli_if_requested ();
 			var rt = Win32BootstrapRuntime.get_default ();
 			rt.ensure_embedded_schemas_dir ();
 			return rt;

@@ -3,7 +3,7 @@
 > **As-Built Specification for the Southbound Linux Kernel & OS Plumbing Layer (`hal/Linux/`) Behind the Freedesktop Shared Userland (`hal/Freedesktop/`) and Agnostic Boundary Translators (`hal/Interfaces/`)**  
 > **Pedigree:** Scattered `/proc` & `/sys` Calls (`v0.2.0`–`v0.7.1.2`) ➔ Concentrated Linux Kernel Driver Layer (`v0.7.2` Public Beta 3) ➔ Qualified Multi-OS Production Baseline (`v0.7.4` Final Public Beta 5)  
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-LIN-007` • **Revision `1.4`** (`2026-12-06` — **As-Built Baseline** matching `V0.7.5` Public Beta 6 + **`MOC-0.7.5-HAL-PARITY-001`** [`P3-07` `amixer` read fallback, `P3-08` `LinuxProcessInspector` short-class guard, `http_get_file_sync`], active Open Gate 2 `770/984` `78.3%`, prior `V0.7.4.2+` Frozen `970/970` [Linux `408/408`], 8/8 HAL Purity Firewall `GREEN`)  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-LIN-007` • **Revision `1.5`** (`2026-12-06` — **As-Built Baseline CONCLUDED & FROZEN** matching `V0.7.5` Public Beta 6 `984/984` `100.0%` [Linux `414/414` `100.0%`] + **`MOC-0.7.5-HAL-PARITY-001` `36/36` `100.0%`** [`P3-07` `amixer` read fallback, `P3-08` `LinuxProcessInspector` short-class guard, `http_get_file_sync`], 8/8 HAL Purity Firewall `GREEN`)  
 > **Companion Master Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md)  
 > **Single Source of Truth:** Canonical **As-Built** reference for Zone 3B (`hal/Linux/`) and its `16` C link-seam exports (`wayplank_hal_kernel_*`) consumed by `hal/Freedesktop/`. Serves as the exact behavioral contract mirrored by [`HAL_BSD_BACKEND.md`](HAL_BSD_BACKEND.md) (`DOC-ARCH-BSD-006`) for `v0.7.4` / `V0.7.4.2`.
 
@@ -161,5 +161,5 @@ flowchart TD
 
 ## 5. Qualification Status & Non-Negotiable Invariants
 
-- **Qualification Status:** Prior frozen `V0.7.4.2+` baseline `100.0%` 3-Compositor Linux FAT Qualified (`408/408` in [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt)); active `V0.7.5` Gate 1 Built / Open Gate 2 (`770/984` `78.3%` across 7 platforms — Linux GNOME `119/140`, Linux KDE `114/140`, Linux Labwc `106/134`, `0 [ko]` in [`FAT/2026-12-05 FAT 0.7.5.txt`](../../FAT/2026-12-05%20FAT%200.7.5.txt)).
+- **Qualification Status:** **`V0.7.5` CONCLUDED & FROZEN `100.0%`** across all 7 platforms (`984/984` — Linux GNOME `140/140`, Linux KDE `140/140`, Linux Labwc `134/134` = **`414/414` `100.0%`**, `0 [ko]` in [`FAT/2026-12-05 FAT 0.7.5.txt`](../../FAT/2026-12-05%20FAT%200.7.5.txt)); prior `V0.7.4.2+` baseline `408/408` in [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt).
 - **Zero-Regression Invariant (Verified in `v0.7.4`):** Plugging `hal/BSD/` produced zero Linux FAT regressions, kept `builders/linux/BuildBin.sh` 8/8 Gates `GREEN` (`0` Pitfall #14 UAFs), and kept `hal/Linux/` completely free of BSD symbols (`Gate 6B`).

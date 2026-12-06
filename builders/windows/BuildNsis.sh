@@ -103,8 +103,9 @@ OutFile "${SETUP_OUT}"
 BrandingText "\${APP_NAME} \${APP_VER} — GPLv3"
 
 !define MUI_ABORTWARNING
-!define MUI_FINISHPAGE_RUN "\$INSTDIR\\\${APP_EXE}"
+!define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_TEXT "Launch WayPlank now"
+!define MUI_FINISHPAGE_RUN_FUNCTION LaunchWayPlankDeElevated
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${BASE_DIR}/LICENSE"
@@ -135,6 +136,10 @@ Function un.onInit
     !insertmacro MULTIUSER_UNINIT
 FunctionEnd
 
+Function LaunchWayPlankDeElevated
+    Exec '"\$WINDIR\\explorer.exe" "\$INSTDIR\\\${APP_EXE}"'
+FunctionEnd
+
 Section "WayPlank Dock (Required)" SecCore
     SectionIn RO
     SetOutPath "\$INSTDIR"
@@ -161,9 +166,19 @@ Section "WayPlank Dock (Required)" SecCore
     WriteRegDWORD SHCTX "\${UNINST_KEY}" "NoModify" 1
     WriteRegDWORD SHCTX "\${UNINST_KEY}" "NoRepair" 1
 
-    ; Register in Windows App Paths (zero global PATH touch; enables Win+R & start wayplank)
+    ; Register in Windows App Paths (enables Win+R & start wayplank)
     WriteRegStr SHCTX "\${APP_PATHS_KEY}" "" "\$INSTDIR\\\${APP_EXE}"
     WriteRegStr SHCTX "\${APP_PATHS_KEY}" "Path" "\$INSTDIR"
+
+    ; Add install dir to Machine (AllUsers) or User (CurrentUser) PATH via native Win32 C helper (preserves REG_EXPAND_SZ)
+    StrCmp \$MultiUser.InstallMode "AllUsers" 0 _wp_path_user
+        nsExec::ExecToStack '"\$INSTDIR\\\${APP_EXE}" --register-path=machine'
+        Goto _wp_path_done
+    _wp_path_user:
+        nsExec::ExecToStack '"\$INSTDIR\\\${APP_EXE}" --register-path=user'
+    _wp_path_done:
+    Pop \$0
+    Pop \$1
 SectionEnd
 
 Section "Desktop Shortcut" SecDesktop
@@ -175,6 +190,16 @@ Section "Start WayPlank on Windows Login" SecAutostart
 SectionEnd
 
 Section "Uninstall"
+    ; Symmetric native Win32 C PATH removal BEFORE deleting wayplank.exe (preserves REG_EXPAND_SZ)
+    StrCmp \$MultiUser.InstallMode "AllUsers" 0 _wp_unpath_user
+        nsExec::ExecToStack '"\$INSTDIR\\\${APP_EXE}" --unregister-path=machine'
+        Goto _wp_unpath_done
+    _wp_unpath_user:
+        nsExec::ExecToStack '"\$INSTDIR\\\${APP_EXE}" --unregister-path=user'
+    _wp_unpath_done:
+    Pop \$0
+    Pop \$1
+
     Delete "\$INSTDIR\\\${APP_EXE}"
     Delete "\$INSTDIR\\LICENSE"
     Delete "\$INSTDIR\\Uninstall.exe"

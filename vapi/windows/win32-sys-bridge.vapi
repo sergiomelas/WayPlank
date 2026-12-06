@@ -59,6 +59,9 @@ namespace Win32SysBridge
 	[CCode (cname = "win32_sys_trash_open_ui")]
 	public static void trash_open_ui ();
 
+	[CCode (cname = "win32_sys_trash_get_watch_dirs")]
+	public static string trash_get_watch_dirs ();
+
 	[CCode (cname = "win32_sys_enum_removable_drives")]
 	public static void enum_removable_drives (RemovableDriveCallback cb);
 
@@ -205,4 +208,7 @@ namespace Win32SysBridge
 
 	[CCode (cname = "win32_sys_unwatch_pid_exit")]
 	public static void unwatch_pid_exit (void* watch_handle);
+
+	[CCode (cname = "win32_sys_handle_path_cli_if_requested")]
+	public static void handle_path_cli_if_requested ();
 }

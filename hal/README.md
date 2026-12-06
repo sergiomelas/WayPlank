@@ -10,7 +10,7 @@
 
 WayPlank enforces a strict **3-Zone Dichotomic Architecture** verified at every build by the pre-compile **8-Gate Dual-Zone HAL Purity Firewall** ([`builders/linux/BuildBin.sh`](../builders/linux/BuildBin.sh), [`builders/bsd/BuildBsd.sh`](../builders/bsd/BuildBsd.sh), and [`builders/windows/BuildWin.sh`](../builders/windows/BuildWin.sh)):
 
-- **Zone 1 — Agnostic Core (`src/`, `lib/`, `vapi/core/`):** Pure dock rendering, animations, layout geometry, preferences, 17 docklets, opt-in System Tray UI (`TrayManager` / `TrayDockItem`), and 6-layer identity math. Zero OS, compositor, D-Bus, POSIX, `/proc`, `/sys`, or `.desktop` symbols allowed.
+- **Zone 1 — Agnostic Core (`src/`, `lib/`, `vapi/core/`):** Pure dock rendering, animations, layout geometry, preferences, 18 built-in docklets, opt-in System Tray UI (`TrayManager` / `TrayDockItem`), and 6-layer identity math. Zero OS, compositor, D-Bus, POSIX, `/proc`, `/sys`, or `.desktop` symbols allowed.
 - **Zone 2 — Pure Vala Boundary Translators (`hal/Interfaces/`):** The **8** OS-agnostic contracts and POD structs through which Zone 1 speaks to the outside world. Also guarded by the Purity Firewall (`0` OS or wire-bus leaks).
 - **Zone 3 — Concrete Southbound Drivers (`hal/Freedesktop/`, `hal/Linux/`, `hal/BSD/`, and `hal/Windows/`):** The only place in the repository permitted to touch Wayland protocols, compositor bridges, D-Bus, POSIX/BSD/Linux kernel APIs, or Win32/DWM/COM APIs.
 

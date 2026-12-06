@@ -432,6 +432,11 @@ namespace Plank
 			Win32AppSystem.get_default ().evict_process_cache (pid);
 		}
 
+		~Win32BootstrapRuntime ()
+		{
+			cleanup ();
+		}
+
 		public void cleanup ()
 		{
 			if (lifecycle_installed) {

@@ -3,7 +3,7 @@
 > **As-Built Specification for the Southbound Linux Kernel & OS Plumbing Layer (`hal/Linux/`) Behind the Freedesktop Shared Userland (`hal/Freedesktop/`) and Agnostic Boundary Translators (`hal/Interfaces/`)**  
 > **Pedigree:** Scattered `/proc` & `/sys` Calls (`v0.2.0`–`v0.7.1.2`) ➔ Concentrated Linux Kernel Driver Layer (`v0.7.2` Public Beta 3) ➔ Qualified Multi-OS Production Baseline (`v0.7.4` Final Public Beta 5)  
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-LIN-007` • **Revision `1.3`** (`2026-12-03` — **As-Built Baseline** matching `V0.7.4.2+` Final Public Beta 5 Hotfix 1, **`100.0%` 7-Platform FAT Qualified `970/970`** [Linux `408/408`: GNOME `138/138`, KDE `138/138`, Labwc `132/132`], 8/8 HAL Purity Firewall `GREEN`)  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-LIN-007` • **Revision `1.4`** (`2026-12-06` — **As-Built Baseline** matching `V0.7.5` Public Beta 6 + **`MOC-0.7.5-HAL-PARITY-001`** [`P3-07` `amixer` read fallback, `P3-08` `LinuxProcessInspector` short-class guard, `http_get_file_sync`], active Open Gate 2 `770/984` `78.3%`, prior `V0.7.4.2+` Frozen `970/970` [Linux `408/408`], 8/8 HAL Purity Firewall `GREEN`)  
 > **Companion Master Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md)  
 > **Single Source of Truth:** Canonical **As-Built** reference for Zone 3B (`hal/Linux/`) and its `16` C link-seam exports (`wayplank_hal_kernel_*`) consumed by `hal/Freedesktop/`. Serves as the exact behavioral contract mirrored by [`HAL_BSD_BACKEND.md`](HAL_BSD_BACKEND.md) (`DOC-ARCH-BSD-006`) for `v0.7.4` / `V0.7.4.2`.
 
@@ -15,14 +15,14 @@
   - [1.1 Document Revision History](#11-document-revision-history)
   - [1.2 Dichotomic Split: Shared `hal/Freedesktop/` vs. Kernel-Only `hal/Linux/`](#12-dichotomic-split-shared-halfreedesktop-vs-kernel-only-hallinux)
 - [2. The 16 Kernel Link-Seam Exports (`LinuxKernelBootstrap.vala`)](#2-the-16-kernel-link-seam-exports-linuxkernelbootstrapvala)
-- [3. As-Built Module-by-Module Technical Specification (`8` Files, `2,042` LOC)](#3-as-built-module-by-module-technical-specification-8-files-2042-loc)
-  - [3.1 `hal/Linux/ProcFs/LinuxProcessInspector.vala` (`543` LOC)](#31-hallinuxprocfslinuxprocessinspectorvala-543-loc)
+- [3. As-Built Module-by-Module Technical Specification (`8` Files, `2,113` LOC)](#3-as-built-module-by-module-technical-specification-8-files-2113-loc)
+  - [3.1 `hal/Linux/ProcFs/LinuxProcessInspector.vala` (`556` LOC)](#31-hallinuxprocfslinuxprocessinspectorvala-556-loc)
   - [3.2 `hal/Linux/ProcFs/LinuxCpuMemDiskTelemetry.vala` (`172` LOC)](#32-hallinuxprocfslinuxcpumemdisktelemetryvala-172-loc)
   - [3.3 `hal/Linux/SysFs/LinuxBatteryProvider.vala` (`121` LOC)](#33-hallinuxsysfslinuxbatteryprovidervala-121-loc)
   - [3.4 `hal/Linux/SysFs/LinuxSysfsBacklight.vala` (`181` LOC)](#34-hallinuxsysfslinuxsysfsbacklightvala-181-loc)
   - [3.5 `hal/Linux/SysFs/LinuxNetworkTelemetry.vala` (`237` LOC)](#35-hallinuxsysfslinuxnetworktelemetryvala-237-loc)
-  - [3.6 `hal/Linux/LinuxAudioTelemetry.vala` (`152` LOC)](#36-hallinuxlinuxaudiotelemetryvala-152-loc)
-  - [3.7 `hal/Linux/LinuxPlatformRuntime.vala` (`496` LOC)](#37-hallinuxlinuxplatformruntimevala-496-loc)
+  - [3.6 `hal/Linux/LinuxAudioTelemetry.vala` (`172` LOC)](#36-hallinuxlinuxaudiotelemetryvala-172-loc)
+  - [3.7 `hal/Linux/LinuxPlatformRuntime.vala` (`534` LOC)](#37-hallinuxlinuxplatformruntimevala-534-loc)
   - [3.8 `hal/Linux/LinuxKernelBootstrap.vala` (`140` LOC)](#38-hallinuxlinuxkernelbootstrapvala-140-loc)
 - [4. Native Linux Build, 8-Gate HAL Purity Firewall & Packaging Pipeline](#4-native-linux-build-8-gate-hal-purity-firewall--packaging-pipeline)
 - [5. Qualification Status & Non-Negotiable Invariants](#5-qualification-status--non-negotiable-invariants)
@@ -37,6 +37,8 @@
 | :---: | :---: | :--- | :--- |
 | **`1.0`** | `2026-11-22` | Sergio Melas | **Initial As-Built Specification (`DOC-ARCH-LIN-007`):** Formally documented the qualified `v0.7.2`–`v0.7.3.2` Zone 3B Linux kernel backend (`hal/Linux/`, 7 files / 1,759 LOC), all 14 `wayplank_hal_kernel_*` link-seam contracts, `BuildBin.sh` 8-Gate HAL Purity Firewall, and `.deb`/`.rpm` packaging invariants as the peer reference for [`HAL_BSD_BACKEND.md`](HAL_BSD_BACKEND.md). |
 | **`1.1`** | `2026-11-25` | Sergio Melas | **`v0.7.4` Final Public Beta 5 As-Built Sync (`942/942` `100.0%` 7-Platform Qualified):** Added `hal/Linux/SysFs/LinuxNetworkTelemetry.vala` (priority multi-interface sysfs/netlink fallback), moved builders to `builders/linux/{BuildBin,BuildDeb,BuildRpm}.sh` ➔ `build/linux/`, and verified zero Linux regressions (`396/396` in [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt)) alongside `hal/BSD/`. |
+| **`1.3`** | `2026-12-03` | Sergio Melas | **`V0.7.4.2+` Frozen Sync (`970/970` `100.0%`, Linux `408/408`):** Verified zero kernel-layer regressions with `ITrayBus` (`StatusNotifierHost`), Applications Menu (`PR #46`), and `WindowEvalCache` (`FAT 11.9`). |
+| **`1.4`** | `2026-12-06` | Sergio Melas | **`MOC-0.7.5-HAL-PARITY-001` & `MOC-0.7.5-SATIR-001` (`V0.7.5`, `2,113` LOC):** Added `IPlatformRuntime.http_get_file_sync` (`curl` binary download) in `LinuxPlatformRuntime.vala`, ALSA `amixer get Master` read fallback (`P3-07`) with `last_index_of("[")` parsing in `LinuxAudioTelemetry.vala`, and `short_cls.length >= 3` exe-base guard (`P3-08`) in `LinuxProcessInspector.vala`; updated monolithic binary metrics (`16 MB`, `108` SVGs, `671/671` strings). |
 
 ### 1.2 Dichotomic Split: Shared `hal/Freedesktop/` vs. Kernel-Only `hal/Linux/`
 
@@ -52,7 +54,7 @@ flowchart TD
         FDO_BOOT["FreedesktopHalBootstrap • FreedesktopPlatformRuntime • XdgAppSystem • BrightnessControl"]
     end
 
-    subgraph ZONE3B ["🐧 ZONE 3B: Linux Kernel-Only Drivers (hal/Linux/ — 8 Files, 2,042 LOC)"]
+    subgraph ZONE3B ["🐧 ZONE 3B: Linux Kernel-Only Drivers (hal/Linux/ — 8 Files, 2,113 LOC)"]
         KBOOT["LinuxKernelBootstrap (16 wayplank_hal_kernel_* C link-seam exports)"]
         PROC["ProcFs/: LinuxProcessInspector (/proc/{pid}) • LinuxCpuMemDiskTelemetry (/proc/{stat,meminfo,diskstats})"]
         SYS["SysFs/: LinuxBatteryProvider (/sys/class/power_supply) • LinuxSysfsBacklight (/sys/class/backlight + /sys/class/drm) • LinuxNetworkTelemetry (/sys/class/net + getifaddrs)"]
@@ -96,9 +98,9 @@ flowchart TD
 
 ---
 
-## 3. As-Built Module-by-Module Technical Specification (`8` Files, `2,042` LOC)
+## 3. As-Built Module-by-Module Technical Specification (`8` Files, `2,113` LOC)
 
-### 3.1 `hal/Linux/ProcFs/LinuxProcessInspector.vala` (`543` LOC)
+### 3.1 `hal/Linux/ProcFs/LinuxProcessInspector.vala` (`556` LOC)
 - **Kernel Sources:** `/proc/<pid>/{cmdline,comm,cwd,exe,environ,fd,children,task/<pid>/children}` + `Posix.stat("/proc/<pid>")` (`st_uid == Posix.getuid()`).
 - **Concurrency & Bounded Caches:** Protected by `static GLib.Mutex cache_mutex`. Maintains 5 bounded `Gee.HashMap` caches (`MAX_PID_CACHE_ENTRIES = 512` hard cap to prevent long-session RAM growth): `pid_cmdline_cache`, `pid_comm_cache`, `pid_cwd_cache`, `pid_exe_cache`, and `pid_snapshot_cache` (mandated by [`APPLICATION_IDENTITY_ENGINE.md §2.3`](APPLICATION_IDENTITY_ENGINE.md)).
 - **Live vs. Cached Snapshots:** When `include_children_and_fds == false`, returns cached `ProcessSnapshot` after an `O(1)` `is_process_alive(pid)` guard (invalidating stale entries if the PID exited). When `include_children_and_fds == true`, reads live child PIDs + open FD symlink targets (used for terminal-hosted children and browser profile lock files).
@@ -124,13 +126,13 @@ flowchart TD
 - **Kernel Sources:** `/sys/class/net/<iface>/{operstate,wireless,device,statistics/rx_bytes,statistics/tx_bytes}`, libc `getifaddrs(3)`, `/proc/net/route` (default gateway matching), and `/proc/net/wireless` (Wi-Fi link quality).
 - **Priority Ordering:** Classifies interfaces into `"wifi"`, `"ethernet"` (physical `/device` present), and `"virtual"` (VPN/bridge/docker/veth/tun/tap), returning sorted `NetworkInterfaceInfo` records for both `probe_network_fallback` and `list_network_interfaces` (`NetworkManagerDbusService` enriches display names when NetworkManager is present).
 
-### 3.6 `hal/Linux/LinuxAudioTelemetry.vala` (`152` LOC)
+### 3.6 `hal/Linux/LinuxAudioTelemetry.vala` (`172` LOC)
 - **Backend Cascade:**
   1. **PipeWire (`wpctl`):** Caches binary path + `LC_ALL=C` environment behind `GLib.Mutex` (eliminating comma-decimal locale bugs); runs `wpctl get-volume @DEFAULT_AUDIO_SINK@`, `set-mute`, `set-volume -l 1.5` (0–150%).
   2. **PulseAudio (`pactl`):** Runs `LC_ALL=C pactl get-sink-mute` / `get-sink-volume` and `set-sink-*`.
   3. **ALSA (`amixer`):** Read & write fallback (`amixer get Master` in `probe_state_sync()` + `amixer set Master ...`).
 
-### 3.7 `hal/Linux/LinuxPlatformRuntime.vala` (`496` LOC)
+### 3.7 `hal/Linux/LinuxPlatformRuntime.vala` (`534` LOC)
 - **Process Identity & Signals:** `getpid()`, `set_process_title()` (`prctl(PR_SET_NAME)` when `HAVE_SYS_PRCTL_H`, else `setproctitle()` via [`vapi/freedesktop/unix-compat.vapi`](../../vapi/freedesktop/unix-compat.vapi)), `Posix.utsname().release`, and `GLib.Unix.signal_add` handlers for `SIGINT`, `SIGTERM`, `SIGHUP` (cleaned up on `cleanup()`).
 - **Instance Replacement (`--replace`):** Enumerates `wayplank`/`plank` PIDs via `pidof`, filters strictly by `st_uid == Posix.getuid()` and matching `-n`/`--name` dock argument parsed from `/proc/<pid>/cmdline`, sends `SIGTERM` (200 ms grace) then `SIGKILL`.
 - **Hot-Reload on Package Upgrade (`SIGWINCH`):** Records initial `FileUtils.read_link("/proc/self/exe")` at startup; on `SIGWINCH`, checks if `/proc/self/exe` now ends with `" (deleted)"` while `startup_exe_path` exists and is executable, emitting `binary_upgrade_detected()` → `reexec_self_on_upgrade()`.
@@ -153,11 +155,11 @@ flowchart TD
   - **Gates 6A & 6B:** Zero horizontal symbol/path leaks between `hal/Freedesktop/` and `hal/Linux/`.
   - **Gate 7:** `DbusBroker.vala` is the sole `GLib.Bus.*` entry point across all of `hal/`.
   - **Gate 8:** Post-link `objdump -d build/linux/wayplank` verification proving `0` Pitfall #14 closure UAF patterns (`gdk_threads_add_{timeout,timeout_seconds,idle}` without `_full`).
-- **Monolithic Delivery (`"Il Monolito di Kubrick"`):** Single ELF binary `build/linux/wayplank` (`~13 MB`) statically embedding `107` SVGs, `6` stock themes, `8` compiled `.mo` locales (`9` languages total, `604/604` messages), `VERSION` (`meta/VERSION`), and `USER_GUIDE.md` (`doc/guide.md` + `67 KB` `q20` guide banner) via `GResource` — zero `libplank.so`, zero host pollution.
+- **Monolithic Delivery (`"Il Monolito di Kubrick"`):** Single ELF binary `build/linux/wayplank` (`16 MB`) statically embedding `108` SVGs, `6` stock themes, `5` offline physical-political atlas datasets, `8` compiled `.mo` locales (`9` languages total, `671/671` messages), `VERSION` (`meta/VERSION`), and `USER_GUIDE.md` (`doc/guide.md` + `q20` banner + `10` `q45` UI screenshots) via `GResource` — zero `libplank.so`, zero host pollution.
 
 ---
 
 ## 5. Qualification Status & Non-Negotiable Invariants
 
-- **Current Qualification (`V0.7.4.2+` — `2026-12-03`):** `100.0%` 3-Compositor Linux FAT Qualified (`408/408` applicable: GNOME `Mutter` `138/138`, KDE Plasma 6 `KWin` `138/138`, `Labwc` `132/132`, `5 [NA]`, `0 [ko]`) inside the `970/970` 7-Platform protocol [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt).
+- **Qualification Status:** Prior frozen `V0.7.4.2+` baseline `100.0%` 3-Compositor Linux FAT Qualified (`408/408` in [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt)); active `V0.7.5` Gate 1 Built / Open Gate 2 (`770/984` `78.3%` across 7 platforms — Linux GNOME `119/140`, Linux KDE `114/140`, Linux Labwc `106/134`, `0 [ko]` in [`FAT/2026-12-05 FAT 0.7.5.txt`](../../FAT/2026-12-05%20FAT%200.7.5.txt)).
 - **Zero-Regression Invariant (Verified in `v0.7.4`):** Plugging `hal/BSD/` produced zero Linux FAT regressions, kept `builders/linux/BuildBin.sh` 8/8 Gates `GREEN` (`0` Pitfall #14 UAFs), and kept `hal/Linux/` completely free of BSD symbols (`Gate 6B`).

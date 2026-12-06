@@ -280,6 +280,8 @@ namespace Plank
 						null,
 						DBusSignalFlags.NONE,
 						(conn, sender, path, iface, signal_name, parameters) => {
+							if (!parameters.is_of_type (new VariantType ("(b)")))
+								return;
 							bool is_sleeping = false;
 							parameters.get ("(b)", out is_sleeping);
 							if (!is_sleeping) {
@@ -313,6 +315,8 @@ namespace Plank
 						null,
 						DBusSignalFlags.NONE,
 						(conn, sender, path, iface, signal_name, parameters) => {
+							if (!parameters.is_of_type (new VariantType ("(b)")))
+								return;
 							bool is_sleeping = false;
 							parameters.get ("(b)", out is_sleeping);
 							if (!is_sleeping) {
@@ -355,6 +359,8 @@ namespace Plank
 							null,
 							DBusSignalFlags.NONE,
 							(conn, sender, path, iface, signal_name, parameters) => {
+								if (!parameters.is_of_type (new VariantType ("(b)")))
+									return;
 								bool is_active = false;
 								parameters.get ("(b)", out is_active);
 								if (!is_active) {

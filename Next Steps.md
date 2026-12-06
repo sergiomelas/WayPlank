@@ -1,7 +1,7 @@
 # 🗺️ WayPlank — Public Next Steps & Upcoming Roadmap (`V0.7.5` ➔ `V0.8.x` RC)
 
 > **Maintainer:** Sergio Melas (sergiomelas@gmail.com)  
-> **Last Updated:** `2026-12-05`  
+> **Last Updated:** `2026-12-06`  
 > **Hotfix Versioning Law:** Base release (`0.7.5`) is implicitly `.1` (unwritten). Hotfixes **always** start at `.2` (`0.7.5.2` = Hotfix 1, `0.7.5.3` = Hotfix 2, … — **never** `.1`). *(Note: `V0.7.5` Public Beta 6 is permanently feature-closed with no `V0.7.5.x` hotfix — all December feedback & hardening items land directly in `V0.8.0` RC1 in January 2027.)*  
 > **Master Architecture Specs:** [Documentation/Architecture/README.md](Documentation/Architecture/README.md) • [HAL_COMPOSITORS.md](Documentation/Architecture/HAL_COMPOSITORS.md) • [HAL_BUSES.md](Documentation/Architecture/HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](Documentation/Architecture/APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](Documentation/Architecture/HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](Documentation/Architecture/HAL_BSD_BACKEND.md) • [HAL_WINDOWS_BACKEND.md](Documentation/Architecture/HAL_WINDOWS_BACKEND.md) • [WEATHER_ATLAS_ENGINE.md](Documentation/Architecture/WEATHER_ATLAS_ENGINE.md)
 
@@ -10,7 +10,7 @@
 ## 📌 1. Current Baseline (`V0.7.5` Public Beta 6 & Frozen `V0.7.4.2`)
 
 - **Prior Qualified Baseline (`V0.7.4.2` — `CONCLUDED & FROZEN`):** [`FAT/2026-12-01 FAT 0.7.4.txt`](FAT/2026-12-01%20FAT%200.7.4.txt) — **`970 / 970` (`100.0%`)**, `0 [ko]`, `0 [  ]` across **3 Linux Wayland compositors** (`KWin`, `Mutter`, `Labwc`), **3 FreeBSD Wayland compositors** (`KWin`, `Mutter`, `Labwc`), and **Windows `7 ⟷ 11+`**.
-- **Active Milestone (`V0.7.5` Public Beta 6 — Gate 1 Built / Open Gate 2):** [`FAT/2026-12-05 FAT 0.7.5.txt`](FAT/2026-12-04%20FAT%200.7.5.txt) — **`938 / 984` (`95.3%`, `1,000` defined)**, `7 [ko->test]` (`6.14` across 7 platforms) + `39 [  ]` pending live Gate 2 across 7 platforms (`6.11` & `6.22` `[ok]` across 7 platforms; `1.4`, `1.14`, `7.17` `[ko->ok]` pre-verified on Linux KDE Plasma 6), `0 [ko]`.
+- **Active Milestone (`V0.7.5` Public Beta 6 — Gate 1 Built / Open Gate 2):** [`FAT/2026-12-05 FAT 0.7.5.txt`](FAT/2026-12-05%20FAT%200.7.5.txt) — **`770 / 984` (`78.3%`, `1,000` defined)**, `760 [ok] | 4 [ko->ok] | 6 [ko->imp] | 12 [ko->test]` (`6.14` ×7 + Win `1.4`/`1.8`/`6.11`/`14.6`/`15.5`) + `202 [  ]` pending live Gate 2 across 7 platforms after `MOC-0.7.5-HAL-PARITY-001` (`36/36` Zero-Stub HAL Parity), `16 [NA]`, `0 [ko]`.
 - **Recently Integrated & Qualified (`V0.7.4.2` ➔ `V0.7.5`):**
   - **Mirrored `Add Effect` Pin/Drop Arrival Engine & Pre-Drop Pinned Accordion (`V0.7.5` — Gate 1 Built / Linux KDE Pre-Verified):** Independent `Add Effect` (`pin-animation` `0..8`) + `Remove Effect` (`unpin-animation` `0..8`) in a homogeneous 4-card Icons Visual Effects bar (`35` styles), 60 FPS live zoomed in-dock arrival rendering (`DockRenderer.pin_anims` sharing `PoofWindow.render_effect_frame()`), pre-drop Smart Pinned Accordion auto-unfold, silent `PinAnimation = UnpinAnimation` upgrade migration, and `48` GSettings keys.
   - **Interactive Cairo Solar World Clock Docklet (`docklet://worldclock`, `V0.7.5` — Gate 1 Built):** Completes the symmetrical **`8×2` = 16 Docklets** grid (`18` total built-in docklets, `108` SVGs) with a live Cairo globe icon, equirectangular vector world map with real-time solar Day/Night terminator, 491 offline cities + live online geocoding with cross-OS DST, day/night mini analog clocks, instant search, click-to-copy, and `world-clocks.ini` persistence.
@@ -26,7 +26,7 @@
 
 | Status | Item | Contributor | Scope & Qualification Notes |
 | :---: | :---: | :---: | :--- |
-| **In Gate 2 Test** | **Mirrored `Add Effect` Arrival, Weather Atlas (`6.11`), World Clock (`6.22`) & Accordion Auto-Collapse (`6.14`) (`V0.7.5`)** | Maintainer | Complete remaining `39 [  ]` + `7 [ko->test]` live Gate 2 verifications across FreeBSD, Windows 11, Linux GNOME, Linux KDE, and Linux Labwc (`FAT/2026-12-05 FAT 0.7.5.txt`). |
+| **In Gate 2 Test** | **Mirrored `Add Effect` Arrival, Weather Atlas (`6.11`), World Clock (`6.22`), Accordion (`6.14`) & `MOC-0.7.5-HAL-PARITY-001` (`36/36` Zero-Stub)** | Maintainer | Complete remaining `202 [  ]` + `12 [ko->test]` live Gate 2 verifications across FreeBSD, Windows 11, Linux GNOME, Linux KDE, and Linux Labwc (`FAT/2026-12-05 FAT 0.7.5.txt`). |
 | **Parked** | **[#36](https://github.com/sergiomelas/WayPlank/issues/36)** | Community | **`Reserve Screen Space` + `Icon Zoom` coexistence:** parked due to Wayland layer-shell geometry / input-mask constraints unless a clean, non-regressing approach emerges. |
 
 ---

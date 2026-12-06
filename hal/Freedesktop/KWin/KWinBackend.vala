@@ -40,12 +40,14 @@ namespace Plank
 			public bool enabled;
 			public int thickness;
 			public Gtk.PositionType position;
+			public Gdk.Rectangle mon_geom;
 
-			public DockReserveState (bool enabled, int thickness, Gtk.PositionType position)
+			public DockReserveState (bool enabled, int thickness, Gtk.PositionType position, Gdk.Rectangle mon_geom)
 			{
 				this.enabled = enabled;
 				this.thickness = thickness;
 				this.position = position;
+				this.mon_geom = mon_geom;
 			}
 		}
 
@@ -53,10 +55,8 @@ namespace Plank
 
 		void forward_bridge_reconnected ()
 		{
-			foreach (var entry in reserve_states.entries) {
-				var st = entry.value;
-				KWinBridge.set_reserve_space_for (entry.key, st.enabled, st.thickness, st.position);
-			}
+			// KWinBridge.reload_script() / schedule_reload_retry() already replay active reserves
+			// directly from KWinBridge.reserve_states before emitting bridge_reconnected().
 			bridge_reconnected ();
 		}
 		
@@ -140,21 +140,30 @@ namespace Plank
 
 		public override void set_reserve_space (bool enabled, int thickness, Gtk.PositionType position)
 		{
-			set_reserve_space_for ("default", enabled, thickness, position);
+			set_reserve_space_for_monitor ("default", Gdk.Rectangle (), enabled, thickness, position);
 		}
 
 		public override void set_reserve_space_for (string dock_key, bool enabled, int thickness, Gtk.PositionType position)
+		{
+			set_reserve_space_for_monitor (dock_key, Gdk.Rectangle (), enabled, thickness, position);
+		}
+
+		public override void set_reserve_space_for_monitor (string dock_key, Gdk.Rectangle mon_geom, bool enabled, int thickness, Gtk.PositionType position)
 		{
 			string key = (dock_key != "") ? dock_key : "default";
 			var existing = reserve_states.get (key);
 			if (existing != null
 				&& enabled == existing.enabled
 				&& thickness == existing.thickness
-				&& position == existing.position)
+				&& position == existing.position
+				&& mon_geom.x == existing.mon_geom.x
+				&& mon_geom.y == existing.mon_geom.y
+				&& mon_geom.width == existing.mon_geom.width
+				&& mon_geom.height == existing.mon_geom.height)
 				return;
 
-			reserve_states.set (key, new DockReserveState (enabled, thickness, position));
-			KWinBridge.set_reserve_space_for (key, enabled, thickness, position);
+			reserve_states.set (key, new DockReserveState (enabled, thickness, position, mon_geom));
+			KWinBridge.set_reserve_space_for_monitor (key, mon_geom, enabled, thickness, position);
 		}
 
 		public override void release_dock_surface (string dock_key)

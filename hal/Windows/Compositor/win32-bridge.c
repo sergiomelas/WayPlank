@@ -164,11 +164,20 @@ mark_urgent_hwnd (HWND hwnd)
 		return 0;
 	if (is_urgent_hwnd (hwnd))
 		return 0;
-	if (g_urgent_count < WAYPLANK_MAX_URGENT_HWNDS) {
-		g_urgent_hwnds[g_urgent_count++] = hwnd;
-		return 1;
+	if (g_urgent_count >= WAYPLANK_MAX_URGENT_HWNDS) {
+		int dst = 0;
+		for (int i = 0; i < g_urgent_count; i++) {
+			if (IsWindow (g_urgent_hwnds[i]))
+				g_urgent_hwnds[dst++] = g_urgent_hwnds[i];
+		}
+		g_urgent_count = dst;
+		if (g_urgent_count >= WAYPLANK_MAX_URGENT_HWNDS) {
+			memmove (&g_urgent_hwnds[0], &g_urgent_hwnds[1], (size_t) (g_urgent_count - 1) * sizeof (HWND));
+			g_urgent_count--;
+		}
 	}
-	return 0;
+	g_urgent_hwnds[g_urgent_count++] = hwnd;
+	return 1;
 }
 
 static int
@@ -625,30 +634,83 @@ static void *g_trash_change_user_data = NULL;
 static volatile gint g_trash_change_pending = 0;
 static guint g_trash_change_idle_id = 0;
 
+G_LOCK_DEFINE_STATIC (terminate_lock);
 static Win32WindowEventCallback g_terminate_cb = NULL;
 static void *g_terminate_user_data = NULL;
-static volatile gint g_terminate_pending = 0;
 static guint g_terminate_idle_id = 0;
+static HANDLE g_terminate_done_event = NULL;
 static int g_console_ctrl_installed = 0;
 
 static gboolean
 dispatch_terminate_idle (gpointer user_data)
 {
 	(void) user_data;
+	Win32WindowEventCallback cb = NULL;
+	void *ud = NULL;
+	G_LOCK (terminate_lock);
 	g_terminate_idle_id = 0;
-	g_atomic_int_set (&g_terminate_pending, 0);
-	if (g_terminate_cb != NULL)
-		g_terminate_cb (g_terminate_user_data);
+	cb = g_terminate_cb;
+	ud = g_terminate_user_data;
+	G_UNLOCK (terminate_lock);
+
+	if (cb != NULL)
+		cb (ud);
+
+	G_LOCK (terminate_lock);
+	if (g_terminate_done_event != NULL)
+		SetEvent (g_terminate_done_event);
+	G_UNLOCK (terminate_lock);
 	return G_SOURCE_REMOVE;
 }
 
 static void
-notify_terminate_async (void)
+notify_terminate_async (int wait_for_teardown)
 {
-	if (g_terminate_cb == NULL)
+	HANDLE h_wait = NULL;
+	G_LOCK (terminate_lock);
+	if (g_terminate_cb == NULL) {
+		G_UNLOCK (terminate_lock);
 		return;
-	if (g_atomic_int_compare_and_exchange (&g_terminate_pending, 0, 1))
+	}
+	if (g_terminate_done_event != NULL)
+		ResetEvent (g_terminate_done_event);
+	if (g_terminate_idle_id == 0)
 		g_terminate_idle_id = g_idle_add (dispatch_terminate_idle, NULL);
+	if (wait_for_teardown && g_terminate_done_event != NULL)
+		DuplicateHandle (GetCurrentProcess (), g_terminate_done_event,
+			GetCurrentProcess (), &h_wait, SYNCHRONIZE, FALSE, 0);
+	G_UNLOCK (terminate_lock);
+
+	if (h_wait != NULL) {
+		WaitForSingleObject (h_wait, 2000);
+		CloseHandle (h_wait);
+	}
+}
+
+static void
+invoke_terminate_sync (void)
+{
+	Win32WindowEventCallback cb = NULL;
+	void *ud = NULL;
+	G_LOCK (terminate_lock);
+	if (g_terminate_idle_id != 0) {
+		g_source_remove (g_terminate_idle_id);
+		g_terminate_idle_id = 0;
+	}
+	cb = g_terminate_cb;
+	ud = g_terminate_user_data;
+	/* One-shot latch so multi-HWND WM_ENDSESSION broadcasts fire termination_requested once */
+	g_terminate_cb = NULL;
+	g_terminate_user_data = NULL;
+	G_UNLOCK (terminate_lock);
+
+	if (cb != NULL)
+		cb (ud);
+
+	G_LOCK (terminate_lock);
+	if (g_terminate_done_event != NULL)
+		SetEvent (g_terminate_done_event);
+	G_UNLOCK (terminate_lock);
 }
 
 static BOOL WINAPI
@@ -657,10 +719,12 @@ wayplank_console_ctrl_handler (DWORD ctrl_type)
 	switch (ctrl_type) {
 	case CTRL_C_EVENT:
 	case CTRL_BREAK_EVENT:
+		notify_terminate_async (0);
+		return TRUE;
 	case CTRL_CLOSE_EVENT:
 	case CTRL_LOGOFF_EVENT:
 	case CTRL_SHUTDOWN_EVENT:
-		notify_terminate_async ();
+		notify_terminate_async (1);
 		return TRUE;
 	default:
 		return FALSE;
@@ -1012,11 +1076,6 @@ win32_bridge_stop_window_hooks (void)
 		UnhookWinEvent (g_hook_cloak);
 		g_hook_cloak = NULL;
 	}
-	if (g_shell_hook_hwnd != NULL) {
-		unregister_trash_change_notify ();
-		DeregisterShellHookWindow (g_shell_hook_hwnd);
-		g_shell_hook_hwnd = NULL;
-	}
 	g_urgent_count = 0;
 	if (g_event_idle_id != 0) {
 		g_source_remove (g_event_idle_id);
@@ -1135,25 +1194,44 @@ win32_bridge_set_terminate_callback (Win32WindowEventCallback cb, void *user_dat
 {
 #ifdef _WIN32
 	if (cb == NULL) {
-		if (g_console_ctrl_installed) {
-			SetConsoleCtrlHandler (wayplank_console_ctrl_handler, FALSE);
-			g_console_ctrl_installed = 0;
-		}
+		int remove_ctrl = 0;
+		HANDLE h_ev = NULL;
+		G_LOCK (terminate_lock);
+		remove_ctrl = g_console_ctrl_installed;
+		g_console_ctrl_installed = 0;
 		if (g_terminate_idle_id != 0) {
 			g_source_remove (g_terminate_idle_id);
 			g_terminate_idle_id = 0;
 		}
 		g_terminate_cb = NULL;
 		g_terminate_user_data = NULL;
-		g_atomic_int_set (&g_terminate_pending, 0);
+		if (g_terminate_done_event != NULL) {
+			SetEvent (g_terminate_done_event);
+			h_ev = g_terminate_done_event;
+			g_terminate_done_event = NULL;
+		}
+		G_UNLOCK (terminate_lock);
+		if (remove_ctrl)
+			SetConsoleCtrlHandler (wayplank_console_ctrl_handler, FALSE);
+		if (h_ev != NULL)
+			CloseHandle (h_ev);
 		return;
 	}
+
+	int need_ctrl = 0;
+	G_LOCK (terminate_lock);
 	g_terminate_cb = cb;
 	g_terminate_user_data = user_data;
-	g_atomic_int_set (&g_terminate_pending, 0);
-	if (!g_console_ctrl_installed) {
-		if (SetConsoleCtrlHandler (wayplank_console_ctrl_handler, TRUE))
-			g_console_ctrl_installed = 1;
+	if (g_terminate_done_event == NULL)
+		g_terminate_done_event = CreateEventW (NULL, TRUE, FALSE, NULL);
+	if (!g_console_ctrl_installed)
+		need_ctrl = 1;
+	G_UNLOCK (terminate_lock);
+
+	if (need_ctrl && SetConsoleCtrlHandler (wayplank_console_ctrl_handler, TRUE)) {
+		G_LOCK (terminate_lock);
+		g_console_ctrl_installed = 1;
+		G_UNLOCK (terminate_lock);
 	}
 #else
 	(void) cb;
@@ -2131,7 +2209,7 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			schedule_hide_from_windows_taskbar (hwnd, st);
 		}
 		hide_all_own_toplevels_from_taskbar ();
-		if (g_shell_hook_hwnd != NULL && IsWindow (g_shell_hook_hwnd)) {
+		if (hwnd == g_shell_hook_hwnd && IsWindow (g_shell_hook_hwnd)) {
 			RegisterShellHookWindow (g_shell_hook_hwnd);
 			register_trash_change_notify (g_shell_hook_hwnd);
 		}
@@ -2153,7 +2231,7 @@ wayplank_wnd_proc (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			}
 			st->appbar_registered = 0;
 		}
-		notify_terminate_async ();
+		invoke_terminate_sync ();
 	}
 
 	if (msg == WM_MOUSEACTIVATE && st != NULL && st->no_activate) {
@@ -2623,6 +2701,21 @@ void
 win32_bridge_remove_appbar_strut (GdkWindow *gdk_window)
 {
 	win32_bridge_set_appbar_strut (gdk_window, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int
+win32_bridge_is_appbar_registered (GdkWindow *gdk_window)
+{
+#ifdef _WIN32
+	HWND hwnd = gdk_to_hwnd (gdk_window);
+	if (hwnd == NULL || !IsWindow (hwnd))
+		return 0;
+	Win32ShellState *st = (Win32ShellState *) GetPropW (hwnd, WAYPLANK_PROP_STATE);
+	return (st != NULL && st->appbar_registered) ? 1 : 0;
+#else
+	(void) gdk_window;
+	return 0;
+#endif
 }
 
 void

@@ -385,12 +385,16 @@ namespace Plank
 		{
 			int cur = get_percent ();
 			int target;
-			if (delta > 0)
-				target = ((cur / 5) + 1) * 5;
-			else if (delta < 0)
-				target = (cur % 5 == 0) ? (cur - 5) : ((cur / 5) * 5);
-			else
+			if (delta > 0) {
+				int step = (delta <= 5) ? 5 : (((delta + 4) / 5) * 5);
+				target = (cur % 5 == 0) ? (cur + step) : (((cur / 5) + 1) * 5 + (step - 5));
+			} else if (delta < 0) {
+				int mag = -delta;
+				int step = (mag <= 5) ? 5 : (((mag + 4) / 5) * 5);
+				target = (cur % 5 == 0) ? (cur - step) : ((cur / 5) * 5 - (step - 5));
+			} else {
 				target = cur;
+			}
 			set_percent (target.clamp (5, 100), true);
 		}
 
@@ -941,7 +945,6 @@ namespace Plank
 
 		public uint get_item_count ()
 		{
-			trigger_async_poll ();
 			return last_count;
 		}
 

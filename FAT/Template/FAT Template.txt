@@ -480,9 +480,9 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           sudo apt install -y wlr-randr && wlr-randr --output eDP-1 --scale 1.25
           killall wayplank; wayplank &
           wlr-randr --output eDP-1 --scale 1
-   [  ] 7.8 Docklets Tab 7×2 Symmetric Grid + Centered 'Show Trash' Toggle in
+   [  ] 7.8 Docklets Tab 8×2 Symmetric Grid + Centered 'Show Trash' Toggle in
         Appearance:
-        - Verify all 14 docklets sit in a balanced 7×2 grid in Preferences ->
+        - Verify all 16 docklets sit in a balanced 8×2 grid in Preferences ->
           Docklets and 'Show Trash' sits centered in Preferences -> Appearance
           with instant live add/remove toggling.
    [  ] 7.9 Categorize Items Toggle, MONLMIP Rank 1 ('WayPlank Always Left') &
@@ -1319,9 +1319,9 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           sudo apt install -y wlr-randr && wlr-randr --output eDP-1 --scale 1.25
           killall wayplank; wayplank &
           wlr-randr --output eDP-1 --scale 1
-   [  ] 7.8 Docklets Tab 7×2 Symmetric Grid + Centered 'Show Trash' Toggle in
+   [  ] 7.8 Docklets Tab 8×2 Symmetric Grid + Centered 'Show Trash' Toggle in
         Appearance:
-        - Verify all 14 docklets sit in a balanced 7×2 grid in Preferences ->
+        - Verify all 16 docklets sit in a balanced 8×2 grid in Preferences ->
           Docklets and 'Show Trash' sits centered in Preferences -> Appearance
           with instant live add/remove toggling.
    [  ] 7.9 Categorize Items Toggle, MONLMIP Rank 1 ('WayPlank Always Left') &
@@ -2158,9 +2158,9 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           sudo apt install -y wlr-randr && wlr-randr --output eDP-1 --scale 1.25
           killall wayplank; wayplank &
           wlr-randr --output eDP-1 --scale 1
-   [  ] 7.8 Docklets Tab 7×2 Symmetric Grid + Centered 'Show Trash' Toggle in
+   [  ] 7.8 Docklets Tab 8×2 Symmetric Grid + Centered 'Show Trash' Toggle in
         Appearance:
-        - Verify all 14 docklets sit in a balanced 7×2 grid in Preferences ->
+        - Verify all 16 docklets sit in a balanced 8×2 grid in Preferences ->
           Docklets and 'Show Trash' sits centered in Preferences -> Appearance
           with instant live add/remove toggling.
    [  ] 7.9 Categorize Items Toggle, MONLMIP Rank 1 ('WayPlank Always Left') &
@@ -3007,9 +3007,9 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           sudo apt install -y wlr-randr && wlr-randr --output eDP-1 --scale 1.25
           killall wayplank; wayplank &
           wlr-randr --output eDP-1 --scale 1
-   [  ] 7.8 Docklets Tab 7×2 Symmetric Grid + Centered 'Show Trash' Toggle in
+   [  ] 7.8 Docklets Tab 8×2 Symmetric Grid + Centered 'Show Trash' Toggle in
         Appearance:
-        - Verify all 14 docklets sit in a balanced 7×2 grid in Preferences ->
+        - Verify all 16 docklets sit in a balanced 8×2 grid in Preferences ->
           Docklets and 'Show Trash' sits centered in Preferences -> Appearance
           with instant live add/remove toggling.
    [  ] 7.9 Categorize Items Toggle, MONLMIP Rank 1 ('WayPlank Always Left') &
@@ -3850,9 +3850,9 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           sudo apt install -y wlr-randr && wlr-randr --output eDP-1 --scale 1.25
           killall wayplank; wayplank &
           wlr-randr --output eDP-1 --scale 1
-   [  ] 7.8 Docklets Tab 7×2 Symmetric Grid + Centered 'Show Trash' Toggle in
+   [  ] 7.8 Docklets Tab 8×2 Symmetric Grid + Centered 'Show Trash' Toggle in
         Appearance:
-        - Verify all 14 docklets sit in a balanced 7×2 grid in Preferences ->
+        - Verify all 16 docklets sit in a balanced 8×2 grid in Preferences ->
           Docklets and 'Show Trash' sits centered in Preferences -> Appearance
           with instant live add/remove toggling.
    [  ] 7.9 Categorize Items Toggle, MONLMIP Rank 1 ('WayPlank Always Left') &
@@ -4676,9 +4676,9 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           sudo apt install -y wlr-randr && wlr-randr --output eDP-1 --scale 1.25
           killall wayplank; wayplank &
           wlr-randr --output eDP-1 --scale 1
-   [  ] 7.8 Docklets Tab 7×2 Symmetric Grid + Centered 'Show Trash' Toggle in
+   [  ] 7.8 Docklets Tab 8×2 Symmetric Grid + Centered 'Show Trash' Toggle in
         Appearance:
-        - Verify all 14 docklets sit in a balanced 7×2 grid in Preferences ->
+        - Verify all 16 docklets sit in a balanced 8×2 grid in Preferences ->
           Docklets and 'Show Trash' sits centered in Preferences -> Appearance
           with instant live add/remove toggling.
    [  ] 7.9 Categorize Items Toggle, MONLMIP Rank 1 ('WayPlank Always Left') &
@@ -5492,9 +5492,9 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           sudo apt install -y wlr-randr && wlr-randr --output eDP-1 --scale 1.25
           killall wayplank; wayplank &
           wlr-randr --output eDP-1 --scale 1
-   [  ] 7.8 Docklets Tab 7×2 Symmetric Grid + Centered 'Show Trash' Toggle in
+   [  ] 7.8 Docklets Tab 8×2 Symmetric Grid + Centered 'Show Trash' Toggle in
         Appearance:
-        - Verify all 14 docklets sit in a balanced 7×2 grid in Preferences ->
+        - Verify all 16 docklets sit in a balanced 8×2 grid in Preferences ->
           Docklets and 'Show Trash' sits centered in Preferences -> Appearance
           with instant live add/remove toggling.
    [  ] 7.9 Categorize Items Toggle, MONLMIP Rank 1 ('WayPlank Always Left') &

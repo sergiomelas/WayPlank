@@ -479,9 +479,47 @@ namespace Plank
 				} catch (Error e) { }
 			}
 
-			if (WindowControl.is_labwc () || Environment.find_program_in_path ("labwc") != null) {
+			var swaysock = Environment.get_variable ("SWAYSOCK");
+			if (swaysock != null && swaysock != "" && Environment.find_program_in_path ("swaymsg") != null) {
+				try {
+					Process.spawn_command_line_async ("swaymsg exit");
+					return;
+				} catch (Error e) { }
+			}
+
+			var hypr_sig = Environment.get_variable ("HYPRLAND_INSTANCE_SIGNATURE");
+			if (hypr_sig != null && hypr_sig != "" && Environment.find_program_in_path ("hyprctl") != null) {
+				try {
+					Process.spawn_command_line_async ("hyprctl dispatch exit");
+					return;
+				} catch (Error e) { }
+			}
+
+			var desktop_low = (Environment.get_variable ("XDG_CURRENT_DESKTOP") ?? "").down ();
+			if (desktop_low.contains ("river") && Environment.find_program_in_path ("riverctl") != null) {
+				try {
+					Process.spawn_command_line_async ("riverctl exit");
+					return;
+				} catch (Error e) { }
+			}
+
+			if (WindowControl.is_labwc () || (desktop_low.contains ("labwc") && Environment.find_program_in_path ("labwc") != null)) {
 				try {
 					Process.spawn_command_line_async ("labwc --exit");
+					return;
+				} catch (Error e) { }
+			}
+
+			if (desktop_low.contains ("xfce") && Environment.find_program_in_path ("xfce4-session-logout") != null) {
+				try {
+					Process.spawn_command_line_async ("xfce4-session-logout --logout");
+					return;
+				} catch (Error e) { }
+			}
+
+			if (desktop_low.contains ("lxqt") && Environment.find_program_in_path ("lxqt-leave") != null) {
+				try {
+					Process.spawn_command_line_async ("lxqt-leave --logout");
 					return;
 				} catch (Error e) { }
 			}

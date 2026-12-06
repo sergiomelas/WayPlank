@@ -2577,7 +2577,8 @@ namespace Plank
 						if (bname == "Local State" || bdown == "profiles.ini") {
 							self.browser_sessions_changed ();
 						} else if (family == BrowserFamily.FIREFOX) {
-							if (FileUtils.test (p, FileTest.IS_DIR) && !bdown.has_prefix (".")) {
+							if (FileUtils.test (p, FileTest.IS_DIR) && !bdown.has_prefix (".")
+								&& bdown != "crash reports" && bdown != "pending pings") {
 								attach_browser_session_dir_monitor (self, family, p, 1);
 								attach_browser_session_dir_monitor (self, family, Path.build_filename (p, "sessionstore-backups"), 2);
 								self.browser_sessions_changed ();

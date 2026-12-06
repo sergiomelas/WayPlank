@@ -524,7 +524,7 @@ namespace Plank
 					var cmd_lower = cmdline.down ();
 
 					bool exact_match = (comm == target_cls || comm == comm_prefix
-						|| (exe_base != "" && (exe_base == target_cls || exe_base == short_cls))
+						|| (exe_base != "" && (exe_base == target_cls || (short_cls.length >= 3 && exe_base == short_cls)))
 						|| cmd_lower.contains (target_cls));
 					bool tail_match = (!exact_match && short_cls.length >= 3
 						&& (comm == short_cls || comm == short_prefix

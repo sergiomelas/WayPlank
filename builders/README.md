@@ -25,7 +25,7 @@ Introducing native **FreeBSD (`hal/BSD/`)** in **`v0.7.4`** made a flat layout s
 3. **Clear Build-Host Semantics (Native vs. Cross-Compiled):**
    - **Linux** is compiled **natively on Linux** (`gcc` + `valac`).
    - **FreeBSD** is compiled **natively on FreeBSD** (`clang`/`cc` + `valac` + `libprocstat`/`libdevstat`/`kvm`) — *never* cross-compiled from Linux.
-   - **Windows** is **cross-compiled 100% on Linux** (`x86_64-w64-mingw32-gcc` + static 4-Tier 16-library sysroot in `./deps/win32/sysroot` + `makensis`) to produce a Zero-DLL PE32+ executable (`25` evergreen Windows OS DLLs only).
+   - **Windows** is **cross-compiled 100% on Linux** (`x86_64-w64-mingw32-gcc` + static 4-Tier 20-library sysroot in `./deps/win32/sysroot` + `makensis`) to produce a Zero-DLL PE32+ executable (`25` evergreen Windows OS DLLs only).
 4. **Clean Repository Root & Safe Packaging Pipelines:**
    Seven scripts and seven multi-OS deliverables no longer clutter the top-level repository tree, and each OS packaging pipeline owns its staging/output directory without colliding with other operating systems.
 

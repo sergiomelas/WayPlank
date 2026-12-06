@@ -85,6 +85,10 @@ namespace Plank
 		{
 			set_reserve_space (enabled, thickness, position);
 		}
+		public virtual void set_reserve_space_for_monitor (string dock_key, Gdk.Rectangle mon_geom, bool enabled, int thickness, Gtk.PositionType position)
+		{
+			set_reserve_space_for (dock_key, enabled, thickness, position);
+		}
 		public virtual void release_dock_surface (string dock_key) { }
 	}
 }

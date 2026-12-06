@@ -9,7 +9,7 @@ WayPlank is designed from the ground up as a high-performance, standalone, and m
 
 ## 🔒 Core Principle: 100% Standalone Monolithic Binary Guarantee
 
-WayPlank will **NEVER** be distributed as a multi-file bundle requiring external locale directories. The primary build output is **ONE SINGLE STANDALONE FILE** (`build/linux/wayplank` `~13 MB` on Linux, `build/bsd/wayplank` `~11 MB` on FreeBSD, `build/windows/wayplank.exe` `~22 MB` Zero-DLL on Windows). All translations, icons, themes, and logic reside inside this single executable. When launched on a computer with any supported language, it translates automatically directly from internal memory without accessing the filesystem or requiring installation.
+WayPlank will **NEVER** be distributed as a multi-file bundle requiring external locale directories. The primary build output is **ONE SINGLE STANDALONE FILE** (`build/linux/wayplank` `16 MB` on Linux, `build/bsd/wayplank` `15 MB` on FreeBSD, `build/windows/wayplank.exe` `24 MB` Zero-DLL on Windows). All translations, icons, themes, and logic reside inside this single executable. When launched on a computer with any supported language, it translates automatically directly from internal memory without accessing the filesystem or requiring installation.
 
 ---
 

@@ -241,8 +241,8 @@ namespace Plank
 			if (window.get_data<bool> ("wayplank-win32-realize-hooked"))
 				return;
 			window.set_data<bool> ("wayplank-win32-realize-hooked", true);
-			window.realize.connect (() => {
-				var w = window.get_window ();
+			window.realize.connect ((w_widget) => {
+				var w = w_widget.get_window ();
 				if (w != null)
 					Win32Bridge.configure_window (w, is_popup ? 1 : 0, no_activate ? 1 : 0);
 			});
@@ -300,8 +300,8 @@ namespace Plank
 			}
 
 			apply_win32_style (window, true, no_activate);
-			window.hide.connect (() => {
-				window.set_data<int> ("wp-win32-pw", 0);
+			window.hide.connect ((w_widget) => {
+				w_widget.set_data<int> ("wp-win32-pw", 0);
 			});
 		}
 
@@ -401,7 +401,7 @@ namespace Plank
 				geo.height * sf
 			);
 
-			if (enabled && thickness > 0) {
+			if (enabled && thickness > 0 && Win32Bridge.is_appbar_registered (gdk_win) != 0) {
 				tracked_appbar_windows.add (gdk_win);
 				var ab = new ActiveAppBar ();
 				ab.edge = position;
@@ -690,7 +690,7 @@ namespace Plank
 				var dead_keys = new Gee.ArrayList<Gdk.Window> ();
 				foreach (var entry in active_appbars.entries) {
 					var gw = entry.key;
-					if (gw == null || gw.is_destroyed ()) {
+					if (gw == null || gw.is_destroyed () || Win32Bridge.is_appbar_registered (gw) == 0) {
 						dead_keys.add (gw);
 						continue;
 					}
@@ -719,8 +719,10 @@ namespace Plank
 						break;
 					}
 				}
-				foreach (var dk in dead_keys)
+				foreach (var dk in dead_keys) {
 					active_appbars.unset (dk);
+					tracked_appbar_windows.remove (dk);
+				}
 			}
 
 			return work;
@@ -733,6 +735,11 @@ namespace Plank
 
 		public void invalidate_panel_cache ()
 		{
+		}
+
+		~Win32Shell ()
+		{
+			cleanup ();
 		}
 
 		public void cleanup ()

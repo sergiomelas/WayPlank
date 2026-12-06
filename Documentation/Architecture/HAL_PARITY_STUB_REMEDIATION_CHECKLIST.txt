@@ -74,7 +74,7 @@ DUAL-STATE ISA-88 TRACKING MODEL (IMPLEMENTATION GATE + LIVE FAT GATE):
        |            |         |      |                | icon 1).lnk 2).exe 3)fallback
   [ok] | [ko->test] | [P1-02] | STUB | 1.8, 15.6      | Win: set_extra_watched_dirs()
        |            |         |      |                | live FileMonitor (zero-timer)
-  [ok] | [ko->test] | [P1-03] | STUB | 7.12, 15.5     | Win: Win32Shell emit
+  [ok] | [ko->test] | [P1-03] | STUB | 7.6, 15.5      | Win: Win32Shell emit
        |            |         |      |                | primary_monitor_changed
   [ok] | [ko->test] | [P1-04] | STUB | 7.17, 15.3     | Win: validate_keyfile_isolated
        |            |         |      |                | CreateProcessW(--validate-ltch)
@@ -97,7 +97,7 @@ DUAL-STATE ISA-88 TRACKING MODEL (IMPLEMENTATION GATE + LIVE FAT GATE):
        |            |         |      |                | RtlGetVersion, overlay clamp,
        |            |         |      |                | AppBar workarea feedback fix
   -----+------------+---------+------+----------------+-------------------------------
-  [ok] | [ko->test] | [P2-01] | STUB | 2.5, 15.5      | Win: DemandsAttention (urgent)
+  [ok] | [ko->test] | [P2-01] | STUB | 2.7, 15.5      | Win: DemandsAttention (urgent)
        |            |         |      |                | RegisterShellHook+HSHELL_FLASH
   [ok] | [ko->test] | [P2-02] | STUB | 6.13           | Win: Win32NetworkProvider
        |            |         |      |                | network_changed + cleanup
@@ -142,7 +142,7 @@ DUAL-STATE ISA-88 TRACKING MODEL (IMPLEMENTATION GATE + LIVE FAT GATE):
        |            |         |      |                | probe_state_sync()
   [ok] | [ko->test] | [P3-08] | GAP  | 2.1 (Linux)    | Linux: scan_user_processes +
        |            |         |      |                | UID/realpath find_pid parity
-  [ok] | [ko->test] | [P3-09] | GAP  | 7.12,14.6(KDE) | KWin: primary mon w/h + per-
+  [ok] | [ko->test] | [P3-09] | GAP  | 7.6, 14.6(KDE) | KWin: primary mon w/h + per-
        |            |         |      |                | dock reserve (Mutter intact)
   [ok] | [ko->test] | [P3-10] | GAP  | 3.5,12.3 (Lbw) | Wlroots: any_window_intersects
        |            |         |      |                | + dock_output + frame_transfrm
@@ -325,7 +325,7 @@ the 36 governed items and identify exact formal `FAT 0.7.5` points affected.
        - While WayPlank is running, create/delete a new `.lnk` on Desktop or
          Start Menu or inside a pinned Folder -> Applications Menu & Folder
          Drawer update automatically within ~1s without restarting WayPlank.
-  [ko->test] FAT-P1-03 (Formal FAT 7.12, 15.5 -> [P1-03]):
+  [ko->test] FAT-P1-03 (Formal FAT 7.6, 15.5 -> [P1-03]):
        - On dual-monitor Windows, set dock to "On Primary Display", then swap
          Primary Display in Windows Display Settings -> dock relocates to the
          new primary display automatically without restarting.
@@ -367,7 +367,7 @@ the 36 governed items and identify exact formal `FAT 0.7.5` points affected.
        - Toggle Reserve Screen Space ON/OFF -> zero self-strut oscillation loop.
 
 --- 5.2 SUB-GATE P2 LIVE FAT CHECKS (WINDOWS 7 <-> 11+) ---
-  [ko->test] FAT-P2-01 (Formal FAT 2.5, 15.5 -> [P2-01]):
+  [ko->test] FAT-P2-01 (Formal FAT 2.7, 15.5 -> [P2-01]):
        - Trigger background window alert/flash (`FlashWindowEx`, e.g. chat/
          terminal bell) -> dock icon bounces / shows attention indicator and
          clears when window is focused.
@@ -441,7 +441,7 @@ the 36 governed items and identify exact formal `FAT 0.7.5` points affected.
   [ko->test] FAT-P3-08 (Formal FAT 2.1 Linux -> [P3-08]):
        - Linux process scan & hint lookup respect current UID and `exe_realpath`
          identically to BSD.
-  [ko->test] FAT-P3-09 (Formal FAT 7.12, 14.6 KDE -> [P3-09]):
+  [ko->test] FAT-P3-09 (Formal FAT 7.6, 14.6 KDE -> [P3-09]):
        - Multi-dock on KDE KWin preserves independent Reserve Space per dock;
          primary monitor geometry reports non-zero `width`/`height` (Mutter
          left 100% untouched by Maintainer directive).

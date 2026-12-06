@@ -41,6 +41,7 @@ namespace Plank
 			public bool excl_enabled = false;
 			public int excl_thickness = 0;
 			public Gtk.PositionType excl_pos = Gtk.PositionType.BOTTOM;
+			public Gdk.Rectangle excl_mon_geom = Gdk.Rectangle ();
 			public bool pending_post_map_excl = false;
 			public bool map_hooked = false;
 			public ulong after_paint_id = 0UL;
@@ -347,6 +348,18 @@ namespace Plank
 
 			monitor_switched = set_surface_monitor (window, monitor);
 			requires_geometry_refresh = true;
+
+			var cache = window.get_data<DockAnchorCache> ("wayplank-anchor-cache");
+			if (cache != null && cache.excl_initialized && cache.excl_enabled && cache.excl_thickness > 0) {
+				var new_geo = monitor.get_geometry ();
+				if (new_geo.x != cache.excl_mon_geom.x || new_geo.y != cache.excl_mon_geom.y
+					|| new_geo.width != cache.excl_mon_geom.width || new_geo.height != cache.excl_mon_geom.height) {
+					cache.excl_mon_geom = new_geo;
+					WindowControl.set_reserve_space_for_monitor (
+						ensure_layer_dock_key (window), new_geo,
+						cache.excl_enabled, cache.excl_thickness, cache.excl_pos);
+				}
+			}
 		}
 
 		public bool update_dock_anchors (Gtk.Window window, Gdk.Monitor? monitor, Gtk.PositionType pos)
@@ -443,11 +456,22 @@ namespace Plank
 					window.destroy.connect (cache.disconnect_frame_clock);
 				}
 
-				// 3-way idempotence guard (Pitfall #10): skip redundant layer-shell & IPC mutations.
+				Gdk.Rectangle mon_geom = Gdk.Rectangle ();
+				var layer_mon = GtkLayerShell.get_monitor (window);
+				if (layer_mon == null && window.get_window () != null && window.get_display () != null)
+					layer_mon = window.get_display ().get_monitor_at_window (window.get_window ());
+				if (layer_mon != null)
+					mon_geom = layer_mon.get_geometry ();
+
+				// 4-way idempotence guard (Pitfall #10 + multi-monitor switch): skip redundant layer-shell & IPC mutations.
 				if (cache.excl_initialized
 					&& cache.excl_enabled == enabled
 					&& cache.excl_thickness == thickness
 					&& cache.excl_pos == position
+					&& cache.excl_mon_geom.x == mon_geom.x
+					&& cache.excl_mon_geom.y == mon_geom.y
+					&& cache.excl_mon_geom.width == mon_geom.width
+					&& cache.excl_mon_geom.height == mon_geom.height
 					&& !cache.pending_post_map_excl) {
 					return;
 				}
@@ -455,6 +479,7 @@ namespace Plank
 				cache.excl_enabled = enabled;
 				cache.excl_thickness = thickness;
 				cache.excl_pos = position;
+				cache.excl_mon_geom = mon_geom;
 
 				// Keep WayPlank on Layer.TOP (standard Wayland panel layer: above normal/maximized
 				// windows and below fullscreen windows) so floating windows never paint over the dock.
@@ -474,7 +499,7 @@ namespace Plank
 					cache.disconnect_frame_clock ();
 					GtkLayerShell.set_exclusive_zone (window, 0);
 				}
-				WindowControl.set_reserve_space_for (ensure_layer_dock_key (window), enabled, thickness, position);
+				WindowControl.set_reserve_space_for_monitor (ensure_layer_dock_key (window), mon_geom, enabled, thickness, position);
 				return;
 			}
 

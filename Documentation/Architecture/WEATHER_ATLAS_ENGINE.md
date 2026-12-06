@@ -44,13 +44,13 @@
 
 ---
 
-## 1. ISA-88 MOC Governance & Evolution (`Rev 1.1` ➔ `Rev 2.0` TMR Fuzzy Ensemble)
+## 1. ISA-88 MOC Governance & Evolution (`Rev 1.0` ➔ `Rev 2.4` As-Built Band-Parallel Weather Engine)
 
 | MOC Control Attribute | Normative Engineering Specification |
 | :--- | :--- |
-| **Document & MOC ID** | **`DOC-ARCH-ATLAS-008`** (`Rev 2.0` — `2026-12-05`) • **`MOC-0.7.5-SATIR-002`** *(supersedes `MOC-0.7.5-SATIR-001` Rev 1.1)* |
+| **Document & MOC ID** | **`DOC-ARCH-ATLAS-008`** (`Rev 2.4` — `2026-12-05`) • **`MOC-0.7.5-SATIR-005`** *(supersedes `MOC-0.7.5-SATIR-001..004`)* |
 | **Approval Authority** | **Sergio Melas** (`sergiomelas@gmail.com`, Maintainer) |
-| **Lifecycle Status** | **Design-Before-Build Blueprint** *(Pending Maintainer validation prior to implementation, compiled-Vala headless TMR verification, live smoke check, and 4-OS packaging)* |
+| **Lifecycle Status** | **As-Built Production Baseline (`V0.7.5` Public Beta 6 — Frozen Weather Engine)** *(Implemented, TMR-verified, and packaged across Linux, FreeBSD & Windows)* |
 | **Architectural Paradigm** | **Industrial DCS Triple-Modular Redundancy (TMR) Fuzzy Sensor Fusion:** Instead of a binary switch (`S1 OR S2`), all three independent space/meteorological agencies (**NOAA/NWS `nowCOAST` 2K**, **UW-Madison SSEC `globalir`**, **EUMETSAT `worldcloudmap_ir108`**) are cross-validated, weighted by continuous fuzzy quality scores `Q_k`, and fused into a **single pre-computed `2048×1024` Optimized Aggregated Cloud Map** at full availability, degrading smoothly via the *Noisy-OR* Global Quality Index `Q_global = 1 - ∏ (1 - Q_k)` down to `100%` Pure Numerical Model (`36×15` B-spline) and Offline Physical Atlas. |
 
 ### Document Revision History (`DOC-ARCH-ATLAS-008`)
@@ -64,8 +64,6 @@
 | **`2.2`** | `2026-12-05` | Sergio Melas | As-Built Promotion of `MOC-0.7.5-SATIR-003`: Live-certified `720 px` pixel-identical `V5` Live-to-Timeline delta anchoring (`C_live_lattice + ΔC`), `±2` ring prominence `H/L` (cap `7`), immutable `SatelliteEnsemble` + `BakeCancelToken` (`GLib.AtomicInt`, zero cross-thread UAF), multilingual bottom HUD legend (Rain Intensity / Temp / Elevation + 4 proportional Beaufort wind arrows + `H/L`), and chained single-instance `WeatherWindow ↔ WeatherMapWindow` multi-dock lifecycle. |
 | **`2.3`** | `2026-12-05` | Sergio Melas | `MOC-0.7.5-SATIR-004` (`-6h → Live → +72h` 3-Day Adaptive Timeline): Single-shot `79h` (`221 KB`, `0.36 s`, `45-min` disk cache) Open-Meteo timeline, `47` piecewise-uniform keyframes (`30m` nowcast + `3h` 3-day forecast via `step_to_offset_h()`), 2-Stage On-Demand Cache-Ahead Baker, smooth `+6h → +15h → +72h` `V5` volumetric wind-drifted cloud handoff, Hybrid Ekman + Real `10m` surface wind, `20 FPS` `1×/2×/4×` circular playback, weekday-aware 3-day time pill. |
 | **`2.4`** | `2026-12-05` | Sergio Melas | **`MOC-0.7.5-SATIR-005` Off-Thread Band-Parallel Concurrency Architecture & Bowtie Risk Governance:** Decoupled `terrain_overzone_cache` from meteo refreshes, added `60 ms` startup arrival coalescing, moved `LiveRadarJob` (`1440×900` `V5` volumetric clouds + Scharr 3D normals + Doppler rain) off the GTK Main Thread onto `N = clamp(cores, 1, 4)` disjoint row-band worker threads (`0` Cairo/Fontconfig/Win32-GDI calls off-thread, cooperative `< 2 ms` `BakeCancelToken` teardown), and added §11 Threading & Bowtie Risk Mermaid diagrams. |
-| **`2.0`** | `2026-12-05` | Sergio Melas | **`MOC-0.7.5-SATIR-002` Triple-Agency Fuzzy Ensemble Upgrade:** Added **NOAA/NWS `nowCOAST` `global_longwave_imagery_mosaic`** (`2048×1024`, `~14 km`, `1.85 s`, `0` watermark, US Federal Gov) alongside SSEC (`100%` polar coverage) & EUMETSAT (`PT3H` EU); added **Gate 6 Byzantine Cross-Agency Consensus**; hardened **Gate 5 to Pooled `240°` Out-of-Sample CV** (eliminating winter low-stratus false quarantines); introduced **Pre-Fused `2048×1024` Optimized Aggregated Cloud Map**, **Per-Agency Fuzzy Quality `Q_k`**, and ***Noisy-OR* Global Quality Index `Q_global`** for amortized fuzzy degradation. |
-| **`2.1`** | `2026-12-05` | Sergio Melas | **`MOC-0.7.5-SATIR-003` As-Built `V5` Volumetric Optics + Conformal Web Mercator (`EPSG:3857`) + `12h` Semi-Lagrangian RK2 Timeline (`-6h → Live → +6h`, 30-min steps):** Verified **`6/6` TMR PASS** (`λ = 0.50`, out-of-sample `240°` Stefan-Boltzmann slope `b_oos ∈ [-0.45..-0.08]`, live desktop `Q_global = 0.9907`); upgraded renderer to **`V5`** (`bw = 1440`, 3-level mipmap pyramid `2048→1024→512` + C² cubic B-spline + `3.5°` polar feather, `23°`-rotated wind-warped fluid fBm, C^∞ `smax`, volumetric 3D altitude `alt` + isotropic `3×3` Scharr normals, 256-entry Beer-Lambert & penumbra LUTs, from-space storm-darkening white-grade palette, `180 ms` Quality Governor); upgraded map projection to **Conformal Web Mercator** (`0%` shape distortion + 64-band exact raster reprojection + `draw_roads(..., mercator: true)`); specified **§10 `12h` Animated Timeline & Multi-Step Euler/RK2 Back-Trajectory Cloud Deformation Engine**. |
 
 > [!IMPORTANT]
 > **THREE ARCHITECTURAL GUARANTEES OF `Rev 2.0`:**

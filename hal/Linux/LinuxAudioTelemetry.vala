@@ -102,7 +102,7 @@ namespace Plank
 					if (Process.spawn_sync (null, am_argv, locale_env, SpawnFlags.STDERR_TO_DEV_NULL, null, out output, null, out exit_status) && exit_status == 0) {
 						int pct_end = output.index_of ("%]");
 						if (pct_end > 0) {
-							int pct_start = output.last_index_of ("[", pct_end);
+							int pct_start = output.slice (0, pct_end).last_index_of ("[");
 							if (pct_start >= 0 && pct_start + 1 < pct_end) {
 								int v = int.parse (output.slice (pct_start + 1, pct_end).strip ());
 								bool parsed_muted = output.contains ("[off]");

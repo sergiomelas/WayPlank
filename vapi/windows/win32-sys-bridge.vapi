@@ -128,7 +128,7 @@ namespace Win32SysBridge
 	[CCode (cname = "win32_sys_query_font_scale_factor")]
 	public static double query_font_scale_factor ();
 
-	[CCode (has_target = false)]
+	[CCode (cname = "Win32SysDndCallback", has_target = false)]
 	public delegate void Win32SysDndCallback (int inhibited);
 
 	[CCode (cname = "win32_sys_query_dnd_inhibited")]
@@ -196,4 +196,13 @@ namespace Win32SysBridge
 
 	[CCode (cname = "win32_sys_ipc_client_call")]
 	public static int ipc_client_call (string dock_name, string request, out string? out_response);
+
+	[CCode (cname = "Win32SysPidExitCallback", has_target = false)]
+	public delegate void Win32SysPidExitCallback (int pid);
+
+	[CCode (cname = "win32_sys_watch_pid_exit")]
+	public static void* watch_pid_exit (int pid, Win32SysPidExitCallback cb);
+
+	[CCode (cname = "win32_sys_unwatch_pid_exit")]
+	public static void unwatch_pid_exit (void* watch_handle);
 }

@@ -117,6 +117,7 @@ void win32_bridge_set_appbar_strut (
 	int mon_h
 );
 void win32_bridge_remove_appbar_strut (GdkWindow *gdk_window);
+int win32_bridge_is_appbar_registered (GdkWindow *gdk_window);
 void win32_bridge_move_topmost (GdkWindow *gdk_window, int x, int y, int w, int h, int scale_factor);
 int win32_bridge_get_primary_monitor_rect (int *out_x, int *out_y, int *out_w, int *out_h);
 uint32_t win32_bridge_get_topology_gen (void);

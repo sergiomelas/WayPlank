@@ -131,6 +131,11 @@ void win32_sys_ipc_server_stop (void *server_handle);
 int win32_sys_ipc_client_is_connected (const char *dock_name);
 int win32_sys_ipc_client_call (const char *dock_name, const char *request, char **out_response);
 
+/* Zero-polling kernel process-exit watcher (RegisterWaitForSingleObject) */
+typedef void (*Win32SysPidExitCallback) (int pid);
+void *win32_sys_watch_pid_exit (int pid, Win32SysPidExitCallback cb);
+void win32_sys_unwatch_pid_exit (void *watch_handle);
+
 #ifdef __cplusplus
 }
 #endif

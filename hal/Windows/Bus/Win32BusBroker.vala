@@ -149,6 +149,17 @@ namespace Plank
 			cleanup ();
 		}
 
+		void emit_dnd_if_changed (bool next, bool force_emit = false)
+		{
+			if (is_cleaned_up)
+				return;
+			if (!force_emit && next == last_inhibited)
+				return;
+			last_inhibited = next;
+			dnd_state_changed (next);
+			show_launcher_badges_changed ();
+		}
+
 		static void on_os_dnd_changed (int inhibited)
 		{
 			if (active_instance == null)
@@ -158,32 +169,33 @@ namespace Plank
 				return;
 			bool next = (inhibited != 0);
 			self.fallback_override = false;
-			if (next != self.last_inhibited) {
-				self.last_inhibited = next;
-				self.dnd_state_changed (next);
-			}
+			self.emit_dnd_if_changed (next);
 		}
 
-		public bool show_launcher_badges { get { return !get_instant_dnd_inhibited (); } }
+		// Cached O(1) read (Pitfall #8: never perform registry/WNF syscalls inside render loop).
+		public bool show_launcher_badges { get { return !last_inhibited; } }
 		public bool has_instant_dnd_settings () { return true; }
 		public bool has_push_dnd_subscription () { return watcher_active; }
 
 		public bool get_instant_dnd_inhibited ()
 		{
 			bool os_dnd = (Win32SysBridge.query_dnd_inhibited () != 0);
-			if (!fallback_override) {
-				last_inhibited = os_dnd;
+			if (!fallback_override)
 				return os_dnd;
-			}
 			return os_dnd || fallback_state;
 		}
 
 		public bool probe_dnd_inhibited_sync ()
 		{
 			bool cur = get_instant_dnd_inhibited ();
-			if (cur != last_inhibited) {
-				last_inhibited = cur;
-				dnd_state_changed (cur);
+			if (cur != last_inhibited && !is_cleaned_up) {
+				GLib.WeakRef weak_self = GLib.WeakRef (this);
+				GLib.Idle.add (() => {
+					var self = (Win32NotificationBus?) weak_self.get ();
+					if (self != null && !self.is_cleaned_up)
+						self.emit_dnd_if_changed (cur);
+					return GLib.Source.REMOVE;
+				});
 			}
 			return cur;
 		}
@@ -196,8 +208,7 @@ namespace Plank
 				fallback_override = true;
 				fallback_state = true;
 			}
-			last_inhibited = true;
-			dnd_state_changed (true);
+			emit_dnd_if_changed (true, true);
 		}
 
 		public void uninhibit_dnd ()
@@ -208,8 +219,7 @@ namespace Plank
 				fallback_override = true;
 				fallback_state = false;
 			}
-			last_inhibited = false;
-			dnd_state_changed (false);
+			emit_dnd_if_changed (false, true);
 		}
 
 		public void send_toast (string summary, string body, string icon_name)
@@ -244,18 +254,30 @@ namespace Plank
 					var obj = root.get_object ();
 					if (!obj.has_member ("profile"))
 						continue;
-					var prof_obj = obj.get_object_member ("profile");
+					var prof_node = obj.get_member ("profile");
+					if (prof_node == null || prof_node.get_node_type () != Json.NodeType.OBJECT)
+						continue;
+					var prof_obj = prof_node.get_object ();
 					if (prof_obj == null || !prof_obj.has_member ("info_cache"))
 						continue;
-					var cache_obj = prof_obj.get_object_member ("info_cache");
+					var cache_node = prof_obj.get_member ("info_cache");
+					if (cache_node == null || cache_node.get_node_type () != Json.NodeType.OBJECT)
+						continue;
+					var cache_obj = cache_node.get_object ();
 					if (cache_obj == null)
 						continue;
 					foreach (var dir_key in cache_obj.get_members ()) {
-						var entry = cache_obj.get_object_member (dir_key);
+						var entry_node = cache_obj.get_member (dir_key);
+						if (entry_node == null || entry_node.get_node_type () != Json.NodeType.OBJECT)
+							continue;
+						var entry = entry_node.get_object ();
 						if (entry != null && entry.has_member ("name")) {
-							string? name = entry.get_string_member ("name");
-							if (name != null && name.strip ().length > 0)
-								map.set (dir_key.down (), name.strip ());
+							var name_node = entry.get_member ("name");
+							if (name_node != null && name_node.get_node_type () == Json.NodeType.VALUE) {
+								string? name = name_node.get_string ();
+								if (name != null && name.strip ().length > 0)
+									map.set (dir_key.down (), name.strip ());
+							}
 						}
 					}
 				} catch (Error e) {}

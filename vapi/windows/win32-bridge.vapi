@@ -163,6 +163,9 @@ namespace Win32Bridge
 	[CCode (cname = "win32_bridge_remove_appbar_strut")]
 	public static void remove_appbar_strut (Gdk.Window gdk_window);
 
+	[CCode (cname = "win32_bridge_is_appbar_registered")]
+	public static int is_appbar_registered (Gdk.Window gdk_window);
+
 	[CCode (cname = "win32_bridge_move_topmost")]
 	public static void move_topmost (Gdk.Window gdk_window, int x, int y, int w, int h, int scale_factor);
 

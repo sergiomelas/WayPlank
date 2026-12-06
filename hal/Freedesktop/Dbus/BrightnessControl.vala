@@ -244,7 +244,7 @@ namespace Plank
 						"brightnessMax",
 						null,
 						null,
-						GLib.DBusCallFlags.NONE,
+						GLib.DBusCallFlags.NO_AUTO_START,
 						200,
 						null
 					);
@@ -512,7 +512,7 @@ namespace Plank
 						"brightness",
 						null,
 						null,
-						GLib.DBusCallFlags.NONE,
+						GLib.DBusCallFlags.NO_AUTO_START,
 						200,
 						null
 					);
@@ -525,7 +525,7 @@ namespace Plank
 							"brightnessMax",
 							null,
 							null,
-							GLib.DBusCallFlags.NONE,
+							GLib.DBusCallFlags.NO_AUTO_START,
 							200,
 							null
 						);
@@ -550,7 +550,7 @@ namespace Plank
 						"Get",
 						new GLib.Variant ("(ss)", "org.gnome.SettingsDaemon.Power.Screen", "Brightness"),
 						null,
-						GLib.DBusCallFlags.NONE,
+						GLib.DBusCallFlags.NO_AUTO_START,
 						200,
 						null
 					);
@@ -854,7 +854,7 @@ namespace Plank
 						"setBrightness",
 						new GLib.Variant ("(i)", kde_val),
 						null,
-						GLib.DBusCallFlags.NONE,
+						GLib.DBusCallFlags.NO_AUTO_START,
 						500,
 						null
 					);
@@ -873,7 +873,7 @@ namespace Plank
 						"Set",
 						new GLib.Variant ("(ssv)", "org.gnome.SettingsDaemon.Power.Screen", "Brightness", new GLib.Variant.int32 (target)),
 						null,
-						GLib.DBusCallFlags.NONE,
+						GLib.DBusCallFlags.NO_AUTO_START,
 						500,
 						null,
 						(obj, res) => {
@@ -923,7 +923,7 @@ namespace Plank
 					"SetBrightness",
 					new GLib.Variant ("(ssu)", "backlight", dev_copy, target_raw),
 					null,
-					GLib.DBusCallFlags.NONE,
+					GLib.DBusCallFlags.NO_AUTO_START,
 					500,
 					null,
 					(obj, res) => {
@@ -935,7 +935,7 @@ namespace Plank
 						}
 					}
 				);
-			} else if (backlight_device != null) {
+			} else if (backlight_device != null && max_raw_brightness > 0) {
 				uint32 target_raw = (uint32) Math.round (((double) target / 100.0) * (double) max_raw_brightness);
 				if (target_raw < 1) target_raw = 1;
 				hal_kernel_backlight_write_raw (backlight_device, target_raw);

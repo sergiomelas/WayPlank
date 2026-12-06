@@ -33,9 +33,13 @@ namespace Plank
 	 */
 	public class Win32TrayBus : GLib.Object, ITrayBus
 	{
+		static Win32WeakHolder? active_tray_instance = null;
+
 		bool started = false;
 		bool app_index_dirty = true;
-		uint refresh_idle_id = 0U;
+		uint refresh_debounce_id = 0U;
+		bool scan_in_flight = false;
+		bool scan_rescan_needed = false;
 		ulong windows_signal_id = 0UL;
 		ulong apps_signal_id = 0UL;
 		ulong resume_signal_id = 0UL;
@@ -47,6 +51,7 @@ namespace Plank
 		Gee.HashMap<string, TrayItemInfo> items = new Gee.HashMap<string, TrayItemInfo> ();
 		Gee.HashMap<string, string> launch_uris = new Gee.HashMap<string, string> ();
 		Gee.HashMap<string, int> item_pids = new Gee.HashMap<string, int> ();
+		Gee.HashMap<int, void*> watched_pids = new Gee.HashMap<int, void*> ();
 
 		construct
 		{
@@ -64,31 +69,98 @@ namespace Plank
 			cleanup ();
 		}
 
+		static void on_watched_pid_exited (int pid)
+		{
+			if (active_tray_instance == null)
+				return;
+			var self = (Win32TrayBus?) active_tray_instance.get_obj ();
+			if (self == null || !self.started)
+				return;
+			if (self.watched_pids.has_key (pid)) {
+				void* h = self.watched_pids.get (pid);
+				self.watched_pids.unset (pid);
+				if (h != null)
+					Win32SysBridge.unwatch_pid_exit (h);
+			}
+			self.schedule_refresh (50U);
+		}
+
+		void clear_pid_watchers ()
+		{
+			foreach (var entry in watched_pids.entries) {
+				if (entry.value != null)
+					Win32SysBridge.unwatch_pid_exit (entry.value);
+			}
+			watched_pids.clear ();
+		}
+
+		void sync_pid_watchers ()
+		{
+			var live_pids = new Gee.HashSet<int> ();
+			foreach (int p in item_pids.values) {
+				if (p > 0)
+					live_pids.add (p);
+			}
+			var stale = new Gee.ArrayList<int> ();
+			foreach (int p in watched_pids.keys) {
+				if (!live_pids.contains (p))
+					stale.add (p);
+			}
+			foreach (int p in stale) {
+				void* h = watched_pids.get (p);
+				watched_pids.unset (p);
+				if (h != null)
+					Win32SysBridge.unwatch_pid_exit (h);
+			}
+			foreach (int p in live_pids) {
+				if (!watched_pids.has_key (p)) {
+					void* h = Win32SysBridge.watch_pid_exit (p, on_watched_pid_exited);
+					if (h != null)
+						watched_pids.set (p, h);
+				}
+			}
+		}
+
+		void on_windows_state_changed ()
+		{
+			schedule_refresh (400U);
+		}
+
+		void on_system_resumed (uint delay_ms)
+		{
+			schedule_refresh (400U);
+		}
+
 		public void start ()
 		{
 			if (started)
 				return;
 			started = true;
 			app_index_dirty = true;
+			active_tray_instance = new Win32WeakHolder (this);
 
-			windows_signal_id = Hal.Windows.state_changed.connect (schedule_refresh);
+			windows_signal_id = Hal.Windows.state_changed.connect (on_windows_state_changed);
 			apps_signal_id = Win32AppSystem.get_default ().apps_changed.connect (on_apps_changed);
 			var rt = Hal.Runtime;
 			if (rt != null) {
 				connected_runtime = rt;
-				resume_signal_id = rt.system_resumed.connect (schedule_refresh);
+				resume_signal_id = rt.system_resumed.connect (on_system_resumed);
 			}
 
-			refresh ();
+			trigger_async_refresh ();
 		}
 
 		public void cleanup ()
 		{
 			started = false;
-			if (refresh_idle_id != 0U) {
-				GLib.Source.remove (refresh_idle_id);
-				refresh_idle_id = 0U;
+			scan_rescan_needed = false;
+			if (refresh_debounce_id != 0U) {
+				GLib.Source.remove (refresh_debounce_id);
+				refresh_debounce_id = 0U;
 			}
+			clear_pid_watchers ();
+			if (active_tray_instance != null && active_tray_instance.get_obj () == this)
+				active_tray_instance = null;
 			if (windows_signal_id != 0UL) {
 				GLib.SignalHandler.disconnect (Hal.Windows, windows_signal_id);
 				windows_signal_id = 0UL;
@@ -174,29 +246,73 @@ namespace Plank
 			} else if (id == 2 && item_pids.has_key (key)) {
 				int pid = item_pids.get (key);
 				if (pid > 0 && Win32AppBridge.quit_process (pid) != 0)
-					schedule_refresh ();
+					schedule_refresh (300U);
 			}
 		}
 
 		void on_apps_changed ()
 		{
 			app_index_dirty = true;
-			schedule_refresh ();
+			schedule_refresh (400U);
 		}
 
-		void schedule_refresh ()
+		void schedule_refresh (uint delay_ms = 400U)
 		{
-			if (!started || refresh_idle_id != 0U)
+			if (!started)
 				return;
+			if (refresh_debounce_id != 0U) {
+				GLib.Source.remove (refresh_debounce_id);
+				refresh_debounce_id = 0U;
+			}
 			GLib.WeakRef weak_self = GLib.WeakRef (this);
-			refresh_idle_id = GLib.Idle.add (() => {
+			refresh_debounce_id = GLib.Timeout.add (delay_ms, () => {
 				var self = (Win32TrayBus?) weak_self.get ();
 				if (self == null || !self.started)
 					return GLib.Source.REMOVE;
-				self.refresh_idle_id = 0U;
-				self.refresh ();
+				self.refresh_debounce_id = 0U;
+				self.trigger_async_refresh ();
 				return GLib.Source.REMOVE;
 			});
+		}
+
+		static bool is_excluded_system_aumid (string alow)
+		{
+			if (alow.has_prefix ("windows.") || alow.has_prefix ("microsoftwindows."))
+				return true;
+			string[] builtin_prefixes = {
+				"microsoft.windowscalculator",
+				"microsoft.windows.photos",
+				"microsoft.windowscamera",
+				"microsoft.windowsstore",
+				"microsoft.windowsnotepad",
+				"microsoft.paint",
+				"microsoft.screensketch",
+				"microsoft.windowsalarms",
+				"microsoft.windowsfeedbackhub",
+				"microsoft.windowssoundrecorder",
+				"microsoft.windowsterminal",
+				"microsoft.gethelp",
+				"microsoft.getstarted",
+				"microsoft.yourphone",
+				"microsoft.sechealthui",
+				"microsoft.bingweather",
+				"microsoft.bingnews",
+				"microsoft.zunevideo",
+				"microsoft.zunemusic",
+				"microsoft.microsoftstickynotes",
+				"microsoft.todos",
+				"microsoft.desktopappinstaller",
+				"microsoft.startexperiencesapp",
+				"microsoft.widgetsplatformruntime",
+				"microsoft.xboxgamingoverlay",
+				"microsoft.people",
+				"microsoft.windowscommunicationsapps"
+			};
+			foreach (unowned string pfx in builtin_prefixes) {
+				if (alow.has_prefix (pfx))
+					return true;
+			}
+			return false;
 		}
 
 		static string extract_exe_basename (string path)
@@ -210,11 +326,11 @@ namespace Plank
 			return base_name.strip ().down ();
 		}
 
-		bool is_excluded_exe (string exe_lower, string full_path_lower)
+		static bool is_excluded_exe (string exe_lower, string full_path_lower, string win_dir_pfx)
 		{
 			if (exe_lower.length == 0 || !exe_lower.has_suffix (".exe"))
 				return true;
-			if (full_path_lower.length > 0 && full_path_lower.has_prefix (win_dir_prefix))
+			if (full_path_lower.length > 0 && full_path_lower.has_prefix (win_dir_pfx))
 				return true;
 
 			switch (exe_lower) {
@@ -278,7 +394,7 @@ namespace Plank
 					continue;
 				if (app.uri.down ().has_prefix ("aumid://")) {
 					string aumid_key = app.uri.substring (8).strip ().down ();
-					if (aumid_key.length > 0 && !apps_by_aumid.has_key (aumid_key))
+					if (aumid_key.length > 0 && !is_excluded_system_aumid (aumid_key) && !apps_by_aumid.has_key (aumid_key))
 						apps_by_aumid.set (aumid_key, app);
 					continue;
 				}
@@ -294,7 +410,7 @@ namespace Plank
 				string exe_full = argv[0].strip ();
 				string exe_base = extract_exe_basename (exe_full);
 				string exe_full_low = exe_full.down ().replace ("/", "\\");
-				if (is_excluded_exe (exe_base, exe_full_low))
+				if (is_excluded_exe (exe_base, exe_full_low, win_dir_prefix))
 					continue;
 				if (!apps_by_exe.has_key (exe_base))
 					apps_by_exe.set (exe_base, app);
@@ -302,10 +418,28 @@ namespace Plank
 			app_index_dirty = false;
 		}
 
-		void refresh ()
+		static bool is_worker_pid (int pid)
+		{
+			if (pid <= 0)
+				return true;
+			string? cmd = null;
+			string? cwd = null;
+			if (Win32AppBridge.get_process_cmdline_and_cwd (pid, out cmd, out cwd) != 0 && cmd != null) {
+				string low = cmd.down ();
+				if (low.contains ("--type=") || low.contains ("crashpad") || low.contains ("--utility-sub-type="))
+					return true;
+			}
+			return false;
+		}
+
+		void trigger_async_refresh ()
 		{
 			if (!started)
 				return;
+			if (scan_in_flight) {
+				scan_rescan_needed = true;
+				return;
+			}
 			if (app_index_dirty || (apps_by_exe.size == 0 && apps_by_aumid.size == 0))
 				rebuild_app_index ();
 
@@ -319,35 +453,93 @@ namespace Plank
 					visible_aumids.add (win.DesktopFileName.down ());
 			}
 
-			var app_sys = Win32AppSystem.get_default ();
-			var active_bg = new Gee.HashMap<string, AppDescriptor> ();
-			var active_pids = new Gee.HashMap<string, int> ();
-			foreach (var proc in app_sys.scan_user_processes ()) {
-				string full_low = proc.exe_realpath.down ().replace ("/", "\\");
-				string exe_base = extract_exe_basename (proc.exe_realpath);
-				if (is_excluded_exe (exe_base, full_low))
-					continue;
-				if (!visible_exes.contains (exe_base) && apps_by_exe.has_key (exe_base)) {
-					if (!active_bg.has_key (exe_base)) {
-						active_bg.set (exe_base, apps_by_exe[exe_base]);
-						active_pids.set (exe_base, proc.pid);
+			var snap_exes = new Gee.HashMap<string, AppDescriptor> ();
+			foreach (var e in apps_by_exe.entries)
+				snap_exes.set (e.key, e.value);
+			var snap_aumids = new Gee.HashMap<string, AppDescriptor> ();
+			foreach (var e in apps_by_aumid.entries)
+				snap_aumids.set (e.key, e.value);
+
+			scan_in_flight = true;
+			scan_rescan_needed = false;
+			GLib.WeakRef weak_self = GLib.WeakRef (this);
+			string win_pfx = win_dir_prefix;
+
+			new Thread<void*> ("wayplank-tray-scan", () => {
+				Win32AppBridge.set_thread_low_priority ();
+				var active_bg = new Gee.HashMap<string, AppDescriptor> ();
+				var active_pids = new Gee.HashMap<string, int> ();
+				var pid_is_worker = new Gee.HashMap<string, bool> ();
+
+				// Enumerate directly via Win32AppBridge (zero mutation of Win32AppSystem caches
+				// and zero PEB reads on excluded or already-visible processes).
+				Win32AppBridge.enum_processes ((pid, exe_name, exe_path) => {
+					if (pid <= 0 || exe_path.length == 0)
+						return;
+					string full_low = exe_path.down ().replace ("/", "\\");
+					string exe_base = extract_exe_basename (exe_path);
+					if (is_excluded_exe (exe_base, full_low, win_pfx))
+						return;
+					// Visible apps (including MSIX/Store apps whose DesktopFileName may be empty)
+					// must NEVER be surfaced as background tray icons.
+					if (visible_exes.contains (exe_base))
+						return;
+
+					if (snap_exes.has_key (exe_base)) {
+						bool worker = is_worker_pid (pid);
+						if (!active_bg.has_key (exe_base)) {
+							active_bg.set (exe_base, snap_exes[exe_base]);
+							active_pids.set (exe_base, pid);
+							pid_is_worker.set (exe_base, worker);
+						} else if (pid_is_worker.get (exe_base) && !worker) {
+							active_pids.set (exe_base, pid);
+							pid_is_worker.set (exe_base, false);
+						}
+						return;
 					}
-					continue;
-				}
-				if (apps_by_aumid.size > 0 && proc.pid > 0) {
-					string? aumid = Win32AppBridge.get_process_aumid (proc.pid);
-					if (aumid != null && aumid.length > 0) {
-						string alow = aumid.down ();
-						if (!visible_aumids.contains (alow) && apps_by_aumid.has_key (alow)) {
-							string ukey = "aumid:" + alow;
-							if (!active_bg.has_key (ukey)) {
-								active_bg.set (ukey, apps_by_aumid[alow]);
-								active_pids.set (ukey, proc.pid);
+					if (snap_aumids.size > 0) {
+						string? aumid = Win32AppBridge.get_process_aumid (pid);
+						if (aumid != null && aumid.length > 0) {
+							string alow = aumid.down ();
+							if (!visible_aumids.contains (alow) && snap_aumids.has_key (alow)) {
+								string ukey = "aumid:" + alow;
+								bool worker = is_worker_pid (pid);
+								if (!active_bg.has_key (ukey)) {
+									active_bg.set (ukey, snap_aumids[alow]);
+									active_pids.set (ukey, pid);
+									pid_is_worker.set (ukey, worker);
+								} else if (pid_is_worker.get (ukey) && !worker) {
+									active_pids.set (ukey, pid);
+									pid_is_worker.set (ukey, false);
+								}
 							}
 						}
 					}
-				}
-			}
+				});
+
+				GLib.Idle.add (() => {
+					var self = (Win32TrayBus?) weak_self.get ();
+					if (self == null)
+						return GLib.Source.REMOVE;
+					self.scan_in_flight = false;
+					if (self.started) {
+						self.apply_scan_results (active_bg, active_pids);
+						if (self.scan_rescan_needed) {
+							self.scan_rescan_needed = false;
+							self.trigger_async_refresh ();
+						}
+					}
+					return GLib.Source.REMOVE;
+				});
+				return null;
+			});
+		}
+
+		void apply_scan_results (Gee.HashMap<string, AppDescriptor> active_bg, Gee.HashMap<string, int> active_pids)
+		{
+			if (!started)
+				return;
+			var app_sys = Win32AppSystem.get_default ();
 
 			// Emit removals first
 			var removed = new Gee.ArrayList<string> ();
@@ -400,6 +592,7 @@ namespace Plank
 				item_pids.set (k, pid);
 				item_added (k);
 			}
+			sync_pid_watchers ();
 		}
 	}
 }

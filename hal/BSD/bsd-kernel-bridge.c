@@ -994,18 +994,20 @@ bsd_kernel_list_network_interfaces (BsdNetInterfaceCallback cb, gpointer user_da
 				ireq.i_data = bssid;
 				ireq.i_len = sizeof (bssid);
 				if (ioctl (sock, SIOCG80211, &ireq) == 0) {
-					uint8_t stabuf[sizeof (struct ieee80211req_sta_req) + sizeof (struct ieee80211req_sta_info) + 256];
-					memset (stabuf, 0, sizeof (stabuf));
-					struct ieee80211req_sta_req *sr = (struct ieee80211req_sta_req *) (void *) stabuf;
-					memcpy (sr->is_u.macaddr, bssid, IEEE80211_ADDR_LEN);
+					union {
+						struct ieee80211req_sta_req sr;
+						uint8_t raw[4096];
+					} stau;
+					memset (&stau, 0, sizeof (stau));
+					memcpy (stau.sr.is_u.macaddr, bssid, IEEE80211_ADDR_LEN);
 					memset (&ireq, 0, sizeof (ireq));
 					g_strlcpy (ireq.i_name, ifa->ifa_name, sizeof (ireq.i_name));
 					ireq.i_type = IEEE80211_IOC_STA_INFO;
-					ireq.i_data = stabuf;
-					ireq.i_len = (int) sizeof (stabuf);
+					ireq.i_data = stau.raw;
+					ireq.i_len = (int) sizeof (stau.raw);
 					if (ioctl (sock, SIOCG80211, &ireq) == 0
-						&& ireq.i_len >= (int) (sizeof (struct ieee80211req_sta_req) + sizeof (struct ieee80211req_sta_info))) {
-						const struct ieee80211req_sta_info *si = &sr->info[0];
+						&& ireq.i_len >= (int) sizeof (struct ieee80211req_sta_info)) {
+						const struct ieee80211req_sta_info *si = &stau.sr.info[0];
 						int noise_dbm = (si->isi_noise < 0) ? (int) si->isi_noise : -95;
 						int dbm = noise_dbm + ((int) si->isi_rssi / 2);
 						if (dbm <= -100)

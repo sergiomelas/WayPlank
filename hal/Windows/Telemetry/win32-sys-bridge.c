@@ -44,6 +44,7 @@
 #include <shobjidl.h>
 #include <mmdeviceapi.h>
 #include <endpointvolume.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #endif
@@ -202,14 +203,14 @@ static PFN_Sys_SHGetKnownFolderItem
 sys_get_sh_known_folder_item (void)
 {
 	static PFN_Sys_SHGetKnownFolderItem pfn = NULL;
-	static int resolved = 0;
-	if (!resolved) {
-		resolved = 1;
+	static gsize kf_init = 0;
+	if (g_once_init_enter (&kf_init)) {
 		HMODULE hShell = GetModuleHandleW (L"shell32.dll");
 		if (hShell == NULL)
 			hShell = LoadLibraryW (L"shell32.dll");
 		if (hShell != NULL)
 			pfn = (PFN_Sys_SHGetKnownFolderItem) (void *) GetProcAddress (hShell, "SHGetKnownFolderItem");
+		g_once_init_leave (&kf_init, 1);
 	}
 	return pfn;
 }
@@ -438,11 +439,10 @@ eject_disk_devnode_by_number (DWORD target_dev_num, DWORD target_dev_type)
 {
 	typedef DWORD (WINAPI *PFN_CM_Get_Parent) (DWORD *, DWORD, ULONG);
 	typedef DWORD (WINAPI *PFN_CM_Request_Device_EjectW) (DWORD, int *, LPWSTR, ULONG, ULONG);
-	static int cm_loaded = 0;
+	static gsize cm_init = 0;
 	static PFN_CM_Get_Parent pCmGetParent = NULL;
 	static PFN_CM_Request_Device_EjectW pCmEject = NULL;
-	if (!cm_loaded) {
-		cm_loaded = 1;
+	if (g_once_init_enter (&cm_init)) {
 		HMODULE hCm = LoadLibraryW (L"cfgmgr32.dll");
 		if (hCm == NULL)
 			hCm = GetModuleHandleW (L"setupapi.dll");
@@ -450,6 +450,7 @@ eject_disk_devnode_by_number (DWORD target_dev_num, DWORD target_dev_type)
 			pCmGetParent = (PFN_CM_Get_Parent) (void *) GetProcAddress (hCm, "CM_Get_Parent");
 			pCmEject = (PFN_CM_Request_Device_EjectW) (void *) GetProcAddress (hCm, "CM_Request_Device_EjectW");
 		}
+		g_once_init_leave (&cm_init, 1);
 	}
 	if (pCmGetParent == NULL || pCmEject == NULL)
 		return 0;
@@ -475,7 +476,7 @@ eject_disk_devnode_by_number (DWORD target_dev_num, DWORD target_dev_type)
 	for (DWORD idx = 0; SetupDiEnumDeviceInterfaces (hDevInfo, NULL, iface_guid, idx, &if_data); idx++) {
 		DWORD req_sz = 0;
 		SetupDiGetDeviceInterfaceDetailW (hDevInfo, &if_data, NULL, 0, &req_sz, NULL);
-		if (req_sz == 0 || req_sz > 4096)
+		if (req_sz < sizeof (SP_DEVICE_INTERFACE_DETAIL_DATA_W) || req_sz > 4096)
 			continue;
 
 		SP_DEVICE_INTERFACE_DETAIL_DATA_W *detail = (SP_DEVICE_INTERFACE_DETAIL_DATA_W *) g_malloc0 (req_sz);
@@ -493,11 +494,22 @@ eject_disk_devnode_by_number (DWORD target_dev_num, DWORD target_dev_type)
 					&& sdn.DeviceNumber == target_dev_num
 					&& sdn.DeviceType == target_dev_type) {
 					CloseHandle (hDisk);
-					DWORD parent_inst = 0;
-					if (pCmGetParent (&parent_inst, dev_data.DevInst, 0) == 0 && parent_inst != 0) {
-						int veto_type = 0;
-						if (pCmEject (parent_inst, &veto_type, NULL, 0, 0) == 0 && veto_type == 0)
-							ejected = 1;
+					DWORD dev_caps = 0;
+					BOOL has_caps = SetupDiGetDeviceRegistryPropertyW (
+						hDevInfo, &dev_data, SPDRP_CAPABILITIES, NULL,
+						(PBYTE) &dev_caps, sizeof (dev_caps), NULL
+					);
+					/* Verify removable/ejectable capability (fail closed if caps unavailable, except CD-ROM) */
+					if (target_dev_type == FILE_DEVICE_CD_ROM
+						|| (has_caps && (dev_caps & (0x02U /* CM_DEVCAP_EJECTSUPPORTED */
+							| 0x04U /* CM_DEVCAP_REMOVABLE */
+							| 0x80U /* CM_DEVCAP_SURPRISEREMOVALOK */)) != 0)) {
+						DWORD parent_inst = 0;
+						if (pCmGetParent (&parent_inst, dev_data.DevInst, 0) == 0 && parent_inst != 0) {
+							int veto_type = 0;
+							if (pCmEject (parent_inst, &veto_type, NULL, 0, 0) == 0 && veto_type == 0)
+								ejected = 1;
+						}
 					}
 					g_free (detail);
 					break;
@@ -558,9 +570,12 @@ win32_sys_eject_drive (const char *drive_root)
 #ifdef _WIN32
 	if (drive_root == NULL || drive_root[0] == '\0')
 		return 0;
+	char ch = drive_root[0];
+	if (!((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')))
+		return 0;
 	WCHAR dev[16];
 	dev[0] = L'\\'; dev[1] = L'\\'; dev[2] = L'.'; dev[3] = L'\\';
-	dev[4] = (WCHAR) drive_root[0];
+	dev[4] = (WCHAR) ((ch >= 'a' && ch <= 'z') ? (ch - 'a' + 'A') : ch);
 	dev[5] = L':'; dev[6] = L'\0';
 
 	HANDLE hVol = CreateFileW (
@@ -572,6 +587,18 @@ win32_sys_eject_drive (const char *drive_root)
 		0,
 		NULL
 	);
+	if (hVol == INVALID_HANDLE_VALUE) {
+		/* Read-only media fallback (CD-ROM, write-protected SD cards) */
+		hVol = CreateFileW (
+			dev,
+			GENERIC_READ,
+			FILE_SHARE_READ | FILE_SHARE_WRITE,
+			NULL,
+			OPEN_EXISTING,
+			0,
+			NULL
+		);
+	}
 	if (hVol == INVALID_HANDLE_VALUE)
 		return 0;
 
@@ -722,6 +749,7 @@ typedef LONG (WINAPI *PFN_PdhGetFormattedCounterValue) (HANDLE, DWORD, LPDWORD, 
 static int g_pdh_inited = 0;
 static int g_pdh_primed = 0;
 static HANDLE g_pdh_query = NULL;
+static HMODULE g_pdh_mod = NULL;
 static HANDLE g_pdh_counter = NULL;
 static PFN_PdhCollectQueryData g_pdh_collect = NULL;
 static PFN_PdhGetFormattedCounterValue g_pdh_get_fmt = NULL;
@@ -735,7 +763,9 @@ win32_sys_sample_disk_io (void)
 	G_LOCK (pdh_disk_io);
 	if (!g_pdh_inited) {
 		g_pdh_inited = 1;
-		HMODULE hPdh = LoadLibraryW (L"pdh.dll");
+		if (g_pdh_mod == NULL)
+			g_pdh_mod = LoadLibraryW (L"pdh.dll");
+		HMODULE hPdh = g_pdh_mod;
 		if (hPdh != NULL) {
 			PFN_PdhOpenQueryW pOpen = (PFN_PdhOpenQueryW) (void *) GetProcAddress (hPdh, "PdhOpenQueryW");
 			PFN_PdhAddEnglishCounterW pAdd = (PFN_PdhAddEnglishCounterW) (void *) GetProcAddress (hPdh, "PdhAddEnglishCounterW");
@@ -1220,24 +1250,24 @@ static PFN_GetBright pfn_GetBright = NULL;
 static PFN_SetBright pfn_SetBright = NULL;
 static PFN_GetVCP pfn_GetVCP = NULL;
 static PFN_SetVCP pfn_SetVCP = NULL;
-static int g_dxva2_loaded = 0;
+static gsize g_dxva2_init = 0;
 
 static void
 ensure_dxva2 (void)
 {
-	if (g_dxva2_loaded)
-		return;
-	g_dxva2_loaded = 1;
-	HMODULE h = LoadLibraryW (L"dxva2.dll");
-	if (h == NULL)
-		return;
-	pfn_GetNumPhys = (PFN_GetNumPhys) GetProcAddress (h, "GetNumberOfPhysicalMonitorsFromHMONITOR");
-	pfn_GetPhys = (PFN_GetPhys) GetProcAddress (h, "GetPhysicalMonitorsFromHMONITOR");
-	pfn_DestroyPhys = (PFN_DestroyPhys) GetProcAddress (h, "DestroyPhysicalMonitors");
-	pfn_GetBright = (PFN_GetBright) GetProcAddress (h, "GetMonitorBrightness");
-	pfn_SetBright = (PFN_SetBright) GetProcAddress (h, "SetMonitorBrightness");
-	pfn_GetVCP = (PFN_GetVCP) GetProcAddress (h, "GetVCPFeatureAndVCPFeatureReply");
-	pfn_SetVCP = (PFN_SetVCP) GetProcAddress (h, "SetVCPFeature");
+	if (g_once_init_enter (&g_dxva2_init)) {
+		HMODULE h = LoadLibraryW (L"dxva2.dll");
+		if (h != NULL) {
+			pfn_GetNumPhys = (PFN_GetNumPhys) GetProcAddress (h, "GetNumberOfPhysicalMonitorsFromHMONITOR");
+			pfn_GetPhys = (PFN_GetPhys) GetProcAddress (h, "GetPhysicalMonitorsFromHMONITOR");
+			pfn_DestroyPhys = (PFN_DestroyPhys) GetProcAddress (h, "DestroyPhysicalMonitors");
+			pfn_GetBright = (PFN_GetBright) GetProcAddress (h, "GetMonitorBrightness");
+			pfn_SetBright = (PFN_SetBright) GetProcAddress (h, "SetMonitorBrightness");
+			pfn_GetVCP = (PFN_GetVCP) GetProcAddress (h, "GetVCPFeatureAndVCPFeatureReply");
+			pfn_SetVCP = (PFN_SetVCP) GetProcAddress (h, "SetVCPFeature");
+		}
+		g_once_init_leave (&g_dxva2_init, 1);
+	}
 }
 
 typedef struct {
@@ -1457,15 +1487,15 @@ win32_query_if_octets (NET_LUID luid, DWORD if_index, uint64_t *out_rx, uint64_t
 
 	/* Official Vista+/Win7+ 64-bit counter API GetIfEntry2 from already-linked iphlpapi.dll */
 	typedef DWORD (WINAPI *PFN_GetIfEntry2) (PMIB_IF_ROW2);
-	static int resolved = 0;
+	static gsize ife2_init = 0;
 	static PFN_GetIfEntry2 pGetIfEntry2 = NULL;
-	if (!resolved) {
-		resolved = 1;
+	if (g_once_init_enter (&ife2_init)) {
 		HMODULE hIp = GetModuleHandleW (L"iphlpapi.dll");
 		if (hIp == NULL)
 			hIp = LoadLibraryW (L"iphlpapi.dll");
 		if (hIp != NULL)
 			pGetIfEntry2 = (PFN_GetIfEntry2) (void *) GetProcAddress (hIp, "GetIfEntry2");
+		g_once_init_leave (&ife2_init, 1);
 	}
 
 	if (pGetIfEntry2 != NULL) {
@@ -1534,15 +1564,14 @@ query_wifi_signal_and_ssid_for_adapter (const char *adapter_guid_str, char **out
 	typedef DWORD (WINAPI *PFN_WlanQueryInterface) (HANDLE, const GUID *, DWORD, PVOID, PDWORD, PVOID *, DWORD *);
 	typedef void  (WINAPI *PFN_WlanFreeMemory) (PVOID);
 
-	static int resolved = 0;
+	static gsize wlan_init = 0;
 	static PFN_WlanOpenHandle pOpen = NULL;
 	static PFN_WlanCloseHandle pClose = NULL;
 	static PFN_WlanEnumInterfaces pEnum = NULL;
 	static PFN_WlanQueryInterface pQuery = NULL;
 	static PFN_WlanFreeMemory pFree = NULL;
 
-	if (!resolved) {
-		resolved = 1;
+	if (g_once_init_enter (&wlan_init)) {
 		HMODULE hWlan = LoadLibraryW (L"wlanapi.dll");
 		if (hWlan != NULL) {
 			pOpen = (PFN_WlanOpenHandle) (void *) GetProcAddress (hWlan, "WlanOpenHandle");
@@ -1551,6 +1580,7 @@ query_wifi_signal_and_ssid_for_adapter (const char *adapter_guid_str, char **out
 			pQuery = (PFN_WlanQueryInterface) (void *) GetProcAddress (hWlan, "WlanQueryInterface");
 			pFree = (PFN_WlanFreeMemory) (void *) GetProcAddress (hWlan, "WlanFreeMemory");
 		}
+		g_once_init_leave (&wlan_init, 1);
 	}
 	if (!pOpen || !pClose || !pEnum || !pQuery || !pFree)
 		return -1;
@@ -1803,13 +1833,13 @@ win32_sys_get_user_and_host (char **out_user, char **out_host)
 
 	/* Prefer human full display name (secur32.dll!GetUserNameExW NameDisplay=3) */
 	typedef BOOLEAN (WINAPI *PFN_GetUserNameExW) (int, LPWSTR, PULONG);
-	static int sec_loaded = 0;
+	static gsize sec_init = 0;
 	static PFN_GetUserNameExW pGetUserNameExW = NULL;
-	if (!sec_loaded) {
-		sec_loaded = 1;
+	if (g_once_init_enter (&sec_init)) {
 		HMODULE hSec = LoadLibraryW (L"secur32.dll");
 		if (hSec != NULL)
 			pGetUserNameExW = (PFN_GetUserNameExW) (void *) GetProcAddress (hSec, "GetUserNameExW");
+		g_once_init_leave (&sec_init, 1);
 	}
 	ULONG dlen = 256;
 	if (pGetUserNameExW == NULL || !pGetUserNameExW (3 /* NameDisplay */, user_w, &dlen) || user_w[0] == L'\0') {
@@ -1838,13 +1868,13 @@ win32_sys_query_power_caps (int *can_hibernate, int *can_hybrid_sleep)
 	if (can_hybrid_sleep) *can_hybrid_sleep = 0;
 #ifdef _WIN32
 	typedef BOOLEAN (WINAPI *PFN_GetPwrCapabilities) (PSYSTEM_POWER_CAPABILITIES);
-	static int loaded = 0;
+	static gsize pwr_init = 0;
 	static PFN_GetPwrCapabilities pfn = NULL;
-	if (!loaded) {
-		loaded = 1;
+	if (g_once_init_enter (&pwr_init)) {
 		HMODULE hPowr = LoadLibraryW (L"powrprof.dll");
 		if (hPowr != NULL)
 			pfn = (PFN_GetPwrCapabilities) (void *) GetProcAddress (hPowr, "GetPwrCapabilities");
+		g_once_init_leave (&pwr_init, 1);
 	}
 	if (pfn != NULL) {
 		SYSTEM_POWER_CAPABILITIES spc;
@@ -1889,13 +1919,13 @@ win32_sys_switch_user (void)
 #ifdef _WIN32
 	/* Official WTSDisconnectSession (works on Windows Home where tsdiscon.exe is absent) */
 	typedef BOOL (WINAPI *PFN_WTSDisconnectSession) (HANDLE, DWORD, BOOL);
-	static int wts_loaded = 0;
+	static gsize wts_init = 0;
 	static PFN_WTSDisconnectSession pWtsDisc = NULL;
-	if (!wts_loaded) {
-		wts_loaded = 1;
+	if (g_once_init_enter (&wts_init)) {
 		HMODULE hWts = LoadLibraryW (L"wtsapi32.dll");
 		if (hWts != NULL)
 			pWtsDisc = (PFN_WTSDisconnectSession) (void *) GetProcAddress (hWts, "WTSDisconnectSession");
+		g_once_init_leave (&wts_init, 1);
 	}
 	if (pWtsDisc != NULL && pWtsDisc (NULL /* WTS_CURRENT_SERVER_HANDLE */, (DWORD) -1 /* WTS_CURRENT_SESSION */, FALSE))
 		return 1;
@@ -1920,12 +1950,12 @@ win32_sys_suspend (int hibernate)
 	typedef BOOLEAN (WINAPI *PFN_SetSuspendState) (BOOLEAN, BOOLEAN, BOOLEAN);
 	static HMODULE hPowr = NULL;
 	static PFN_SetSuspendState pfn = NULL;
-	static int loaded = 0;
-	if (!loaded) {
-		loaded = 1;
+	static gsize susp_init = 0;
+	if (g_once_init_enter (&susp_init)) {
 		hPowr = LoadLibraryW (L"powrprof.dll");
 		if (hPowr != NULL)
-			pfn = (PFN_SetSuspendState) GetProcAddress (hPowr, "SetSuspendState");
+			pfn = (PFN_SetSuspendState) (void *) GetProcAddress (hPowr, "SetSuspendState");
+		g_once_init_leave (&susp_init, 1);
 	}
 	if (pfn != NULL)
 		pfn (hibernate ? TRUE : FALSE, FALSE, FALSE);
@@ -2022,13 +2052,13 @@ win32_sys_query_dnd_inhibited (void)
 
 	/* 1. Windows 10/11 Focus Assist / Quiet Hours via WNF (ntdll.dll, dynamic) */
 	typedef LONG (WINAPI *PFN_NtQueryWnfStateData) (const ULONG *, const void *, const void *, ULONG *, void *, ULONG *);
-	static int wnf_resolved = 0;
+	static gsize wnf_init = 0;
 	static PFN_NtQueryWnfStateData pNtWnf = NULL;
-	if (!wnf_resolved) {
-		wnf_resolved = 1;
+	if (g_once_init_enter (&wnf_init)) {
 		HMODULE hNt = GetModuleHandleW (L"ntdll.dll");
 		if (hNt != NULL)
 			pNtWnf = (PFN_NtQueryWnfStateData) (void *) GetProcAddress (hNt, "NtQueryWnfStateData");
+		g_once_init_leave (&wnf_init, 1);
 	}
 	if (pNtWnf != NULL) {
 		/* WNF_SHEL_QUIETHOURS_ACTIVE_PROFILE_CHANGED */
@@ -2044,15 +2074,15 @@ win32_sys_query_dnd_inhibited (void)
 
 	/* 2. Official Shell user notification state (busy / D3D fullscreen / presentation) */
 	typedef HRESULT (WINAPI *PFN_SHQueryUserNotificationState) (int *);
-	static int sh_resolved = 0;
+	static gsize sh_init = 0;
 	static PFN_SHQueryUserNotificationState pQuns = NULL;
-	if (!sh_resolved) {
-		sh_resolved = 1;
+	if (g_once_init_enter (&sh_init)) {
 		HMODULE hShell = GetModuleHandleW (L"shell32.dll");
 		if (hShell == NULL)
 			hShell = LoadLibraryW (L"shell32.dll");
 		if (hShell != NULL)
 			pQuns = (PFN_SHQueryUserNotificationState) (void *) GetProcAddress (hShell, "SHQueryUserNotificationState");
+		g_once_init_leave (&sh_init, 1);
 	}
 	if (pQuns != NULL) {
 		int state = 0;
@@ -2108,14 +2138,43 @@ win32_sys_set_dnd_inhibited (int inhibited)
 }
 
 #ifdef _WIN32
+typedef struct {
+	volatile gint refcount;
+	HANDLE h_stop;
+	HANDLE h_reg;
+	HKEY h_key;
+} DndWatchCtx;
+
+static DndWatchCtx *
+dnd_watch_ctx_ref (DndWatchCtx *ctx)
+{
+	if (ctx != NULL)
+		g_atomic_int_inc (&ctx->refcount);
+	return ctx;
+}
+
+static void
+dnd_watch_ctx_unref (DndWatchCtx *ctx)
+{
+	if (ctx == NULL)
+		return;
+	if (g_atomic_int_dec_and_test (&ctx->refcount)) {
+		if (ctx->h_key != NULL)
+			RegCloseKey (ctx->h_key);
+		if (ctx->h_reg != NULL)
+			CloseHandle (ctx->h_reg);
+		if (ctx->h_stop != NULL)
+			CloseHandle (ctx->h_stop);
+		g_free (ctx);
+	}
+}
+
 G_LOCK_DEFINE_STATIC (dnd_watch);
 static Win32SysDndCallback g_dnd_cb = NULL;
 static guint g_dnd_idle_id = 0;
 static int g_dnd_pending_state = 0;
 static HANDLE g_dnd_thread = NULL;
-static HANDLE g_dnd_stop_event = NULL;
-static HANDLE g_dnd_reg_event = NULL;
-static HKEY g_dnd_reg_key = NULL;
+static DndWatchCtx *g_dnd_ctx = NULL;
 
 static gboolean
 dispatch_dnd_idle (gpointer user_data)
@@ -2136,14 +2195,16 @@ dispatch_dnd_idle (gpointer user_data)
 static DWORD WINAPI
 dnd_watch_thread_proc (LPVOID param)
 {
-	(void) param;
-	HANDLE waits[2] = { g_dnd_stop_event, g_dnd_reg_event };
+	DndWatchCtx *ctx = (DndWatchCtx *) param;
+	if (ctx == NULL)
+		return 0;
+	HANDLE waits[2] = { ctx->h_stop, ctx->h_reg };
 	for (;;) {
 		LONG rc = RegNotifyChangeKeyValue (
-			g_dnd_reg_key,
+			ctx->h_key,
 			FALSE,
 			REG_NOTIFY_CHANGE_LAST_SET,
-			g_dnd_reg_event,
+			ctx->h_reg,
 			TRUE
 		);
 		if (rc != ERROR_SUCCESS)
@@ -2158,6 +2219,7 @@ dnd_watch_thread_proc (LPVOID param)
 			g_dnd_idle_id = g_idle_add (dispatch_dnd_idle, NULL);
 		G_UNLOCK (dnd_watch);
 	}
+	dnd_watch_ctx_unref (ctx);
 	return 0;
 }
 
@@ -2170,29 +2232,19 @@ stop_dnd_watcher_internal (void)
 		g_source_remove (g_dnd_idle_id);
 		g_dnd_idle_id = 0;
 	}
-	HANDLE h_stop = g_dnd_stop_event;
+	DndWatchCtx *ctx = g_dnd_ctx;
+	g_dnd_ctx = NULL;
 	HANDLE h_thr = g_dnd_thread;
 	g_dnd_thread = NULL;
 	G_UNLOCK (dnd_watch);
 
-	if (h_stop != NULL)
-		SetEvent (h_stop);
+	if (ctx != NULL && ctx->h_stop != NULL)
+		SetEvent (ctx->h_stop);
 	if (h_thr != NULL) {
 		WaitForSingleObject (h_thr, 2000);
 		CloseHandle (h_thr);
 	}
-	if (g_dnd_stop_event != NULL) {
-		CloseHandle (g_dnd_stop_event);
-		g_dnd_stop_event = NULL;
-	}
-	if (g_dnd_reg_event != NULL) {
-		CloseHandle (g_dnd_reg_event);
-		g_dnd_reg_event = NULL;
-	}
-	if (g_dnd_reg_key != NULL) {
-		RegCloseKey (g_dnd_reg_key);
-		g_dnd_reg_key = NULL;
-	}
+	dnd_watch_ctx_unref (ctx);
 }
 #endif
 
@@ -2205,13 +2257,20 @@ win32_sys_set_dnd_callback (Win32SysDndCallback cb)
 		return 0;
 	}
 
+	int need_restart = 0;
 	G_LOCK (dnd_watch);
 	if (g_dnd_thread != NULL) {
-		g_dnd_cb = cb;
-		G_UNLOCK (dnd_watch);
-		return 1;
+		if (WaitForSingleObject (g_dnd_thread, 0) == WAIT_TIMEOUT) {
+			g_dnd_cb = cb;
+			G_UNLOCK (dnd_watch);
+			return 1;
+		}
+		need_restart = 1;
 	}
 	G_UNLOCK (dnd_watch);
+
+	if (need_restart)
+		stop_dnd_watcher_internal ();
 
 	HKEY hKey = NULL;
 	LONG rc = RegCreateKeyExW (
@@ -2237,15 +2296,20 @@ win32_sys_set_dnd_callback (Win32SysDndCallback cb)
 		return 0;
 	}
 
-	g_dnd_reg_key = hKey;
-	g_dnd_stop_event = hStop;
-	g_dnd_reg_event = hReg;
+	DndWatchCtx *ctx = g_new0 (DndWatchCtx, 1);
+	ctx->refcount = 1;
+	ctx->h_key = hKey;
+	ctx->h_stop = hStop;
+	ctx->h_reg = hReg;
+
 	G_LOCK (dnd_watch);
+	g_dnd_ctx = ctx;
 	g_dnd_cb = cb;
 	G_UNLOCK (dnd_watch);
 
-	HANDLE hThr = CreateThread (NULL, 0, dnd_watch_thread_proc, NULL, 0, NULL);
+	HANDLE hThr = CreateThread (NULL, 0, dnd_watch_thread_proc, dnd_watch_ctx_ref (ctx), 0, NULL);
 	if (hThr == NULL) {
+		dnd_watch_ctx_unref (ctx);
 		stop_dnd_watcher_internal ();
 		return 0;
 	}
@@ -2446,10 +2510,10 @@ win32_sys_http_get_raw (const char *url, int timeout_sec, int require_200, char 
 		return 0;
 
 	static HMODULE hHttp = NULL;
-	static int http_loaded = 0;
-	if (!http_loaded) {
-		http_loaded = 1;
+	static gsize http_init = 0;
+	if (g_once_init_enter (&http_init)) {
 		hHttp = LoadLibraryW (L"winhttp.dll");
+		g_once_init_leave (&http_init, 1);
 	}
 	if (hHttp == NULL)
 		return 0;
@@ -3053,13 +3117,17 @@ win32_sys_get_os_version (void)
  * ============================================================================ */
 
 #ifdef _WIN32
-static void
-build_user_pipe_name (const char *dock_name, WCHAR *out_buf, size_t out_cch)
-{
-	const char *dn = (dock_name != NULL && dock_name[0] != '\0') ? dock_name : "dock1";
-	WCHAR sid_buf[128];
-	sid_buf[0] = L'\0';
+#ifndef PIPE_REJECT_REMOTE_CLIENTS
+#define PIPE_REJECT_REMOTE_CLIENTS 0x00000008
+#endif
+#ifndef FILE_FLAG_FIRST_PIPE_INSTANCE
+#define FILE_FLAG_FIRST_PIPE_INSTANCE 0x00080000
+#endif
 
+static void
+get_current_user_sid_string (WCHAR *sid_buf, size_t sid_cch)
+{
+	sid_buf[0] = L'\0';
 	typedef BOOL (WINAPI *PFN_ConvertSidToStringSidW) (PSID, LPWSTR *);
 	HANDLE hToken = NULL;
 	if (OpenProcessToken (GetCurrentProcess (), TOKEN_QUERY, &hToken)) {
@@ -3075,8 +3143,8 @@ build_user_pipe_name (const char *dock_name, WCHAR *out_buf, size_t out_cch)
 						GetProcAddress (hAdv, "ConvertSidToStringSidW");
 					LPWSTR sid_str = NULL;
 					if (pConv != NULL && pConv (tu->User.Sid, &sid_str) && sid_str != NULL) {
-						wcsncpy (sid_buf, sid_str, (sizeof (sid_buf) / sizeof (WCHAR)) - 1);
-						sid_buf[(sizeof (sid_buf) / sizeof (WCHAR)) - 1] = L'\0';
+						wcsncpy (sid_buf, sid_str, sid_cch - 1);
+						sid_buf[sid_cch - 1] = L'\0';
 						LocalFree (sid_str);
 					}
 				}
@@ -3084,6 +3152,18 @@ build_user_pipe_name (const char *dock_name, WCHAR *out_buf, size_t out_cch)
 			g_free (tbuf);
 		}
 		CloseHandle (hToken);
+	}
+}
+
+static void
+build_user_pipe_name (const char *dock_name, WCHAR *out_buf, size_t out_cch, WCHAR *out_sid, size_t out_sid_cch)
+{
+	const char *dn = (dock_name != NULL && dock_name[0] != '\0') ? dock_name : "dock1";
+	WCHAR sid_buf[128];
+	get_current_user_sid_string (sid_buf, sizeof (sid_buf) / sizeof (WCHAR));
+	if (out_sid != NULL && out_sid_cch > 0) {
+		wcsncpy (out_sid, sid_buf, out_sid_cch - 1);
+		out_sid[out_sid_cch - 1] = L'\0';
 	}
 
 	if (sid_buf[0] == L'\0') {
@@ -3099,6 +3179,7 @@ build_user_pipe_name (const char *dock_name, WCHAR *out_buf, size_t out_cch)
 }
 
 typedef struct {
+	volatile gint refcount;
 	int server_id;
 	WCHAR pipe_name[256];
 	Win32SysIpcHandler handler;
@@ -3110,9 +3191,40 @@ typedef struct {
 	GMutex lock;
 	int stopped;
 	guint pending_idle_id;
+	uint64_t req_gen;
+	uint64_t pending_req_gen;
+	uint64_t pending_resp_gen;
 	char *pending_req;
 	char *pending_resp;
 } Win32SysIpcServer;
+
+static Win32SysIpcServer *
+ipc_server_ref (Win32SysIpcServer *srv)
+{
+	if (srv != NULL)
+		g_atomic_int_inc (&srv->refcount);
+	return srv;
+}
+
+static void
+ipc_server_unref (Win32SysIpcServer *srv)
+{
+	if (srv == NULL)
+		return;
+	if (g_atomic_int_dec_and_test (&srv->refcount)) {
+		if (srv->h_pipe != INVALID_HANDLE_VALUE && srv->h_pipe != NULL) {
+			CloseHandle (srv->h_pipe);
+			srv->h_pipe = INVALID_HANDLE_VALUE;
+		}
+		if (srv->h_stop_event != NULL) CloseHandle (srv->h_stop_event);
+		if (srv->h_io_event != NULL) CloseHandle (srv->h_io_event);
+		if (srv->h_reply_event != NULL) CloseHandle (srv->h_reply_event);
+		g_free (srv->pending_req);
+		g_free (srv->pending_resp);
+		g_mutex_clear (&srv->lock);
+		g_free (srv);
+	}
+}
 
 static gboolean
 ipc_dispatch_idle (gpointer user_data)
@@ -3121,14 +3233,19 @@ ipc_dispatch_idle (gpointer user_data)
 	if (srv == NULL)
 		return G_SOURCE_REMOVE;
 
+	GSource *cur_src = g_main_current_source ();
+	guint cur_id = cur_src ? g_source_get_id (cur_src) : 0;
+
 	g_mutex_lock (&srv->lock);
-	srv->pending_idle_id = 0;
+	if (cur_id != 0 && srv->pending_idle_id == cur_id)
+		srv->pending_idle_id = 0;
 	if (srv->stopped || srv->handler == NULL || srv->pending_req == NULL) {
 		g_mutex_unlock (&srv->lock);
 		return G_SOURCE_REMOVE;
 	}
 	int sid = srv->server_id;
 	Win32SysIpcHandler fn = srv->handler;
+	uint64_t gen = srv->pending_req_gen;
 	char *req = g_strdup (srv->pending_req);
 	g_mutex_unlock (&srv->lock);
 
@@ -3136,25 +3253,40 @@ ipc_dispatch_idle (gpointer user_data)
 	g_free (req);
 
 	g_mutex_lock (&srv->lock);
-	g_free (srv->pending_resp);
-	srv->pending_resp = resp ? resp : g_strdup ("ERR");
-	if (!srv->stopped && srv->h_reply_event != NULL)
-		SetEvent (srv->h_reply_event);
+	if (!srv->stopped && gen == srv->req_gen) {
+		g_free (srv->pending_resp);
+		srv->pending_resp = resp ? resp : g_strdup ("ERR");
+		srv->pending_resp_gen = gen;
+		if (srv->h_reply_event != NULL)
+			SetEvent (srv->h_reply_event);
+	} else {
+		g_free (resp);
+	}
 	g_mutex_unlock (&srv->lock);
 	return G_SOURCE_REMOVE;
 }
 
+/* Tri-state: 1 = I/O succeeded, 0 = stop signaled, -1 = transient client/pipe error */
 static int
 ipc_wait_overlapped (Win32SysIpcServer *srv, HANDLE h_pipe, OVERLAPPED *ov, DWORD *out_bytes)
 {
 	HANDLE waits[2] = { srv->h_stop_event, srv->h_io_event };
 	DWORD wr = WaitForMultipleObjects (2, waits, FALSE, INFINITE);
 	if (wr != WAIT_OBJECT_0 + 1) {
-		CancelIoEx (h_pipe, ov);
+		if (CancelIoEx (h_pipe, ov) || GetLastError () != ERROR_NOT_FOUND) {
+			DWORD dummy = 0;
+			GetOverlappedResult (h_pipe, ov, &dummy, TRUE);
+		}
 		return 0;
 	}
-	if (!GetOverlappedResult (h_pipe, ov, out_bytes, FALSE))
-		return 0;
+	if (!GetOverlappedResult (h_pipe, ov, out_bytes, FALSE)) {
+		DWORD err = GetLastError ();
+		if (err == ERROR_MORE_DATA && out_bytes != NULL && *out_bytes > 0)
+			return 1;
+		if (WaitForSingleObject (srv->h_stop_event, 0) == WAIT_OBJECT_0)
+			return 0;
+		return -1;
+	}
 	return 1;
 }
 
@@ -3166,6 +3298,7 @@ ipc_server_thread_proc (LPVOID param)
 		return 0;
 
 	char req_buf[8192];
+	int consecutive_connect_errors = 0;
 	for (;;) {
 		if (WaitForSingleObject (srv->h_stop_event, 0) == WAIT_OBJECT_0)
 			break;
@@ -3180,12 +3313,25 @@ ipc_server_thread_proc (LPVOID param)
 			DWORD err = GetLastError ();
 			if (err == ERROR_IO_PENDING) {
 				DWORD dummy = 0;
-				if (!ipc_wait_overlapped (srv, srv->h_pipe, &ov, &dummy))
+				int w = ipc_wait_overlapped (srv, srv->h_pipe, &ov, &dummy);
+				if (w == 0)
 					break;
+				if (w < 0) {
+					DisconnectNamedPipe (srv->h_pipe);
+					if (++consecutive_connect_errors >= 5)
+						break;
+					continue;
+				}
 			} else if (err != ERROR_PIPE_CONNECTED) {
-				break;
+				if (WaitForSingleObject (srv->h_stop_event, 0) == WAIT_OBJECT_0)
+					break;
+				DisconnectNamedPipe (srv->h_pipe);
+				if (++consecutive_connect_errors >= 5)
+					break;
+				continue;
 			}
 		}
+		consecutive_connect_errors = 0;
 
 		memset (&ov, 0, sizeof (ov));
 		ResetEvent (srv->h_io_event);
@@ -3195,57 +3341,125 @@ ipc_server_thread_proc (LPVOID param)
 		if (!ok) {
 			DWORD err = GetLastError ();
 			if (err == ERROR_IO_PENDING) {
-				if (!ipc_wait_overlapped (srv, srv->h_pipe, &ov, &nread)) {
+				int w = ipc_wait_overlapped (srv, srv->h_pipe, &ov, &nread);
+				if (w == 0) {
 					DisconnectNamedPipe (srv->h_pipe);
 					break;
 				}
-			} else if (err != ERROR_MORE_DATA) {
+				if (w < 0) {
+					DisconnectNamedPipe (srv->h_pipe);
+					continue;
+				}
+			} else if (err == ERROR_MORE_DATA) {
+				if (!GetOverlappedResult (srv->h_pipe, &ov, &nread, TRUE) && GetLastError () != ERROR_MORE_DATA) {
+					DisconnectNamedPipe (srv->h_pipe);
+					continue;
+				}
+			} else {
 				DisconnectNamedPipe (srv->h_pipe);
 				continue;
 			}
 		}
 
 		if (nread > 0) {
+			if (nread >= sizeof (req_buf))
+				nread = (DWORD) (sizeof (req_buf) - 1);
 			req_buf[nread] = '\0';
+			uint64_t this_gen = 0;
 			g_mutex_lock (&srv->lock);
 			if (srv->stopped) {
 				g_mutex_unlock (&srv->lock);
 				DisconnectNamedPipe (srv->h_pipe);
 				break;
 			}
+			if (srv->pending_idle_id != 0) {
+				g_source_remove (srv->pending_idle_id);
+				srv->pending_idle_id = 0;
+			}
+			this_gen = ++srv->req_gen;
+			srv->pending_req_gen = this_gen;
 			g_free (srv->pending_req);
 			srv->pending_req = g_strdup (req_buf);
 			g_free (srv->pending_resp);
 			srv->pending_resp = NULL;
+			srv->pending_resp_gen = 0;
 			ResetEvent (srv->h_reply_event);
-			srv->pending_idle_id = g_idle_add (ipc_dispatch_idle, srv);
+			srv->pending_idle_id = g_idle_add_full (
+				G_PRIORITY_DEFAULT_IDLE,
+				ipc_dispatch_idle,
+				ipc_server_ref (srv),
+				(GDestroyNotify) ipc_server_unref
+			);
 			g_mutex_unlock (&srv->lock);
 
 			HANDLE rwaits[2] = { srv->h_stop_event, srv->h_reply_event };
 			DWORD rwr = WaitForMultipleObjects (2, rwaits, FALSE, 3000);
 			if (rwr == WAIT_OBJECT_0 + 1) {
 				g_mutex_lock (&srv->lock);
-				char *resp = srv->pending_resp ? g_strdup (srv->pending_resp) : g_strdup ("ERR");
+				int is_stopped = srv->stopped;
+				char *resp = (!is_stopped && srv->pending_resp_gen == this_gen && srv->pending_resp)
+					? g_strdup (srv->pending_resp) : (!is_stopped ? g_strdup ("ERR") : NULL);
 				g_mutex_unlock (&srv->lock);
 
-				DWORD resp_len = (DWORD) strlen (resp);
-				if (resp_len > 16000)
-					resp_len = 16000;
-				memset (&ov, 0, sizeof (ov));
-				ResetEvent (srv->h_io_event);
-				ov.hEvent = srv->h_io_event;
-				DWORD nwritten = 0;
-				if (!WriteFile (srv->h_pipe, resp, resp_len, &nwritten, &ov)) {
-					if (GetLastError () == ERROR_IO_PENDING)
-						ipc_wait_overlapped (srv, srv->h_pipe, &ov, &nwritten);
+				if (resp != NULL) {
+					DWORD resp_len = (DWORD) strlen (resp);
+					if (resp_len > 16000)
+						resp_len = 16000;
+					memset (&ov, 0, sizeof (ov));
+					ResetEvent (srv->h_io_event);
+					ov.hEvent = srv->h_io_event;
+					DWORD nwritten = 0;
+					int write_stopped = 0;
+					int write_ok = 1;
+					if (!WriteFile (srv->h_pipe, resp, resp_len, &nwritten, &ov)) {
+						if (GetLastError () == ERROR_IO_PENDING) {
+							int ww = ipc_wait_overlapped (srv, srv->h_pipe, &ov, &nwritten);
+							if (ww == 0)
+								write_stopped = 1;
+							else if (ww < 0)
+								write_ok = 0;
+						} else {
+							write_ok = 0;
+						}
+					}
+					g_free (resp);
+					if (write_stopped) {
+						DisconnectNamedPipe (srv->h_pipe);
+						break;
+					}
+					/* Bounded cancellable 500 ms drain ReadFile so CallNamedPipeW clients
+					 * receive the full reply before DisconnectNamedPipe discards the buffer. */
+					if (write_ok) {
+						char drain_byte = 0;
+						DWORD ndrain = 0;
+						memset (&ov, 0, sizeof (ov));
+						ResetEvent (srv->h_io_event);
+						ov.hEvent = srv->h_io_event;
+						if (!ReadFile (srv->h_pipe, &drain_byte, 1, &ndrain, &ov)
+							&& GetLastError () == ERROR_IO_PENDING) {
+							HANDLE dwaits[2] = { srv->h_stop_event, srv->h_io_event };
+							DWORD dwr = WaitForMultipleObjects (2, dwaits, FALSE, 500);
+							if (dwr != WAIT_OBJECT_0 + 1) {
+								if (CancelIoEx (srv->h_pipe, &ov) || GetLastError () != ERROR_NOT_FOUND) {
+									DWORD dummy = 0;
+									GetOverlappedResult (srv->h_pipe, &ov, &dummy, TRUE);
+								}
+								if (dwr == WAIT_OBJECT_0) {
+									DisconnectNamedPipe (srv->h_pipe);
+									break;
+								}
+							} else {
+								GetOverlappedResult (srv->h_pipe, &ov, &ndrain, FALSE);
+							}
+						}
+					}
 				}
-				FlushFileBuffers (srv->h_pipe);
-				g_free (resp);
 			}
 		}
 
 		DisconnectNamedPipe (srv->h_pipe);
 	}
+	ipc_server_unref (srv);
 	return 0;
 }
 #endif
@@ -3258,24 +3472,55 @@ win32_sys_ipc_server_start (int server_id, const char *dock_name, Win32SysIpcHan
 		return NULL;
 
 	Win32SysIpcServer *srv = g_new0 (Win32SysIpcServer, 1);
+	srv->refcount = 1;
 	srv->server_id = server_id;
 	srv->handler = handler;
+	srv->h_pipe = INVALID_HANDLE_VALUE;
 	g_mutex_init (&srv->lock);
-	build_user_pipe_name (dock_name, srv->pipe_name, sizeof (srv->pipe_name) / sizeof (WCHAR));
+	WCHAR sid_str[128];
+	build_user_pipe_name (dock_name, srv->pipe_name, sizeof (srv->pipe_name) / sizeof (WCHAR),
+		sid_str, sizeof (sid_str) / sizeof (WCHAR));
+
+	/* Build owner-only DACL (D:P(A;;GA;;;<USER_SID>)) to prevent local pipe squatting */
+	SECURITY_ATTRIBUTES sa;
+	SECURITY_ATTRIBUTES *psa = NULL;
+	PSECURITY_DESCRIPTOR sd = NULL;
+	if (sid_str[0] != L'\0') {
+		typedef BOOL (WINAPI *PFN_ConvertStringSecurityDescriptorToSecurityDescriptorW) (LPCWSTR, DWORD, PSECURITY_DESCRIPTOR *, PULONG);
+		HMODULE hAdv = GetModuleHandleW (L"advapi32.dll");
+		if (hAdv != NULL) {
+			PFN_ConvertStringSecurityDescriptorToSecurityDescriptorW pConvSd =
+				(PFN_ConvertStringSecurityDescriptorToSecurityDescriptorW) (void *)
+				GetProcAddress (hAdv, "ConvertStringSecurityDescriptorToSecurityDescriptorW");
+			if (pConvSd != NULL) {
+				WCHAR sddl[256];
+				_snwprintf (sddl, (sizeof (sddl) / sizeof (WCHAR)) - 1, L"D:P(A;;GA;;;%ls)", sid_str);
+				sddl[(sizeof (sddl) / sizeof (WCHAR)) - 1] = L'\0';
+				if (pConvSd (sddl, 1 /* SDDL_REVISION_1 */, &sd, NULL) && sd != NULL) {
+					memset (&sa, 0, sizeof (sa));
+					sa.nLength = sizeof (sa);
+					sa.lpSecurityDescriptor = sd;
+					sa.bInheritHandle = FALSE;
+					psa = &sa;
+				}
+			}
+		}
+	}
 
 	srv->h_pipe = CreateNamedPipeW (
 		srv->pipe_name,
-		PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED,
-		PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT,
+		PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | FILE_FLAG_FIRST_PIPE_INSTANCE,
+		PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
 		1,
 		16384,
 		16384,
 		0,
-		NULL
+		psa
 	);
+	if (sd != NULL)
+		LocalFree (sd);
 	if (srv->h_pipe == INVALID_HANDLE_VALUE) {
-		g_mutex_clear (&srv->lock);
-		g_free (srv);
+		ipc_server_unref (srv);
 		return NULL;
 	}
 
@@ -3283,23 +3528,14 @@ win32_sys_ipc_server_start (int server_id, const char *dock_name, Win32SysIpcHan
 	srv->h_io_event = CreateEventW (NULL, TRUE, FALSE, NULL);
 	srv->h_reply_event = CreateEventW (NULL, FALSE, FALSE, NULL);
 	if (srv->h_stop_event == NULL || srv->h_io_event == NULL || srv->h_reply_event == NULL) {
-		if (srv->h_stop_event != NULL) CloseHandle (srv->h_stop_event);
-		if (srv->h_io_event != NULL) CloseHandle (srv->h_io_event);
-		if (srv->h_reply_event != NULL) CloseHandle (srv->h_reply_event);
-		CloseHandle (srv->h_pipe);
-		g_mutex_clear (&srv->lock);
-		g_free (srv);
+		ipc_server_unref (srv);
 		return NULL;
 	}
 
-	srv->h_thread = CreateThread (NULL, 0, ipc_server_thread_proc, srv, 0, NULL);
+	srv->h_thread = CreateThread (NULL, 0, ipc_server_thread_proc, ipc_server_ref (srv), 0, NULL);
 	if (srv->h_thread == NULL) {
-		CloseHandle (srv->h_stop_event);
-		CloseHandle (srv->h_io_event);
-		CloseHandle (srv->h_reply_event);
-		CloseHandle (srv->h_pipe);
-		g_mutex_clear (&srv->lock);
-		g_free (srv);
+		ipc_server_unref (srv); /* drop thread ref */
+		ipc_server_unref (srv); /* drop owner ref */
 		return NULL;
 	}
 
@@ -3327,28 +3563,19 @@ win32_sys_ipc_server_stop (void *server_handle)
 		g_source_remove (srv->pending_idle_id);
 		srv->pending_idle_id = 0;
 	}
+	HANDLE h_thr = srv->h_thread;
+	srv->h_thread = NULL;
 	g_mutex_unlock (&srv->lock);
 
 	if (srv->h_stop_event != NULL)
 		SetEvent (srv->h_stop_event);
 	if (srv->h_pipe != INVALID_HANDLE_VALUE && srv->h_pipe != NULL)
 		CancelIoEx (srv->h_pipe, NULL);
-	if (srv->h_thread != NULL) {
-		WaitForSingleObject (srv->h_thread, 2000);
-		CloseHandle (srv->h_thread);
-		srv->h_thread = NULL;
+	if (h_thr != NULL) {
+		WaitForSingleObject (h_thr, 2000);
+		CloseHandle (h_thr);
 	}
-	if (srv->h_pipe != INVALID_HANDLE_VALUE && srv->h_pipe != NULL) {
-		CloseHandle (srv->h_pipe);
-		srv->h_pipe = INVALID_HANDLE_VALUE;
-	}
-	if (srv->h_stop_event != NULL) CloseHandle (srv->h_stop_event);
-	if (srv->h_io_event != NULL) CloseHandle (srv->h_io_event);
-	if (srv->h_reply_event != NULL) CloseHandle (srv->h_reply_event);
-	g_free (srv->pending_req);
-	g_free (srv->pending_resp);
-	g_mutex_clear (&srv->lock);
-	g_free (srv);
+	ipc_server_unref (srv);
 #else
 	(void) server_handle;
 #endif
@@ -3359,8 +3586,10 @@ win32_sys_ipc_client_is_connected (const char *dock_name)
 {
 #ifdef _WIN32
 	WCHAR pipe_name[256];
-	build_user_pipe_name (dock_name, pipe_name, sizeof (pipe_name) / sizeof (WCHAR));
-	return WaitNamedPipeW (pipe_name, 0) ? 1 : 0;
+	build_user_pipe_name (dock_name, pipe_name, sizeof (pipe_name) / sizeof (WCHAR), NULL, 0);
+	if (WaitNamedPipeW (pipe_name, NMPWAIT_NOWAIT))
+		return 1;
+	return (GetLastError () == ERROR_SEM_TIMEOUT) ? 1 : 0;
 #else
 	(void) dock_name;
 	return 0;
@@ -3376,7 +3605,7 @@ win32_sys_ipc_client_call (const char *dock_name, const char *request, char **ou
 	if (request == NULL || request[0] == '\0')
 		return 0;
 	WCHAR pipe_name[256];
-	build_user_pipe_name (dock_name, pipe_name, sizeof (pipe_name) / sizeof (WCHAR));
+	build_user_pipe_name (dock_name, pipe_name, sizeof (pipe_name) / sizeof (WCHAR), NULL, 0);
 
 	char resp_buf[16384];
 	DWORD nread = 0;
@@ -3399,5 +3628,135 @@ win32_sys_ipc_client_call (const char *dock_name, const char *request, char **ou
 	(void) dock_name;
 	(void) request;
 	return 0;
+#endif
+}
+
+/* ============================================================================
+ * 14. Zero-Polling Kernel Process Exit Watcher (RegisterWaitForSingleObject)
+ * ============================================================================ */
+
+#ifdef _WIN32
+typedef struct {
+	volatile gint refcount;
+	int pid;
+	HANDLE h_proc;
+	HANDLE h_wait;
+	Win32SysPidExitCallback cb;
+	GMutex lock;
+	int cancelled;
+	guint idle_id;
+} PidExitWatch;
+
+static PidExitWatch *
+pid_watch_ref (PidExitWatch *w)
+{
+	if (w != NULL)
+		g_atomic_int_inc (&w->refcount);
+	return w;
+}
+
+static void
+pid_watch_unref (PidExitWatch *w)
+{
+	if (w == NULL)
+		return;
+	if (g_atomic_int_dec_and_test (&w->refcount)) {
+		if (w->h_proc != NULL)
+			CloseHandle (w->h_proc);
+		g_mutex_clear (&w->lock);
+		g_free (w);
+	}
+}
+
+static gboolean
+dispatch_pid_exit_idle (gpointer user_data)
+{
+	PidExitWatch *w = (PidExitWatch *) user_data;
+	if (w == NULL)
+		return G_SOURCE_REMOVE;
+	Win32SysPidExitCallback fn = NULL;
+	int pid = 0;
+	g_mutex_lock (&w->lock);
+	w->idle_id = 0;
+	if (!w->cancelled) {
+		fn = w->cb;
+		pid = w->pid;
+	}
+	g_mutex_unlock (&w->lock);
+	if (fn != NULL)
+		fn (pid);
+	return G_SOURCE_REMOVE;
+}
+
+static VOID CALLBACK
+on_pid_exit_wait_cb (PVOID param, BOOLEAN timed_out)
+{
+	(void) timed_out;
+	PidExitWatch *w = (PidExitWatch *) param;
+	if (w == NULL)
+		return;
+	g_mutex_lock (&w->lock);
+	if (!w->cancelled && w->cb != NULL && w->idle_id == 0) {
+		w->idle_id = g_idle_add_full (
+			G_PRIORITY_DEFAULT_IDLE,
+			dispatch_pid_exit_idle,
+			pid_watch_ref (w),
+			(GDestroyNotify) pid_watch_unref
+		);
+	}
+	g_mutex_unlock (&w->lock);
+}
+#endif
+
+void *
+win32_sys_watch_pid_exit (int pid, Win32SysPidExitCallback cb)
+{
+#ifdef _WIN32
+	if (pid <= 0 || cb == NULL)
+		return NULL;
+	HANDLE hProc = OpenProcess (SYNCHRONIZE, FALSE, (DWORD) pid);
+	if (hProc == NULL)
+		return NULL;
+	PidExitWatch *w = g_new0 (PidExitWatch, 1);
+	w->refcount = 1;
+	w->pid = pid;
+	w->h_proc = hProc;
+	w->cb = cb;
+	g_mutex_init (&w->lock);
+	if (!RegisterWaitForSingleObject (&w->h_wait, hProc, on_pid_exit_wait_cb, w, INFINITE, WT_EXECUTEONLYONCE)) {
+		pid_watch_unref (w);
+		return NULL;
+	}
+	return (void *) w;
+#else
+	(void) pid;
+	(void) cb;
+	return NULL;
+#endif
+}
+
+void
+win32_sys_unwatch_pid_exit (void *watch_handle)
+{
+#ifdef _WIN32
+	PidExitWatch *w = (PidExitWatch *) watch_handle;
+	if (w == NULL)
+		return;
+	g_mutex_lock (&w->lock);
+	w->cancelled = 1;
+	w->cb = NULL;
+	if (w->idle_id != 0) {
+		g_source_remove (w->idle_id);
+		w->idle_id = 0;
+	}
+	HANDLE h_wait = w->h_wait;
+	w->h_wait = NULL;
+	g_mutex_unlock (&w->lock);
+
+	if (h_wait != NULL)
+		UnregisterWaitEx (h_wait, INVALID_HANDLE_VALUE);
+	pid_watch_unref (w);
+#else
+	(void) watch_handle;
 #endif
 }

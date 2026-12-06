@@ -5,7 +5,7 @@
 > **Target OS:** Stock **FreeBSD `14.x` / `15.x-RELEASE`** & **GhostBSD** (`x86_64` / `aarch64`, Wayland compositors: **GNOME Shell / Mutter**, **KDE Plasma 6 / KWin**, **Labwc / wlroots**)  
 > **Target Assets:** Native ELF Monolith (`build/bsd/wayplank`) & Native FreeBSD Package (`build/bsd/wayplank-<ver>.pkg`) via `builders/bsd/{BuildBsd,BuildPkg}.sh`  
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-BSD-006` • **Revision `1.4`** (`2026-12-03` • **`MOC-0.7.4-BSD-001` — CONCLUDED & FROZEN As-Built (`V0.7.4.2+` Final Public Beta 5 `100.0%` 7-Platform FAT Qualified `970/970`, `0 [ko]` in [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt): FreeBSD GNOME `142/142`, FreeBSD KDE `142/142`, FreeBSD Labwc `137/137`)**)  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-BSD-006` • **Revision `1.5`** (`2026-12-06` • **`MOC-0.7.5-HAL-PARITY-001` (`P3-05` Wi-Fi RSSI `IEEE80211_IOC_STA_INFO` aligned union, `P3-06` ConsoleKit2 `PrepareForSleep`/`Unlock`/`CloseSession` + hardware backlight fallback, `http_get_file_sync` via `/usr/bin/fetch`)**; active `V0.7.5` Open Gate 2 `770/984` `78.3%` in [`FAT/2026-12-05 FAT 0.7.5.txt`](../../FAT/2026-12-05%20FAT%200.7.5.txt); prior `V0.7.4.2+` Frozen `970/970` `100.0%` [FreeBSD GNOME `142/142`, FreeBSD KDE `142/142`, FreeBSD Labwc `137/137`])  
 > **Companion Master Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) *(Peer As-Built Contract)* • [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)
 
 ---
@@ -26,7 +26,7 @@
   - [3.6 Network Fallback (`getifaddrs(3)` + `SIOCGIFMEDIA` + `IEEE80211_IOC_SSID` + `PF_ROUTE`)](#36-network-fallback-getifaddrs3--siocgifmedia--ieee80211_ioc_ssid--pf_route)
   - [3.7 Platform Runtime (`setproctitle`, `KERN_PROC_PATHNAME`, `fork()`, `SIGWINCH`)](#37-platform-runtime-setproctitle-kern_proc_pathname-fork-sigwinch)
 - [4. Minimal Freedesktop Userland Coordination (`hal/Freedesktop/`)](#4-minimal-freedesktop-userland-coordination-halfreedesktop)
-- [5. Complete 16-Docklet FreeBSD Portability Matrix](#5-complete-16-docklet-freebsd-portability-matrix)
+- [5. Complete 18-Docklet FreeBSD Portability Matrix](#5-complete-18-docklet-freebsd-portability-matrix)
 - [6. Native FreeBSD Build (`BuildBsd.sh`), 8-Gate Firewall & Packaging (`BuildPkg.sh`)](#6-native-freebsd-build-buildbsdsh-8-gate-firewall--packaging-buildpkgsh)
 - [7. Staged Milestone Execution Plan (`B1` ➔ `B5`) & ISA-88 Qualification Gates](#7-staged-milestone-execution-plan-b1--b5--isa-88-qualification-gates)
 
@@ -48,6 +48,8 @@
 | :---: | :---: | :--- | :--- |
 | **`1.0`** | `2026-11-22` | Sergio Melas | **Initial Design-Before-Build Blueprint (`DOC-ARCH-BSD-006`):** Defined the complete Zone 3C `hal/BSD/` kernel backend mirroring [`HAL_LINUX_BACKEND.md`](HAL_LINUX_BACKEND.md), all 14+1 `wayplank_hal_kernel_*` link-seams, the native C `bsd-kernel-bridge.{c,h}` API surface (`libprocstat`, `sysctl`, `libdevstat`, OSS `<sys/soundcard.h>`, `<sys/backlight.h>`, `getifaddrs`), `ConsoleKit2`/`acpiconf` session-power coordination, `builders/bsd/BuildBsd.sh` / `builders/bsd/BuildPkg.sh`, and Milestones `B1`–`B5`. |
 | **`1.1`** | `2026-11-25` | Sergio Melas | **As-Built Closure (`v0.7.4` Final Public Beta 5 — `100.0%` 7-Platform Qualified):** Closed Milestones `B1`–`B5` across all 3 FreeBSD Wayland compositors (GNOME/Mutter `138/138`, KDE Plasma 6/KWin `138/138`, Labwc `133/133` — including live dual-monitor `FAT 7.6`), Windows 11 (`137/137`), and Linux (`396/396`) = **`942/942` (`100.0% FROZEN`)** in [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt). |
+| **`1.4`** | `2026-12-03` | Sergio Melas | **`V0.7.4.2+` Frozen Sync (`970/970` `100.0%`, FreeBSD `421/421`):** Verified 16 C link-seam exports (adding `wayplank_hal_kernel_list_network_interfaces`), `ITrayBus` (`StatusNotifierHost`), Applications Menu (`PR #46`), and Labwc `ext-image-copy-capture-v1` (`#43`). |
+| **`1.5`** | `2026-12-06` | Sergio Melas | **`MOC-0.7.5-HAL-PARITY-001` & `MOC-0.7.5-SATIR-001` (`V0.7.5`):** Added aligned `IEEE80211_IOC_STA_INFO` Wi-Fi RSSI probing (`P3-05`) in `bsd-kernel-bridge.c`, ConsoleKit2 `PrepareForSleep`/`Unlock`/`CloseSession` & FreeBSD backlight fallback (`P3-06`), and `/usr/bin/fetch` `http_get_file_sync`; synced 16 link-seams and 18 built-in docklets. |
 
 ### 1.2 Zero-Hack Mandate & 100% Official FreeBSD Kernel APIs
 
@@ -61,7 +63,7 @@ Per [`Documentation/Architecture/README.md §1.1`](README.md):
 ```mermaid
 flowchart TD
     subgraph ZONE1 ["🎨 ZONE 1: 100% OS-Agnostic Core (src/ + lib/ + vapi/core/) — 0 Edits"]
-        CORE["Cairo Dock • 16 Docklets • 6-Layer Identity Solver • Multi-Dock • CustomName • ReleaseMetadata • 9-Language GResource"]
+        CORE["Cairo Dock • 18 Docklets • 6-Layer Identity Solver • Multi-Dock • CustomName • ReleaseMetadata • 9-Language GResource"]
     end
 
     subgraph ZONE2 ["🔀 ZONE 2: Pure Vala Boundary Translators (hal/Interfaces/) — 0 Edits"]
@@ -73,7 +75,7 @@ flowchart TD
     end
 
     subgraph ZONE3C ["😈 ZONE 3C: New FreeBSD Kernel Backend (hal/BSD/ — v0.7.4)"]
-        BBOOT["BsdKernelBootstrap.vala (14+1 wayplank_hal_kernel_* exports)"]
+        BBOOT["BsdKernelBootstrap.vala (16 wayplank_hal_kernel_* exports)"]
         BVALA["BsdProcessInspector • BsdCpuMemDiskTelemetry • BsdBatteryProvider • BsdAudioTelemetry • BsdBacklight • BsdPlatformRuntime"]
         BC["bsd-kernel-bridge.c (libprocstat • sysctl • libdevstat • OSS ioctl • backlight ioctl • getifaddrs/PF_ROUTE)"]
         BBOOT --> BVALA --> BC
@@ -81,14 +83,14 @@ flowchart TD
 
     CORE <==>|"Pure Domain DTOs"| TRANS
     TRANS <==>|"Shared Wayland / D-Bus / XDG"| FDO
-    FDO <==>|"14+1 C Link-Seam Calls"| BBOOT
+    FDO <==>|"16 C Link-Seam Calls"| BBOOT
 ```
 
 ---
 
 ## 2. Complete Kernel Link-Seam Contract (`hal/Linux/` ⟷ `hal/BSD/`)
 
-`hal/BSD/BsdKernelBootstrap.vala` exports the exact same C link-seam symbols as [`hal/Linux/LinuxKernelBootstrap.vala`](../../hal/Linux/LinuxKernelBootstrap.vala) (documented in [`HAL_LINUX_BACKEND.md §2`](HAL_LINUX_BACKEND.md)), plus one optional network fallback seam (`#15`):
+`hal/BSD/BsdKernelBootstrap.vala` exports the exact same 16 C link-seam symbols as [`hal/Linux/LinuxKernelBootstrap.vala`](../../hal/Linux/LinuxKernelBootstrap.vala) (documented in [`HAL_LINUX_BACKEND.md §2`](HAL_LINUX_BACKEND.md)):
 
 | # | C Link-Seam Symbol | `hal/Linux/` Implementation | `hal/BSD/` Implementation (`v0.7.4`) |
 | :---: | :--- | :--- | :--- |
@@ -106,7 +108,8 @@ flowchart TD
 | 12 | `wayplank_hal_kernel_backlight_read_raw` | `actual_brightness` | `ioctl(fd, BACKLIGHTGETSTATUS, &props)` (`0..100`) or `sysctl` |
 | 13 | `wayplank_hal_kernel_backlight_write_raw` | Write `brightness` | `ioctl(fd, BACKLIGHTUPDATESTATUS, &props)` (`0..100`) or `sysctl` |
 | 14 | `wayplank_hal_kernel_backlight_monitor_device` | `inotify` on `brightness` | Returns `null` (cleanly triggers `BrightnessControl`'s built-in periodic sync) |
-| **15** *(New — MOC)* | `wayplank_hal_kernel_probe_network_fallback` | Returns `false` (`0` behavior change on Linux) | `bsd_kernel_probe_network()` (`getifaddrs` + `SIOCGIFMEDIA` + `IEEE80211_IOC_SSID` + `PF_ROUTE`) |
+| **15** | `wayplank_hal_kernel_probe_network_fallback` | `LinuxNetworkTelemetry.list_interfaces()` (top interface) | `bsd_kernel_probe_network()` (`getifaddrs` + `SIOCGIFMEDIA` + `IEEE80211_IOC_SSID`/`STA_INFO` + `PF_ROUTE`) |
+| **16** | `wayplank_hal_kernel_list_network_interfaces` | `LinuxNetworkTelemetry.list_interfaces()` | `bsd_kernel_list_network_interfaces()` (multi-interface priority & RX/TX counters) |
 
 ---
 
@@ -180,7 +183,7 @@ Only **two** targeted, Linux-regression-free extensions are required in `hal/Fre
 
 ---
 
-## 5. Complete 16-Docklet FreeBSD Portability Matrix
+## 5. Complete 18-Docklet FreeBSD Portability Matrix
 
 | # | Docklet (`lib/Items/` — 0 Edits) | Shared `hal/Freedesktop/` | Native FreeBSD `hal/BSD/` Support (`v0.7.4`) |
 | :-: | :--- | :--- | :--- |

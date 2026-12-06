@@ -1,7 +1,7 @@
 # WayPlank Prebuilt Multi-OS Deliverables (`build/`)
 
 > **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **Current Release:** `V0.7.5` (Public Beta 6 — **Gate 1 Built / Open Gate 2 `938/984` `95.3%` (`1,000` defined, `7 [ko->test]`)**, [`FAT/2026-12-04 FAT 0.7.5.txt`](../FAT/2026-12-04%20FAT%200.7.5.txt); prior frozen baseline `V0.7.4.2` `970/970` `100.0%` in [`FAT/2026-12-01 FAT 0.7.4.txt`](../FAT/2026-12-01%20FAT%200.7.4.txt))  
+> **Current Release:** `V0.7.5` (Public Beta 6 — **Gate 1 Built / Open Gate 2 `770/984` `78.3%` (`1,000` defined, `12 [ko->test]`, `202 [  ]` Pending, `0 [ko]`)**, [`FAT/2026-12-05 FAT 0.7.5.txt`](../FAT/2026-12-05%20FAT%200.7.5.txt); prior frozen baseline `V0.7.4.2` `970/970` `100.0%` in [`FAT/2026-12-01 FAT 0.7.4.txt`](../FAT/2026-12-01%20FAT%200.7.4.txt))  
 > **How These Are Built:** [`builders/README.md`](../builders/README.md)
 
 ---

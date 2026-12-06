@@ -433,6 +433,7 @@ wlr_toplevel_bridge_cleanup (void)
 
     g_list_free_full (desktop_hidden_list, g_free);
     desktop_hidden_list = NULL;
+    showing_desktop = FALSE;
 
     if (toplevel_manager) {
         zwlr_foreign_toplevel_manager_v1_stop (toplevel_manager);

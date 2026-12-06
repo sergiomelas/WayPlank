@@ -38,8 +38,10 @@
 #include <commoncontrols.h>
 #include <tlhelp32.h>
 #include <ctype.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <wctype.h>
 #endif
 
 #include "win32-app-bridge.h"
@@ -891,14 +893,14 @@ win32_app_extract_aumid_icon_rgba (
 	ensure_com ();
 
 	static PFN_SHCreateItemFromParsingName pfn_create_item = NULL;
-	static int resolved = 0;
-	if (!resolved) {
-		resolved = 1;
+	static gsize create_item_init = 0;
+	if (g_once_init_enter (&create_item_init)) {
 		HMODULE hShell = GetModuleHandleW (L"shell32.dll");
 		if (hShell == NULL)
 			hShell = LoadLibraryW (L"shell32.dll");
 		if (hShell != NULL)
 			pfn_create_item = (PFN_SHCreateItemFromParsingName) (void *) GetProcAddress (hShell, "SHCreateItemFromParsingName");
+		g_once_init_leave (&create_item_init, 1);
 	}
 	if (pfn_create_item == NULL)
 		return 0;
@@ -1146,8 +1148,10 @@ win32_app_exe_handles_ext (const char *exe_basename, const char *dot_ext)
 
 	/* 2. HKCU Explorer\FileExts\<ext>\UserChoice */
 	WCHAR fe_key[512];
-	if (_snwprintf (fe_key, sizeof (fe_key) / sizeof (fe_key[0]),
-		L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\%ls\\UserChoice", wext) > 0) {
+	int n_fe = _snwprintf (fe_key, 511,
+		L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\%ls\\UserChoice", wext);
+	fe_key[511] = L'\0';
+	if (n_fe > 0 && n_fe < 512) {
 		WCHAR progid[256];
 		DWORD sz = sizeof (progid);
 		if (RegGetValueW (HKEY_CURRENT_USER, fe_key, L"ProgId", RRF_RT_REG_SZ, NULL, progid, &sz) == ERROR_SUCCESS) {
@@ -1159,8 +1163,10 @@ win32_app_exe_handles_ext (const char *exe_basename, const char *dot_ext)
 	}
 
 	/* 3. HKCU Explorer\FileExts\<ext>\OpenWithList */
-	if (_snwprintf (fe_key, sizeof (fe_key) / sizeof (fe_key[0]),
-		L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\%ls\\OpenWithList", wext) > 0) {
+	n_fe = _snwprintf (fe_key, 511,
+		L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\%ls\\OpenWithList", wext);
+	fe_key[511] = L'\0';
+	if (n_fe > 0 && n_fe < 512) {
 		HKEY hKey = NULL;
 		if (RegOpenKeyExW (HKEY_CURRENT_USER, fe_key, 0, KEY_READ, &hKey) == ERROR_SUCCESS) {
 			for (DWORD i = 0; i < 64; i++) {
@@ -1188,9 +1194,14 @@ win32_app_exe_handles_ext (const char *exe_basename, const char *dot_ext)
 	/* 4. HKCU FileExts\<ext>\OpenWithProgids and HKCR\<ext>\OpenWithProgids */
 	HKEY roots[2] = { HKEY_CURRENT_USER, HKEY_CLASSES_ROOT };
 	WCHAR pid_keys[2][512];
-	_snwprintf (pid_keys[0], 512, L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\%ls\\OpenWithProgids", wext);
-	_snwprintf (pid_keys[1], 512, L"%ls\\OpenWithProgids", wext);
+	int n_pk[2];
+	n_pk[0] = _snwprintf (pid_keys[0], 511, L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\%ls\\OpenWithProgids", wext);
+	pid_keys[0][511] = L'\0';
+	n_pk[1] = _snwprintf (pid_keys[1], 511, L"%ls\\OpenWithProgids", wext);
+	pid_keys[1][511] = L'\0';
 	for (int r = 0; r < 2; r++) {
+		if (n_pk[r] <= 0 || n_pk[r] >= 512)
+			continue;
 		HKEY hKey = NULL;
 		if (RegOpenKeyExW (roots[r], pid_keys[r], 0, KEY_READ, &hKey) == ERROR_SUCCESS) {
 			for (DWORD i = 0; i < 64; i++) {
@@ -1212,7 +1223,9 @@ win32_app_exe_handles_ext (const char *exe_basename, const char *dot_ext)
 	WCHAR *wexe = utf8_to_wide (target_exe);
 	if (wexe != NULL) {
 		WCHAR owl_sub[512];
-		if (_snwprintf (owl_sub, 512, L"%ls\\OpenWithList\\%ls", wext, wexe) > 0) {
+		int n_owl = _snwprintf (owl_sub, 511, L"%ls\\OpenWithList\\%ls", wext, wexe);
+		owl_sub[511] = L'\0';
+		if (n_owl > 0 && n_owl < 512) {
 			HKEY hTest = NULL;
 			if (RegOpenKeyExW (HKEY_CLASSES_ROOT, owl_sub, 0, KEY_READ, &hTest) == ERROR_SUCCESS) {
 				RegCloseKey (hTest);
@@ -1222,7 +1235,9 @@ win32_app_exe_handles_ext (const char *exe_basename, const char *dot_ext)
 			}
 		}
 		WCHAR sup_sub[512];
-		if (_snwprintf (sup_sub, 512, L"Applications\\%ls\\SupportedTypes", wexe) > 0) {
+		int n_sup = _snwprintf (sup_sub, 511, L"Applications\\%ls\\SupportedTypes", wexe);
+		sup_sub[511] = L'\0';
+		if (n_sup > 0 && n_sup < 512) {
 			HKEY hSup = NULL;
 			if (RegOpenKeyExW (HKEY_CLASSES_ROOT, sup_sub, 0, KEY_READ, &hSup) == ERROR_SUCCESS) {
 				LONG st = RegQueryValueExW (hSup, wext, NULL, NULL, NULL, NULL);
@@ -1263,8 +1278,10 @@ win32_app_query_default_exe (const char *assoc_key)
 	/* For URL schemes (e.g. "https", "http"), prefer HKCU UrlAssociations UserChoice ProgId */
 	if (assoc_key[0] != '.') {
 		WCHAR ua_key[512];
-		if (_snwprintf (ua_key, sizeof (ua_key) / sizeof (ua_key[0]),
-			L"Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\%ls\\UserChoice", wkey) > 0) {
+		int n_ua = _snwprintf (ua_key, (sizeof (ua_key) / sizeof (ua_key[0])) - 1,
+			L"Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\%ls\\UserChoice", wkey);
+		ua_key[(sizeof (ua_key) / sizeof (ua_key[0])) - 1] = L'\0';
+		if (n_ua > 0 && n_ua < (int) (sizeof (ua_key) / sizeof (ua_key[0]))) {
 			WCHAR progid[256];
 			DWORD sz = sizeof (progid);
 			if (RegGetValueW (HKEY_CURRENT_USER, ua_key, L"ProgId", RRF_RT_REG_SZ, NULL, progid, &sz) == ERROR_SUCCESS
@@ -1514,12 +1531,12 @@ win32_app_get_process_aumid (int pid)
 	if (pid <= 0)
 		return NULL;
 	static PFN_GetApplicationUserModelId pfn_get_aumid = NULL;
-	static int resolved = 0;
-	if (!resolved) {
-		resolved = 1;
+	static gsize aumid_init = 0;
+	if (g_once_init_enter (&aumid_init)) {
 		HMODULE hKernel = GetModuleHandleW (L"kernel32.dll");
 		if (hKernel != NULL)
 			pfn_get_aumid = (PFN_GetApplicationUserModelId) (void *) GetProcAddress (hKernel, "GetApplicationUserModelId");
+		g_once_init_leave (&aumid_init, 1);
 	}
 	if (pfn_get_aumid == NULL)
 		return NULL;
@@ -1611,14 +1628,14 @@ win32_app_find_aumid_for_package_path (const char *exe_path)
 	ensure_com ();
 
 	static PFN_SHGetKnownFolderItem pfn_get_kf_item = NULL;
-	static int kf_resolved = 0;
-	if (!kf_resolved) {
-		kf_resolved = 1;
+	static gsize kf_find_init = 0;
+	if (g_once_init_enter (&kf_find_init)) {
 		HMODULE hShell = GetModuleHandleW (L"shell32.dll");
 		if (hShell == NULL)
 			hShell = LoadLibraryW (L"shell32.dll");
 		if (hShell != NULL)
 			pfn_get_kf_item = (PFN_SHGetKnownFolderItem) (void *) GetProcAddress (hShell, "SHGetKnownFolderItem");
+		g_once_init_leave (&kf_find_init, 1);
 	}
 	if (pfn_get_kf_item == NULL)
 		return NULL;
@@ -1734,14 +1751,14 @@ win32_app_enum_uwp_apps (Win32EnumUwpAppCallback cb, void *user_data)
 	ensure_com ();
 
 	static PFN_SHGetKnownFolderItem pfn_get_kf_item = NULL;
-	static int kf_resolved = 0;
-	if (!kf_resolved) {
-		kf_resolved = 1;
+	static gsize kf_find_init = 0;
+	if (g_once_init_enter (&kf_find_init)) {
 		HMODULE hShell = GetModuleHandleW (L"shell32.dll");
 		if (hShell == NULL)
 			hShell = LoadLibraryW (L"shell32.dll");
 		if (hShell != NULL)
 			pfn_get_kf_item = (PFN_SHGetKnownFolderItem) (void *) GetProcAddress (hShell, "SHGetKnownFolderItem");
+		g_once_init_leave (&kf_find_init, 1);
 	}
 	if (pfn_get_kf_item == NULL)
 		return;
@@ -1922,13 +1939,13 @@ win32_app_get_process_cmdline_and_cwd (int pid, char **out_cmdline, char **out_c
 	}
 
 	typedef LONG (WINAPI *PFN_NtQueryInformationProcess) (HANDLE, ULONG, PVOID, ULONG, PULONG);
-	static int nt_resolved = 0;
+	static gsize nt_init = 0;
 	static PFN_NtQueryInformationProcess pNtQip = NULL;
-	if (!nt_resolved) {
-		nt_resolved = 1;
+	if (g_once_init_enter (&nt_init)) {
 		HMODULE hNt = GetModuleHandleW (L"ntdll.dll");
 		if (hNt != NULL)
 			pNtQip = (PFN_NtQueryInformationProcess) (void *) GetProcAddress (hNt, "NtQueryInformationProcess");
+		g_once_init_leave (&nt_init, 1);
 	}
 	if (pNtQip == NULL)
 		return 0;
@@ -1938,6 +1955,54 @@ win32_app_get_process_cmdline_and_cwd (int pid, char **out_cmdline, char **out_c
 		return 0;
 
 	int ok = 0;
+	int got_wow64_cwd = 0;
+	/* For 32-bit WOW64 targets, runtime CWD updates live in PEB32->ProcessParameters->CurrentDirectory */
+	if (out_cwd != NULL) {
+		typedef struct {
+			uint16_t Length;
+			uint16_t MaximumLength;
+			uint32_t Buffer;
+		} WP_UNICODE_STRING32;
+
+		uintptr_t peb32_addr = 0;
+		ULONG wow_len = 0;
+		if (pNtQip (hProc, 26 /* ProcessWow64Information */, &peb32_addr, sizeof (peb32_addr), &wow_len) == 0
+			&& peb32_addr != 0) {
+			uint32_t pp32_addr = 0;
+			SIZE_T nread32 = 0;
+			const BYTE *peb32_ptr = (const BYTE *) peb32_addr;
+			/* x86 PEB32 offset 0x10 -> PRTL_USER_PROCESS_PARAMETERS32 */
+			if (ReadProcessMemory (hProc, peb32_ptr + 0x10, &pp32_addr, sizeof (pp32_addr), &nread32)
+				&& nread32 == sizeof (pp32_addr) && pp32_addr != 0) {
+				WP_UNICODE_STRING32 cwd32;
+				memset (&cwd32, 0, sizeof (cwd32));
+				/* x86 RTL_USER_PROCESS_PARAMETERS32 offset 0x24 -> CurrentDirectory.DosPath */
+				if (ReadProcessMemory (hProc, (const BYTE *) (uintptr_t) pp32_addr + 0x24, &cwd32, sizeof (cwd32), &nread32)
+					&& nread32 == sizeof (cwd32) && cwd32.Length > 0 && cwd32.Buffer != 0) {
+					WP_UNICODE_STRING64 cwd_widen;
+					memset (&cwd_widen, 0, sizeof (cwd_widen));
+					cwd_widen.Length = cwd32.Length;
+					cwd_widen.MaximumLength = cwd32.MaximumLength;
+					cwd_widen.Buffer = (uint64_t) cwd32.Buffer;
+					char *cwd = read_remote_unicode_string64 (hProc, &cwd_widen);
+					if (cwd != NULL && cwd[0] != '\0') {
+						size_t len = strlen (cwd);
+						while (len > 3 && (cwd[len - 1] == '\\' || cwd[len - 1] == '/')) {
+							cwd[len - 1] = '\0';
+							len--;
+						}
+						g_free (*out_cwd);
+						*out_cwd = cwd;
+						got_wow64_cwd = 1;
+						ok = 1;
+					} else {
+						g_free (cwd);
+					}
+				}
+			}
+		}
+	}
+
 	WP_PROCESS_BASIC_INFO pbi;
 	memset (&pbi, 0, sizeof (pbi));
 	ULONG ret_len = 0;
@@ -1951,7 +2016,7 @@ win32_app_get_process_cmdline_and_cwd (int pid, char **out_cmdline, char **out_c
 			&& nread == sizeof (proc_params_addr) && proc_params_addr != 0) {
 			const BYTE *pp_ptr = (const BYTE *) (uintptr_t) proc_params_addr;
 			/* x64 RTL_USER_PROCESS_PARAMETERS: 0x38 = CurrentDirectory.DosPath, 0x70 = CommandLine */
-			if (out_cwd != NULL) {
+			if (out_cwd != NULL && !got_wow64_cwd) {
 				WP_UNICODE_STRING64 cwd_us;
 				memset (&cwd_us, 0, sizeof (cwd_us));
 				if (ReadProcessMemory (hProc, pp_ptr + 0x38, &cwd_us, sizeof (cwd_us), &nread)
@@ -1966,6 +2031,7 @@ win32_app_get_process_cmdline_and_cwd (int pid, char **out_cmdline, char **out_c
 						}
 						g_free (*out_cwd);
 						*out_cwd = cwd;
+						ok = 1;
 					} else {
 						g_free (cwd);
 					}
@@ -2084,7 +2150,7 @@ quit_pid_window_proc (HWND hwnd, LPARAM lParam)
 	QuitPidCtx *qctx = (QuitPidCtx *) lParam;
 	DWORD wpid = 0;
 	GetWindowThreadProcessId (hwnd, &wpid);
-	if (wpid == qctx->target_pid) {
+	if (wpid == qctx->target_pid && IsWindowVisible (hwnd) && GetWindow (hwnd, GW_OWNER) == NULL) {
 		PostMessageW (hwnd, WM_CLOSE, 0, 0);
 		qctx->posted++;
 	}

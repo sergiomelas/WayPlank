@@ -266,6 +266,13 @@ namespace Plank
 			}
 		}
 
+		public static void set_reserve_space_for_monitor (string dock_key, Gdk.Rectangle mon_geom, bool enabled, int thickness, Gtk.PositionType position)
+		{
+			if (get_default ().backend != null) {
+				get_default ().backend.set_reserve_space_for_monitor (dock_key, mon_geom, enabled, thickness, position);
+			}
+		}
+
 		public static void release_dock_surface (string dock_key)
 		{
 			if (get_default ().backend != null) {

@@ -50,7 +50,35 @@ namespace Plank
 
 		public bool open_system_utility (DesktopUtilityKind kind)
 		{
-			return false;
+			switch (kind) {
+			case DesktopUtilityKind.SOUND_SETTINGS:
+				if (Environment.find_program_in_path ("dsbmixer") != null) {
+					try {
+						Process.spawn_command_line_async ("dsbmixer");
+						return true;
+					} catch (GLib.Error e) { }
+				}
+				return false;
+			case DesktopUtilityKind.NETWORK_SETTINGS:
+				// FreeBSD wifimgr exits with an error dialog when no wlan* interface
+				// is present (e.g. Ethernet desktops/VMs); launch it only on Wi-Fi hosts.
+				if (Environment.find_program_in_path ("wifimgr") != null) {
+					bool has_wifi = false;
+					BsdKernelBridge.list_network_interfaces ((iface_id, display_name, net_kind, strength, ip, gw, rx, tx) => {
+						if (net_kind == "wifi")
+							has_wifi = true;
+					});
+					if (has_wifi) {
+						try {
+							Process.spawn_command_line_async ("wifimgr");
+							return true;
+						} catch (GLib.Error e) { }
+					}
+				}
+				return false;
+			default:
+				return false;
+			}
 		}
 
 		public bool open_uri (string uri, Gtk.Window? parent = null)
@@ -245,13 +273,29 @@ namespace Plank
 
 		private static bool pid_matches_replace_target (int pid, string target_dock_name)
 		{
+			int uid;
+			string comm;
+			string exe_path;
+			string cwd;
+			bool basic_ok = BsdKernelBridge.get_proc_basic (pid, out uid, out comm, out exe_path, out cwd);
 			string[]? argv = BsdKernelBridge.get_proc_argv (pid);
-			if (argv == null || argv.length == 0)
+
+			bool is_wayplank_bin = false;
+			if (basic_ok) {
+				string exe_base = (exe_path != null && exe_path != "") ? Path.get_basename (exe_path) : "";
+				if (comm == "wayplank" || comm == "plank" || exe_base == "wayplank" || exe_base == "plank")
+					is_wayplank_bin = true;
+			}
+			if (!is_wayplank_bin && argv != null && argv.length > 0) {
+				string arg0_base = Path.get_basename (argv[0]);
+				if (arg0_base == "wayplank" || arg0_base == "plank" || arg0_base.has_prefix ("wayplank:"))
+					is_wayplank_bin = true;
+			}
+			if (!is_wayplank_bin)
 				return false;
-			var exe_base = Path.get_basename (argv[0]);
-			if (exe_base != "wayplank" && exe_base != "plank")
-				return false;
-			return extract_dock_name_from_args (argv) == target_dock_name;
+
+			string dock_name = (argv != null) ? extract_dock_name_from_args (argv) : "";
+			return dock_name == target_dock_name;
 		}
 
 		public void replace_running_instances (string target_dock_name)

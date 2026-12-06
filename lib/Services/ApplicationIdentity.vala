@@ -1075,6 +1075,8 @@ namespace Plank
 		private Gee.ArrayList<string> unwrap_command_string (string command_line)
 		{
 			var result = new Gee.ArrayList<string> ();
+			if (command_line == null)
+				return result;
 			string clean_cmd = command_line.strip ();
 			if (clean_cmd == "")
 				return result;
@@ -3573,8 +3575,10 @@ namespace Plank
 			return "";
 		}
 
-		private static string[] parse_cmdline_argv (string cmdline)
+		private static string[] parse_cmdline_argv (string? cmdline)
 		{
+			if (cmdline == null)
+				return {};
 			string clean = cmdline.strip ();
 			if (clean == "")
 				return {};

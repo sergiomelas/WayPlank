@@ -327,13 +327,19 @@ namespace Plank
 				var changed_props = sig_params.get_child_value (1);
 				var bright_var = changed_props.lookup_value ("Brightness", null);
 				if (bright_var != null) {
-					int val = bright_var.get_variant ().get_int32 ();
-					int new_pct = val.clamp (0, 100);
-					if ((new_pct - target_sp).abs () > 2) {
-						target_sp = new_pct;
-						current_percent = new_pct;
-						brightness_changed (target_sp);
-						schedule_inbound_auto_sync (target_sp);
+					var val_var = bright_var.is_of_type (GLib.VariantType.VARIANT) ? bright_var.get_variant () : bright_var;
+					int val = -1;
+					if (val_var.is_of_type (GLib.VariantType.INT32)) val = val_var.get_int32 ();
+					else if (val_var.is_of_type (GLib.VariantType.UINT32)) val = (int) val_var.get_uint32 ();
+					else if (val_var.is_of_type (GLib.VariantType.DOUBLE)) val = (int) Math.round (val_var.get_double ());
+					if (val >= 0) {
+						int new_pct = val.clamp (0, 100);
+						if ((new_pct - target_sp).abs () > 2) {
+							target_sp = new_pct;
+							current_percent = new_pct;
+							brightness_changed (target_sp);
+							schedule_inbound_auto_sync (target_sp);
+						}
 					}
 				}
 			}
@@ -571,9 +577,9 @@ namespace Plank
 			// 4. Try brightnessctl -m fallback (only when a kernel backlight device exists)
 			if (pct_result < 0 && bl_dev != null && GLib.Environment.find_program_in_path ("brightnessctl") != null) {
 				try {
-					string out_str;
+					string? out_str = null;
 					int exit_code;
-					if (GLib.Process.spawn_command_line_sync ("brightnessctl -m", out out_str, null, out exit_code) && exit_code == 0) {
+					if (GLib.Process.spawn_command_line_sync ("brightnessctl -m", out out_str, null, out exit_code) && exit_code == 0 && out_str != null) {
 						var parts = out_str.strip ().split (",");
 						if (parts.length >= 4) {
 							string pct_str = parts[3].replace ("%", "").strip ();

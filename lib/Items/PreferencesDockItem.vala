@@ -276,6 +276,8 @@ namespace Plank
 			foreach (var d in docklets) {
 				var c_item = new Gtk.CheckMenuItem.with_mnemonic (d.label);
 				c_item.active = (default_provider.item_for_uri (d.uri) != null);
+				if (d.uri == "docklet://brightness")
+					c_item.sensitive = (Hal.Telemetry.Brightness.is_available () || c_item.active);
 				c_item.set_data_full ("wayplank-docklet-uri", d.uri.dup (), GLib.g_free);
 				c_item.button_release_event.connect (on_docklet_check_button_release);
 				docklets_menu.add (c_item);

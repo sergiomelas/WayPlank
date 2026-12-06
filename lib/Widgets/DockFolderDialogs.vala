@@ -263,7 +263,14 @@ namespace Plank
 					GLib.File? picked = (resp == Gtk.ResponseType.ACCEPT) ? chooser.get_file () : null;
 					if (active_chooser == chooser)
 						active_chooser = null;
-					chooser.destroy ();
+					chooser.hide ();
+					var chooser_ref = GLib.WeakRef (chooser);
+					GLib.Idle.add (() => {
+						var c = chooser_ref.get () as Gtk.Widget;
+						if (c != null)
+							c.destroy ();
+						return false;
+					});
 
 					var parent_dlg = dlg_ref.get () as Gtk.Dialog;
 					var btn = browse_btn_ref.get () as Gtk.Button;

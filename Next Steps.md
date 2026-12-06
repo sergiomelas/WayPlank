@@ -10,7 +10,7 @@
 ## 📌 1. Current Baseline (`V0.7.5` Public Beta 6 & Frozen `V0.7.4.2`)
 
 - **Prior Qualified Baseline (`V0.7.4.2` — `CONCLUDED & FROZEN`):** [`FAT/2026-12-01 FAT 0.7.4.txt`](FAT/2026-12-01%20FAT%200.7.4.txt) — **`970 / 970` (`100.0%`)**, `0 [ko]`, `0 [  ]` across **3 Linux Wayland compositors** (`KWin`, `Mutter`, `Labwc`), **3 FreeBSD Wayland compositors** (`KWin`, `Mutter`, `Labwc`), and **Windows `7 ⟷ 11+`**.
-- **Active Milestone (`V0.7.5` Public Beta 6 — Gate 1 Built / Open Gate 2):** [`FAT/2026-12-05 FAT 0.7.5.txt`](FAT/2026-12-05%20FAT%200.7.5.txt) — **`770 / 984` (`78.3%`, `1,000` defined)**, `760 [ok] | 4 [ko->ok] | 6 [ko->imp] | 12 [ko->test]` (`6.14` ×7 + Win `1.4`/`1.8`/`6.11`/`14.6`/`15.5`) + `202 [  ]` pending live Gate 2 across 7 platforms after `MOC-0.7.5-HAL-PARITY-001` (`36/36` Zero-Stub HAL Parity), `16 [NA]`, `0 [ko]`.
+- **Active Milestone (`V0.7.5` Public Beta 6 — Gate 1 Built / Open Gate 2):** [`FAT/2026-12-05 FAT 0.7.5.txt`](FAT/2026-12-05%20FAT%200.7.5.txt) — **`928 / 984` (`94.3%`, `1,000` defined)**, `911 [ok] | 11 [ko->ok] | 6 [ko->imp] | 6 [ko->test]` (Win `1.4`/`1.8`/`6.11`/`6.14`/`14.6`/`15.5`) + `50 [  ]` pending live Gate 2 on Windows `S4` (**all 6 Unix platforms FreeBSD + Linux `841/841 = 100.0%` & Sub-Gate `P3` `11/11 = 100.0%` PASSED**), `16 [NA]`, `0 [ko]`.
 - **Recently Integrated & Qualified (`V0.7.4.2` ➔ `V0.7.5`):**
   - **Mirrored `Add Effect` Pin/Drop Arrival Engine & Pre-Drop Pinned Accordion (`V0.7.5` — Gate 1 Built / Linux KDE Pre-Verified):** Independent `Add Effect` (`pin-animation` `0..8`) + `Remove Effect` (`unpin-animation` `0..8`) in a homogeneous 4-card Icons Visual Effects bar (`35` styles), 60 FPS live zoomed in-dock arrival rendering (`DockRenderer.pin_anims` sharing `PoofWindow.render_effect_frame()`), pre-drop Smart Pinned Accordion auto-unfold, silent `PinAnimation = UnpinAnimation` upgrade migration, and `48` GSettings keys.
   - **Interactive Cairo Solar World Clock Docklet (`docklet://worldclock`, `V0.7.5` — Gate 1 Built):** Completes the symmetrical **`8×2` = 16 Docklets** grid (`18` total built-in docklets, `108` SVGs) with a live Cairo globe icon, equirectangular vector world map with real-time solar Day/Night terminator, 491 offline cities + live online geocoding with cross-OS DST, day/night mini analog clocks, instant search, click-to-copy, and `world-clocks.ini` persistence.
@@ -26,12 +26,14 @@
 
 | Status | Item | Contributor | Scope & Qualification Notes |
 | :---: | :---: | :---: | :--- |
-| **In Gate 2 Test** | **Mirrored `Add Effect` Arrival, Weather Atlas (`6.11`), World Clock (`6.22`), Accordion (`6.14`) & `MOC-0.7.5-HAL-PARITY-001` (`36/36` Zero-Stub)** | Maintainer | Complete remaining `202 [  ]` + `12 [ko->test]` live Gate 2 verifications across FreeBSD, Windows 11, Linux GNOME, Linux KDE, and Linux Labwc (`FAT/2026-12-05 FAT 0.7.5.txt`). |
+| **In Gate 2 Test** | **Mirrored `Add Effect` Arrival, Weather Atlas (`6.11`), World Clock (`6.22`), Accordion (`6.14`) & `MOC-0.7.5-HAL-PARITY-001` (`36/36` Zero-Stub)** | Maintainer | All 6 Unix platforms (`S1–S3` FreeBSD + `S5–S7` Linux = `841/841`) & `P3` (`11/11`) **100.0% PASSED**; complete final `50 [  ]` + `6 [ko->test]` live Gate 2 verifications on **Windows 11 (`S4`)** (`FAT/2026-12-05 FAT 0.7.5.txt`). |
 | **Parked** | **[#36](https://github.com/sergiomelas/WayPlank/issues/36)** | Community | **`Reserve Screen Space` + `Icon Zoom` coexistence:** parked due to Wayland layer-shell geometry / input-mask constraints unless a clean, non-regressing approach emerges. |
 
 ---
 
-## 🚀 3. Detailed Upcoming Roadmap (`V0.7.x` ➔ Pre-`V0.8.0` Feature Freeze)
+## 🚀 3. Detailed Upcoming Roadmap (`V0.8.0` RC1 — January 2027)
+
+> **Policy:** No roadmap or next-step items land before **`V0.8.0` RC1** (`V0.7.5` Public Beta 6 is permanently feature-closed with no `V0.7.5.x` hotfix). Every open item below (§3.1, §3.3, §3.4) targets **`V0.8.0` RC1** in January 2027.
 
 ### 3.1 System Tray Option B — Single 2×2 Live Mosaic Icon + WayPlank Floating Popup
 Evolve System Tray from Option A (inline rightmost `[Tray]` zone with `1` visible icon + `›|` expander) into a **compact single dock tile** matching WayPlank's Folder Drawer design language:
@@ -75,6 +77,7 @@ Pre-RC code-audit backlog queued for the opening of **`V0.8.0` RC1** *(any item 
 | **P1 — Recommended** | **Cross-OS `http_get_file_sync` Download Hardening** (`win32-sys-bridge.c:1979, 2025, 2073` + `LinuxPlatformRuntime.vala:97` + `BsdPlatformRuntime.vala:117`) | On Windows WinHTTP: guard `LoadLibraryW(L"winhttp.dll")` with `g_once_init_enter`/`leave`, track `WinHttpQueryDataAvailable`/`WinHttpReadData` errors explicitly so mid-stream drops never overwrite valid `< 6 h` stale cache PNGs as EOF, and NUL-terminate `full_path[2047]`. On Linux/FreeBSD: use unique per-call `.tmp.<pid>.<time>` staging filenames + `curl -L` + `st_size > 0` check before `rename()`. |
 | **P1 — Recommended** | **Weather Offline Retry & Geocoder Locking** (`WeatherMapWindow.vala:5214, 5251` + `WorldClockWindow.vala:174`) | Track the `15 s / 45 s` offline retry `Timeout.add_seconds` ID in `cleanup_signals()` (and check `torn_down`), allow `force_refresh_weather()` to supersede an in-flight non-forced global fetch, and snapshot/lock `WorldClockConfig.all_cities` during worker geocoder fallback. |
 | **P2 — Polish** | **Dynamic Monochrome Folder Icon Auto-Contrast (`FAT 1.8 [ko->imp]`)** (`DrawingService.vala`, `FolderMenuWindow.vala`, `FileDockItem.vala`) | Add pure Zone 1 theme-aware `DrawingService.ensure_icon_contrast (pixbuf, dark_bg)`: detect monochrome (`avg_chroma < 28`) alpha-cutout silhouettes (`transparent > 10%`) with low contrast against the active background (`dark_bg && luma < 60`, or `!dark_bg && luma > 215`) and dynamically invert RGB while preserving alpha (e.g., black ChatGPT/GitHub logos render crisp white on Dark folders and crisp black on Light folders, live across Dark ↔ Light switches in both `FolderMenuWindow` and `FileDockItem` 2×2 folder tiles). |
+| **P2 — Polish** | **World Clock One-Shot `📍 Pin on Map` Button** (`WorldClockWindow.vala`) | Mirror `WeatherMapWindow`'s safe one-shot `📍 Pick on Map` UX (`MOC-0.7.5-SATIR-005`): add an opt-in one-shot **`📍 Pin on Map`** button (`pin_mode = false` by default) to pin a new city by clicking the solar map, auto-disarming immediately after pinning (`Esc` disarms) so accidental clicks while panning/zooming never pin unintended cities. |
 | **P2 — Polish** | **Builder Hygiene** (`BuildWin.sh:99`, `Build{Bin,Bsd,Win}.sh`) | Add `data/.guide-banner.jpg`, `data/.guide-images`, and `${WIN_C_DIR}_schemas` to `BuildWin.sh`'s `cleanup_win_temps()` trap, and add a PNG fallback warning if `prepare_guide_banner.sh` fails on a minimal build host. |
 
 ---

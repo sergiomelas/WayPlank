@@ -109,7 +109,8 @@ namespace Plank
 		public override void cleanup ()
 		{
 			if (changed_signal_id != 0) {
-				Hal.Telemetry.Brightness.disconnect (changed_signal_id);
+				if (GLib.SignalHandler.is_connected (Hal.Telemetry.Brightness, changed_signal_id))
+					Hal.Telemetry.Brightness.disconnect (changed_signal_id);
 				changed_signal_id = 0;
 			}
 
@@ -118,7 +119,7 @@ namespace Plank
 
 		public override bool is_valid ()
 		{
-			return Hal.Telemetry.Brightness.is_available ();
+			return true;
 		}
 
 		private void update_display (int percent)

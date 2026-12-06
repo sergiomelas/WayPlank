@@ -289,16 +289,22 @@ namespace Plank
 			if (pid <= 0)
 				return {};
 
-			string children_raw = "";
+			string? children_raw = null;
 			try {
-				if (!FileUtils.get_contents ("/proc/%d/task/%d/children".printf (pid, pid), out children_raw) || children_raw.strip () == "")
-					FileUtils.get_contents ("/proc/%d/children".printf (pid), out children_raw);
+				FileUtils.get_contents ("/proc/%d/task/%d/children".printf (pid, pid), out children_raw);
 			} catch {
+				children_raw = null;
+			}
+			if (children_raw == null || children_raw.strip () == "") {
 				try {
 					FileUtils.get_contents ("/proc/%d/children".printf (pid), out children_raw);
-				} catch { }
+				} catch {
+					children_raw = null;
+				}
 			}
 
+			if (children_raw == null)
+				return {};
 			string trimmed = children_raw.strip ();
 			if (trimmed == "")
 				return {};

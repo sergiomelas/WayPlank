@@ -466,7 +466,14 @@ namespace Plank
 				var self = self_ref.get () as IconChooserDialog;
 				if (self != null && self.active_file_chooser == chooser)
 					self.active_file_chooser = null;
-				chooser.destroy ();
+				chooser.hide ();
+				var chooser_ref = GLib.WeakRef (chooser);
+				GLib.Idle.add (() => {
+					var c = chooser_ref.get () as Gtk.Widget;
+					if (c != null)
+						c.destroy ();
+					return false;
+				});
 
 				if (self == null)
 					return;

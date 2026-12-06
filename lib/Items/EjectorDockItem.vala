@@ -49,7 +49,8 @@ namespace Plank
 		private void stop_monitoring ()
 		{
 			if (drives_changed_id != 0) {
-				Hal.Telemetry.Ejector.disconnect (drives_changed_id);
+				if (GLib.SignalHandler.is_connected (Hal.Telemetry.Ejector, drives_changed_id))
+					Hal.Telemetry.Ejector.disconnect (drives_changed_id);
 				drives_changed_id = 0;
 			}
 		}

@@ -238,7 +238,7 @@ namespace Plank
 			if (stem != "" && !candidates.contains (stem))
 				candidates.add (stem);
 
-			var exec = desc.exec_command.strip ();
+			var exec = (desc.exec_command != null) ? desc.exec_command.strip () : "";
 			string[] parts = exec != "" ? Hal.Runtime.parse_command_argv (exec) : new string[] {};
 			if (parts.length == 0 && exec != "")
 				parts = exec.split (" ");

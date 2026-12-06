@@ -60,35 +60,143 @@ namespace Plank
 			});
 		}
 
-		private static bool launch_desktop_commands (string[] kde_cmds, string[] gnome_cmds, string[] generic_cmds)
-		{
-			var ordered = new Gee.ArrayList<string> ();
-			if (environment_is_session_desktop (XdgSessionDesktop.KDE)) {
-				foreach (unowned string c in kde_cmds) ordered.add (c);
-				foreach (unowned string c in generic_cmds) ordered.add (c);
-				foreach (unowned string c in gnome_cmds) ordered.add (c);
-			} else if (environment_is_session_desktop (XdgSessionDesktop.GNOME | XdgSessionDesktop.UBUNTU)) {
-				foreach (unowned string c in gnome_cmds) ordered.add (c);
-				foreach (unowned string c in generic_cmds) ordered.add (c);
-				foreach (unowned string c in kde_cmds) ordered.add (c);
-			} else {
-				foreach (unowned string c in generic_cmds) ordered.add (c);
-				foreach (unowned string c in gnome_cmds) ordered.add (c);
-				foreach (unowned string c in kde_cmds) ordered.add (c);
-			}
+		private static Gee.HashMap<string, Gee.HashSet<string>>? kcm_cache = null;
+		private static Gee.HashSet<string>? gnome_panel_cache = null;
 
-			foreach (var cmd in ordered) {
+		private static bool gnome_panel_exists (string panel_name)
+		{
+			if (GLib.Environment.find_program_in_path ("gnome-control-center") == null)
+				return false;
+			if (gnome_panel_cache == null) {
+				var panels = new Gee.HashSet<string> ();
+				try {
+					string? out_str = null;
+					int exit_status = -1;
+					string[] argv = { "gnome-control-center", "--list" };
+					if (GLib.Process.spawn_sync (null, argv, null, GLib.SpawnFlags.SEARCH_PATH | GLib.SpawnFlags.STDERR_TO_DEV_NULL, null, out out_str, null, out exit_status)
+						&& exit_status == 0 && out_str != null) {
+						foreach (unowned string raw_line in out_str.split ("\n")) {
+							string line = raw_line.strip ();
+							if (line == "" || line.has_prefix ("Available"))
+								continue;
+							panels.add (line);
+						}
+					}
+				} catch (GLib.Error e) { }
+				if (panels.size > 0)
+					gnome_panel_cache = panels;
+				else
+					return true;
+			}
+			if (gnome_panel_cache.contains (panel_name))
+				return true;
+			// GNOME 46+ folds `datetime` under the `system` panel (cc-panel-loader.c).
+			if (panel_name == "datetime" && gnome_panel_cache.contains ("system"))
+				return true;
+			return false;
+		}
+
+		private static bool kcm_module_exists (string kcm_tool, string module_name)
+		{
+			if (GLib.Environment.find_program_in_path (kcm_tool) == null)
+				return false;
+			if (kcm_cache == null)
+				kcm_cache = new Gee.HashMap<string, Gee.HashSet<string>> ();
+
+			var modules = kcm_cache.get (kcm_tool);
+			if (modules == null) {
+				modules = new Gee.HashSet<string> ();
+				try {
+					string? out_str = null;
+					int exit_status = -1;
+					string[] argv = { kcm_tool, "--list" };
+					string[] envp = GLib.Environ.set_variable (GLib.Environ.get (), "QT_QPA_PLATFORM", "offscreen", true);
+					if (GLib.Process.spawn_sync (null, argv, envp, GLib.SpawnFlags.SEARCH_PATH | GLib.SpawnFlags.STDERR_TO_DEV_NULL, null, out out_str, null, out exit_status)
+						&& exit_status == 0 && out_str != null) {
+						foreach (unowned string raw_line in out_str.split ("\n")) {
+							string line = raw_line.strip ();
+							if (line == "" || line.has_prefix ("The following"))
+								continue;
+							int sp = line.index_of_char (' ');
+							int tab = line.index_of_char ('\t');
+							int cut = -1;
+							if (sp > 0 && tab > 0) cut = int.min (sp, tab);
+							else if (sp > 0) cut = sp;
+							else if (tab > 0) cut = tab;
+							string mod = (cut > 0) ? line.substring (0, cut).strip () : line;
+							if (mod != "")
+								modules.add (mod);
+						}
+					}
+				} catch (GLib.Error e) { }
+				// Only cache when the probe yielded a real module list
+				if (modules.size > 0)
+					kcm_cache.set (kcm_tool, modules);
+				else
+					return true;
+			}
+			return modules.contains (module_name);
+		}
+
+		private static bool try_launch_command_list (string[] cmds)
+		{
+			foreach (unowned string cmd in cmds) {
 				var trimmed = cmd.strip ();
 				if (trimmed == "")
 					continue;
-				var prog = trimmed.split (" ")[0];
-				if (GLib.Environment.find_program_in_path (prog) != null) {
-					try {
-						GLib.Process.spawn_command_line_async (trimmed);
-						return true;
-					} catch (GLib.Error e) { }
+				var parts = trimmed.split (" ");
+				var prog = parts[0];
+				if (GLib.Environment.find_program_in_path (prog) == null)
+					continue;
+				if (prog == "gnome-control-center") {
+					if (!environment_is_session_desktop (XdgSessionDesktop.GNOME | XdgSessionDesktop.UBUNTU))
+						continue;
+					if (parts.length >= 2 && !gnome_panel_exists (parts[1]))
+						continue;
 				}
+				if ((prog == "kcmshell6" || prog == "kcmshell5") && parts.length >= 2) {
+					if (!kcm_module_exists (prog, parts[1]))
+						continue;
+				} else if (prog == "systemsettings" && parts.length >= 2 && parts[1].has_prefix ("kcm_")) {
+					if (GLib.Environment.find_program_in_path ("kcmshell6") != null
+						&& !kcm_module_exists ("kcmshell6", parts[1]))
+						continue;
+				}
+				try {
+					GLib.Process.spawn_command_line_async (trimmed);
+					return true;
+				} catch (GLib.Error e) { }
 			}
+			return false;
+		}
+
+		private bool launch_desktop_commands (DesktopUtilityKind kind,
+			string[] kde_cmds, string[] gnome_cmds, string[] generic_cmds,
+			string[]? fallback_cmds = null)
+		{
+			// Phase 1: Dedicated standalone applet matching the active desktop first,
+			// then cross-desktop standalone applets (never hijacked by bare systemsettings).
+			if (environment_is_session_desktop (XdgSessionDesktop.KDE)) {
+				if (try_launch_command_list (kde_cmds)) return true;
+				if (try_launch_command_list (generic_cmds)) return true;
+				if (try_launch_command_list (gnome_cmds)) return true;
+			} else if (environment_is_session_desktop (XdgSessionDesktop.GNOME | XdgSessionDesktop.UBUNTU)) {
+				if (try_launch_command_list (gnome_cmds)) return true;
+				if (try_launch_command_list (generic_cmds)) return true;
+				if (try_launch_command_list (kde_cmds)) return true;
+			} else {
+				if (try_launch_command_list (generic_cmds)) return true;
+				if (try_launch_command_list (gnome_cmds)) return true;
+				if (try_launch_command_list (kde_cmds)) return true;
+			}
+
+			// Phase 2: OS-native standalone applets via kernel backend (e.g. FreeBSD dsbmixer/wifimgr).
+			if (kernel_runtime.open_system_utility (kind))
+				return true;
+
+			// Phase 3: Specific fallback standalone KCMs or last-resort settings shell.
+			if (fallback_cmds != null && try_launch_command_list (fallback_cmds))
+				return true;
 
 			return false;
 		}
@@ -97,49 +205,55 @@ namespace Plank
 		{
 			switch (kind) {
 			case DesktopUtilityKind.DATE_TIME_SETTINGS:
-				return launch_desktop_commands (
+				return launch_desktop_commands (kind,
 					{ "kcmshell6 kcm_clock", "kcmshell5 kcm_clock" },
 					{ "gnome-control-center datetime" },
-					{ "xfce4-datetime-settings" }
+					{ "xfce4-datetime-settings" },
+					{ "systemsettings", "xfce4-settings-manager" }
 				);
 			case DesktopUtilityKind.CALENDAR:
-				return launch_desktop_commands (
+				return launch_desktop_commands (kind,
 					{ "merkuro-calendar", "kalendar", "korganizer" },
 					{ "gnome-calendar" },
 					{ "xfce4-calendar" }
 				);
 			case DesktopUtilityKind.POWER_SETTINGS:
-				return launch_desktop_commands (
-					{ "kcmshell6 powerdevilprofilesconfig", "kcmshell5 powerdevilprofilesconfig" },
+				return launch_desktop_commands (kind,
+					{ "kcmshell6 kcm_powerdevilprofilesconfig", "kcmshell6 powerdevilprofilesconfig", "kcmshell5 powerdevilprofilesconfig" },
 					{ "gnome-control-center power" },
-					{ "xfce4-power-manager-settings" }
+					{ "xfce4-power-manager-settings" },
+					{ "systemsettings", "xfce4-settings-manager" }
 				);
 			case DesktopUtilityKind.SOUND_SETTINGS:
-				return launch_desktop_commands (
-					{ "kcmshell6 kcm_pulseaudio", "kcmshell5 kcm_pulseaudio" },
+				return launch_desktop_commands (kind,
+					{ "kcmshell6 kcm_pulseaudio", "kcmshell5 kcm_pulseaudio", "pavucontrol-qt" },
 					{ "gnome-control-center sound" },
-					{ "pavucontrol" }
+					{ "pavucontrol", "pavucontrol-qt" },
+					{ "kcmshell6 kcm_soundtheme", "systemsettings", "xfce4-settings-manager" }
 				);
 			case DesktopUtilityKind.NETWORK_SETTINGS:
-				return launch_desktop_commands (
+				return launch_desktop_commands (kind,
 					{ "kcmshell6 kcm_networkmanagement", "kcmshell5 kcm_networkmanagement" },
-					{ "gnome-control-center wifi", "gnome-control-center network" },
-					{ "nm-connection-editor" }
+					{ "gnome-control-center network", "gnome-control-center wifi" },
+					{ "nm-connection-editor" },
+					{ "kcmshell6 kcm_netpref", "xfce4-settings-manager", "systemsettings" }
 				);
 			case DesktopUtilityKind.DISPLAY_SETTINGS:
-				return launch_desktop_commands (
-					{ "systemsettings kcm_kscreen", "kcmshell6 kcm_kscreen", "kcmshell5 kcm_kscreen" },
+				return launch_desktop_commands (kind,
+					{ "kcmshell6 kcm_kscreen", "kcmshell5 kcm_kscreen" },
 					{ "gnome-control-center display" },
-					{ "wdisplays", "arandr" }
+					{ "wdisplays", "arandr", "xfce4-display-settings" },
+					{ "systemsettings", "xfce4-settings-manager" }
 				);
 			case DesktopUtilityKind.NOTIFICATION_SETTINGS:
-				return launch_desktop_commands (
-					{ "kcmshell6 kcm_notifications", "kcmshell5 kcm_notifications", "systemsettings kcm_notifications" },
+				return launch_desktop_commands (kind,
+					{ "kcmshell6 kcm_notifications", "kcmshell5 kcm_notifications" },
 					{ "gnome-control-center notifications" },
-					{ "swaync-client -t -sw", "xfce4-notifyd-config" }
+					{ "swaync-client -t -sw", "xfce4-notifyd-config" },
+					{ "systemsettings", "xfce4-settings-manager" }
 				);
 			case DesktopUtilityKind.SYSTEM_MONITOR:
-				return launch_desktop_commands (
+				return launch_desktop_commands (kind,
 					{ "plasma-systemmonitor", "ksysguard" },
 					{ "gnome-system-monitor" },
 					{ "xfce4-taskmanager", "lxtask" }

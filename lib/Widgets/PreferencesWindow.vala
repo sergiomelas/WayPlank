@@ -1090,7 +1090,14 @@ namespace Plank
 				var self = self_ref.get () as PreferencesWindow;
 				if (self != null && self.active_theme_dialog == chooser)
 					self.active_theme_dialog = null;
-				chooser.destroy ();
+				chooser.hide ();
+				var chooser_ref = GLib.WeakRef (chooser);
+				GLib.Idle.add (() => {
+					var c = chooser_ref.get () as Gtk.Widget;
+					if (c != null)
+						c.destroy ();
+					return false;
+				});
 
 				if (self == null)
 					return;
@@ -2597,7 +2604,9 @@ namespace Plank
 				sw_docklet_volume.set_active (default_provider.item_for_uri ("docklet://volume") != null);
 				sw_docklet_screenshot.set_active (default_provider.item_for_uri ("docklet://screenshot") != null);
 				sw_docklet_session.set_active (default_provider.item_for_uri ("docklet://session") != null);
-				sw_docklet_brightness.set_active (default_provider.item_for_uri ("docklet://brightness") != null);
+				bool brightness_active = (default_provider.item_for_uri ("docklet://brightness") != null);
+				sw_docklet_brightness.set_active (brightness_active);
+				sw_docklet_brightness.set_sensitive (Hal.Telemetry.Brightness.is_available () || brightness_active);
 				sw_docklet_ejector.set_active (default_provider.item_for_uri ("docklet://ejector") != null);
 				sw_docklet_weather.set_active (default_provider.item_for_uri ("docklet://weather") != null);
 				sw_docklet_network.set_active (default_provider.item_for_uri ("docklet://network") != null);

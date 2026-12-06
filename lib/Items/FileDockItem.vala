@@ -232,7 +232,9 @@ namespace Plank
 				is_window_connected = false;
 			}
 			if (custom_icon_changed_id != 0UL) {
-				CustomIconService.get_default ().disconnect (custom_icon_changed_id);
+				var icon_svc = CustomIconService.get_default ();
+				if (GLib.SignalHandler.is_connected (icon_svc, custom_icon_changed_id))
+					icon_svc.disconnect (custom_icon_changed_id);
 				custom_icon_changed_id = 0UL;
 			}
 			if (Launcher != null && Launcher != "")

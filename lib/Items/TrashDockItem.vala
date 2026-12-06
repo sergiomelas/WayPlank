@@ -61,7 +61,8 @@ namespace Plank
 		void stop_monitor ()
 		{
 			if (trash_changed_id != 0) {
-				Hal.Telemetry.Trash.disconnect (trash_changed_id);
+				if (GLib.SignalHandler.is_connected (Hal.Telemetry.Trash, trash_changed_id))
+					Hal.Telemetry.Trash.disconnect (trash_changed_id);
 				trash_changed_id = 0;
 			}
 		}

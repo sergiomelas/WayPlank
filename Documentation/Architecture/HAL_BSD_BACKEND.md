@@ -170,6 +170,7 @@ All FreeBSD kernel syscalls and struct layouts are encapsulated cleanly in a sin
 - **`http_get_sync()` & `http_get_file_sync()`:** Uses FreeBSD base `/usr/bin/fetch -q -T <sec> -o -|<tmp> <url>` (always present in stock FreeBSD base!) with `curl` fallback and atomic `rename` for binary satellite PNGs.
 - **`extract_archive()`:** Uses FreeBSD base **libarchive `bsdtar` (`tar -xf`)**, which natively extracts `.zip`, `.tar.gz`, `.tar.xz`, and `.tar.bz2` out of the box without needing external `unzip`!
 - **`get_extra_schema_dirs()`:** Returns `{ Build.DATADIR + "/glib-2.0/schemas", "/usr/local/share/glib-2.0/schemas", "/usr/share/glib-2.0/schemas" }` (critical on FreeBSD where all `pkg` ports install under `/usr/local/share/`!).
+- **`open_system_utility(kind)` (OS-Native Standalone Applets):** Delegated in Phase 2 by `FreedesktopPlatformRuntime.open_system_utility()` (after active-DE standalone applets and before fallback KCMs/`systemsettings`): launches native FreeBSD `dsbmixer` for `SOUND_SETTINGS` (when `kcm_pulseaudio`/`pavucontrol-qt`/`pavucontrol` are absent) and `wifimgr` for `NETWORK_SETTINGS` **only** when `BsdKernelBridge.list_network_interfaces()` detects an active `"wifi"` interface (preventing `wifimgr`'s error dialog on Ethernet desktops/VMs, where KDE cleanly opens standalone `kcmshell6 kcm_netpref`).
 - **`validate_keyfile_isolated()`:** Identical POSIX `fork()` + `waitpid()` (`EINTR`-safe) child probe.
 
 ---

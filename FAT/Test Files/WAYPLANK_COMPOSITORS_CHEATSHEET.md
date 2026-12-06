@@ -180,3 +180,59 @@ sudo apt purge \
 sudo apt autoremove --purge
 ```
 
+---
+
+## 5. Multi-Desktop FAT Utilities & `org.freedesktop.Notifications` Hygiene
+
+For developers testing WayPlank across **KDE Plasma 6**, **GNOME Shell**, and **XFCE / Labwc** on a single Linux workstation, install only the leaf GUI utilities missing from your primary desktop before running secondary-desktop FAT sessions, then purge them afterwards so your primary desktop stays clean.
+
+### 5.1 Primary Desktop: KDE Plasma 6 (Default Linux Maintainer Host)
+KDE Plasma 6 already provides `kcmshell6` (`kcm_networkmanagement`, `kcm_pulseaudio`, `kcm_kscreen`, `kcm_powerdevilprofilesconfig`, `kcm_clock`, `kcm_notifications`), `plasma-systemmonitor`, and `plasmashell` notifications.
+- **Install temporary secondary-session leaf utilities (for GNOME & Labwc/XFCE FAT):**
+  ```bash
+  sudo apt install --no-install-recommends \
+      wdisplays swaylock xfce4-taskmanager nm-connection-editor
+  ```
+- **Post-FAT purge (restore clean KDE Plasma 6 host):**
+  ```bash
+  sudo apt purge wdisplays swaylock xfce4-taskmanager nm-connection-editor
+  sudo apt autoremove --purge
+  ```
+
+### 5.2 Primary Desktop: GNOME Shell
+GNOME Shell already provides `gnome-control-center` (`network`, `sound`, `display`, `power`, `datetime`, `notifications`), `gnome-calendar`, `gnome-system-monitor`, and `gnome-shell` notifications.
+- **Install temporary secondary-session leaf utilities (for KDE & Labwc/XFCE FAT):**
+  ```bash
+  sudo apt install --no-install-recommends \
+      wdisplays swaylock pavucontrol nm-connection-editor xfce4-taskmanager
+  ```
+- **Post-FAT purge (restore clean GNOME host):**
+  ```bash
+  sudo apt purge wdisplays swaylock pavucontrol nm-connection-editor xfce4-taskmanager
+  sudo apt autoremove --purge
+  ```
+
+### 5.3 Primary Desktop: XFCE / Labwc (`wlroots`)
+- **Install standalone utilities (for Labwc/XFCE FAT):**
+  ```bash
+  sudo apt install --no-install-recommends \
+      wdisplays swaylock pavucontrol nm-connection-editor xfce4-taskmanager xfce4-notifyd
+  ```
+- **Post-FAT purge (if testing temporary KDE/GNOME utilities on an XFCE host):**
+  ```bash
+  sudo apt purge wdisplays swaylock nm-connection-editor
+  sudo apt autoremove --purge
+  ```
+
+### 5.4 Multi-Desktop `org.freedesktop.Notifications` D-Bus Hygiene
+Because D-Bus `.service` files have no `OnlyShowIn=` filter, installing extra notification daemons (`dunst`, `mako`, `xfce4-notifyd`) alongside KDE Plasma or GNOME can cause `dbus-daemon` to auto-activate the wrong daemon at login before `plasmashell` or `gnome-shell` claims `org.freedesktop.Notifications`:
+```bash
+# Audit which services claim org.freedesktop.Notifications:
+grep -rl "org.freedesktop.Notifications" /usr/share/dbus-1/services/
+
+# Avoid installing extra daemons (e.g. dunst) on a KDE/GNOME multi-desktop host.
+# If xfce4-notifyd accidentally grabbed notifications during a KDE session:
+pkill xfce4-notifyd
+systemctl --user restart plasma-plasmashell.service
+```
+

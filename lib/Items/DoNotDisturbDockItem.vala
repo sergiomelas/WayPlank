@@ -99,7 +99,8 @@ namespace Plank
 		private void disconnect_dnd_signal ()
 		{
 			if (dnd_signal_id != 0) {
-				Hal.Bus.Notifications.disconnect (dnd_signal_id);
+				if (GLib.SignalHandler.is_connected (Hal.Bus.Notifications, dnd_signal_id))
+					Hal.Bus.Notifications.disconnect (dnd_signal_id);
 				dnd_signal_id = 0;
 			}
 		}

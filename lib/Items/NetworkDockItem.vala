@@ -178,7 +178,8 @@ namespace Plank
 		void stop_listeners ()
 		{
 			if (net_changed_id != 0UL) {
-				Hal.Telemetry.Network.disconnect (net_changed_id);
+				if (GLib.SignalHandler.is_connected (Hal.Telemetry.Network, net_changed_id))
+					Hal.Telemetry.Network.disconnect (net_changed_id);
 				net_changed_id = 0UL;
 			}
 		}

@@ -189,8 +189,13 @@ namespace Plank
 
 		public bool has_push_dnd_subscription ()
 		{
-			return (gnome_notif_settings != null)
-				|| (dbus_signal_id > 0U && environment_is_session_desktop (XdgSessionDesktop.KDE));
+			if (gnome_notif_settings != null)
+				return true;
+			if (dbus_signal_id > 0U && environment_is_session_desktop (XdgSessionDesktop.KDE)) {
+				string srv = get_notification_server_name (session_bus);
+				return (srv == "" || srv.contains ("plasma") || srv.contains ("kde"));
+			}
+			return false;
 		}
 
 		public bool get_instant_dnd_inhibited ()
@@ -344,8 +349,8 @@ namespace Plank
 				} catch (Error e) { }
 			}
 
-			if (environment_is_session_desktop (XdgSessionDesktop.KDE))
-				return (cookie_snapshot > 0U);
+			if (has_inhibited_prop && environment_is_session_desktop (XdgSessionDesktop.KDE))
+				return false;
 
 			if (bus_has_owner (bus, "org.erikreider.swaync.cc")
 				&& Environment.find_program_in_path ("swaync-client") != null) {
@@ -458,9 +463,6 @@ namespace Plank
 				}
 			}
 
-			if (environment_is_session_desktop (XdgSessionDesktop.KDE))
-				return;
-
 			if (bus_has_owner (session_bus, "org.erikreider.swaync.cc")
 				&& Environment.find_program_in_path ("swaync-client") != null) {
 				try {
@@ -503,6 +505,8 @@ namespace Plank
 						Process.spawn_command_line_sync ("xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s true", null, null, out exit_status);
 						if (exit_status == 0) {
 							dnd_state_changed (true);
+							if (badge_settings == null && environment_is_session_desktop (XdgSessionDesktop.KDE))
+								update_show_badges (false);
 							return;
 						}
 					} catch (Error e) { }
@@ -557,14 +561,6 @@ namespace Plank
 				}
 			}
 
-			if (environment_is_session_desktop (XdgSessionDesktop.KDE)) {
-				inhibit_cookie = 0U;
-				dnd_state_changed (false);
-				if (badge_settings == null)
-					update_show_badges (true);
-				return;
-			}
-
 			if (bus_has_owner (session_bus, "org.erikreider.swaync.cc")
 				&& Environment.find_program_in_path ("swaync-client") != null) {
 				try {
@@ -601,6 +597,8 @@ namespace Plank
 
 			inhibit_cookie = 0U;
 			dnd_state_changed (false);
+			if (badge_settings == null && environment_is_session_desktop (XdgSessionDesktop.KDE))
+				update_show_badges (true);
 		}
 
 		public void send_toast (string summary, string body, string icon_name)

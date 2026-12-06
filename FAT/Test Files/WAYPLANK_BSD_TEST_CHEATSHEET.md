@@ -38,6 +38,12 @@ sudo pkg add -f ./build/bsd/wayplank-<ver>.pkg
   ```sh
   GSETTINGS_SCHEMA_DIR="$PWD/data/glib-2.0/schemas" ./build/bsd/wayplank -v
   ```
+- **Live Debug & FAT Console + File Logging (Any Shell):**
+  ```sh
+  env G_MESSAGES_DEBUG=all stdbuf -oL -eL wayplank -r -d 2>&1 | tee /tmp/wayplank-fat-bsd.txt
+  # Filter warnings/criticals:
+  grep -iE 'WARN|CRITICAL|ERROR|FATAL' /tmp/wayplank-fat-bsd.txt
+  ```
 
 ---
 
@@ -79,16 +85,18 @@ To compile, package, and execute ISA-88 FAT testing from a Linux workstation, se
    # Retrieve compiled deliverables back into Linux repo build/bsd/:
    scp <user>@<VM_IP>:'~/WayPlank/build/bsd/wayplank*' /path/to/WayPlank/build/bsd/
    ```
-5. **Install Build, Wayland & Clipboard-Bridge Packages Inside the VM:**
+5. **Install Build, Wayland, Desktop-Utility & Clipboard-Bridge Packages Inside the VM:**
    ```sh
    sudo pkg update
    sudo pkg install -y \
        rsync git vala pkgconf gmake gettext-tools python3 \
        gtk3 gtk-layer-shell libgee json-glib wayland wayland-protocols \
        ImageMagick7-nox11 \
-    ImageMagick7-nox11 \
-       labwc seatd dbus gvfs grim slurp swaylock dunst wl-clipboard xclip wlr-randr
+       labwc seatd dbus gvfs grim slurp swaylock dunst wl-clipboard xclip \
+       wlr-randr wdisplays pavucontrol pavucontrol-qt dsbmixer wifimgr \
+       gnome-calendar gnome-system-monitor xfce4-taskmanager xfce4-notifyd
    ```
+   *(Note: FreeBSD does not ship Linux NetworkManager / `plasma-nm` (`kcm_networkmanagement`), and FreeBSD's `gnome-control-center` is built without the `network`/`wifi` panels. WayPlank probes both `QT_QPA_PLATFORM=offscreen kcmshell6 --list` and `gnome-control-center --list` once and always launches dedicated **standalone applets outside `systemsettings`** first: `pavucontrol-qt` / `pavucontrol` / FreeBSD `dsbmixer` for Sound, `wifimgr` on Wi-Fi hosts or standalone `kcmshell6 kcm_netpref` on Ethernet/KDE hosts for Network, `wdisplays` for Display, `kcmshell6 kcm_clock` / `kcmshell6 kcm_notifications` on KDE, valid `gnome-control-center` panels under GNOME, and `systemsettings` only as an absolute last resort.)*
 6. **Enable `dbus` + `seatd` + `video` Group:**
    ```sh
    sudo sysrc dbus_enable="YES"
@@ -142,7 +150,8 @@ bash "./bsd_bootstrap/BSD in vmware ssh config.sh" --local
    sudo pkg install -y \
        xfce4-session xfce4-panel xfce4-desktop xfce4-terminal \
        xfce4-power-manager xfce4-settings xfce4-screensaver \
-       xfce4-appfinder xfce4-whiskermenu-plugin thunar labwc wlr-randr
+       xfce4-appfinder xfce4-whiskermenu-plugin xfce4-taskmanager \
+       xfce4-notifyd thunar labwc wlr-randr wdisplays pavucontrol dsbmixer wifimgr
 
    # KDE Plasma 6 (KWin):
    sudo pkg install -y \
@@ -150,11 +159,12 @@ bash "./bsd_bootstrap/BSD in vmware ssh config.sh" --local
        plasma6-kactivitymanagerd plasma6-plasma-integration-qt6 \
        plasma6-libkscreen plasma6-breeze plasma6-breeze-gtk \
        plasma6-systemsettings plasma6-xdg-desktop-portal-kde \
-       kf6-kded kf6-kglobalaccel konsole dolphin
+       kf6-kded kf6-kglobalaccel konsole dolphin pavucontrol-qt pavucontrol dsbmixer wdisplays
 
    # GNOME Shell (Mutter):
    sudo pkg install -y \
-       gnome-shell gnome-control-center adwaita-icon-theme-legacy py312-gobject3
+       gnome-shell gnome-control-center gnome-calendar gnome-system-monitor \
+       adwaita-icon-theme-legacy py312-gobject3
    ```
 2. **Enable VMware & LightDM Services and Create `/etc/X11/xorg.conf` (if missing):**
    ```sh
@@ -231,4 +241,52 @@ Per-head `SCREEN_W`×`SCREEN_H` is auto-detected from `/usr/local/bin/wlr-x11-fu
 ## 3. Shared OS-Agnostic FAT Assets
 - **Sample Drag & Drop Files:** `Files\` (`Test.txt`, `WayPlank_FAT_BugSquash.png`, `Sergio Melas CV.pdf`)
 - **Sample Custom Theme Archives:** `Themes\` (`Glassier Cool Edition.zip`, `.tar.gz`, `Multi_Theme_Pack.zip`)
-- **Linux/Freedesktop FAT Testers:** `Freedesktop\` (reused identically on FreeBSD Wayland sessions)
+- **Linux/Freedesktop FAT Testers:** `Freedesktop/Testers/` (reused identically on FreeBSD Wayland sessions):
+  - **Virtual Brightness Display (`FAT 6.10a/b` inside VMs without hardware backlight):**
+    ```sh
+    python3 "FAT/Test Files/Freedesktop/Testers/test_brightness_dbus.py"          # Auto KDE + GNOME mock on session D-Bus
+    python3 "FAT/Test Files/Freedesktop/Testers/test_brightness_dbus.py" --pulse  # Also emits external changes every 5s
+    ```
+    Then restart WayPlank (`wayplank -r`) to detect the virtual display; press `Ctrl+C` to unregister cleanly.
+  - **Virtual Audio Sink (`FAT 6.16` — PulseAudio/PipeWire `module-null-sink`):**
+    ```sh
+    python3 "FAT/Test Files/Freedesktop/Testers/test_audio_virtual.py"            # Creates virtual sink & monitors WayPlank live
+    python3 "FAT/Test Files/Freedesktop/Testers/test_audio_virtual.py" --pulse    # Also cycles volume/mute every 4s
+    ```
+  - **Virtual Network NIC & Telemetry (`FAT 6.13` / `[P3-06]` — FreeBSD `epair` / Linux `dummy`):**
+    ```sh
+    python3 "FAT/Test Files/Freedesktop/Testers/test_network_virtual.py"                   # Live interface monitor (no sudo)
+    sudo python3 "FAT/Test Files/Freedesktop/Testers/test_network_virtual.py" --fake-nic   # Temporary epair/dummy NIC + traffic
+    ```
+  - **System Tray SNI Tester (`FAT 6.21`):**
+    ```sh
+    python3 "FAT/Test Files/Freedesktop/Testers/test_tray_sni.py"
+    ```
+
+---
+
+## 4. Multi-Desktop FAT Cleanup & `org.freedesktop.Notifications` Hygiene
+
+All standalone GUI utilities (`wdisplays`, `pavucontrol`, `pavucontrol-qt`, `dsbmixer`, `wifimgr`, `gnome-calendar`, `gnome-system-monitor`, `xfce4-taskmanager`) are non-resident apps and never conflict across **KDE Plasma 6**, **GNOME Shell**, and **XFCE / Labwc**.
+
+- **Primary Desktop: KDE Plasma 6** — install secondary test utilities (`wdisplays`, `pavucontrol-qt`, `dsbmixer`, `wifimgr`, `gnome-calendar`, `gnome-system-monitor`, `xfce4-taskmanager`) for full FAT, then optionally purge non-KDE tools afterwards:
+  ```sh
+  sudo pkg delete -y gnome-calendar gnome-system-monitor xfce4-taskmanager wifimgr
+  sudo pkg autoremove -y
+  ```
+- **Primary Desktop: GNOME Shell** — keep `gnome-control-center`, `gnome-calendar`, `gnome-system-monitor`; optionally purge KDE/Labwc tools post-FAT:
+  ```sh
+  sudo pkg delete -y wdisplays pavucontrol-qt dsbmixer xfce4-taskmanager wifimgr
+  sudo pkg autoremove -y
+  ```
+- **Primary Desktop: XFCE / Labwc (`wlroots`)** — keep `wdisplays`, `pavucontrol`, `dsbmixer`, `wifimgr`, `xfce4-taskmanager`, `xfce4-notifyd`; optionally purge GNOME tools post-FAT:
+  ```sh
+  sudo pkg delete -y gnome-calendar gnome-system-monitor pavucontrol-qt
+  sudo pkg autoremove -y
+  ```
+- **Notification Daemon Hygiene:** Because D-Bus `.service` activation has no `OnlyShowIn=` guard, avoid running `dunst` or `xfce4-notifyd` concurrently inside a KDE Plasma or GNOME session. Audit with:
+  ```sh
+  grep -rl "org.freedesktop.Notifications" /usr/local/share/dbus-1/services/
+  ```
+  If a secondary daemon grabbed `org.freedesktop.Notifications` inside KDE, kill it (`pkill xfce4-notifyd` / `pkill dunst`) and restart `plasmashell`.
+

@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wayplank 0.7.5\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-05 23:29+0100\n"
-"PO-Revision-Date: 2026-12-05 23:29+0100\n"
+"POT-Creation-Date: 2026-12-06 14:35+0100\n"
+"PO-Revision-Date: 2026-12-06 14:35+0100\n"
 "Last-Translator: Sergio Melas <sergiomelas@gmail.com>\n"
 "Language-Team: Italian <it@li.org>\n"
 "Language: it\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: hal/Freedesktop/Dbus/NetworkManagerDbusService.vala:364
-#: lib/Items/NetworkDockItem.vala:361 lib/Items/NetworkDockItem.vala:370
+#: lib/Items/NetworkDockItem.vala:362 lib/Items/NetworkDockItem.vala:371
 msgid "Wired Connection"
 msgstr "Connessione via cavo"
 
@@ -43,34 +43,34 @@ msgstr "Non supportato da questo compositore (l'appartenenza ai workspace virtua
 msgid "Drive is no longer mounted"
 msgstr "L'unità non è più montata"
 
-#: hal/Freedesktop/Xdg/FreedesktopPlatformRuntime.vala:213
+#: hal/Freedesktop/Xdg/FreedesktopPlatformRuntime.vala:327
 msgid "WayPlank is designed exclusively for Wayland sessions."
 msgstr "WayPlank è progettato esclusivamente per sessioni Wayland."
 
 #: hal/Freedesktop/Xdg/FreedesktopScreenshotProvider.vala:88
-#: hal/Windows/Telemetry/Win32Telemetry.vala:817
+#: hal/Windows/Telemetry/Win32Telemetry.vala:821
 #: lib/Items/ScreenshotDockItem.vala:38 data/ui/preferences.ui:2400
 msgid "Screenshot"
 msgstr "Schermata"
 
 #: hal/Interfaces/ISystemTelemetry.vala:316
-#: hal/Windows/Telemetry/Win32Telemetry.vala:717
-#: hal/Windows/Telemetry/Win32Telemetry.vala:761
+#: hal/Windows/Telemetry/Win32Telemetry.vala:721
+#: hal/Windows/Telemetry/Win32Telemetry.vala:765
 msgid "Drive not available"
 msgstr "Unità non disponibile"
 
-#: hal/Windows/Bus/Win32TrayBus.vala:148 lib/Items/FileDockItem.vala:940
+#: hal/Windows/Bus/Win32TrayBus.vala:220 lib/Items/FileDockItem.vala:942
 #: lib/Widgets/FolderMenuWindow.vala:1353
 #: lib/Widgets/PreferencesWindow.vala:1065
 msgid "_Open"
 msgstr "_Apri"
 
-#: hal/Windows/Bus/Win32TrayBus.vala:162 lib/Items/PlankDockItem.vala:137
-#: lib/Items/PreferencesDockItem.vala:436 lib/Widgets/DockWindow.vala:1599
+#: hal/Windows/Bus/Win32TrayBus.vala:234 lib/Items/PlankDockItem.vala:137
+#: lib/Items/PreferencesDockItem.vala:438 lib/Widgets/DockWindow.vala:1599
 msgid "_Quit"
 msgstr "_Esci"
 
-#: hal/Windows/WindowsHalBootstrap.vala:495
+#: hal/Windows/WindowsHalBootstrap.vala:500
 msgid ""
 "Not supported on Windows 7/8 (Virtual Desktops require Windows 10 or newer)"
 msgstr "Non supportato su Windows 7/8 (i desktop virtuali richiedono Windows 10 o successivo)"
@@ -133,8 +133,8 @@ msgstr "Chiudi _tutti"
 msgid "_Close"
 msgstr "_Chiudi"
 
-#: lib/Items/ApplicationDockItem.vala:371 lib/Items/FileDockItem.vala:776
-#: lib/Items/FileDockItem.vala:928
+#: lib/Items/ApplicationDockItem.vala:371 lib/Items/FileDockItem.vala:778
+#: lib/Items/FileDockItem.vala:930
 msgid "_Keep in Dock"
 msgstr "_Mantieni nel dock"
 
@@ -151,8 +151,8 @@ msgstr "Sposta nella _cartella"
 msgid "Folder"
 msgstr "Cartella"
 
-#: lib/Items/ApplicationDockItem.vala:412 lib/Items/FileDockItem.vala:794
-#: lib/Items/FileDockItem.vala:952 lib/Widgets/FolderMenuWindow.vala:1389
+#: lib/Items/ApplicationDockItem.vala:412 lib/Items/FileDockItem.vala:796
+#: lib/Items/FileDockItem.vala:954 lib/Widgets/FolderMenuWindow.vala:1389
 msgid "Change _Icon..."
 msgstr "Cambia _icona..."
 
@@ -186,7 +186,7 @@ msgstr "Programmazione"
 msgid "Education"
 msgstr "Istruzione"
 
-#: lib/Items/ApplicationsDockItem.vala:53 lib/Items/FileDockItem.vala:1012
+#: lib/Items/ApplicationsDockItem.vala:53 lib/Items/FileDockItem.vala:1014
 msgid "Games"
 msgstr "Giochi"
 
@@ -194,11 +194,11 @@ msgstr "Giochi"
 msgid "Graphics"
 msgstr "Grafica"
 
-#: lib/Items/ApplicationsDockItem.vala:55 lib/Items/FileDockItem.vala:1006
+#: lib/Items/ApplicationsDockItem.vala:55 lib/Items/FileDockItem.vala:1008
 msgid "Internet"
 msgstr "Internet"
 
-#: lib/Items/ApplicationsDockItem.vala:56 lib/Items/FileDockItem.vala:1008
+#: lib/Items/ApplicationsDockItem.vala:56 lib/Items/FileDockItem.vala:1010
 msgid "Office"
 msgstr "Ufficio"
 
@@ -219,12 +219,12 @@ msgid "No applications available"
 msgstr "Nessuna applicazione disponibile"
 
 #: lib/Items/ApplicationsDockItem.vala:273 lib/Items/BatteryDockItem.vala:208
-#: lib/Items/BrightnessDockItem.vala:197 lib/Items/ClockDockItem.vala:256
+#: lib/Items/BrightnessDockItem.vala:198 lib/Items/ClockDockItem.vala:256
 #: lib/Items/CpuDockItem.vala:162 lib/Items/DigitalClockDockItem.vala:241
-#: lib/Items/DoNotDisturbDockItem.vala:237 lib/Items/EjectorDockItem.vala:227
-#: lib/Items/MprisDockItem.vala:498 lib/Items/NetworkDockItem.vala:618
+#: lib/Items/DoNotDisturbDockItem.vala:238 lib/Items/EjectorDockItem.vala:228
+#: lib/Items/MprisDockItem.vala:499 lib/Items/NetworkDockItem.vala:619
 #: lib/Items/ScreenshotDockItem.vala:139 lib/Items/SessionDockItem.vala:121
-#: lib/Items/ShowDesktopDockItem.vala:75 lib/Items/TrashDockItem.vala:154
+#: lib/Items/ShowDesktopDockItem.vala:75 lib/Items/TrashDockItem.vala:155
 #: lib/Items/VolumeDockItem.vala:270 lib/Items/WeatherDockItem.vala:764
 #: lib/Items/WorldClockDockItem.vala:363
 msgid "_Remove from Dock"
@@ -242,7 +242,7 @@ msgstr "In scarica"
 msgid "Not charging"
 msgstr "Non in carica"
 
-#: lib/Items/BatteryDockItem.vala:124 lib/Items/FileDockItem.vala:1022
+#: lib/Items/BatteryDockItem.vala:124 lib/Items/FileDockItem.vala:1024
 msgid "Unknown"
 msgstr "Sconosciuto"
 
@@ -273,25 +273,25 @@ msgstr "Impostazioni _alimentazione..."
 msgid "Screen Brightness"
 msgstr "Luminosità schermo"
 
-#: lib/Items/BrightnessDockItem.vala:130
+#: lib/Items/BrightnessDockItem.vala:131
 #, c-format
 msgid "Screen Brightness: %d%%"
 msgstr "Luminosità schermo: %d%%"
 
-#: lib/Items/BrightnessDockItem.vala:169
+#: lib/Items/BrightnessDockItem.vala:170
 #, c-format
 msgid "Brightness: %d%%"
 msgstr "Luminosità: %d%%"
 
-#: lib/Items/BrightnessDockItem.vala:180
+#: lib/Items/BrightnessDockItem.vala:181
 msgid "(Maximum)"
 msgstr "(Massimo)"
 
-#: lib/Items/BrightnessDockItem.vala:180
+#: lib/Items/BrightnessDockItem.vala:181
 msgid "(Minimum)"
 msgstr "(Minimo)"
 
-#: lib/Items/BrightnessDockItem.vala:188
+#: lib/Items/BrightnessDockItem.vala:189
 msgid "_Display Settings..."
 msgstr "Impostazioni _schermo..."
 
@@ -351,7 +351,7 @@ msgstr "Docklet nascosti: %d"
 
 #: lib/Items/DefaultApplicationDockItemProvider.vala:1127
 #: lib/Items/DefaultApplicationDockItemProvider.vala:1129
-#: lib/Items/PreferencesDockItem.vala:305 data/ui/preferences.ui:2826
+#: lib/Items/PreferencesDockItem.vala:307 data/ui/preferences.ui:2826
 msgid "System Tray"
 msgstr "Vassoio di sistema"
 
@@ -360,27 +360,27 @@ msgid "Digital Clock"
 msgstr "Orologio digitale"
 
 #: lib/Items/DoNotDisturbDockItem.vala:46
-#: lib/Items/DoNotDisturbDockItem.vala:216 data/ui/preferences.ui:2037
+#: lib/Items/DoNotDisturbDockItem.vala:217 data/ui/preferences.ui:2037
 msgid "Do Not Disturb"
 msgstr "Non disturbare"
 
-#: lib/Items/DoNotDisturbDockItem.vala:137
+#: lib/Items/DoNotDisturbDockItem.vala:138
 msgid "Notifications: Silenced (Do Not Disturb)"
 msgstr "Notifiche: Silenziate (Non disturbare)"
 
-#: lib/Items/DoNotDisturbDockItem.vala:137
+#: lib/Items/DoNotDisturbDockItem.vala:138
 msgid "Notifications: Active"
 msgstr "Notifiche: Attive"
 
-#: lib/Items/DoNotDisturbDockItem.vala:223
+#: lib/Items/DoNotDisturbDockItem.vala:224
 msgid "Resume Notifications"
 msgstr "Riattiva notifiche"
 
-#: lib/Items/DoNotDisturbDockItem.vala:223
+#: lib/Items/DoNotDisturbDockItem.vala:224
 msgid "Silence Notifications"
 msgstr "Silenzia notifiche"
 
-#: lib/Items/DoNotDisturbDockItem.vala:230
+#: lib/Items/DoNotDisturbDockItem.vala:231
 msgid "_Notification Settings..."
 msgstr "Impostazioni _notifiche..."
 
@@ -388,180 +388,180 @@ msgstr "Impostazioni _notifiche..."
 msgid "Removable Drives"
 msgstr "Unità rimovibili"
 
-#: lib/Items/EjectorDockItem.vala:99
+#: lib/Items/EjectorDockItem.vala:100
 #, c-format
 msgid "Removable Drives (%u mounted)"
 msgstr "Unità rimovibili (%u montate)"
 
-#: lib/Items/EjectorDockItem.vala:103
+#: lib/Items/EjectorDockItem.vala:104
 msgid "Removable Drives (None connected)"
 msgstr "Unità rimovibili (Nessuna connessa)"
 
-#: lib/Items/EjectorDockItem.vala:136
+#: lib/Items/EjectorDockItem.vala:137
 msgid "Safe to Remove"
 msgstr "Sicuro da rimuovere"
 
-#: lib/Items/EjectorDockItem.vala:137
+#: lib/Items/EjectorDockItem.vala:138
 #, c-format
 msgid "Device '%s' has been safely unmounted."
 msgstr "Il dispositivo '%s' è stato smontato in sicurezza."
 
-#: lib/Items/EjectorDockItem.vala:175 lib/Items/EjectorDockItem.vala:208
+#: lib/Items/EjectorDockItem.vala:176 lib/Items/EjectorDockItem.vala:209
 #, c-format
 msgid "Eject '%s'"
 msgstr "Espelli '%s'"
 
-#: lib/Items/EjectorDockItem.vala:181 lib/Items/EjectorDockItem.vala:214
+#: lib/Items/EjectorDockItem.vala:182 lib/Items/EjectorDockItem.vala:215
 msgid "Eject All Devices"
 msgstr "Espelli tutti i dispositivi"
 
-#: lib/Items/EjectorDockItem.vala:195
+#: lib/Items/EjectorDockItem.vala:196
 msgid "No removable devices connected"
 msgstr "Nessun dispositivo rimovibile connesso"
 
-#: lib/Items/EjectorDockItem.vala:219
+#: lib/Items/EjectorDockItem.vala:220
 msgid "No Removable Devices"
 msgstr "Nessun dispositivo rimovibile"
 
-#: lib/Items/FileDockItem.vala:621
+#: lib/Items/FileDockItem.vala:623
 #, c-format
 msgid "Drop to copy into %s"
 msgstr "Rilascia per copiare in %s"
 
-#: lib/Items/FileDockItem.vala:761 lib/Widgets/FolderMenuWindow.vala:803
+#: lib/Items/FileDockItem.vala:763 lib/Widgets/FolderMenuWindow.vala:803
 #: lib/Widgets/FolderMenuWindow.vala:1093
 msgid "Empty Folder"
 msgstr "Cartella vuota"
 
-#: lib/Items/FileDockItem.vala:788
+#: lib/Items/FileDockItem.vala:790
 msgid "_Open in File Browser"
 msgstr "_Apri nel gestore file"
 
-#: lib/Items/FileDockItem.vala:860
+#: lib/Items/FileDockItem.vala:862
 msgid "Empty"
 msgstr "Vuoto"
 
-#: lib/Items/FileDockItem.vala:944
+#: lib/Items/FileDockItem.vala:946
 msgid "Open Containing _Folder"
 msgstr "Apri _cartella contenitrice"
 
-#: lib/Items/FileDockItem.vala:1010
+#: lib/Items/FileDockItem.vala:1012
 msgid "Media"
 msgstr "Multimedia"
 
-#: lib/Items/FileDockItem.vala:1014
+#: lib/Items/FileDockItem.vala:1016
 msgid "Utilities"
 msgstr "Utilità"
 
-#: lib/Items/MprisDockItem.vala:49 lib/Items/MprisDockItem.vala:265
-#: lib/Services/ApplicationIdentity.vala:3557 data/ui/preferences.ui:2245
+#: lib/Items/MprisDockItem.vala:49 lib/Items/MprisDockItem.vala:266
+#: lib/Services/ApplicationIdentity.vala:3559 data/ui/preferences.ui:2245
 msgid "Media Player"
 msgstr "Lettore multimediale"
 
-#: lib/Items/MprisDockItem.vala:228 lib/Items/MprisDockItem.vala:448
+#: lib/Items/MprisDockItem.vala:229 lib/Items/MprisDockItem.vala:449
 msgid "Playing"
 msgstr "In riproduzione"
 
-#: lib/Items/MprisDockItem.vala:229 lib/Items/MprisDockItem.vala:449
+#: lib/Items/MprisDockItem.vala:230 lib/Items/MprisDockItem.vala:450
 msgid "Paused"
 msgstr "In pausa"
 
-#: lib/Items/MprisDockItem.vala:229 lib/Items/MprisDockItem.vala:449
+#: lib/Items/MprisDockItem.vala:230 lib/Items/MprisDockItem.vala:450
 msgid "Stopped"
 msgstr "Fermato"
 
-#: lib/Items/MprisDockItem.vala:238
+#: lib/Items/MprisDockItem.vala:239
 #, c-format
 msgid "Media Player (%s)"
 msgstr "Lettore multimediale (%s)"
 
-#: lib/Items/MprisDockItem.vala:250
+#: lib/Items/MprisDockItem.vala:251
 msgid "Media Player (Inactive)"
 msgstr "Lettore multimediale (Inattivo)"
 
-#: lib/Items/MprisDockItem.vala:483
+#: lib/Items/MprisDockItem.vala:484
 msgid "Play / _Pause"
 msgstr "Riproduci / _Pausa"
 
-#: lib/Items/MprisDockItem.vala:487
+#: lib/Items/MprisDockItem.vala:488
 msgid "_Next Track"
 msgstr "Traccia s_uccessiva"
 
-#: lib/Items/MprisDockItem.vala:491
+#: lib/Items/MprisDockItem.vala:492
 msgid "P_revious Track"
 msgstr "Traccia p_recedente"
 
-#: lib/Items/NetworkDockItem.vala:72 lib/Items/NetworkDockItem.vala:492
+#: lib/Items/NetworkDockItem.vala:72 lib/Items/NetworkDockItem.vala:493
 msgid "Network"
 msgstr "Rete"
 
-#: lib/Items/NetworkDockItem.vala:258 lib/Items/NetworkDockItem.vala:382
-#: lib/Items/NetworkDockItem.vala:577
+#: lib/Items/NetworkDockItem.vala:259 lib/Items/NetworkDockItem.vala:383
+#: lib/Items/NetworkDockItem.vala:578
 #, c-format
 msgid "Wi-Fi: %s (%d%%)"
 msgstr "Wi-Fi: %s (%d%%)"
 
-#: lib/Items/NetworkDockItem.vala:261 lib/Items/NetworkDockItem.vala:392
-#: lib/Items/NetworkDockItem.vala:579
+#: lib/Items/NetworkDockItem.vala:262 lib/Items/NetworkDockItem.vala:393
+#: lib/Items/NetworkDockItem.vala:580
 #, c-format
 msgid "Virtual: %s"
 msgstr "Virtuale: %s"
 
-#: lib/Items/NetworkDockItem.vala:263 lib/Items/NetworkDockItem.vala:390
-#: lib/Items/NetworkDockItem.vala:392 lib/Items/NetworkDockItem.vala:399
-#: lib/Items/NetworkDockItem.vala:401 lib/Items/NetworkDockItem.vala:579
-#: lib/Items/NetworkDockItem.vala:581
+#: lib/Items/NetworkDockItem.vala:264 lib/Items/NetworkDockItem.vala:391
+#: lib/Items/NetworkDockItem.vala:393 lib/Items/NetworkDockItem.vala:400
+#: lib/Items/NetworkDockItem.vala:402 lib/Items/NetworkDockItem.vala:580
+#: lib/Items/NetworkDockItem.vala:582
 msgid "Connected"
 msgstr "Connesso"
 
-#: lib/Items/NetworkDockItem.vala:264 lib/Items/NetworkDockItem.vala:401
-#: lib/Items/NetworkDockItem.vala:581
+#: lib/Items/NetworkDockItem.vala:265 lib/Items/NetworkDockItem.vala:402
+#: lib/Items/NetworkDockItem.vala:582
 #, c-format
 msgid "Ethernet: %s"
 msgstr "Ethernet: %s"
 
-#: lib/Items/NetworkDockItem.vala:380
+#: lib/Items/NetworkDockItem.vala:381
 #, c-format
 msgid "Wi-Fi: %s (%d%%) - %s"
 msgstr "Wi-Fi: %s (%d%%) - %s"
 
-#: lib/Items/NetworkDockItem.vala:390
+#: lib/Items/NetworkDockItem.vala:391
 #, c-format
 msgid "Virtual: %s - %s"
 msgstr "Virtuale: %s - %s"
 
-#: lib/Items/NetworkDockItem.vala:399
+#: lib/Items/NetworkDockItem.vala:400
 #, c-format
 msgid "Ethernet: %s - %s"
 msgstr "Ethernet: %s - %s"
 
-#: lib/Items/NetworkDockItem.vala:408 lib/Items/NetworkDockItem.vala:583
+#: lib/Items/NetworkDockItem.vala:409 lib/Items/NetworkDockItem.vala:584
 msgid "Network: Disconnected"
 msgstr "Rete: Disconnessa"
 
-#: lib/Items/NetworkDockItem.vala:534 lib/Items/NetworkDockItem.vala:536
+#: lib/Items/NetworkDockItem.vala:535 lib/Items/NetworkDockItem.vala:537
 msgid "Click to copy IP address"
 msgstr "Clicca per copiare l'indirizzo IP"
 
-#: lib/Items/NetworkDockItem.vala:534
+#: lib/Items/NetworkDockItem.vala:535
 msgid "Gateway"
 msgstr "Gateway"
 
-#: lib/Items/NetworkDockItem.vala:569 lib/Items/NetworkDockItem.vala:597
+#: lib/Items/NetworkDockItem.vala:570 lib/Items/NetworkDockItem.vala:598
 #, c-format
 msgid "Gateway: %s"
 msgstr "Gateway: %s"
 
-#: lib/Items/NetworkDockItem.vala:591
+#: lib/Items/NetworkDockItem.vala:592
 #, c-format
 msgid "IP: %s"
 msgstr "IP: %s"
 
-#: lib/Items/NetworkDockItem.vala:606
+#: lib/Items/NetworkDockItem.vala:607
 msgid "Copy _IP Address"
 msgstr "Copia indirizzo _IP"
 
-#: lib/Items/NetworkDockItem.vala:611
+#: lib/Items/NetworkDockItem.vala:612
 msgid "_Network Settings..."
 msgstr "Impostazioni _rete..."
 
@@ -573,20 +573,20 @@ msgstr "Rilascia qui applicazioni o file"
 msgid "Drop to add to dock"
 msgstr "Rilascia per aggiungere al dock"
 
-#: lib/Items/PlankDockItem.vala:74 lib/Items/PreferencesDockItem.vala:414
+#: lib/Items/PlankDockItem.vala:74 lib/Items/PreferencesDockItem.vala:416
 msgid "Report a _Bug Online..."
 msgstr "Segnala un _bug online..."
 
-#: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:406
+#: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:408
 #: lib/Widgets/DockWindow.vala:1583
 msgid "_Shortcuts & Gestures..."
 msgstr "_Scorciatoie e gesti..."
 
-#: lib/Items/PlankDockItem.vala:89 lib/Items/PreferencesDockItem.vala:345
+#: lib/Items/PlankDockItem.vala:89 lib/Items/PreferencesDockItem.vala:347
 msgid "Add _Folder..."
 msgstr "Aggiungi _cartella..."
 
-#: lib/Items/PlankDockItem.vala:96 lib/Items/PreferencesDockItem.vala:352
+#: lib/Items/PlankDockItem.vala:96 lib/Items/PreferencesDockItem.vala:354
 msgid "Open _Dock..."
 msgstr "Apri _dock..."
 
@@ -594,15 +594,15 @@ msgstr "Apri _dock..."
 msgid "_Preferences"
 msgstr "_Preferenze"
 
-#: lib/Items/PlankDockItem.vala:114 lib/Items/PreferencesDockItem.vala:410
+#: lib/Items/PlankDockItem.vala:114 lib/Items/PreferencesDockItem.vala:412
 msgid "User Guide..."
 msgstr "Guida utente..."
 
-#: lib/Items/PlankDockItem.vala:118 lib/Items/PreferencesDockItem.vala:418
+#: lib/Items/PlankDockItem.vala:118 lib/Items/PreferencesDockItem.vala:420
 msgid "_About"
 msgstr "Inform_azioni"
 
-#: lib/Items/PlankDockItem.vala:124 lib/Items/PreferencesDockItem.vala:424
+#: lib/Items/PlankDockItem.vala:124 lib/Items/PreferencesDockItem.vala:426
 #: lib/Widgets/PreferencesWindow.vala:554
 msgid "_Close This Dock"
 msgstr "_Chiudi questo dock"
@@ -683,27 +683,27 @@ msgstr "Non _disturbare"
 msgid "_World Clock"
 msgstr "Orologio _mondiale"
 
-#: lib/Items/PreferencesDockItem.vala:319
+#: lib/Items/PreferencesDockItem.vala:321
 msgid "_Apply"
 msgstr "_Applica"
 
-#: lib/Items/PreferencesDockItem.vala:361 lib/Widgets/DockWindow.vala:1589
+#: lib/Items/PreferencesDockItem.vala:363 lib/Widgets/DockWindow.vala:1589
 msgid "_Preferences..."
 msgstr "_Preferenze..."
 
-#: lib/Items/PreferencesDockItem.vala:370
+#: lib/Items/PreferencesDockItem.vala:372
 msgid "_Appearance..."
 msgstr "_Aspetto..."
 
-#: lib/Items/PreferencesDockItem.vala:379
+#: lib/Items/PreferencesDockItem.vala:381
 msgid "_Behaviour..."
 msgstr "_Comportamento..."
 
-#: lib/Items/PreferencesDockItem.vala:388
+#: lib/Items/PreferencesDockItem.vala:390
 msgid "A_pplications..."
 msgstr "A_pplicazioni..."
 
-#: lib/Items/PreferencesDockItem.vala:397
+#: lib/Items/PreferencesDockItem.vala:399
 msgid "_Docklets..."
 msgstr "_Docklet..."
 
@@ -835,24 +835,24 @@ msgstr "_Mostra / Nascondi scrivania"
 msgid "Trash"
 msgstr "Cestino"
 
-#: lib/Items/TrashDockItem.vala:86
+#: lib/Items/TrashDockItem.vala:87
 msgid "Trash (Empty)"
 msgstr "Cestino (Vuoto)"
 
-#: lib/Items/TrashDockItem.vala:89
+#: lib/Items/TrashDockItem.vala:90
 msgid "Trash (1 item)"
 msgstr "Cestino (1 elemento)"
 
-#: lib/Items/TrashDockItem.vala:92
+#: lib/Items/TrashDockItem.vala:93
 #, c-format
 msgid "Trash (%u items)"
 msgstr "Cestino (%u elementi)"
 
-#: lib/Items/TrashDockItem.vala:142
+#: lib/Items/TrashDockItem.vala:143
 msgid "_Open Trash"
 msgstr "_Apri cestino"
 
-#: lib/Items/TrashDockItem.vala:146
+#: lib/Items/TrashDockItem.vala:147
 msgid "_Empty Trash"
 msgstr "_Svuota cestino"
 
@@ -1059,11 +1059,11 @@ msgstr "Aggiungi cartella"
 
 #: lib/Widgets/DockFolderDialogs.vala:162
 #: lib/Widgets/DockFolderDialogs.vala:258
-#: lib/Widgets/DockFolderDialogs.vala:343
-#: lib/Widgets/DockFolderDialogs.vala:593
-#: lib/Widgets/DockFolderDialogs.vala:660
+#: lib/Widgets/DockFolderDialogs.vala:350
+#: lib/Widgets/DockFolderDialogs.vala:600
+#: lib/Widgets/DockFolderDialogs.vala:667
 #: lib/Widgets/PreferencesWindow.vala:1064
-#: lib/Widgets/PreferencesWindow.vala:1264
+#: lib/Widgets/PreferencesWindow.vala:1271
 msgid "_Cancel"
 msgstr "_Annulla"
 
@@ -1098,7 +1098,7 @@ msgstr "Destinazione:"
 
 #: lib/Widgets/DockFolderDialogs.vala:222
 #: lib/Widgets/DockFolderDialogs.vala:231
-#: lib/Widgets/DockFolderDialogs.vala:301
+#: lib/Widgets/DockFolderDialogs.vala:308
 msgid "Enter a folder name (or select a folder path)."
 msgstr "Inserisci un nome per la cartella (o seleziona un percorso)."
 
@@ -1110,119 +1110,119 @@ msgstr "Seleziona posizione cartella"
 msgid "_Select"
 msgstr "_Seleziona"
 
-#: lib/Widgets/DockFolderDialogs.vala:340
+#: lib/Widgets/DockFolderDialogs.vala:347
 msgid "Open Dock"
 msgstr "Apri dock"
 
-#: lib/Widgets/DockFolderDialogs.vala:344
+#: lib/Widgets/DockFolderDialogs.vala:351
 msgid "_Open Dock"
 msgstr "_Apri dock"
 
-#: lib/Widgets/DockFolderDialogs.vala:362
+#: lib/Widgets/DockFolderDialogs.vala:369
 msgid "_Dock Slot:"
 msgstr "Slot _dock:"
 
-#: lib/Widgets/DockFolderDialogs.vala:373
+#: lib/Widgets/DockFolderDialogs.vala:380
 #, c-format
 msgid "Dock %d (%s — saved config)"
 msgstr "Dock %d (%s — configurazione salvata)"
 
-#: lib/Widgets/DockFolderDialogs.vala:374
+#: lib/Widgets/DockFolderDialogs.vala:381
 #, c-format
 msgid "Dock %d (%s)"
 msgstr "Dock %d (%s)"
 
-#: lib/Widgets/DockFolderDialogs.vala:382
+#: lib/Widgets/DockFolderDialogs.vala:389
 msgid "_Screen:"
 msgstr "_Schermo:"
 
-#: lib/Widgets/DockFolderDialogs.vala:391
+#: lib/Widgets/DockFolderDialogs.vala:398
 #, c-format
 msgid "Screen %d (Multi-seat / Offline)"
 msgstr "Schermo %d (Multi-seat / Disconnesso)"
 
-#: lib/Widgets/DockFolderDialogs.vala:396
+#: lib/Widgets/DockFolderDialogs.vala:403
 msgid "_Position:"
 msgstr "_Posizione:"
 
-#: lib/Widgets/DockFolderDialogs.vala:400
+#: lib/Widgets/DockFolderDialogs.vala:407
 #: lib/Widgets/PreferencesWindow.vala:310 data/ui/preferences.ui:229
 msgid "Bottom"
 msgstr "In basso"
 
-#: lib/Widgets/DockFolderDialogs.vala:401
+#: lib/Widgets/DockFolderDialogs.vala:408
 #: lib/Widgets/PreferencesWindow.vala:303 data/ui/preferences.ui:228
 msgid "Top"
 msgstr "In alto"
 
-#: lib/Widgets/DockFolderDialogs.vala:402
+#: lib/Widgets/DockFolderDialogs.vala:409
 #: lib/Widgets/PreferencesWindow.vala:305 data/ui/preferences.ui:226
 msgid "Left"
 msgstr "Sinistra"
 
-#: lib/Widgets/DockFolderDialogs.vala:403
+#: lib/Widgets/DockFolderDialogs.vala:410
 #: lib/Widgets/PreferencesWindow.vala:307 data/ui/preferences.ui:227
 msgid "Right"
 msgstr "Destra"
 
-#: lib/Widgets/DockFolderDialogs.vala:545
+#: lib/Widgets/DockFolderDialogs.vala:552
 msgid "Maximum number of docks (4) already active."
 msgstr "Numero massimo di dock attivi (4) già raggiunto."
 
-#: lib/Widgets/DockFolderDialogs.vala:554
+#: lib/Widgets/DockFolderDialogs.vala:561
 msgid "Another active dock already uses this Screen and Position."
 msgstr "Un altro dock attivo utilizza già questo schermo e questa posizione."
 
-#: lib/Widgets/DockFolderDialogs.vala:563
+#: lib/Widgets/DockFolderDialogs.vala:570
 #, c-format
 msgid ""
 "Saved configuration found for '%s' — will re-open with all pinned items "
 "intact."
 msgstr "Trovata configurazione salvata per '%s' — verrà riaperto con tutti gli elementi fissati intatti."
 
-#: lib/Widgets/DockFolderDialogs.vala:565
+#: lib/Widgets/DockFolderDialogs.vala:572
 #, c-format
 msgid "Will launch '%s' immediately without repeating onboarding."
 msgstr "Avvierà '%s' immediatamente senza ripetere la configurazione iniziale."
 
-#: lib/Widgets/DockFolderDialogs.vala:586
+#: lib/Widgets/DockFolderDialogs.vala:593
 #, c-format
 msgid "Delete dock '%s'?"
 msgstr "Eliminare il dock '%s'?"
 
-#: lib/Widgets/DockFolderDialogs.vala:590
+#: lib/Widgets/DockFolderDialogs.vala:597
 msgid "Delete Dock"
 msgstr "Elimina dock"
 
-#: lib/Widgets/DockFolderDialogs.vala:591
+#: lib/Widgets/DockFolderDialogs.vala:598
 #, c-format
 msgid ""
 "This will close '%s' and permanently remove its configuration and pinned "
 "item list."
 msgstr "Questo chiuderà '%s' ed eliminerà permanentemente la sua configurazione e l'elenco degli elementi fissati."
 
-#: lib/Widgets/DockFolderDialogs.vala:594
+#: lib/Widgets/DockFolderDialogs.vala:601
 msgid "_Delete Dock"
 msgstr "_Elimina dock"
 
-#: lib/Widgets/DockFolderDialogs.vala:631
+#: lib/Widgets/DockFolderDialogs.vala:638
 msgid "Rename Shortcut"
 msgstr "Rinomina collegamento"
 
-#: lib/Widgets/DockFolderDialogs.vala:638
+#: lib/Widgets/DockFolderDialogs.vala:645
 msgid "Custom display name:"
 msgstr "Nome visualizzato personalizzato:"
 
-#: lib/Widgets/DockFolderDialogs.vala:651
+#: lib/Widgets/DockFolderDialogs.vala:658
 #, c-format
 msgid "Default: %s"
 msgstr "Predefinito: %s"
 
-#: lib/Widgets/DockFolderDialogs.vala:659
+#: lib/Widgets/DockFolderDialogs.vala:666
 msgid "Reset _Default"
 msgstr "Ripristina _predefinito"
 
-#: lib/Widgets/DockFolderDialogs.vala:661
+#: lib/Widgets/DockFolderDialogs.vala:668
 msgid "_Rename"
 msgstr "_Rinomina"
 
@@ -1746,85 +1746,85 @@ msgstr "Installa tema WayPlank"
 msgid "Theme Archives (*.zip, *.tar.gz, *.tar.xz, *.theme)"
 msgstr "Archivi di temi (*.zip, *.tar.gz, *.tar.xz, *.theme)"
 
-#: lib/Widgets/PreferencesWindow.vala:1153
+#: lib/Widgets/PreferencesWindow.vala:1160
 msgid ""
 "No valid WayPlank/Plank theme found in the selected file.\n"
 "A valid theme must contain a 'dock.theme' configuration file."
 msgstr "Nessun tema WayPlank/Plank valido trovato nel file selezionato.\nUn tema valido deve contenere un file di configurazione 'dock.theme'."
 
-#: lib/Widgets/PreferencesWindow.vala:1203
+#: lib/Widgets/PreferencesWindow.vala:1210
 #, c-format
 msgid ""
 "A theme named '%s' already exists.\n"
 "Do you want to replace it?"
 msgstr "Un tema chiamato '%s' esiste già.\nVuoi sostituirlo?"
 
-#: lib/Widgets/PreferencesWindow.vala:1261
+#: lib/Widgets/PreferencesWindow.vala:1268
 msgid "Install Themes"
 msgstr "Installa temi"
 
-#: lib/Widgets/PreferencesWindow.vala:1265
+#: lib/Widgets/PreferencesWindow.vala:1272
 msgid "_Install"
 msgstr "_Installa"
 
-#: lib/Widgets/PreferencesWindow.vala:1272
+#: lib/Widgets/PreferencesWindow.vala:1279
 msgid "The archive contains multiple themes. Select which ones to install:"
 msgstr "L'archivio contiene più temi. Seleziona quali installare:"
 
-#: lib/Widgets/PreferencesWindow.vala:1364
+#: lib/Widgets/PreferencesWindow.vala:1371
 #, c-format
 msgid ""
 "Are you sure you want to delete the theme '%s'?\n"
 "This will remove it from ~/.local/share/wayplank/themes/."
 msgstr "Sei sicuro di voler eliminare il tema '%s'?\nVerrà rimosso da ~/.local/share/wayplank/themes/."
 
-#: lib/Widgets/PreferencesWindow.vala:1625 data/ui/preferences.ui:1499
+#: lib/Widgets/PreferencesWindow.vala:1632 data/ui/preferences.ui:1499
 #: data/ui/preferences.ui:1513
 msgid "Show only windows and running indicators from the current workspace"
 msgstr "Mostra solo le finestre e gli indicatori di esecuzione del workspace corrente"
 
-#: lib/Widgets/PreferencesWindow.vala:1630
+#: lib/Widgets/PreferencesWindow.vala:1637
 msgid "Workspace filtering is not supported by this compositor"
 msgstr "Il filtro per workspace non è supportato da questo compositore"
 
-#: lib/Widgets/PreferencesWindow.vala:1816 data/ui/preferences.ui:568
+#: lib/Widgets/PreferencesWindow.vala:1823 data/ui/preferences.ui:568
 msgid "Docklets Only"
 msgstr "Solo Docklet"
 
-#: lib/Widgets/PreferencesWindow.vala:1817 data/ui/preferences.ui:569
+#: lib/Widgets/PreferencesWindow.vala:1824 data/ui/preferences.ui:569
 msgid "Docklets Only (with fallback)"
 msgstr "Solo Docklet (con fallback)"
 
-#: lib/Widgets/PreferencesWindow.vala:1818 data/ui/preferences.ui:570
+#: lib/Widgets/PreferencesWindow.vala:1825 data/ui/preferences.ui:570
 msgid "All Icons (integrated)"
 msgstr "Tutte le Icone (integrato)"
 
-#: lib/Widgets/PreferencesWindow.vala:1819 data/ui/preferences.ui:571
+#: lib/Widgets/PreferencesWindow.vala:1826 data/ui/preferences.ui:571
 msgid "Dedicated Icon (on dock)"
 msgstr "Icona Dedicata (sulla dock)"
 
-#: lib/Widgets/PreferencesWindow.vala:1836 data/ui/preferences.ui:1683
+#: lib/Widgets/PreferencesWindow.vala:1843 data/ui/preferences.ui:1683
 msgid "Accordion (Pinned):"
 msgstr "Fisarmonica (Fissate):"
 
-#: lib/Widgets/PreferencesWindow.vala:1836
+#: lib/Widgets/PreferencesWindow.vala:1843
 msgid "Accordion (All):"
 msgstr "Fisarmonica (Tutti):"
 
-#: lib/Widgets/PreferencesWindow.vala:1843 data/ui/preferences.ui:1749
+#: lib/Widgets/PreferencesWindow.vala:1850 data/ui/preferences.ui:1749
 msgid "Accordion (Docklets):"
 msgstr "Fisarmonica (Docklet):"
 
-#: lib/Widgets/PreferencesWindow.vala:1843
+#: lib/Widgets/PreferencesWindow.vala:1850
 msgid "Accordion (N/A):"
 msgstr "Fisarmonica (N/D):"
 
-#: lib/Widgets/PreferencesWindow.vala:2030
+#: lib/Widgets/PreferencesWindow.vala:2037
 #, c-format
 msgid "Scroll on Overflow active: %dpx preserved"
 msgstr "Scorrimento per overflow attivo: %dpx preservati"
 
-#: lib/Widgets/PreferencesWindow.vala:2033
+#: lib/Widgets/PreferencesWindow.vala:2040
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
@@ -1832,12 +1832,12 @@ msgid ""
 "the dock smoothly scrolls with mouse wheel when items exceed screen space."
 msgstr "Dimensione icone: %dpx.\n'Scorrimento per overflow' è abilitato in Comportamento: le icone non si rimpiccioliranno mai e il dock scorre fluidamente con la rotellina quando gli elementi superano lo spazio."
 
-#: lib/Widgets/PreferencesWindow.vala:2044
+#: lib/Widgets/PreferencesWindow.vala:2051
 #, c-format
 msgid "⚠️ Limited to %dpx by screen space (auto-shrunk)"
 msgstr "⚠️ Limitato a %dpx dallo spazio sullo schermo (rimpicciolito)"
 
-#: lib/Widgets/PreferencesWindow.vala:2046
+#: lib/Widgets/PreferencesWindow.vala:2053
 #, c-format
 msgid ""
 "⚠️ Icon size set to %dpx, but clamped to %dpx by screen space.\n"
@@ -1846,12 +1846,12 @@ msgid ""
 "Behaviour."
 msgstr "⚠️ Dimensione icone impostata a %dpx, ma limitata a %dpx dallo spazio.\nLe icone si rimpiccioliscono automaticamente per entrare nello schermo.\nPer sbloccare dimensioni maggiori, abilita 'Scorrimento per overflow' in Comportamento."
 
-#: lib/Widgets/PreferencesWindow.vala:2054
+#: lib/Widgets/PreferencesWindow.vala:2061
 #, c-format
 msgid "Fits on screen without shrinking (limit: %dpx)"
 msgstr "Entra nello schermo senza rimpicciolirsi (limite: %dpx)"
 
-#: lib/Widgets/PreferencesWindow.vala:2056
+#: lib/Widgets/PreferencesWindow.vala:2063
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
@@ -1859,22 +1859,22 @@ msgid ""
 "shrinking activates)."
 msgstr "Dimensione icone: %dpx.\nEntra perfettamente nello schermo (limite capienza: %dpx prima che si attivi il rimpicciolimento automatico)."
 
-#: lib/Widgets/PreferencesWindow.vala:2319
+#: lib/Widgets/PreferencesWindow.vala:2326
 #, c-format
 msgid "Screen %d (Disconnected)"
 msgstr "Schermo %d (Disconnesso)"
 
-#: lib/Widgets/PreferencesWindow.vala:2325
+#: lib/Widgets/PreferencesWindow.vala:2332
 msgid ""
 "Automatically display the dock on the primary monitor; disable to choose a "
 "logical multi-seat screen index"
 msgstr "Mostra automaticamente il dock sul monitor principale; disattiva per scegliere un indice schermo logico multi-seat"
 
-#: lib/Widgets/PreferencesWindow.vala:2326
+#: lib/Widgets/PreferencesWindow.vala:2333
 msgid "Not supported by this compositor"
 msgstr "Non supportato da questo compositor"
 
-#: lib/Widgets/PreferencesWindow.vala:2406 data/ui/preferences.ui:863
+#: lib/Widgets/PreferencesWindow.vala:2413 data/ui/preferences.ui:863
 #: data/ui/preferences.ui:876
 msgid ""
 "Requires touching the physical screen edge (1px) to reveal the dock, "
@@ -1882,7 +1882,7 @@ msgid ""
 "for fluid unhiding"
 msgstr "Richiede di toccare il bordo fisico dello schermo (1px) per mostrare il dock, evitando aperture accidentali; se disabilitato, mostra 10px prima per una comparsa fluida"
 
-#: lib/Widgets/PreferencesWindow.vala:2410 data/ui/preferences.ui:890
+#: lib/Widgets/PreferencesWindow.vala:2417 data/ui/preferences.ui:890
 #: data/ui/preferences.ui:903
 msgid ""
 "Reserve screen space matching the dock thickness (Panel Mode) so maximized "
@@ -1891,7 +1891,7 @@ msgid ""
 "Reserve Screen Space"
 msgstr "Riserva spazio sullo schermo pari allo spessore del dock (Modalità Pannello) affinché le finestre massimizzate non si sovrappongano; attivandolo si disattivano automaticamente Nascondi dock e Ingrandimento icone, mentre attivando uno dei due si disattiva automaticamente Riserva spazio schermo"
 
-#: lib/Widgets/PreferencesWindow.vala:2413 data/ui/preferences.ui:1022
+#: lib/Widgets/PreferencesWindow.vala:2420 data/ui/preferences.ui:1022
 #: data/ui/preferences.ui:1036
 msgid ""
 "Begins icon magnification as the cursor approaches the dock for a fluid, "

@@ -62,8 +62,11 @@ namespace Plank
 					}
 					if (iface_schema.has_key ("gtk-theme")) {
 						gtk_theme_handler_id = gnome_settings.changed["gtk-theme"].connect (() => {
-							if (!shutting_down)
+							if (!shutting_down) {
 								gtk_theme_changed ();
+								if (!environment_is_session_desktop (XdgSessionDesktop.KDE | XdgSessionDesktop.GNOME | XdgSessionDesktop.UBUNTU))
+									schedule_theme_changed ();
+							}
 						});
 					}
 				} catch (Error e) { }
@@ -211,8 +214,8 @@ namespace Plank
 				debug ("DesktopThemeDbusService: portal read error: %s", e.message);
 			}
 
-			// 2. Check KDE Plasma kdeglobals
-			if (!detected) {
+			// 2. Check KDE Plasma kdeglobals strictly inside KDE sessions (never hijack GNOME/Labwc multi-DE hosts)
+			if (!detected && environment_is_session_desktop (XdgSessionDesktop.KDE)) {
 				var kdeglobals_path = Path.build_filename (Environment.get_user_config_dir (), "kdeglobals");
 				if (FileUtils.test (kdeglobals_path, FileTest.EXISTS)) {
 					try {
@@ -248,7 +251,7 @@ namespace Plank
 				}
 			}
 
-			// 3. Fallback to GNOME Settings schema if portal was inconclusive (code == 0)
+			// 3. Fallback to GNOME Settings schema if portal was unavailable or inconclusive (code == 0)
 			if (!detected) {
 				var source = SettingsSchemaSource.get_default ();
 				var iface_schema = source != null ? source.lookup ("org.gnome.desktop.interface", true) : null;
@@ -260,6 +263,11 @@ namespace Plank
 							detected_dark = true;
 							detected = true;
 						} else if (scheme == "prefer-light") {
+							detected_dark = false;
+							detected = true;
+						} else if (scheme == "default"
+							&& environment_is_session_desktop (XdgSessionDesktop.GNOME | XdgSessionDesktop.UBUNTU)) {
+							// GNOME Appearance "Default" = Light; never let a stale legacy gtk-theme override it.
 							detected_dark = false;
 							detected = true;
 						}
@@ -303,21 +311,25 @@ namespace Plank
 				(DBusSignalCallback) handle_portal_setting_changed
 			);
 
-			kde_subscription_id = bus.signal_subscribe (
-				null,
-				"org.kde.kconfig.notify",
-				"ConfigChanged",
-				"/kdeglobals",
-				null,
-				DBusSignalFlags.NONE,
-				() => {
-					schedule_theme_changed ();
-				}
-			);
+			if (environment_is_session_desktop (XdgSessionDesktop.KDE)) {
+				kde_subscription_id = bus.signal_subscribe (
+					null,
+					"org.kde.kconfig.notify",
+					"ConfigChanged",
+					"/kdeglobals",
+					null,
+					DBusSignalFlags.NONE,
+					() => {
+						schedule_theme_changed ();
+					}
+				);
+			}
 		}
 
 		void init_kde_monitor ()
 		{
+			if (!environment_is_session_desktop (XdgSessionDesktop.KDE))
+				return;
 			var kdeglobals_path = Path.build_filename (Environment.get_user_config_dir (), "kdeglobals");
 			var kdeglobals_file = File.new_for_path (kdeglobals_path);
 			if (kdeglobals_file.query_exists ()) {

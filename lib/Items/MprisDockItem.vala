@@ -84,7 +84,8 @@ namespace Plank
 		void disconnect_media_listener ()
 		{
 			if (media_changed_id != 0) {
-				Hal.Bus.Media.disconnect (media_changed_id);
+				if (GLib.SignalHandler.is_connected (Hal.Bus.Media, media_changed_id))
+					Hal.Bus.Media.disconnect (media_changed_id);
 				media_changed_id = 0;
 			}
 		}

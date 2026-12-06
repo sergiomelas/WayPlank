@@ -169,9 +169,7 @@ def main() -> int:
                             [],
                         ),
                     )
-                    root = GLib.Variant(
-                        "(ia{sv}av)", (0, {}, [GLib.Variant("v", action)])
-                    )
+                    root = (0, {}, [action])
                     inv.return_value(GLib.Variant("(u(ia{sv}av))", (1, root)))
                 else:
                     print(f"[DBusMenu] {label}: Event{params.unpack()}")

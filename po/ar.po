@@ -3,24 +3,18 @@
 # This file is distributed under the same license as the wayplank package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: wayplank 0.7.5
-"
+"Project-Id-Version: wayplank 0.7.5\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
 "POT-Creation-Date: 2026-12-06 18:48+0100\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: ds1s1s1 <345260045+ds1s1s1@users.noreply.github.com>
-"
-"Language-Team: Arabic <ar@li.org>
-"
-"Language: ar
-"
+"PO-Revision-Date: 2026-12-28 06:30+0000\n"
+"Last-Translator: ds1s1s1 <345260045+ds1s1s1@users.noreply.github.com>\n"
+"Language-Team: Arabic <ar@li.org>\n"
+"Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: ar\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
 
 #: hal/Freedesktop/Dbus/NetworkManagerDbusService.vala:364

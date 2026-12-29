@@ -1,6 +1,6 @@
 # 😈 WayPlank FreeBSD / GhostBSD Build & Testing Cheatsheet (`FreeBSD 14.x / 15.x`)
 
-> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
+> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026-2027  
 > **Target Assets:** `build/bsd/wayplank` (Native FreeBSD ELF Monolith) • `build/bsd/wayplank-<ver>.pkg` (Native FreeBSD Package)  
 > **Key Architectural Fact:** Unlike Windows (`builders/windows/BuildWin.sh` cross-compiled on Linux via MinGW-w64), **FreeBSD builds are 100% NATIVE on FreeBSD** — they link native FreeBSD base libraries (`libprocstat`, `libkvm`, `libdevstat`) and package via official FreeBSD `pkg create`.
 
@@ -289,4 +289,25 @@ All standalone GUI utilities (`wdisplays`, `pavucontrol`, `pavucontrol-qt`, `dsb
   grep -rl "org.freedesktop.Notifications" /usr/local/share/dbus-1/services/
   ```
   If a secondary daemon grabbed `org.freedesktop.Notifications` inside KDE, kill it (`pkill xfce4-notifyd` / `pkill dunst`) and restart `plasmashell`.
+
+---
+
+## 5. Freeze / Deadlock Forensics (FreeBSD)
+
+If WayPlank appears unresponsive during a FreeBSD FAT session (**do NOT kill it first** — capture the live stack trace while frozen!):
+
+```sh
+# 1. Check PID, threads, and kernel wait channels
+pgrep -af wayplank
+procstat -t "$(pgrep -n -x wayplank)"
+procstat -kk "$(pgrep -n -x wayplank)"
+
+# 2. Optional full user-space backtrace (if lldb or gdb is installed)
+sudo lldb --batch -p "$(pgrep -n -x wayplank)" -o "thread backtrace all" -o "detach"
+
+# 3. Check if gvfsd-metadata is wedged at ~100% CPU and recover cleanly
+ps -aux | grep gvfsd-metadata
+pkill -f gvfsd-metadata
+killall -9 wayplank && wayplank -d
+```
 

@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -426,8 +426,15 @@ namespace Plank
 				var close_dock_item = DockElement.create_menu_item (_("_Close This Dock"), "window-close", true);
 				close_dock_item.activate.connect (() => {
 					var target = ctrl_ref.get () as DockController;
-					if (AbstractMain.app_instance != null && target != null)
-						AbstractMain.app_instance.close_dock (target);
+					if (target != null) {
+						var close_ref = GLib.WeakRef (target);
+						GLib.Idle.add (() => {
+							var d = close_ref.get () as DockController;
+							if (AbstractMain.app_instance != null && d != null)
+								AbstractMain.app_instance.close_dock (d);
+							return GLib.Source.REMOVE;
+						});
+					}
 				});
 				items.add (close_dock_item);
 			}

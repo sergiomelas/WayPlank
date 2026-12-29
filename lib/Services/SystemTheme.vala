@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //  Copyright (C) 2026 史有虎 (IFtiger-hu)
 //
 //  This file is part of WayPlank.
@@ -94,6 +94,18 @@ namespace Plank
 				is_dark = detected_dark;
 				theme_changed (is_dark);
 			}
+		}
+
+		/**
+		 * One-shot, non-locking Light/Dark switch triggered from Preferences -> Appearance.
+		 * Switches all active docks and UI surfaces immediately without blocking future OS changes.
+		 */
+		public void apply_one_shot_mode (bool dark)
+		{
+			if (shutting_down)
+				return;
+			is_dark = dark;
+			theme_changed (is_dark);
 		}
 	}
 }

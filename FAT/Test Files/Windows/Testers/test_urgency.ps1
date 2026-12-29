@@ -1,5 +1,5 @@
 #
-#  Copyright (C) 2026 Sergio Melas
+#  Copyright (C) 2026-2027 Sergio Melas
 #
 #  This file is part of WayPlank (GPLv3).
 #  Windows FAT Tester: Triggers Win32 FlashWindowEx (DemandsAttention / Urgency) after 3 seconds.

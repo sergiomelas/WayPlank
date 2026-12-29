@@ -1,8 +1,8 @@
 # 📜 WAYPLANK HISTORIC ENGINEERING ARCHIVE
 
 > **Completed Foundational Migration & Ecosystem Integration Reports**  
-> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **Live Architecture Suite:** For the active multi-compositor and multi-OS architecture (`v0.7.2` Linux HAL Freeze → `v0.7.3` Windows Backend Plug-In), see [**`Documentation/Architecture/README.md`**](../Architecture/README.md).
+> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026-2027  
+> **Live Architecture Suite:** For the active multi-compositor and multi-OS architecture (`V0.8.0` RC1 Linux • FreeBSD • Windows + `V0.8.1` RC2 Cinnamon/Muffin Blueprint), see [**`Documentation/Architecture/README.md`**](../Architecture/README.md).
 
 ---
 

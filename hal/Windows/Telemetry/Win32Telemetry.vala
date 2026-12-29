@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -718,7 +718,7 @@ namespace Plank
 						self.pending_eject_cbs.unset (req_id);
 					}
 					if (holder != null)
-						holder.cb (ok, display_name, ok ? "" : _("Drive not available"));
+						holder.cb (ok, display_name, "");
 					if (ok)
 						self.drives_changed ();
 					return Source.REMOVE;
@@ -762,7 +762,7 @@ namespace Plank
 					if (holder != null) {
 						for (int i = 0; i < results_ok.size; i++) {
 							bool ok = results_ok.get (i);
-							holder.cb (ok, results_name.get (i), ok ? "" : _("Drive not available"));
+							holder.cb (ok, results_name.get (i), "");
 						}
 					}
 					self.drives_changed ();

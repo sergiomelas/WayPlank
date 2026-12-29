@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -355,6 +355,8 @@ namespace Plank
 		{
 			Win32Bridge.set_resume_callback (on_win32_resume);
 			Win32Bridge.set_ipc_callback (on_win32_ipc_action);
+			// Startup autostart GC: deduplicate HKCU vs HKLM Run entries if both point to this binary
+			Win32SysBridge.is_autostart_enabled ();
 		}
 		public void reexec_self_on_upgrade (string executable_path, string? dock_name) {}
 

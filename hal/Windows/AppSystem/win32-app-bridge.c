@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2026 Sergio Melas
+ *  Copyright (C) 2026-2027 Sergio Melas
  *
  *  This file is part of WayPlank.
  *
@@ -420,8 +420,10 @@ win32_app_resolve_lnk (
 #ifdef _WIN32
 
 static HICON
-load_sys_image_list_icon (int sys_icon_index)
+load_sys_image_list_icon (int sys_icon_index, int *out_from_jumbo)
 {
+	if (out_from_jumbo != NULL)
+		*out_from_jumbo = 0;
 	HICON hIcon = NULL;
 	HMODULE hShell = GetModuleHandleW (L"shell32.dll");
 	PFN_SHGetImageList pfn_SHGetImageList = NULL;
@@ -437,8 +439,11 @@ load_sys_image_list_icon (int sys_icon_index)
 			if (SUCCEEDED (pfn_SHGetImageList (shil_order[k], &WP_IID_IImageList, (void **) &iml)) && iml != NULL) {
 				HRESULT hr = IImageList_GetIcon (iml, sys_icon_index, ILD_TRANSPARENT, &hIcon);
 				IImageList_Release (iml);
-				if (SUCCEEDED (hr) && hIcon != NULL)
+				if (SUCCEEDED (hr) && hIcon != NULL) {
+					if (out_from_jumbo != NULL)
+						*out_from_jumbo = (shil_order[k] == SHIL_JUMBO) ? 1 : 0;
 					return hIcon;
+				}
 			}
 		}
 	}
@@ -589,8 +594,10 @@ enum_res_group_icon_cb (HMODULE hModule, LPCWSTR lpType, LPWSTR lpName, LONG_PTR
 #endif
 
 static HICON
-load_best_hicon (const WCHAR *wpath, int icon_index, int desired_size)
+load_best_hicon (const WCHAR *wpath, int icon_index, int desired_size, int *out_from_jumbo)
 {
+	if (out_from_jumbo != NULL)
+		*out_from_jumbo = 0;
 	HICON hIcon = NULL;
 	int hi_size = (desired_size <= 48) ? 64 : ((desired_size < 256) ? 256 : desired_size);
 
@@ -607,7 +614,7 @@ load_best_hicon (const WCHAR *wpath, int icon_index, int desired_size)
 		SHFILEINFOW sfi;
 		memset (&sfi, 0, sizeof (sfi));
 		if (SHGetFileInfoW (wpath, 0, &sfi, sizeof (sfi), SHGFI_SYSICONINDEX) != 0) {
-			hIcon = load_sys_image_list_icon (sfi.iIcon);
+			hIcon = load_sys_image_list_icon (sfi.iIcon, out_from_jumbo);
 			if (hIcon != NULL)
 				return hIcon;
 		}
@@ -643,6 +650,80 @@ load_best_hicon (const WCHAR *wpath, int icon_index, int desired_size)
 		return sfi.hIcon;
 
 	return NULL;
+}
+
+/* Detect and trim Windows SHIL_JUMBO 256x256 top-left postage stamps (32x32/48x48
+ * icons placed at (0,0) inside a transparent 256x256 canvas) as well as over-padded
+ * UWP Start-tile logos, recentering the visible glyph cleanly while preserving aspect ratio. */
+static void
+trim_and_center_icon_rgba (uint8_t **io_rgba, int *io_w, int *io_h)
+{
+	if (io_rgba == NULL || *io_rgba == NULL || io_w == NULL || io_h == NULL)
+		return;
+	int w = *io_w;
+	int h = *io_h;
+	if (w <= 8 || h <= 8)
+		return;
+
+	const uint8_t *src = *io_rgba;
+	int min_x = w, min_y = h, max_x = -1, max_y = -1;
+	for (int pass = 0; pass < 2 && max_x < 0; pass++) {
+		uint8_t thresh = (pass == 0) ? 16 : 1;
+		for (int y = 0; y < h; y++) {
+			const uint8_t *row = src + (size_t) y * (size_t) w * 4;
+			for (int x = 0; x < w; x++) {
+				if (row[x * 4 + 3] >= thresh) {
+					if (x < min_x) min_x = x;
+					if (x > max_x) max_x = x;
+					if (y < min_y) min_y = y;
+					if (y > max_y) max_y = y;
+				}
+			}
+		}
+	}
+	if (max_x < min_x || max_y < min_y)
+		return;
+
+	int bbox_w = max_x - min_x + 1;
+	int bbox_h = max_y - min_y + 1;
+	int content_span = (bbox_w > bbox_h) ? bbox_w : bbox_h;
+	int canvas_span = (w > h) ? w : h;
+
+	int is_top_left_stamp = (max_x < (w * 55) / 100 && max_y < (h * 55) / 100);
+	int is_over_padded = (content_span < (canvas_span * 65) / 100);
+	if (!is_top_left_stamp && !is_over_padded)
+		return;
+
+	/* Keep a 2px safety halo around the detected alpha box so soft shadows/AA are never clipped */
+	int x0 = (min_x > 2) ? (min_x - 2) : 0;
+	int y0 = (min_y > 2) ? (min_y - 2) : 0;
+	int x1 = (max_x + 2 < w) ? (max_x + 2) : (w - 1);
+	int y1 = (max_y + 2 < h) ? (max_y + 2) : (h - 1);
+	int cw = x1 - x0 + 1;
+	int ch = y1 - y0 + 1;
+	int span = (cw > ch) ? cw : ch;
+	int pad = (span * 6 + 50) / 100;
+	if (pad < 2)
+		pad = 2;
+	int out_side = span + pad * 2;
+	if (out_side <= 0 || out_side >= canvas_span)
+		return;
+
+	uint8_t *dst = (uint8_t *) g_malloc0 ((size_t) out_side * (size_t) out_side * 4);
+	int dst_x = (out_side - cw) / 2;
+	int dst_y = (out_side - ch) / 2;
+	for (int y = 0; y < ch; y++) {
+		memcpy (
+			dst + ((size_t) (dst_y + y) * (size_t) out_side + (size_t) dst_x) * 4,
+			src + ((size_t) (y0 + y) * (size_t) w + (size_t) x0) * 4,
+			(size_t) cw * 4
+		);
+	}
+
+	g_free (*io_rgba);
+	*io_rgba = dst;
+	*io_w = out_side;
+	*io_h = out_side;
 }
 
 static int
@@ -747,9 +828,13 @@ render_hicon_to_rgba (HICON hIcon, int size, uint8_t **out_rgba, int *out_w, int
 		return 0;
 	}
 
+	int rw = size;
+	int rh = size;
+	trim_and_center_icon_rgba (&rgba, &rw, &rh);
+
 	if (out_rgba) *out_rgba = rgba; else g_free (rgba);
-	if (out_w) *out_w = size;
-	if (out_h) *out_h = size;
+	if (out_w) *out_w = rw;
+	if (out_h) *out_h = rh;
 	return 1;
 }
 
@@ -794,13 +879,15 @@ win32_app_extract_icon_rgba (
 	if (wpath == NULL)
 		return 0;
 
-	HICON hIcon = load_best_hicon (wpath, icon_index, size);
+	int from_jumbo = 0;
+	HICON hIcon = load_best_hicon (wpath, icon_index, size, &from_jumbo);
 	g_free (wpath);
 	if (hIcon == NULL)
 		return 0;
 
-	/* Render with 2x supersampling for small chooser tiles and >=128px for dock icons */
-	int render_sz = (size <= 48) ? 64 : ((size < 128) ? 128 : size);
+	/* Render SHIL_JUMBO at native 256px before alpha-bbox trimming so 32x32/48x48
+	 * top-left postage stamps are cropped at full native sharpness with zero blur. */
+	int render_sz = from_jumbo ? 256 : ((size <= 48) ? 64 : ((size < 128) ? 128 : size));
 	int ok = render_hicon_to_rgba (hIcon, render_sz, out_rgba, out_w, out_h);
 	DestroyIcon (hIcon);
 	return ok;
@@ -848,9 +935,10 @@ win32_app_extract_stock_icon_rgba (
 	memset (&sii, 0, sizeof (sii));
 	sii.cbSize = sizeof (sii);
 	if (SUCCEEDED (pfn_SHGetStockIconInfo ((SHSTOCKICONID) stock_id, SHGSI_SYSICONINDEX, &sii))) {
-		HICON hIcon = load_sys_image_list_icon (sii.iSysImageIndex);
+		int from_jumbo = 0;
+		HICON hIcon = load_sys_image_list_icon (sii.iSysImageIndex, &from_jumbo);
 		if (hIcon != NULL) {
-			int ok = render_hicon_to_rgba (hIcon, render_sz, out_rgba, out_w, out_h);
+			int ok = render_hicon_to_rgba (hIcon, from_jumbo ? 256 : render_sz, out_rgba, out_w, out_h);
 			DestroyIcon (hIcon);
 			if (ok != 0)
 				return ok;
@@ -1014,6 +1102,8 @@ win32_app_extract_aumid_icon_rgba (
 		}
 	}
 	g_free (bgra);
+
+	trim_and_center_icon_rgba (&rgba, &w, &h);
 
 	if (out_rgba) *out_rgba = rgba;
 	else g_free (rgba);

@@ -1,6 +1,6 @@
 //
 //  Copyright (C) 2011-2012 Robert Dyer, Michal Hruby, Rico Tzschichholz
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -170,6 +170,7 @@ namespace Plank
 			unowned DragManager? drag_manager = controller.drag_manager;
 			return (window.menu_is_visible ()
 				|| (controller.folder_menu != null && controller.folder_menu.get_visible ())
+				|| (controller.tray_popup != null && controller.tray_popup.get_visible ())
 				|| (controller.window_cards != null && controller.window_cards.get_visible ())
 				|| (drag_manager != null && (drag_manager.InternalDragActive || drag_manager.ExternalDragActive || drag_manager.RemovalActive || drag_manager.PinAnimationActive))
 				|| AbstractMain.is_about_open

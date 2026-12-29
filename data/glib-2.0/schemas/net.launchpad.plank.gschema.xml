@@ -194,6 +194,12 @@
 			<summary>Show system tray icons</summary>
 			<description>If true, StatusNotifierItem tray icons are shown as docklets on the dock.</description>
 		</key>
+		<key name="tray-mode" type="i">
+			<range min="0" max="2"/>
+			<default>0</default>
+			<summary>System tray display mode (0=Off, 1=Inline, 2=Popup 2x2)</summary>
+			<description>How system tray icons are displayed on this dock: 0 = Off, 1 = Inline strip, 2 = Single 2x2 mosaic icon with floating popup.</description>
+		</key>
 		<key name="tray-icon-scale" type="i">
 			<range min="50" max="100"/>
 			<default>100</default>

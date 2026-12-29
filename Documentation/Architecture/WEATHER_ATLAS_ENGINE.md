@@ -1,8 +1,8 @@
 # 🛰️ WAYPLANK WEATHER ATLAS & TRIPLE-AGENCY FUZZY ENSEMBLE SATELLITE IR ENGINE (`WEATHER_ATLAS_ENGINE`)
 
 > **Canonical Engineering & Mathematical Specification for the Unified Physical-Political Atlas, Triple-Agency Fuzzy Satellite IR Ensemble (`NOAA nowCOAST 2K` + `SSEC` + `EUMETSAT`), Byzantine Cross-Agency Consensus, 3-Fold Round-Robin Cross-Validation & Amortized Self-Healing Degradation**  
-> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-ATLAS-008` • **Revision `2.4`** (`2026-12-05` • **`MOC-0.7.5-SATIR-005` — Off-Thread Band-Parallel Live Radar V5 Engine, Separated Terrain Overzone Cache & Bowtie Concurrency Governance**: Eliminates GTK Main-Thread dock stalls during maximized all-layer map loads by separating `terrain_overzone_cache` from meteo updates, coalescing startup data arrivals (`60 ms`), and offloading `1440×900` Live Radar `V5` pixel synthesis onto a pure-math `uint8[]` band-parallel pool (`wayplank-radar-coord` + `N = clamp(cores, 1, 4)` disjoint row-slice threads, `0` GTK/Cairo/Fontconfig off-thread, cooperative `< 2 ms` `BakeCancelToken` abort on zoom/pan/close, `3×–4×` faster map load, rock-solid `60 FPS` dock across Linux, FreeBSD & Windows); builds on `MOC-0.7.5-SATIR-004` 78-Hour `-6h → Live → +72h` Adaptive 3-Day Timeline)  
+> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026-2027  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-ATLAS-008` • **Revision `2.6`** (`2026-12-31` • **`MOC-0.8.0-RC1-SYNC-001` — `V0.8.0` RC1 CONCLUDED & FROZEN `984/984` `100.0%` 7-Platform Qualified:** Promoted `V0.8.0` RC1 hardening to Frozen As-Built — `private static` off-thread widget finalization guard across all 10 `WeatherMapWindow`/`WorldClockWindow` worker spawners (`GLib.WeakRef` only), `45 s` idle grace atlas RAM reclamation (`WorldMapData.schedule_idle_reclaim()` + `GlobalDemAtlas.release_cached()`), unidirectional per-session `LiveRadarJob` quality governor hysteresis, `global_retry_id` teardown cancellation + `WorldClockConfig.cities_mutex`, cross-OS atomic `http_get_file_sync` download hardening (Linux/BSD unique `.tmp.<pid>.<time>` + `curl -L` + `st_size > 0`; Windows `read_err` tracking), World Clock one-shot `📍 Pin on Map` + selected-only pins + `1-per-IANA` in-place replacement + universal `(DST)` tag, zoom-preserving `⌂` Home centering across both atlases, and 10-language (**`684/684`**) HUD localization)  
 > **Companion Architecture Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md) • [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)  
 > **Governed Source Modules:** `lib/Widgets/WeatherMapWindow.vala` • `lib/Widgets/WorldClockWindow.vala` • `lib/Widgets/WeatherWindow.vala` • `lib/Items/WeatherDockItem.vala` • `hal/Interfaces/IPlatformRuntime.vala` (`http_get_file_sync`) • `hal/{Freedesktop,Linux,BSD,Windows}/`
 
@@ -44,13 +44,13 @@
 
 ---
 
-## 1. ISA-88 MOC Governance & Evolution (`Rev 1.0` ➔ `Rev 2.4` As-Built Band-Parallel Weather Engine)
+## 1. ISA-88 MOC Governance & Evolution (`Rev 1.0` ➔ `Rev 2.6` As-Built `V0.8.0` RC1 Frozen Weather Engine)
 
 | MOC Control Attribute | Normative Engineering Specification |
 | :--- | :--- |
-| **Document & MOC ID** | **`DOC-ARCH-ATLAS-008`** (`Rev 2.4` — `2026-12-05`) • **`MOC-0.7.5-SATIR-005`** *(supersedes `MOC-0.7.5-SATIR-001..004`)* |
+| **Document & MOC ID** | **`DOC-ARCH-ATLAS-008`** (`Rev 2.6` — `2026-12-31`) • **`MOC-0.8.0-RC1-SYNC-001`** *(supersedes `MOC-0.7.5-SATIR-001..005`)* |
 | **Approval Authority** | **Sergio Melas** (`sergiomelas@gmail.com`, Maintainer) |
-| **Lifecycle Status** | **As-Built Production Baseline (`V0.7.5` Public Beta 6 — Frozen Weather Engine)** *(Implemented, TMR-verified, and packaged across Linux, FreeBSD & Windows)* |
+| **Lifecycle Status** | **As-Built Production Baseline (`V0.8.0` RC1 — CONCLUDED & FROZEN `984/984` `100.0%` across all 7 Platforms)** *(Implemented, TMR-verified, and packaged across Linux, FreeBSD & Windows)* |
 | **Architectural Paradigm** | **Industrial DCS Triple-Modular Redundancy (TMR) Fuzzy Sensor Fusion:** Instead of a binary switch (`S1 OR S2`), all three independent space/meteorological agencies (**NOAA/NWS `nowCOAST` 2K**, **UW-Madison SSEC `globalir`**, **EUMETSAT `worldcloudmap_ir108`**) are cross-validated, weighted by continuous fuzzy quality scores `Q_k`, and fused into a **single pre-computed `2048×1024` Optimized Aggregated Cloud Map** at full availability, degrading smoothly via the *Noisy-OR* Global Quality Index `Q_global = 1 - ∏ (1 - Q_k)` down to `100%` Pure Numerical Model (`36×15` B-spline) and Offline Physical Atlas. |
 
 ### Document Revision History (`DOC-ARCH-ATLAS-008`)
@@ -64,6 +64,7 @@
 | **`2.2`** | `2026-12-05` | Sergio Melas | As-Built Promotion of `MOC-0.7.5-SATIR-003`: Live-certified `720 px` pixel-identical `V5` Live-to-Timeline delta anchoring (`C_live_lattice + ΔC`), `±2` ring prominence `H/L` (cap `7`), immutable `SatelliteEnsemble` + `BakeCancelToken` (`GLib.AtomicInt`, zero cross-thread UAF), multilingual bottom HUD legend (Rain Intensity / Temp / Elevation + 4 proportional Beaufort wind arrows + `H/L`), and chained single-instance `WeatherWindow ↔ WeatherMapWindow` multi-dock lifecycle. |
 | **`2.3`** | `2026-12-05` | Sergio Melas | `MOC-0.7.5-SATIR-004` (`-6h → Live → +72h` 3-Day Adaptive Timeline): Single-shot `79h` (`221 KB`, `0.36 s`, `45-min` disk cache) Open-Meteo timeline, `47` piecewise-uniform keyframes (`30m` nowcast + `3h` 3-day forecast via `step_to_offset_h()`), 2-Stage On-Demand Cache-Ahead Baker, smooth `+6h → +15h → +72h` `V5` volumetric wind-drifted cloud handoff, Hybrid Ekman + Real `10m` surface wind, `20 FPS` `1×/2×/4×` circular playback, weekday-aware 3-day time pill. |
 | **`2.4`** | `2026-12-05` | Sergio Melas | **`MOC-0.7.5-SATIR-005` Off-Thread Band-Parallel Concurrency Architecture & Bowtie Risk Governance:** Decoupled `terrain_overzone_cache` from meteo refreshes, added `60 ms` startup arrival coalescing, moved `LiveRadarJob` (`1440×900` `V5` volumetric clouds + Scharr 3D normals + Doppler rain) off the GTK Main Thread onto `N = clamp(cores, 1, 4)` disjoint row-band worker threads (`0` Cairo/Fontconfig/Win32-GDI calls off-thread, cooperative `< 2 ms` `BakeCancelToken` teardown), and added §11 Threading & Bowtie Risk Mermaid diagrams. |
+| **`2.6`** | `2026-12-31` | Sergio Melas | **`MOC-0.8.0-RC1-SYNC-001` (`V0.8.0` RC1 As-Built Closure — `CONCLUDED & FROZEN` `984/984` `100.0%` across all 7 Platforms):** Promoted `private static` off-thread widget finalization guards (`GLib.WeakRef` across all 10 worker spawners), `45 s` idle grace atlas RAM reclamation, unidirectional `LiveRadarJob` quality governor hysteresis, `global_retry_id` teardown cancellation + `cities_mutex`, cross-OS atomic `http_get_file_sync` download hardening, World Clock `📍 Pin on Map` / `1-per-IANA` / `(DST)` / zoom-preserving `⌂` Home, and `684/684` 10-language HUD localization (`FAT 6.11`/`6.22` `[ok]` ×7). |
 
 > [!IMPORTANT]
 > **THREE ARCHITECTURAL GUARANTEES OF `Rev 2.0`:**
@@ -170,7 +171,7 @@ stateDiagram-v2
 ```mermaid
 sequenceDiagram
     participant UI as WeatherSynopticMapArea (GTK Main Thread)
-    participant Disk as Atlas Cache (~/.cache/wayplank/atlas_cache/)
+    participant Disk as Atlas Cache (~/.cache/wayplank or %LOCALAPPDATA%\wayplank)
     participant ModW as Worker: wayplank-meteo-global
     participant SatW as Worker: wayplank-sat-ensemble
     participant NOAA as NOAA nowCOAST (2048x1024, US Gov)
@@ -393,9 +394,9 @@ Unchanged from `Rev 1.1` (already implemented across all 3 OS backends):
 ```vala
 public virtual bool http_get_file_sync (string url, int timeout_sec, string dest_path) { return false; }
 ```
-- **Linux (Zone 3B):** `curl -sS -f --max-time <t> -o <dest>.tmp` + atomic `FileUtils.rename` (`8/8` Firewall `GREEN`).
-- **FreeBSD (Zone 3C):** Stock base `/usr/bin/fetch -q -T <t> -o <dest>.tmp` (+ `curl` fallback) + atomic rename (`8/8` Firewall `GREEN`).
-- **Windows `7 ⟷ 11+` (Zone 3D):** `win32_sys_http_get_file_sync()` reusing existing `WinHTTP.dll` binary reader + HTTP `200–299` header check + `g_file_set_contents` (**`25` stock OS DLLs only — `0` new DLLs**).
+- **Linux (Zone 3B):** `curl -sS -f -L --max-time <t> -o <dest>.tmp.<pid>.<time>` + `st_size > 0` guard + atomic `FileUtils.rename` (`8/8` Firewall `GREEN`).
+- **FreeBSD (Zone 3C):** Stock base `/usr/bin/fetch -q -T <t> -o <dest>.tmp.<pid>.<time>` (+ `curl -L` fallback) + `st_size > 0` guard + atomic rename (`8/8` Firewall `GREEN`).
+- **Windows `7 ⟷ 11+` (Zone 3D):** `win32_sys_http_get_file_sync()` reusing existing `WinHTTP.dll` binary reader with explicit `read_err` error tracking on `WinHttpQueryDataAvailable`/`WinHttpReadData` + HTTP `200–299` header check + `g_file_set_contents` (**`25` stock OS DLLs only — `0` new DLLs**).
 
 ---
 
@@ -450,7 +451,7 @@ flowchart LR
   3. **Layer 3 (Geometrically Interpolated Crisp Vectors from 47 Pre-Cached `48×32` Pressure & Temp Surfaces):** `SynopticTimeline` precomputes all `47` `48×32` bicubic pressure and temperature surfaces once in RAM (`~1.15 MB`, `~4 ms`). Every tick blends `P(t) = (1-k)P_s + kP_(s+1)` in `0.004 ms` and extracts **zero-knot Centripetal Catmull-Rom (`α = 0.5`) Isobars & Isotherms** (`eps2 = 1e-8` nearest-endpoint stitching + Asymptotic Decider saddles), **2D Parabolic Sub-Grid `H/L` Local Extrema** with **`±2` ring topological prominence** (`>= 1.8 hPa` for `H >= 1016`, `>= 2.0 hPa` for `L <= 1010`, cap `7`), **Hybrid Ekman-Geostrophic (`45%–75%`) + Real Hourly `10m` Open-Meteo Wind (`55%–25%`) Surface Wind Arrows** (`~20°` outward cross-isobar deflection from `H → L` with NH/SH Coriolis rotation + real hourly frontal/coastal shifts across all `79` hours), Solar Terminator, and Cities (`~1.5 ms`). Doppler rain uses monotonic bilinear sampling gated physically inside thick clouds (`smoothstep(0.30, 0.72, ca)`).
 
 ### 10.4 Multilingual Adaptive Bottom HUD Legend & Multi-Dock Single-Instance Window Chaining
-- **Adaptive Frosted-Glass Bottom HUD Legend (`draw_legend_pill`, `38 px` height, 9 languages):** Dynamically measured with `Cairo.text_extents` so localized labels never clip or collide with the bottom-left scale bar or bottom-right zoom HUD. Displays up to 3 synchronized sections:
+- **Adaptive Frosted-Glass Bottom HUD Legend (`draw_legend_pill`, `38 px` height, 10 languages):** Dynamically measured with `Cairo.text_extents` so localized labels never clip or collide with the bottom-left scale bar or bottom-right zoom HUD. Displays up to 3 synchronized sections:
   1. **Active Raster Scale:** Localized title + unit + gradient bar + intermediate numeric ticks (`Rain Intensity (mm/h)`: `0.1 / 1 / 3 / 7 / 12+`; `Temperature (°C/°F)`: `-15° / 0° / +20° / +40°` or `5° / 32° / 68° / 104°`; `Elevation (m)`: `0 / 1000 / 2000 / 3000+`).
   2. **Proportional Beaufort Wind Vector Key (`Wind (km/h | mph)`):** Draws 4 live vector glyphs matching `draw_dense_wind_field` exact shaft lengths (`12 / 16 / 20 / 24 px`), colors, filled arrowheads, and `0 / 0 / 1 / 2` tail barbs (`<12`, `20`, `35`, `50+ km/h` or `<7`, `12`, `22`, `31+ mph`).
   3. **Pressure Centers Key (`H / L (hPa)`):** Blue **`H`** (`High`) + red **`L`** (`Low`) badges when isobars are enabled.
@@ -488,8 +489,9 @@ Because GTK3 shares a single main loop between all active `DockWindow` instances
    - Coordinator joins all `N - 1` workers via `Thread<int>.join()`, verifies `!cancel_token.is_cancelled()`, and delivers the finished `uint8[]` buffer back to the GTK Main Thread via `Idle.add` + `GLib.WeakRef` + monotonic `live_radar_gen`.
 3. **Timeline Keyframe Baker (`wayplank-timeline-baker`):**
    - Single background worker pre-baking Stage 1 (`s = 0..24`) and On-Demand Stage 2 (`s = 25..46`) transparent `720 px` cloud/temp bitmaps with identical `BakeCancelToken` + immutable `SatelliteEnsemble` isolation.
-4. **Async Network & Geo I/O Workers (`6` named threads):**
+4. **Async Network & Geo I/O Workers (`6` named threads) + `V0.8.0` RC1 Hardening (`MOC-0.8.0-RC1-SYNC-001`):**
    - `wayplank-sat-ensemble`, `wayplank-sat-history`, `wayplank-meteo-global`, `wayplank-meteo-regional`, `wayplank-local-dem`, and `wayplank-wmap-geo` perform all HTTP/disk I/O off-thread and deliver normalized results through `Idle.add` + `GLib.WeakRef` + generation counters into the `60 ms` coalescer.
+   - All 10 worker spawners across `WeatherMapWindow` (×8) and `WorldClockWindow` (×2) are extracted into `private static` helpers capturing strictly `GLib.WeakRef` (zero strong `self` refs in off-thread closures, eliminating off-thread `gtk_widget_finalize()`). `LiveRadarJob`'s quality governor uses unidirectional per-session downgrade hysteresis (zero `0 ↔ 1` CPU oscillation on slower PCs/VMs), `global_retry_id` cancels cleanly on teardown (`torn_down` guard), `WorldClockConfig.all_cities` is guarded by `GLib.Mutex`, and a `45 s` idle grace timer (`WorldMapData.schedule_idle_reclaim()` + `GlobalDemAtlas.release_cached()`) reclaims decompressed atlas RAM once both maps are closed.
 
 ```mermaid
 flowchart TD
@@ -577,4 +579,4 @@ flowchart LR
 
 ---
 
-*Copyright (C) 2026 Sergio Melas (`sergiomelas@gmail.com`). Licensed under GNU GPLv3+.*
+*Copyright (C) 2026-2027 Sergio Melas (`sergiomelas@gmail.com`). Licensed under GNU GPLv3+.*

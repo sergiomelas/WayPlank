@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -52,6 +52,16 @@ namespace Plank
 		Gee.ArrayList<Gtk.Menu> stale_context_menus = new Gee.ArrayList<Gtk.Menu> ();
 		uint stale_context_menu_idle_id = 0U;
 		uint deferred_close_idle_id = 0U;
+		class RowDotState : GLib.Object
+		{
+			public string uri = "";
+			public File? subdir = null;
+			public Gtk.DrawingArea? dot_da = null;
+			public int win_count = 0;
+		}
+
+		Gee.ArrayList<RowDotState> row_dots = new Gee.ArrayList<RowDotState> ();
+
 		Gdk.DragContext? active_folder_drag_ctx = null;
 		bool canceling_folder_drag = false;
 		string? hovered_app_uri = null;
@@ -167,6 +177,7 @@ namespace Plank
 		void on_system_theme_changed (bool is_dark)
 		{
 			apply_theme_style ();
+			refresh_if_visible ();
 			queue_draw ();
 		}
 
@@ -317,16 +328,42 @@ namespace Plank
 
 		void on_windows_refreshed ()
 		{
-			if (get_visible () && current_dir != null && !context_menu_active) {
-				populate_items ();
-				show_all ();
-				update_position (true);
+			if (!get_visible () || current_dir == null || context_menu_active)
+				return;
+			bool show_running = controller.prefs.ShowRunningIndicators;
+			foreach (var st in row_dots) {
+				int new_count = 0;
+				if (show_running) {
+					if (st.subdir != null)
+						new_count = count_subdir_running_windows (st.subdir);
+					else if (st.uri != "")
+						new_count = WindowManager.get_default ().window_count_for_app (st.uri);
+				}
+				if (hovered_app_uri != null && st.uri == hovered_app_uri)
+					hovered_win_count = new_count;
+				if (new_count == st.win_count)
+					continue;
+				st.win_count = new_count;
+				if (st.dot_da != null) {
+					if (new_count > 0) {
+						st.dot_da.set_size_request ((new_count > 1) ? 22 : 14, 14);
+						st.dot_da.set_tooltip_text (_("Application is running (%d windows)").printf (new_count));
+						st.dot_da.show ();
+						st.dot_da.queue_draw ();
+					} else {
+						st.dot_da.hide ();
+					}
+				}
 			}
 		}
 
 		public void refresh_if_visible ()
 		{
-			on_windows_refreshed ();
+			if (get_visible () && current_dir != null && !context_menu_active) {
+				populate_items ();
+				show_all ();
+				update_position (true);
+			}
 		}
 
 		bool on_enter (Gdk.EventCrossing event)
@@ -416,6 +453,7 @@ namespace Plank
 
 		void clear_items ()
 		{
+			row_dots.clear ();
 			if (items_box == null)
 				return;
 			foreach (var w in items_box.get_children ())
@@ -918,7 +956,11 @@ namespace Plank
 				} catch { }
 
 				int sub_win_count = show_running ? count_subdir_running_windows (child) : 0;
-				var row = create_row ("folder", display_name, true, sub_win_count);
+				var dot_state = new RowDotState ();
+				dot_state.subdir = child;
+				dot_state.win_count = sub_win_count;
+				row_dots.add (dot_state);
+				var row = create_row ("folder", display_name, true, sub_win_count, dot_state);
 				row.enter_notify_event.connect (() => {
 					hovered_app_uri = null;
 					hovered_win_count = 0;
@@ -958,7 +1000,11 @@ namespace Plank
 						icon = "application-x-executable";
 
 					int win_count = WindowManager.get_default ().window_count_for_app (uri);
-					var row = create_row (icon, text, false, show_running ? win_count : 0);
+					var dot_state = new RowDotState ();
+					dot_state.uri = uri;
+					dot_state.win_count = show_running ? win_count : 0;
+					row_dots.add (dot_state);
+					var row = create_row (icon, text, false, dot_state.win_count, dot_state);
 					row.add_events (
 						Gdk.EventMask.SCROLL_MASK |
 						Gdk.EventMask.BUTTON_PRESS_MASK |
@@ -968,7 +1014,7 @@ namespace Plank
 					);
 					row.enter_notify_event.connect (() => {
 						hovered_app_uri = uri;
-						hovered_win_count = win_count;
+						hovered_win_count = WindowManager.get_default ().window_count_for_app (uri);
 						return false;
 					});
 					row.leave_notify_event.connect (() => {
@@ -979,7 +1025,8 @@ namespace Plank
 						return false;
 					});
 					row.scroll_event.connect ((event) => {
-						return handle_app_scroll (uri, win_count, event);
+						int live_count = WindowManager.get_default ().window_count_for_app (uri);
+						return handle_app_scroll (uri, live_count, event);
 					});
 
 					bool primary_armed = false;
@@ -1062,30 +1109,65 @@ namespace Plank
 					items_box.pack_start (row, false, false, 0);
 					item_count++;
 				} else {
-					icon = DrawingService.get_icon_from_file (child) ?? "text-x-generic";
-					text = child.get_basename ();
-					try {
-						var info = child.query_info (FileAttribute.STANDARD_DISPLAY_NAME, 0);
-						text = info.get_display_name () ?? text;
-					} catch { }
+					var link_desc = Hal.Apps.load_launcher (uri);
+					bool is_web_link = (link_desc != null && link_desc.is_non_app_launcher && link_desc.url_target != "");
+					if (is_web_link) {
+						text = (link_desc.display_name != "") ? link_desc.display_name : child.get_basename ();
+						string custom_title = CustomNameService.get_default ().get_custom_name (uri);
+						if (custom_title != "")
+							text = custom_title;
+						icon = (link_desc.icon_token != "") ? link_desc.icon_token : "text-html";
+						string custom_icon = CustomIconService.get_default ().get_custom_icon (uri);
+						if (custom_icon != "" && DrawingService.has_icon (custom_icon))
+							icon = custom_icon;
 
-					var row = create_row (icon, text, false);
-					row.enter_notify_event.connect (() => {
-						hovered_app_uri = null;
-						hovered_win_count = 0;
-						return false;
-					});
-					row.button_press_event.connect ((event) => {
-						if (event.button != Gdk.BUTTON_PRIMARY)
+						var row = create_row (icon, text, false);
+						row.enter_notify_event.connect (() => {
+							hovered_app_uri = null;
+							hovered_win_count = 0;
 							return false;
-						System.get_default ().open (child);
-						if (TargetItem != null)
-							TargetItem.clicked (PopupButton.LEFT, 0, Gtk.get_current_event_time ());
-						close_menu (true);
-						return true;
-					});
-					items_box.pack_start (row, false, false, 0);
-					item_count++;
+						});
+						row.button_press_event.connect ((event) => {
+							if (event.button == Gdk.BUTTON_PRIMARY) {
+								System.get_default ().launch (child);
+								if (TargetItem != null)
+									TargetItem.clicked (PopupButton.LEFT, 0, Gtk.get_current_event_time ());
+								close_menu (true);
+								return true;
+							} else if (event.button == Gdk.BUTTON_SECONDARY) {
+								show_app_context_menu (row, event, child, uri, text, icon, 0);
+								return true;
+							}
+							return false;
+						});
+						items_box.pack_start (row, false, false, 0);
+						item_count++;
+					} else {
+						icon = DrawingService.get_icon_from_file (child) ?? "text-x-generic";
+						text = child.get_basename ();
+						try {
+							var info = child.query_info (FileAttribute.STANDARD_DISPLAY_NAME, 0);
+							text = info.get_display_name () ?? text;
+						} catch { }
+
+						var row = create_row (icon, text, false);
+						row.enter_notify_event.connect (() => {
+							hovered_app_uri = null;
+							hovered_win_count = 0;
+							return false;
+						});
+						row.button_press_event.connect ((event) => {
+							if (event.button != Gdk.BUTTON_PRIMARY)
+								return false;
+							System.get_default ().open (child);
+							if (TargetItem != null)
+								TargetItem.clicked (PopupButton.LEFT, 0, Gtk.get_current_event_time ());
+							close_menu (true);
+							return true;
+						});
+						items_box.pack_start (row, false, false, 0);
+						item_count++;
+					}
 				}
 			}
 
@@ -1181,7 +1263,7 @@ namespace Plank
 			return false;
 		}
 
-		Gtk.EventBox create_row (string icon_name, string title, bool is_folder, int win_count = 0)
+		Gtk.EventBox create_row (string icon_name, string title, bool is_folder, int win_count = 0, RowDotState? dot_state = null)
 		{
 			var eb = new Gtk.EventBox ();
 			eb.get_style_context ().add_class ("folder-menu-item");
@@ -1212,6 +1294,8 @@ namespace Plank
 			var box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8);
 
 			var pixbuf = DrawingService.load_icon (icon_name, ICON_SIZE, ICON_SIZE);
+			if (pixbuf != null)
+				pixbuf = DrawingService.ensure_icon_contrast (pixbuf, SystemTheme.get_default ().is_dark);
 			var img = new Gtk.Image.from_pixbuf (pixbuf);
 			box.pack_start (img, false, false, 0);
 
@@ -1221,14 +1305,19 @@ namespace Plank
 			lbl.set_ellipsize (Pango.EllipsizeMode.END);
 			box.pack_start (lbl, true, true, 0);
 
-			if (win_count > 0) {
+			if (dot_state != null || win_count > 0) {
 				var dot_da = new Gtk.DrawingArea ();
-				int w = (win_count > 1) ? 22 : 14;
+				dot_da.no_show_all = true;
+				int init_wc = (dot_state != null) ? dot_state.win_count : win_count;
+				int w = (init_wc > 1) ? 22 : 14;
 				dot_da.set_size_request (w, 14);
 				dot_da.valign = Gtk.Align.CENTER;
 				dot_da.halign = Gtk.Align.CENTER;
 				dot_da.draw.connect ((cr) => {
-					double[] centers = (win_count > 1) ? new double[] { 5.0, 15.0 } : new double[] { 7.0 };
+					int wc = (dot_state != null) ? dot_state.win_count : win_count;
+					if (wc <= 0)
+						return false;
+					double[] centers = (wc > 1) ? new double[] { 5.0, 15.0 } : new double[] { 7.0 };
 					double size = 10.0;
 
 					foreach (var cx in centers) {
@@ -1249,7 +1338,14 @@ namespace Plank
 					}
 					return false;
 				});
-				dot_da.set_tooltip_text (_("Application is running (%d windows)").printf (win_count));
+				if (init_wc > 0) {
+					dot_da.set_tooltip_text (_("Application is running (%d windows)").printf (init_wc));
+					dot_da.show ();
+				} else {
+					dot_da.hide ();
+				}
+				if (dot_state != null)
+					dot_state.dot_da = dot_da;
 				box.pack_start (dot_da, false, false, 4);
 			}
 

@@ -1,6 +1,6 @@
 //
 //  Copyright (C) 2011-2012 Robert Dyer, Michal Hruby, Rico Tzschichholz
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -581,7 +581,7 @@ namespace Plank
 			if (item == null || controller.prefs.LockItems || RepositionMode)
 				return false;
 			if (item is SeparatorDockItem || item is PinnedExpanderDockItem || item is TrashDockItem
-				|| item is PlankDockItem || item is PlaceholderDockItem)
+				|| item is TrayMosaicDockItem || item is PlankDockItem || item is PlaceholderDockItem)
 				return false;
 			if ((controller.prefs.CategorizeItems || controller.prefs.AnchorAlwaysLeft)
 				&& (item is PreferencesDockItem || (item.Prefs != null && item.Prefs.Launcher == "docklet://preferences")))
@@ -1189,6 +1189,8 @@ namespace Plank
 			}
 			if (controller.window.HoveredItem is TrashDockItem || drop_target_item is TrashDockItem)
 				last_hovered_trash = true;
+			else if (drop_target_item != null && !(drop_target_item is SeparatorDockItem))
+				last_hovered_trash = false;
 			
 			if (drag_hover_timer_id > 0U) {
 				GLib.Source.remove (drag_hover_timer_id);
@@ -1296,7 +1298,7 @@ namespace Plank
 				hide_manager.update_hovered ();
 				
 				bool dropped_on_trash = (drop_target_item is TrashDockItem || controller.window.HoveredItem is TrashDockItem || last_hovered_trash);
-				unowned FileDockItem? target_folder_drop = (drop_target_item as FileDockItem) ?? (controller.window.HoveredItem as FileDockItem);
+				unowned FileDockItem? target_folder_drop = drop_was_directly_on_item ? (drop_target_item as FileDockItem) : null;
 				if (internal_drop_handled_externally) {
 					DragItem = null;
 					InternalDragActive = false;
@@ -1330,12 +1332,33 @@ namespace Plank
 				// Keep items on the correct side of the pinned/temporary divider after any
 				// reorder: a temporary item resting left of it gets pinned, a pinned item
 				// resting right of it gets unpinned.
-				if (DragItem != null && dropped_on_target && !dropped_on_trash && !controller.prefs.LockItems) {
+				// Guard: if a running unpinned app was released inside the [Folders] or [Anchor]
+				// zone without landing directly on a folder icon, never pin it into [Pinned Apps]
+				// or leave it misplaced — let maintain_separator() return it cleanly to [Unpinned].
+				bool dropped_in_folder_or_anchor_zone = false;
+				if (controller.prefs.CategorizeItems && DragItem is TransientDockItem) {
+					if (drop_target_item is FileDockItem || drop_target_item is PreferencesDockItem
+						|| controller.window.HoveredItem is FileDockItem || controller.window.HoveredItem is PreferencesDockItem) {
+						dropped_in_folder_or_anchor_zone = true;
+					} else if (controller.renderer != null) {
+						var drop_zone = get_zone_category_at (controller.renderer.local_cursor.x, controller.renderer.local_cursor.y, false);
+						if (drop_zone == DragCategory.FOLDER || drop_zone == DragCategory.ANCHOR)
+							dropped_in_folder_or_anchor_zone = true;
+					}
+				}
+				if (DragItem != null && dropped_on_target && !dropped_on_trash && !controller.prefs.LockItems && !dropped_in_folder_or_anchor_zone) {
 					unowned DefaultApplicationDockItemProvider? provider = (DragItem.Container as DefaultApplicationDockItemProvider);
 					if (provider != null) {
 						unowned Gee.ArrayList<DockElement> elements = provider.Elements;
 						int drag_index = elements.index_of (DragItem);
-						if (drag_index >= 0) {
+						bool has_transient = false;
+						foreach (var el in elements) {
+							if (el is TransientDockItem) {
+								has_transient = true;
+								break;
+							}
+						}
+						if (drag_index >= 0 && has_transient) {
 							int divider_idx = -1;
 							int trash_idx = -1;
 							int tray_idx = -1;
@@ -1365,9 +1388,18 @@ namespace Plank
 								sep_tray_idx = tray_idx - 1;
 							}
 
-							// Find the separator dividing pinned and transient items
+							// Find the separator (or Pinned Accordion expander) dividing pinned and transient items
 							for (int i = 0; i < elements.size; i++) {
-								if (elements.get (i) is SeparatorDockItem && i != sep_trash_idx && i != sep_tray_idx && i != sep_pref_idx) {
+								var div_el = elements.get (i);
+								if (div_el is PinnedExpanderDockItem) {
+									var exp = (PinnedExpanderDockItem) div_el;
+									if (!exp.IsDockletExpander && !exp.IsTrayExpander) {
+										divider_idx = i;
+										break;
+									}
+									continue;
+								}
+								if (div_el is SeparatorDockItem && i != sep_trash_idx && i != sep_tray_idx && i != sep_pref_idx) {
 									bool is_before_apps = false;
 									bool is_after_apps = false;
 									if (controller.prefs.CategorizeItems) {
@@ -2121,19 +2153,46 @@ namespace Plank
 						return;
 
 					if (drag_cat == DragCategory.APP) {
-						// Pinned and unpinned apps cannot move left into Docklets or Folders
+						// Pinned and unpinned apps cannot move left into Docklets or Folders.
+						// Never pull a running unpinned app to slot 0 of Pinned Apps while the
+						// pointer is inside the Folders/Anchor zone (e.g. dragging onto a folder).
 						if (hover_idx < first_cat_idx) {
-							if (drag_idx != first_cat_idx) {
+							if (!(DragItem is TransientDockItem) && drag_idx != first_cat_idx) {
 								var target = elements.get (first_cat_idx);
 								if (target != DragItem && get_drag_category (target) == DragCategory.APP)
 									DragItem.Container.move_to (DragItem, target);
 							}
 							return;
 						}
-						// Pinned and unpinned apps cannot move right into Trash
+						// Pinned and unpinned apps cannot move right into Docklets, Tray, or Trash:
+						// clamp pinned apps strictly before the pinned/unpinned divider (Separator,
+						// PinnedExpander «|/›|, or first TransientDockItem) so hovering Docklets/Tray
+						// snaps a pinned app back left of the divider instead of leaving it unpinned.
 						if (hover_idx > last_cat_idx) {
-							if (drag_idx != last_cat_idx) {
-								var target = elements.get (last_cat_idx);
+							int clamp_idx = last_cat_idx;
+							if (!(DragItem is TransientDockItem)) {
+								int last_pinned_idx = -1;
+								for (int i = first_cat_idx; i <= last_cat_idx; i++) {
+									var el = elements.get (i);
+									if (el is SeparatorDockItem || el is PinnedExpanderDockItem || el is TransientDockItem)
+										break;
+									if (el != DragItem && get_drag_category (el) == DragCategory.APP)
+										last_pinned_idx = i;
+									else if (el == DragItem && !(first_cat_idx > 0 && elements.get (first_cat_idx - 1) is PinnedExpanderDockItem))
+										last_pinned_idx = i;
+								}
+								if (last_pinned_idx >= 0) {
+									clamp_idx = last_pinned_idx;
+								} else if (first_cat_idx > 0 && (elements.get (first_cat_idx - 1) is PinnedExpanderDockItem)) {
+									if (drag_idx > first_cat_idx - 1)
+										DragItem.Container.move_to (DragItem, elements.get (first_cat_idx - 1));
+									return;
+								} else {
+									return;
+								}
+							}
+							if (drag_idx != clamp_idx) {
+								var target = elements.get (clamp_idx);
 								if (target != DragItem && get_drag_category (target) == DragCategory.APP)
 									DragItem.Container.move_to (DragItem, target);
 							}
@@ -2274,11 +2333,14 @@ namespace Plank
 				}
 
 				// Rule 1: No app/docklet can ever move to or beyond the separator before System Tray or Trash.
+				// For pinned apps, clamp before sep_transient_idx (if present) so hovering System Tray never
+				// pushes a pinned app across into [Running Unpinned].
 				int limit_right_idx = sep_right_idx >= 0 ? sep_right_idx : right_anchor_idx;
 				if (limit_right_idx >= 0 && hover_idx >= limit_right_idx) {
-					// Move DragItem to immediately before limit_right_idx if it isn't already there
-					if (limit_right_idx > 0 && drag_idx != limit_right_idx - 1) {
-						var target = elements.get (limit_right_idx - 1);
+					int clamp_limit = (!(DragItem is TransientDockItem) && sep_transient_idx > 0)
+						? sep_transient_idx : limit_right_idx;
+					if (clamp_limit > 0 && drag_idx != clamp_limit - 1) {
+						var target = elements.get (clamp_limit - 1);
 						if (target != DragItem && !(target is SeparatorDockItem) && !(target is TrashDockItem) && !(target is TrayDockItem))
 							DragItem.Container.move_to (DragItem, target);
 					}

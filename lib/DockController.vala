@@ -1,6 +1,6 @@
 //
 //  Copyright (C) 2011-2012 Robert Dyer, Michal Hruby, Rico Tzschichholz
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -42,6 +42,7 @@ namespace Plank
 		public DockWindow window { get; protected set; }
 		public HoverWindow hover { get; protected set; }
 		public FolderMenuWindow folder_menu { get; protected set; }
+		public TrayPopupWindow tray_popup { get; protected set; }
 		TrayManager? tray_manager = null;
 		public WindowCardsWindow window_cards { get; protected set; }
 		public string last_explicit_monitor { get; set; default = ""; }
@@ -71,10 +72,14 @@ namespace Plank
 			suspended_by_arbitration = suspended;
 
 			if (suspended) {
-				if (drag_manager != null)
+				if (drag_manager != null) {
 					drag_manager.flush_active_removal ();
+					drag_manager.flush_active_pin ();
+				}
 				if (folder_menu != null && folder_menu.get_visible ())
 					folder_menu.close_menu (true);
+				if (tray_popup != null && tray_popup.get_visible ())
+					tray_popup.close_menu (true);
 				if (window_cards != null && window_cards.get_visible ())
 					window_cards.close_cards ();
 				if (hover != null && hover.get_visible ())
@@ -153,6 +158,7 @@ namespace Plank
 			window = new DockWindow (this);
 			hover = new HoverWindow ();
 			folder_menu = new FolderMenuWindow (this);
+			tray_popup = new TrayPopupWindow (this);
 			window_cards = new WindowCardsWindow (this);
 			renderer = new DockRenderer (this, window);
 		}
@@ -216,6 +222,10 @@ namespace Plank
 			if (folder_menu != null) {
 				folder_menu.destroy ();
 				folder_menu = null;
+			}
+			if (tray_popup != null) {
+				tray_popup.destroy ();
+				tray_popup = null;
 			}
 			if (window_cards != null) {
 				window_cards.destroy ();
@@ -395,6 +405,7 @@ namespace Plank
 			prefs.ShowRunningIndicators = true;
 			prefs.ShowAttentionIndicators = true;
 			prefs.ShowTray = false;
+			prefs.TrayMode = DockPreferences.TRAY_MODE_OFF;
 			prefs.DockletsOnRight = true;
 			prefs.AccordionClickToExpand = true;
 			prefs.PinnedAccordionCount = DockPreferences.DEFAULT_PINNED_ACCORDION_COUNT;
@@ -484,6 +495,7 @@ namespace Plank
 							prefs.AnchorAlwaysLeft = true;
 							prefs.ShowDockItem = false;
 							prefs.CategorizeItems = true;
+							prefs.TrayMode = Hal.Capabilities.supports_system_tray ? DockPreferences.TRAY_MODE_POPUP : DockPreferences.TRAY_MODE_OFF;
 						}
 						Factory.item_factory.make_default_items ();
 						try {
@@ -500,6 +512,7 @@ namespace Plank
 							prefs.PinAnimation = 8; // None (classic Plank behavior)
 							prefs.ShowWindowCards = false;
 							prefs.ShowTray = false;
+			prefs.TrayMode = DockPreferences.TRAY_MODE_OFF;
 							prefs.DockletAccordionMode = DockPreferences.PINNED_ACCORDION_OFF;
 							prefs.AccordionDocklets = false;
 							prefs.PinnedAccordionMode = DockPreferences.PINNED_ACCORDION_OFF;
@@ -551,6 +564,7 @@ namespace Plank
 				prefs.PinAnimation = 8; // None (classic Plank behavior: unpin=Poof, pin=None)
 				prefs.ShowWindowCards = false;
 				prefs.ShowTray = false;
+			prefs.TrayMode = DockPreferences.TRAY_MODE_OFF;
 				prefs.DockletAccordionMode = DockPreferences.PINNED_ACCORDION_OFF;
 				prefs.AccordionDocklets = false;
 				prefs.PinnedAccordionMode = DockPreferences.PINNED_ACCORDION_OFF;
@@ -589,6 +603,7 @@ namespace Plank
 				prefs.PinnedAccordionMode = DockPreferences.PINNED_ACCORDION_TOP_N;
 				prefs.PinnedAccordionCount = DockPreferences.DEFAULT_PINNED_ACCORDION_COUNT;
 				prefs.ShowWindowCards = true;
+				prefs.TrayMode = Hal.Capabilities.supports_system_tray ? DockPreferences.TRAY_MODE_POPUP : DockPreferences.TRAY_MODE_OFF;
 				prefs.SystemMenuAccess = 4;
 				prefs.AnchorAlwaysLeft = true;
 				prefs.ShowDockItem = false;
@@ -1103,6 +1118,8 @@ namespace Plank
 			if (window != null && window.menu_is_visible ())
 				return true;
 			if (folder_menu != null && folder_menu.get_visible ())
+				return true;
+			if (tray_popup != null && tray_popup.get_visible ())
 				return true;
 			if (window_cards != null && window_cards.get_visible ())
 				return true;

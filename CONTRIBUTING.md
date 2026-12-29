@@ -1,6 +1,6 @@
 # 🤝 Contributing to WayPlank
 
-> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026
+> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026-2027
 
 First off, thank you for considering contributing to WayPlank! 🎉 
 
@@ -30,8 +30,9 @@ Whether you are reporting a bug, contributing translations, improving themes, te
 
 ## 🗺️ Current Project Status & Roadmap
 
-* **Current Public Beta Release**: `V0.7.5` (**Public Beta 6 — Mirrored `Add Effect` Arrival, Unified Physical/Synoptic Weather Map, Interactive Solar World Clock & `MOC-0.7.5-HAL-PARITY-001` `36/36` Zero-Stub**: **CONCLUDED & FROZEN at `100.0%` (`984/984`, `1,000` defined, `0 [ko]`, `0 [  ]`)** across all 7 platforms in [`FAT/2026-12-05 FAT 0.7.5.txt`](FAT/2026-12-05%20FAT%200.7.5.txt), building on **`V0.7.4.2+` Public Beta 5 CONCLUDED & FROZEN at `100.0%` (`970/970`)** in [`FAT/2026-12-01 FAT 0.7.4.txt`](FAT/2026-12-01%20FAT%200.7.4.txt); `v0.7.3.2` concluded at `100.0%` (`529/529`), `v0.7.2` at `100.0%` (`397/397`), `v0.7.1.2` at `100.0%` (`375/375`), and `v0.7.0` at `95.2% PASS`).
-* **Public Beta Roadmap (`v0.7.x` ➔ `v0.8.x` RC)**: **`v0.7.1.2`** (*Concluded*), **`v0.7.2`** (*Concluded 2026-11-18*: **3-Zone HAL & Bus Freeze + Multi-Dock Engine** in `hal/{Interfaces,Freedesktop,Linux}/`), **`v0.7.3` / `v0.7.3.2`** (*Concluded 2026-11-22*: **Native Windows Zero-DLL Monolith** `hal/Windows/`), **`v0.7.4` / `V0.7.4.2+`** (*Concluded & Frozen 2026-12-03*: **Native FreeBSD Kernel Backend** `hal/BSD/`, System Tray `PR #47`, Applications Menu `PR #46`, Labwc live thumbnails `#43`, Russian `ru` `#40` — see [CHANGELOG_v0.7.4.md](Changelogs/CHANGELOG_v0.7.4.md)), and **`V0.7.5`** (*Concluded & Frozen 2026-12-06*: **Mirrored `Add Effect` Pin/Drop Arrival Animations**, 4-card 35-style Visual Effects bar, 60 FPS live zoomed in-dock rendering, pre-drop Pinned Accordion, **Triple-Agency Off-Thread Synoptic Weather Map**, **Interactive Cairo Solar World Clock `docklet://worldclock`** completing the `8×2` = 16 Docklets grid & **`MOC-0.7.5-HAL-PARITY-001` `36/36` `100.0%`** — see [CHANGELOG_v0.7.5.md](Changelogs/CHANGELOG_v0.7.5.md)), leading into the **`v0.8.x` Release Candidate Feature Freeze in January 2027**.
+* **Active Release Candidate (`V0.8.0` RC1 — `CONCLUDED & FROZEN` `100.0%` 7-Platform Qualified `984/984` — Feature Freeze):** Includes all accepted community feature requests received through **December 31, 2026** (`15` per-dock `[Dock2]`–`[Dock4]` settings including System Tray `Off` / `Inline` / `Popup 2×2`, 100% Global Behaviour with auto-hidden selector, Multi-Dock blue-dot `●` UX & `Close/Delete This Dock` strong-ref UAF fix, Arabic `ar` `684/684` 10-language localization via `PR #52`, Issue `#48` startup deadzone + Layer-Shell popup offset + Windows deferred AppBar fixes, Drive Ejector busy error toast `FAT 6.9`, `FAT 1.3`/`1.8` folder contrast, `Type=Link` web shortcuts & unpinned→folder DnD guard, World Clock `📍 Pin on Map`/`1-per-IANA`/`(DST)` & zoom-preserving `⌂` Home, one-shot `🌙`/`☀️` switch, and Windows UWP/Squirrel focus, tiny-icon trim, `HKCU`/`HKLM` Autostart GC/deduplication & NSIS `PATH` polish — see [`Changelogs/CHANGELOG_v0.8.0.md`](Changelogs/CHANGELOG_v0.8.0.md) & [`FAT/2026-12-31 FAT 0.8.0.txt`](FAT/2026-12-31%20FAT%200.8.0.txt)). **All new feature requests are now CLOSED** except **blocking issues** (such as blockers on slower PCs) and real bugs.
+* **Prior Qualified Public Beta Baseline**: `V0.7.5` (**Public Beta 6 — Mirrored `Add Effect` Arrival, Unified Physical/Synoptic Weather Map, Interactive Solar World Clock & `MOC-0.7.5-HAL-PARITY-001` `36/36` Zero-Stub**: **CONCLUDED & FROZEN at `100.0%` (`984/984`, `1,000` defined, `0 [ko]`, `0 [  ]`)** across all 7 platforms in [`FAT/2026-12-05 FAT 0.7.5.txt`](FAT/2026-12-05%20FAT%200.7.5.txt), building on **`V0.7.4.2+` Public Beta 5 CONCLUDED & FROZEN at `100.0%` (`970/970`)** in [`FAT/2026-12-01 FAT 0.7.4.txt`](FAT/2026-12-01%20FAT%200.7.4.txt); `v0.7.3.2` concluded at `100.0%` (`529/529`), `v0.7.2` at `100.0%` (`397/397`), `v0.7.1.2` at `100.0%` (`375/375`), and `v0.7.0` at `95.2% PASS`).
+* **Release Roadmap (`v0.7.x` ➔ `V0.8.x` RC ➔ `V1.0.0`)**: **`v0.7.1.2`** (*Concluded*), **`v0.7.2`** (*Concluded 2026-11-18*: **3-Zone HAL & Bus Freeze + Multi-Dock Engine** in `hal/{Interfaces,Freedesktop,Linux}/`), **`v0.7.3` / `v0.7.3.2`** (*Concluded 2026-11-22*: **Native Windows Zero-DLL Monolith** `hal/Windows/`), **`v0.7.4` / `V0.7.4.2+`** (*Concluded & Frozen 2026-12-03*: **Native FreeBSD Kernel Backend** `hal/BSD/`, System Tray `PR #47`, Applications Menu `PR #46`, Labwc live thumbnails `#43`, Russian `ru` `#40` — see [CHANGELOG_v0.7.4.md](Changelogs/CHANGELOG_v0.7.4.md)), **`V0.7.5`** (*Concluded & Frozen 2026-12-06*: **Mirrored `Add Effect`**, **Weather Atlas**, **Solar World Clock**, `8×2` Docklets & `36/36` HAL Parity — see [CHANGELOG_v0.7.5.md](Changelogs/CHANGELOG_v0.7.5.md)), and **`V0.8.0` Release Candidate 1** (*Active Feature Freeze — Target `2027-01-01`*, see [CHANGELOG_v0.8.0.md](Changelogs/CHANGELOG_v0.8.0.md)), entering multi-OS stabilization toward **`V1.0.0`**.
 * **Completed Foundation Release**: `v0.6.2.3` (Official Closure of the Alpha & Pre-Beta Era).
 * **7 Qualified Tier 1 Desktop Platforms**:
   - **Linux Wayland (`hal/Linux/` + `hal/Freedesktop/`):** **KDE Plasma 6 (`KWin`)**, **GNOME Shell (`Mutter`)**, and **`Labwc` (`wlroots`)**.
@@ -50,6 +51,7 @@ A warm, heartfelt thank you to every contributor, translator, tester, and bug re
 * **[@reni001](https://github.com/reni001) — Renate Schwiedernoch**: Author and maintainer of the German (`de`) localization catalog ([#7](https://github.com/sergiomelas/WayPlank/issues/7)), Arch / Garuda Linux manual binary installation documentation improvements ([#28](https://github.com/sergiomelas/WayPlank/issues/28)), and `v0.7.1`/`v0.7.3` Garuda Linux startup & terminal diagnostic reporting ([#29](https://github.com/sergiomelas/WayPlank/issues/29), [#37](https://github.com/sergiomelas/WayPlank/issues/37)).
 * **[@Gabenoh](https://github.com/Gabenoh) — Michailo Buchko**: Author of the Ukrainian (`uk`) localization catalog ([#8](https://github.com/sergiomelas/WayPlank/issues/8)), minimalist docklets / `SystemMenuAccess` ergonomics proposal ([Discussion #3](https://github.com/sergiomelas/WayPlank/discussions/3)), and layer-shell click passthrough & above-dock input-mask deadzone testing ([#12](https://github.com/sergiomelas/WayPlank/issues/12), [#34](https://github.com/sergiomelas/WayPlank/issues/34)).
 * **[@sfs-pra](https://github.com/sfs-pra) — sfs**: Contributor of Labwc/wlroots live window preview thumbnails via `ext-image-copy-capture-v1` ([#43](https://github.com/sergiomelas/WayPlank/issues/43)), Plank-style Applications Menu docklet ([PR #46](https://github.com/sergiomelas/WayPlank/pull/46) / [#45](https://github.com/sergiomelas/WayPlank/issues/45)), System Tray `StatusNotifierItem` (`SNI`) + `DBusMenu` integration ([PR #47](https://github.com/sergiomelas/WayPlank/pull/47) / [#44](https://github.com/sergiomelas/WayPlank/issues/44)), non-square themed icon centering ([PR #41](https://github.com/sergiomelas/WayPlank/pull/41)), Russian (`ru`) localization (`604/604` strings, [PR #40](https://github.com/sergiomelas/WayPlank/pull/40)), and build-time guide banner compression ([#42](https://github.com/sergiomelas/WayPlank/issues/42)).
+* **[@ds1s1s1](https://github.com/ds1s1s1) — ds1s1s1**: Author of the Arabic (`ar`) localization catalog (`684/684` strings, [PR #52](https://github.com/sergiomelas/WayPlank/pull/52)).
 * **[@tcliuqiang](https://github.com/tcliuqiang)**: Extensive multi-compositor bug hunting and feature proposals — Cold-start HiDPI 4K@1.5x fractional scaling ([#5](https://github.com/sergiomelas/WayPlank/issues/5)), Reserve Screen Space / Panel Mode & SR Flip-Flop ([#9](https://github.com/sergiomelas/WayPlank/issues/9), [#17](https://github.com/sergiomelas/WayPlank/issues/17), [#36](https://github.com/sergiomelas/WayPlank/issues/36)), Fullscreen Auto-Hide ([#10](https://github.com/sergiomelas/WayPlank/issues/10)), Show Desktop persistence ([#13](https://github.com/sergiomelas/WayPlank/issues/13)), CLI/QEMU/AppImage discovery ([#14](https://github.com/sergiomelas/WayPlank/issues/14), [#16](https://github.com/sergiomelas/WayPlank/issues/16)), screen lock / DPMS self-healing ([#18](https://github.com/sergiomelas/WayPlank/issues/18)), and `v0.7.1` GNOME re-layout upward dock drift reporting ([#32](https://github.com/sergiomelas/WayPlank/issues/32)).
 * **[@winteriscariot](https://github.com/winteriscariot)**: Multi-monitor primary display resolution ([#1](https://github.com/sergiomelas/WayPlank/issues/1)) and Application Identity / Chromium PWA isolation testing ([#6](https://github.com/sergiomelas/WayPlank/issues/6)), and `v0.7.x` browser-tab / terminal app-matching regression reporting ([#30](https://github.com/sergiomelas/WayPlank/issues/30)).
 * **[@Jolmas](https://github.com/Jolmas)**: Labwc / wlroots multi-workspace dock visibility reporting and verification ([#11](https://github.com/sergiomelas/WayPlank/issues/11)).
@@ -62,15 +64,28 @@ A warm, heartfelt thank you to every contributor, translator, tester, and bug re
 
 We actively track all community suggestions, bug reports, post-release audits, and translations on [GitHub Issues](https://github.com/sergiomelas/WayPlank/issues) and [GitHub Discussions](https://github.com/sergiomelas/WayPlank/discussions):
 
-> **Current Status (`2026-12-06` — `V0.7.5` Public Beta 6 — CONCLUDED & FROZEN `100.0%` [`984/984` Passed, `0 [ko]`, `0 [  ]`, `36/36` HAL Parity]; `V0.7.4.2+` Frozen `970/970`):** **`1` Open Issue (`#36` Parked) • `0` Open PRs** • **`44` Closed/Merged Community Issues, PRs & Discussions Preserved in FINO ("First In, Never Out") Pile (`9` in `V0.7.4.2+`: `#39`, `PR #40`, `PR #41`, `#42`, `#43`, `#44`, `#45`, `PR #46`, `PR #47` • `3` in `v0.7.4`: `#31`, `#37`, `#38` • `5` in `v0.7.1.2`: `#30`, `#32` – `#35` • `10` in `#20` – `#29` • `9` in `#11` – `#19` • `8` in `#1` – `#10` & `Discussion #3`)**
+> **Current Status (`2026-12-31` — `V0.8.0` RC1 `CONCLUDED & FROZEN` `984/984` `100.0%` across 7 Platforms; Feature Freeze Active):** **`4` Tracked Open Issues (`#36` Parked, `#48` Fixed & Verified in `V0.8.0` RC1, `#50` Cinnamon/Muffin Planned RC2, `#51` Awaiting Plasma `6.8.4` Logs) • `0` Open PRs** • **`45` Closed/Merged Community Issues, PRs & Discussions Preserved in FINO ("First In, Never Out") Pile (`1` in `V0.8.0` RC1: `PR #52` • `9` in `V0.7.4.2+`: `#39`, `PR #40`, `PR #41`, `#42`, `#43`, `#44`, `#45`, `PR #46`, `PR #47` • `3` in `v0.7.4`: `#31`, `#37`, `#38` • `5` in `v0.7.1.2`: `#30`, `#32` – `#35` • `10` in `#20` – `#29` • `9` in `#11` – `#19` • `8` in `#1` – `#10` & `Discussion #3`)**
 
 <details>
 
-<summary><b>🔴 Open GitHub Issues & Proposals (1 Open: #36) — Click to expand</b></summary>
+<summary><b>🔴 Open GitHub Issues & Proposals (4 Tracked: #36, #48, #50, #51) — Click to expand</b></summary>
 
 | Issue | Author | Title | Area | Status | Technical Summary & Target Milestone |
 |:---:|:---:|---|---|:---:|---|
+| **[#51](https://github.com/sergiomelas/WayPlank/issues/51)** | [@reni001](https://github.com/reni001) | **KDE Plasma `6.8.4` "Show Panel Configuration" closes immediately** | KDE Plasma / KWin | `[Open]` (Awaiting Logs) | Works cleanly on Plasma `6.7.4`; awaiting reporter's `wayplank -d` and `busctl` `editMode` output on Garuda/Arch Plasma `6.8.4`. |
+| **[#50](https://github.com/sergiomelas/WayPlank/issues/50)** | [@Phigen](https://github.com/Phigen) | **Focus on window app (Linux Mint 27 Cinnamon Wayland / Muffin)** | Zone 3A Compositor HAL | `[Open]` (Planned RC1/RC2) | Cinnamon Wayland (`Muffin`) lacks a native window-tracking bridge in `V0.7.5`; dedicated Zone 3A Cinnamon JS bridge planned for `V0.8.0` RC1 or RC2. *(Parallel Windows audit also resolved UWP `get_process_aumid` and Squirrel `Update.exe --processStart` matching in `V0.8.0` RC1.)* |
+| **[#48](https://github.com/sergiomelas/WayPlank/issues/48)** | [@tcliuqiang](https://github.com/tcliuqiang) | **GNOME/Mutter post-login deadzone above dock under `Reserve Screen Space`** | Zone 1 `DockWindow` | `[Verified in RC1]` (`FAT 3.10`/`14.2` `[ko->ok]` ×7) | Remediated in `lib/Widgets/DockWindow.vala` (`!get_mapped()` guard, `unmap`/`map_event` cache reset, post-map idle, `configure_event` & `scale-factor` input-mask re-apply); verified live `100.0%` across Linux & FreeBSD GNOME/Mutter (`V0.8.0` RC1). |
 | **[#36](https://github.com/sergiomelas/WayPlank/issues/36)** | [@tcliuqiang](https://github.com/tcliuqiang) | **[Feature Request] Allow "Reserve Screen Space" and "Icon Zoom" to coexist like traditional Plank** | Core UX / Geometry & Layer-Shell | `[Open]` (Parked / Waiting for PR) | Requests allowing `Reserve Screen Space` (Panel Mode) and `Icon Zoom` simultaneously rather than mutually excluded by the SR Flip-Flop (`#17`); parked due to Wayland layer-shell geometry/input-mask regression risk unless a non-regressing community PR is proposed. |
+
+</details>
+
+<details>
+
+<summary><b>🟢 Merged PRs in V0.8.0 RC1 (1 Item — FINO Pile Layer 6) — Click to expand</b></summary>
+
+| PR | Author | Title | Area | Status | Technical Details & FAT Reference |
+|:---:|:---:|---|---|:---:|---|
+| **[PR #52](https://github.com/sergiomelas/WayPlank/pull/52)** | [@ds1s1s1](https://github.com/ds1s1s1) | **Add Arabic (`ar`) translation** | i18n / Localization | `[Merged]` (`V0.8.0` RC1, `684/684`) | Merged via `git merge --no-ff` preserving author SHAs (`dad5601`, `e93443d`), aligned to `684/684` strings across all 9 `.po` catalogs + English (**10 languages total**), wired User Guide selector + `zvoMap['ar'] = 'arabic'`, and updated `switch_lang.{sh,ps1}`. |
 
 </details>
 
@@ -169,7 +184,7 @@ We actively track all community suggestions, bug reports, post-release audits, a
 
 WayPlank features a standalone translation architecture managed through a central dictionary script: [`po/generate_translations.py`](po/generate_translations.py).
 
-Currently, **8 translated languages + English (9 languages total)** are qualified at **100% (671/671 strings)**:
+Currently, **9 translated languages + English (10 languages total)** are qualified at **100% (672/672 strings)**:
 
 * **Natively Maintained by Author** *(Complete & Closed)*:
   - English (`en`) — In-source native fallback
@@ -182,6 +197,7 @@ Currently, **8 translated languages + English (9 languages total)** are qualifie
   - Deutsch (`de`) — Renate Schwiedernoch
   - Українська (`uk`) — Michailo Buchko
   - Русский (`ru`) — sfs ([@sfs-pra](https://github.com/sfs-pra))
+  - العربية (`ar`) — ds1s1s1 ([@ds1s1s1](https://github.com/ds1s1s1))
 
 > [!NOTE]
 > Contributions for **new languages** (e.g., Polish, Portuguese, Dutch, Japanese, Turkish, Swedish, etc.) are warmly welcome! If you speak a language not listed above, follow the steps below to contribute.
@@ -273,7 +289,7 @@ Community packages for other package managers are warmly welcome:
     ```
     FAT/<YYYY-MM-DD> FAT from <Contributor Name> <version>.txt
     ```
-    *(e.g., `FAT/2026-12-04 FAT from JohnDoe v0.7.5.txt`)*.
+    *(e.g., `FAT/2027-01-05 FAT from JohnDoe V0.8.0.txt`)*.
   - The project maintainer will **NOT** test unverified third-party PRs across multiple compositors on your behalf. Submissions without a complete FAT run are rejected outright.
 
 ### Building Locally
@@ -297,7 +313,7 @@ cd WayPlank
 
 ### Testing & Quality Assurance (FAT)
 
-WayPlank adheres to a rigorous **Factory Acceptance Test (FAT)** protocol covering **1,000** validation points (**`984` applicable**) across all **7 Tier 1 platforms** (3 FreeBSD + 1 Windows + 3 Linux — `359/377` = `95.2% PASS` in [`FAT/2026-11-05 FAT 0.7.0.txt`](FAT/2026-11-05%20FAT%200.7.0.txt), `375/375` = `100.0% PASS` in [`FAT/2026-11-13 FAT 0.7.1.txt`](FAT/2026-11-13%20FAT%200.7.1.txt), `397/397` = `100.0% PASS` in [`FAT/2026-11-18 FAT 0.7.2.txt`](FAT/2026-11-18%20FAT%200.7.2.txt), `529/529` = `100.0% PASS` in [`FAT/2026-11-22 FAT 0.7.3.txt`](FAT/2026-11-22%20FAT%200.7.3.txt), `970/970` = `100.0% PASS` in [`FAT/2026-12-01 FAT 0.7.4.txt`](FAT/2026-12-01%20FAT%200.7.4.txt), and **`984/984` = `100.0% PASS` CONCLUDED & FROZEN** in [`FAT/2026-12-05 FAT 0.7.5.txt`](FAT/2026-12-05%20FAT%200.7.5.txt)):
+WayPlank adheres to a rigorous **Factory Acceptance Test (FAT)** protocol covering **1,000** validation points (**`984` applicable**) across all **7 Tier 1 platforms** (3 FreeBSD + 1 Windows + 3 Linux — `359/377` = `95.2% PASS` in [`FAT/2026-11-05 FAT 0.7.0.txt`](FAT/2026-11-05%20FAT%200.7.0.txt), `375/375` = `100.0% PASS` in [`FAT/2026-11-13 FAT 0.7.1.txt`](FAT/2026-11-13%20FAT%200.7.1.txt), `397/397` = `100.0% PASS` in [`FAT/2026-11-18 FAT 0.7.2.txt`](FAT/2026-11-18%20FAT%200.7.2.txt), `529/529` = `100.0% PASS` in [`FAT/2026-11-22 FAT 0.7.3.txt`](FAT/2026-11-22%20FAT%200.7.3.txt), `970/970` = `100.0% PASS` in [`FAT/2026-12-01 FAT 0.7.4.txt`](FAT/2026-12-01%20FAT%200.7.4.txt), `984/984` = `100.0% PASS` in [`FAT/2026-12-05 FAT 0.7.5.txt`](FAT/2026-12-05%20FAT%200.7.5.txt), and **`984/984` = `100.0% PASS` CONCLUDED & FROZEN** in [`FAT/2026-12-31 FAT 0.8.0.txt`](FAT/2026-12-31%20FAT%200.8.0.txt)):
 * Test protocols and matrices are maintained in [`FAT/`](FAT/).
 * Any PR introducing new UI, docklets, or window management changes **MUST** be accompanied by verification against the checklist in [`FAT/Template/FAT Template.txt`](FAT/Template/FAT%20Template.txt).
 * Fill out the template across tested compositors, save it as `FAT/<date> FAT from <Contributor name> <version>.txt`, and commit it as part of your pull request.

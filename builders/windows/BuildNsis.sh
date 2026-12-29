@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-#  Copyright (C) 2026 Sergio Melas
+#  Copyright (C) 2026-2027 Sergio Melas
 #
 #  This file is part of WayPlank.
 #
@@ -97,6 +97,7 @@ SetCompressor /SOLID lzma
 
 !include "MultiUser.nsh"
 !include "MUI2.nsh"
+!include "WinMessages.nsh"
 
 Name "\${APP_NAME} \${APP_VER} (\${APP_DECO})"
 OutFile "${SETUP_OUT}"
@@ -172,13 +173,12 @@ Section "WayPlank Dock (Required)" SecCore
 
     ; Add install dir to Machine (AllUsers) or User (CurrentUser) PATH via native Win32 C helper (preserves REG_EXPAND_SZ)
     StrCmp \$MultiUser.InstallMode "AllUsers" 0 _wp_path_user
-        nsExec::ExecToStack '"\$INSTDIR\\\${APP_EXE}" --register-path=machine'
+        ExecWait '"\$INSTDIR\\\${APP_EXE}" --register-path=machine'
         Goto _wp_path_done
     _wp_path_user:
-        nsExec::ExecToStack '"\$INSTDIR\\\${APP_EXE}" --register-path=user'
+        ExecWait '"\$INSTDIR\\\${APP_EXE}" --register-path=user'
     _wp_path_done:
-    Pop \$0
-    Pop \$1
+    SendMessage \${HWND_BROADCAST} \${WM_WININICHANGE} 0 "STR:Environment" /TIMEOUT=5000
 SectionEnd
 
 Section "Desktop Shortcut" SecDesktop
@@ -186,19 +186,28 @@ Section "Desktop Shortcut" SecDesktop
 SectionEnd
 
 Section "Start WayPlank on Windows Login" SecAutostart
-    WriteRegStr HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Run" "WayPlank" '"\$INSTDIR\\\${APP_EXE}"'
+    ; Garbage-collect any legacy/duplicate Run entries across hives before writing canonical entry
+    DeleteRegValue HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Run" "WayPlank"
+    DeleteRegValue HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run" "WayPlank"
+    DeleteRegValue HKLM "Software\\Microsoft\\Windows\\CurrentVersion\\Run" "WayPlank"
+    DeleteRegValue HKLM "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run" "WayPlank"
+    SetRegView 32
+    DeleteRegValue HKLM "Software\\Microsoft\\Windows\\CurrentVersion\\Run" "WayPlank"
+    DeleteRegValue HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Run" "WayPlank"
+    SetRegView 64
+    ClearErrors
+    WriteRegStr SHCTX "Software\\Microsoft\\Windows\\CurrentVersion\\Run" "WayPlank" '"\$INSTDIR\\\${APP_EXE}"'
 SectionEnd
 
 Section "Uninstall"
     ; Symmetric native Win32 C PATH removal BEFORE deleting wayplank.exe (preserves REG_EXPAND_SZ)
     StrCmp \$MultiUser.InstallMode "AllUsers" 0 _wp_unpath_user
-        nsExec::ExecToStack '"\$INSTDIR\\\${APP_EXE}" --unregister-path=machine'
+        ExecWait '"\$INSTDIR\\\${APP_EXE}" --unregister-path=machine'
         Goto _wp_unpath_done
     _wp_unpath_user:
-        nsExec::ExecToStack '"\$INSTDIR\\\${APP_EXE}" --unregister-path=user'
+        ExecWait '"\$INSTDIR\\\${APP_EXE}" --unregister-path=user'
     _wp_unpath_done:
-    Pop \$0
-    Pop \$1
+    SendMessage \${HWND_BROADCAST} \${WM_WININICHANGE} 0 "STR:Environment" /TIMEOUT=5000
 
     Delete "\$INSTDIR\\\${APP_EXE}"
     Delete "\$INSTDIR\\LICENSE"
@@ -211,7 +220,17 @@ Section "Uninstall"
     RMDir "\$SMPROGRAMS\\\${APP_NAME}"
 
     Delete "\$DESKTOP\\\${APP_NAME}.lnk"
+    DeleteRegValue SHCTX "Software\\Microsoft\\Windows\\CurrentVersion\\Run" "WayPlank"
     DeleteRegValue HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Run" "WayPlank"
+    DeleteRegValue HKLM "Software\\Microsoft\\Windows\\CurrentVersion\\Run" "WayPlank"
+    DeleteRegValue SHCTX "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run" "WayPlank"
+    DeleteRegValue HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run" "WayPlank"
+    DeleteRegValue HKLM "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run" "WayPlank"
+    SetRegView 32
+    DeleteRegValue HKLM "Software\\Microsoft\\Windows\\CurrentVersion\\Run" "WayPlank"
+    DeleteRegValue HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Run" "WayPlank"
+    SetRegView 64
+    ClearErrors
     DeleteRegKey SHCTX "\${UNINST_KEY}"
     DeleteRegKey SHCTX "\${APP_PATHS_KEY}"
 SectionEnd

@@ -1,6 +1,6 @@
 # 🪟 WayPlank Windows Testing Cheatsheet (`Win 7 ⟷ 11+`)
 
-> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
+> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026-2027  
 > **Target Assets:** `build/windows/wayplank.exe` (Zero-DLL Portable) • `build/windows/WayPlank-<ver>-Setup.exe` (64-bit NSIS Installer)
 
 ---
@@ -10,7 +10,7 @@
 # Build portable Zero-DLL build/windows/wayplank.exe (uses cached deps/win32/sysroot):
 WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildWin.sh
 
-# Build portable build/windows/wayplank.exe + 64-bit NSIS installer build/windows/WayPlank-0.7.5-Setup.exe:
+# Build portable build/windows/wayplank.exe + 64-bit NSIS installer build/windows/WayPlank-0.8.0-Setup.exe:
 WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildNsis.sh
 
 # Verify Zero-DLL evergreen OS import allowlist manually:
@@ -18,8 +18,8 @@ x86_64-w64-mingw32-objdump -p build/windows/wayplank.exe | grep "DLL Name:"
 ```
 
 ## 2. Installing & Running on Windows 10/11 (Virtual Machine / Bare Metal)
-- **System-Wide Install (Admin):** Run `WayPlank-0.7.5-Setup.exe` → installs to `C:\Program Files\WayPlank\wayplank.exe`.
-- **Per-User Install (No Admin):** Run `WayPlank-0.7.5-Setup.exe` → select Current User → installs to `%LOCALAPPDATA%\Programs\WayPlank\wayplank.exe`.
+- **System-Wide Install (Admin):** Run `WayPlank-0.8.0-Setup.exe` → installs to `C:\Program Files\WayPlank\wayplank.exe`.
+- **Per-User Install (No Admin):** Run `WayPlank-0.8.0-Setup.exe` → select Current User → installs to `%LOCALAPPDATA%\Programs\WayPlank\wayplank.exe`.
 - **Portable Run:** Copy `wayplank.exe` anywhere and double-click (zero DLLs needed).
 
 ## 3. Windows Runtime Paths
@@ -30,7 +30,7 @@ x86_64-w64-mingw32-objdump -p build/windows/wayplank.exe | grep "DLL Name:"
 - **Persistent Start Menu `.lnk` Index Cache:** `%LOCALAPPDATA%\WayPlank\lnk-index-cache.ini`
 - **Hardware Brightness Capabilities Cache:** `%LOCALAPPDATA%\WayPlank\hw-caps-cache.ini`
 - **Auto-Extracted GSettings Schema:** `%LOCALAPPDATA%\WayPlank\glib-2.0\schemas\gschemas.compiled`
-- **Autostart Registry Value:** `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` → `WayPlank`
+- **Autostart Registry Value:** `HKCU` / `HKLM` `Software\Microsoft\Windows\CurrentVersion\Run` → `WayPlank` (with `StartupApproved\Run` unblocking & stale-path self-healing)
 
 ## 4. Running Windows FAT Testers (PowerShell)
 Run from `FAT\Test Files\` (or adjust paths if running from `FAT\Test Files\Windows\`):
@@ -44,7 +44,7 @@ powershell -ExecutionPolicy Bypass -File "Windows\Testers\test_notification.ps1"
 # Win32 FlashWindowEx Urgency / DemandsAttention test:
 powershell -ExecutionPolicy Bypass -File "Windows\Testers\test_urgency.ps1"
 
-# Test all 9 languages (8 embedded .mo catalogs + native English) without changing Windows OS language:
+# Test all 10 languages (9 embedded .mo catalogs + native English) without changing Windows OS language:
 powershell -ExecutionPolicy Bypass -File "Windows\Localization\switch_lang.ps1" zh_CN
 
 # Test fault-tolerant latch-state.ini recovery & clean first-run onboarding:

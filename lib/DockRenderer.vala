@@ -1,6 +1,6 @@
 //
 //  Copyright (C) 2011-2012 Robert Dyer, Michal Hruby, Rico Tzschichholz
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //  Copyright (C) 2026 史有虎 (IFtiger-hu)
 //
 //  This file is part of WayPlank.
@@ -587,7 +587,10 @@ namespace Plank
 		public void clear_pin_animations (DockItem? only_item = null)
 		{
 			if (pin_anims.size == 0) {
+				bool had_pending_idle = (pin_done_idle_id > 0U);
 				cancel_pin_done_idle ();
+				if (had_pending_idle)
+					pin_animations_changed (false);
 				return;
 			}
 
@@ -621,6 +624,8 @@ namespace Plank
 			
 			// Transient empty state during layout/accordion reload
 			if (new_items.size <= 0) {
+				if (pin_anims.size > 0 || pin_done_idle_id > 0U)
+					clear_pin_animations ();
 				debug ("No items available to initialize frame");
 				return;
 			}

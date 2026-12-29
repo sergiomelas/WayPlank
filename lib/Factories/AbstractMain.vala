@@ -1,6 +1,6 @@
 //
 //  Copyright (C) 2011-2012 Robert Dyer, Michal Hruby, Rico Tzschichholz
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -470,8 +470,17 @@ namespace Plank
 				}
 			}
 
-			if (!has_any_dock_load_environment_failed () && primary_dock != null && primary_dock.prefs != null && primary_dock.prefs.needs_startup_sync)
-				primary_dock.prefs.save_latch_state ();
+			if (!has_any_dock_load_environment_failed () && primary_dock != null && primary_dock.prefs != null) {
+				bool any_sync = false;
+				foreach (var d in docks) {
+					if (d != null && d.prefs != null && d.prefs.needs_startup_sync) {
+						any_sync = true;
+						break;
+					}
+				}
+				if (any_sync)
+					primary_dock.prefs.save_latch_state ();
+			}
 
 			if (primary_dock != null && has_any_dock_load_environment_failed ())
 				show_load_environment_failed (primary_dock);
@@ -545,17 +554,7 @@ namespace Plank
 
 		static bool is_per_dock_property (string prop_name)
 		{
-			return (prop_name == "Position"
-				|| prop_name == "Monitor"
-				|| prop_name == "DockItems"
-				|| prop_name == "FreeDockItems"
-				|| prop_name == "CategorizedDockItems"
-				|| prop_name == "PinnedAccordionMode"
-				|| prop_name == "PinnedAccordionCount"
-				|| prop_name == "DockletAccordionMode"
-				|| prop_name == "DockletAccordionCount"
-				|| prop_name == "AccordionDocklets"
-				|| prop_name == "ShowTray");
+			return DockPreferences.is_per_dock_property (prop_name);
 		}
 
 		void copy_global_prefs_between (DockPreferences src, DockPreferences dst)
@@ -899,7 +898,10 @@ namespace Plank
 
 			string clean = DockPreferences.dock_name_for_slot (slot);
 			int clamped_scr = initial_screen.clamp (0, DockPreferences.MAX_DOCK_SLOTS - 1);
+			bool is_reopening = DockPreferences.has_slot_saved_config (slot);
 			DockPreferences.allow_disk_writes_after_user_action ();
+			if (!is_reopening && primary_dock != null && primary_dock.prefs != null)
+				DockPreferences.seed_new_slot_from_prefs (slot, primary_dock.prefs);
 			DockPreferences.set_slot_placement (slot, clamped_scr, (int) initial_pos);
 			if (primary_dock != null && primary_dock.prefs != null)
 				primary_dock.prefs.save_latch_state ();
@@ -941,14 +943,18 @@ namespace Plank
 			if (target_dock == null || target_dock.name == "dock1" || docks == null || docks.size <= 1 || !docks.contains (target_dock))
 				return false;
 
-			int close_slot = DockPreferences.slot_index_for_dock_name (target_dock.name);
-			target_dock.flush_pending_serialization ();
-			if (target_dock.prefs != null)
-				target_dock.prefs.flush_to_disk ();
+			// Hold a strong reference for the entire teardown: switching preferences_dlg.controller
+			// and removing target_dock from docks can drop the last external ref before dispose_dock().
+			DockController dock_ref = target_dock;
 
-			if (preferences_dlg != null && preferences_dlg.controller == target_dock) {
+			int close_slot = DockPreferences.slot_index_for_dock_name (dock_ref.name);
+			dock_ref.flush_pending_serialization ();
+			if (dock_ref.prefs != null)
+				dock_ref.prefs.flush_to_disk ();
+
+			if (preferences_dlg != null && preferences_dlg.controller == dock_ref) {
 				var fallback_dock = find_dock_for_slot (1);
-				if (fallback_dock != null && fallback_dock != target_dock) {
+				if (fallback_dock != null && fallback_dock != dock_ref) {
 					preferences_dlg.controller = fallback_dock;
 				} else {
 					var dlg = preferences_dlg;
@@ -957,16 +963,16 @@ namespace Plank
 				}
 			}
 
-			docks.remove (target_dock);
-			if (primary_dock == target_dock)
+			docks.remove (dock_ref);
+			if (primary_dock == dock_ref)
 				primary_dock = (docks.size > 0) ? docks[0] : null;
 
 			if (close_slot >= 2)
 				DockPreferences.set_slot_enabled (close_slot, false);
 
-			if (target_dock.window != null)
-				remove_window (target_dock.window);
-			target_dock.dispose_dock ();
+			if (dock_ref.window != null)
+				remove_window (dock_ref.window);
+			dock_ref.dispose_dock ();
 
 			persist_active_dock_list ();
 			arbitrate_docks ();
@@ -982,13 +988,17 @@ namespace Plank
 			if (target_dock == null || target_dock.name == "dock1" || docks == null || docks.size <= 1 || !docks.contains (target_dock))
 				return false;
 
-			string del_name = target_dock.name;
+			// Hold a strong reference for the entire teardown so docks.remove() never frees
+			// target_dock before remove_window() and dispose_dock() complete.
+			DockController dock_ref = target_dock;
+
+			string del_name = dock_ref.name;
 			int del_slot = DockPreferences.slot_index_for_dock_name (del_name);
 			var del_folder = Paths.AppConfigFolder.get_child (del_name);
 
-			if (preferences_dlg != null && preferences_dlg.controller == target_dock) {
+			if (preferences_dlg != null && preferences_dlg.controller == dock_ref) {
 				var fallback_dock = find_dock_for_slot (1);
-				if (fallback_dock != null && fallback_dock != target_dock) {
+				if (fallback_dock != null && fallback_dock != dock_ref) {
 					preferences_dlg.controller = fallback_dock;
 				} else {
 					var dlg = preferences_dlg;
@@ -997,16 +1007,16 @@ namespace Plank
 				}
 			}
 
-			docks.remove (target_dock);
-			if (primary_dock == target_dock)
+			docks.remove (dock_ref);
+			if (primary_dock == dock_ref)
 				primary_dock = (docks.size > 0) ? docks[0] : null;
 
 			if (del_slot >= 2)
 				DockPreferences.set_slot_placement (del_slot, -1, -1);
 
-			if (target_dock.window != null)
-				remove_window (target_dock.window);
-			target_dock.dispose_dock ();
+			if (dock_ref.window != null)
+				remove_window (dock_ref.window);
+			dock_ref.dispose_dock ();
 
 			var dock_settings = create_settings ("net.launchpad.plank.dock.settings", "/net/launchpad/plank/docks/%s/".printf (del_name));
 			var schema = dock_settings.settings_schema;
@@ -2008,19 +2018,25 @@ namespace Plank
 
 			// 9. Title Banner & Smooth Right-to-Left Scrolling Hall of Fame Marquee (Pango Full CJK / Unicode Layout)
 			var title_layout = Pango.cairo_create_layout (cr);
-			title_layout.set_font_description (Pango.FontDescription.from_string ("Sans Bold 11"));
-			string title = "⚓  AHOY CAPTAIN! FULL STEAM AHEAD ON WAYLAND!  ⚓";
+			title_layout.set_font_description (Pango.FontDescription.from_string ("Sans Bold 10"));
+			string title = "⚓  AHOY CAPTAIN! FULL STEAM AHEAD ON WAYLAND LINUX • FREEBSD • WINDOWS!  ⚓";
 			title_layout.set_text (title, -1);
 			int title_w = 0, title_h = 0;
 			title_layout.get_pixel_size (out title_w, out title_h);
-			double title_x = (w - title_w) / 2.0;
+			double max_title_w = double.max (100.0, w - 20.0);
+			double title_scale = (title_w > max_title_w) ? (max_title_w / title_w) : 1.0;
+			double title_x = (w - title_w * title_scale) / 2.0;
 			double title_y = 10.0;
+			cr.save ();
+			cr.translate (title_x, title_y);
+			cr.scale (title_scale, title_scale);
 			cr.set_source_rgba (0.0, 0.0, 0.0, 0.65);
-			cr.move_to (title_x + 1.5, title_y + 1.5);
+			cr.move_to (1.5, 1.5);
 			Pango.cairo_show_layout (cr, title_layout);
 			cr.set_source_rgba (1.0, 0.90, 0.35, 1.0);
-			cr.move_to (title_x, title_y);
+			cr.move_to (0.0, 0.0);
 			Pango.cairo_show_layout (cr, title_layout);
+			cr.restore ();
 
 			// Continuous right-to-left scrolling Hall of Fame banner (WayPlank credits from VERSION + immutable Plank tribute)
 			string hall_of_fame = ReleaseMetadata.get_default ().get_hall_of_fame (
@@ -2534,6 +2550,7 @@ namespace Plank
       <option value="de">Deutsch</option>
       <option value="uk">Українська</option>
       <option value="ru">Русский</option>
+      <option value="ar">العربية</option>
     </select>
   </div>
   <div id="content">Loading user guide...</div>
@@ -2777,7 +2794,8 @@ namespace Plank
                   'ca': 'catalan',
                   'de': 'german',
                   'uk': 'ukrainian',
-                  'ru': 'russian'
+                  'ru': 'russian',
+                  'ar': 'arabic'
                 };
                 if (zvoMap[targetLang]) {
                   window.translate.selectLanguageTag.show = false;

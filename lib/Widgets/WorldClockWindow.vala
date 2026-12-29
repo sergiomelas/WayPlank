@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -173,15 +173,7 @@ namespace Plank
 
 		static WorldCity? find_nearest_known_city (WorldClockConfig cfg, double lat, double lon)
 		{
-			WorldCity? best = null;
-			double best_d2 = 1e12;
-			foreach (var c in cfg.all_cities) {
-				double dlat = c.lat - lat;
-				double dlon = c.lon - lon;
-				double d2 = dlat * dlat + dlon * dlon;
-				if (d2 < best_d2) { best_d2 = d2; best = c; }
-			}
-			return best;
+			return cfg.find_nearest_city_safe (lat, lon);
 		}
 
 		/**
@@ -311,6 +303,38 @@ namespace Plank
 		}
 
 		static WorldMapData? instance = null;
+		static uint idle_reclaim_timer_id = 0;
+
+		public static void cancel_idle_reclaim ()
+		{
+			if (idle_reclaim_timer_id != 0) {
+				Source.remove (idle_reclaim_timer_id);
+				idle_reclaim_timer_id = 0;
+			}
+		}
+
+		public static void schedule_idle_reclaim ()
+		{
+			if (WeatherMapWindow.active_instance != null || WorldClockWindow.active_instance != null) {
+				cancel_idle_reclaim ();
+				return;
+			}
+			cancel_idle_reclaim ();
+			idle_reclaim_timer_id = GLib.Timeout.add_seconds (45, () => {
+				if (WeatherMapWindow.active_instance != null || WorldClockWindow.active_instance != null) {
+					idle_reclaim_timer_id = 0;
+					return false;
+				}
+				if (instance != null && (instance.hd_loading || instance.physical_loading
+					|| instance.cities_loading || instance.towns_loading)) {
+					return true;
+				}
+				idle_reclaim_timer_id = 0;
+				instance = null;
+				GlobalDemAtlas.release_cached ();
+				return false;
+			});
+		}
 
 		public signal void hd_updated ();
 
@@ -348,6 +372,7 @@ namespace Plank
 
 		public static WorldMapData get_default ()
 		{
+			cancel_idle_reclaim ();
 			if (instance == null)
 				instance = new WorldMapData ();
 			return instance;
@@ -1432,9 +1457,18 @@ namespace Plank
 
 		public Gee.ArrayList<string> selected_ids { get; private set; }
 		public Gee.ArrayList<WorldCity> all_cities { get; private set; }
+		GLib.Mutex cities_mutex = GLib.Mutex ();
 		public WorldCity? home_city { get; private set; default = null; }
 		public bool use_24h { get; set; default = true; }
 		public bool show_seconds { get; set; default = false; }
+		string last_added_city_id = "";
+
+		public string consume_last_added_city_id ()
+		{
+			string res = last_added_city_id;
+			last_added_city_id = "";
+			return res;
+		}
 
 		Gee.HashMap<string, WorldCity> city_by_id;
 		Gee.HashMap<string, string> iana_to_win;
@@ -1565,9 +1599,29 @@ namespace Plank
 
 		void register_city_internal (WorldCity city)
 		{
+			cities_mutex.lock ();
 			if (!city_by_id.has_key (city.id))
 				all_cities.add (city);
 			city_by_id.set (city.id, city);
+			cities_mutex.unlock ();
+		}
+
+		public WorldCity? find_nearest_city_safe (double lat, double lon)
+		{
+			WorldCity? best = null;
+			double best_d2 = 1e12;
+			cities_mutex.lock ();
+			foreach (var c in all_cities) {
+				double dlat = c.lat - lat;
+				double dlon = c.lon - lon;
+				double d2 = dlat * dlat + dlon * dlon;
+				if (d2 < best_d2) {
+					best_d2 = d2;
+					best = c;
+				}
+			}
+			cities_mutex.unlock ();
+			return best;
 		}
 
 		public string map_iana_to_win_tz (string iana_id)
@@ -1659,18 +1713,41 @@ namespace Plank
 			return tz;
 		}
 
+		public WorldCity? get_effective_home_city ()
+		{
+			if (home_city == null)
+				return null;
+			if (is_selected (home_city.id))
+				return home_city;
+			foreach (string sid in selected_ids) {
+				var c = find_city (sid);
+				if (c != null && c.iana_id != "" && c.iana_id == home_city.iana_id)
+					return c;
+			}
+			return home_city;
+		}
+
+		public bool is_effective_home_city (WorldCity city)
+		{
+			if (home_city == null || !is_selected (city.id))
+				return false;
+			var eff = get_effective_home_city ();
+			return (eff != null && city == eff);
+		}
+
 		public static string format_utc_offset (DateTime dt)
 		{
+			string dst_tag = dt.is_daylight_savings () ? " (DST)" : "";
 			int64 sec = dt.get_utc_offset () / TimeSpan.SECOND;
 			if (sec == 0)
-				return "UTC";
+				return "UTC%s".printf (dst_tag);
 			string sign = (sec >= 0) ? "+" : "-";
 			int64 abs_sec = (sec >= 0) ? sec : -sec;
 			int64 hrs = abs_sec / 3600;
 			int64 mins = (abs_sec % 3600) / 60;
 			if (mins == 0)
-				return "UTC%s%lld".printf (sign, hrs);
-			return "UTC%s%lld:%02lld".printf (sign, hrs, mins);
+				return "UTC%s%lld%s".printf (sign, hrs, dst_tag);
+			return "UTC%s%lld:%02lld%s".printf (sign, hrs, mins, dst_tag);
 		}
 
 		public static string format_delta_vs_local (DateTime city_dt, DateTime local_dt)
@@ -1709,14 +1786,42 @@ namespace Plank
 			return selected_ids.contains (id);
 		}
 
+		void insert_or_replace_by_iana (WorldCity city)
+		{
+			if (selected_ids.contains (city.id)) {
+				last_added_city_id = city.id;
+				return;
+			}
+			int replace_idx = -1;
+			if (city.iana_id != "") {
+				for (int i = selected_ids.size - 1; i >= 0; i--) {
+					var existing = find_city (selected_ids.get (i));
+					if (existing != null && existing.iana_id == city.iana_id) {
+						if (replace_idx < 0)
+							replace_idx = i;
+						else {
+							selected_ids.remove_at (replace_idx);
+							replace_idx = i;
+						}
+					}
+				}
+			}
+			if (replace_idx >= 0)
+				selected_ids.set (replace_idx, city.id);
+			else
+				selected_ids.add (city.id);
+			last_added_city_id = city.id;
+		}
+
 		public void toggle_city (string id)
 		{
-			if (lookup_city (id) == null)
+			var city = lookup_city (id);
+			if (city == null)
 				return;
 			if (selected_ids.contains (id))
 				selected_ids.remove (id);
 			else
-				selected_ids.add (id);
+				insert_or_replace_by_iana (city);
 			save ();
 			changed ();
 		}
@@ -1725,8 +1830,7 @@ namespace Plank
 		{
 			city.is_custom = true;
 			register_city_internal (city);
-			if (!selected_ids.contains (city.id))
-				selected_ids.add (city.id);
+			insert_or_replace_by_iana (city);
 			save ();
 			changed ();
 		}
@@ -1887,6 +1991,7 @@ namespace Plank
 
 		public bool show_relief { get; set; default = true; }
 		public bool show_roads { get; set; default = true; }
+		public bool pin_mode { get; set; default = false; }
 
 		WorldCity? hovered_city = null;
 		HdCity? hovered_hd_src = null;
@@ -1899,6 +2004,7 @@ namespace Plank
 
 		bool pointer_down = false;
 		bool is_dragging = false;
+		bool click_can_pin = false;
 		double drag_start_x = 0.0;
 		double drag_start_y = 0.0;
 		double drag_start_lon = 0.0;
@@ -1967,7 +2073,7 @@ namespace Plank
 			hexpand = true;
 			vexpand = true;
 
-			recenter_home ();
+			recenter_home (true);
 
 			add_events (Gdk.EventMask.POINTER_MOTION_MASK
 				| Gdk.EventMask.LEAVE_NOTIFY_MASK
@@ -2041,6 +2147,8 @@ namespace Plank
 				hd_signal_connected = false;
 				WorldMapData.get_default ().hd_updated.disconnect (on_hd_updated);
 			}
+			local_dem = null;
+			dem_cache.clear ();
 			base_cache = null;
 		}
 
@@ -2082,23 +2190,29 @@ namespace Plank
 				double min_lon = (center_lon - lon_span * 1.05).clamp (-179.5, 179.5);
 				double max_lon = (center_lon + lon_span * 1.05).clamp (-179.5, 179.5);
 				int my_gen = ++dem_fetch_gen;
-				var self_ref = GLib.WeakRef (this);
-				new Thread<void> ("wayplank-wc-dem", () => {
-					var eg = LocalDemGrid.fetch_sync (min_lat, max_lat, min_lon, max_lon, 0);
-					Idle.add (() => {
-						var self = (WorldMapArea?) self_ref.get ();
-						if (self == null) return false;
-						if (my_gen == self.dem_fetch_gen && eg != null) {
-							self.local_dem = eg;
-							self.dem_cache.add (eg);
-							if (self.dem_cache.size > 6)
-								self.dem_cache.remove_at (0);
-							self.invalidate_cache ();
-						}
-						return false;
-					});
-				});
+				spawn_wc_dem_worker (this, my_gen, min_lat, max_lat, min_lon, max_lon);
 				return false;
+			});
+		}
+
+		private static void spawn_wc_dem_worker (WorldMapArea target, int my_gen,
+			double min_lat, double max_lat, double min_lon, double max_lon)
+		{
+			var self_ref = GLib.WeakRef (target);
+			new Thread<void> ("wayplank-wc-dem", () => {
+				var eg = LocalDemGrid.fetch_sync (min_lat, max_lat, min_lon, max_lon, 0);
+				Idle.add (() => {
+					var self = (WorldMapArea?) self_ref.get ();
+					if (self == null) return false;
+					if (my_gen == self.dem_fetch_gen && eg != null) {
+						self.local_dem = eg;
+						self.dem_cache.add (eg);
+						if (self.dem_cache.size > 6)
+							self.dem_cache.remove_at (0);
+						self.invalidate_cache ();
+					}
+					return false;
+				});
 			});
 		}
 
@@ -2150,14 +2264,23 @@ namespace Plank
 			return base_scale * zoom;
 		}
 
-		public void recenter_home ()
+		public void recenter_home (bool reset_zoom = false)
 		{
-			var hc = WorldClockConfig.get_default ().home_city;
-			zoom = 1.0;
-			center_lon = (hc != null) ? normalize_lon (hc.lon) : 0.0;
-			center_lat = DEFAULT_CENTER_LAT;
+			var hc = WorldClockConfig.get_default ().get_effective_home_city ();
+			if (reset_zoom) {
+				zoom = 1.0;
+				center_lon = (hc != null) ? normalize_lon (hc.lon) : 0.0;
+				center_lat = DEFAULT_CENTER_LAT;
+			} else {
+				center_lon = (hc != null) ? normalize_lon (hc.lon) : 0.0;
+				center_lat = (hc != null) ? hc.lat : DEFAULT_CENTER_LAT;
+			}
 			clamp_center_lat ();
 			fast_interacting = false;
+			if (!reset_zoom) {
+				schedule_towns_fetch ();
+				schedule_local_dem_fetch ();
+			}
 			invalidate_cache ();
 		}
 
@@ -2298,7 +2421,7 @@ namespace Plank
 				double dx = x - cx;
 				double dy = y - cy;
 				double d2 = dx * dx + dy * dy;
-				if (cfg.is_selected (city.id) || city == cfg.home_city)
+				if (cfg.is_selected (city.id))
 					d2 *= 0.80;
 				if (d2 < best_d2) {
 					best_d2 = d2;
@@ -2420,16 +2543,20 @@ namespace Plank
 			}
 
 			var nearest = find_nearest_map_city (e.x, e.y, w, h);
-			if (nearest != hovered_city) {
+			if (nearest != hovered_city || pin_mode) {
+				bool changed = (nearest != hovered_city);
 				hovered_city = nearest;
 				var gwin = get_window ();
 				if (gwin != null) {
-					var cursor = (hovered_city != null)
-						? new Gdk.Cursor.for_display (gwin.get_display (), Gdk.CursorType.HAND2)
-						: null;
-					gwin.set_cursor (cursor);
+					if (pin_mode) {
+						var ctype = (hovered_city != null) ? Gdk.CursorType.HAND2 : Gdk.CursorType.CROSSHAIR;
+						gwin.set_cursor (new Gdk.Cursor.for_display (gwin.get_display (), ctype));
+					} else {
+						gwin.set_cursor (null);
+					}
 				}
-				queue_draw ();
+				if (changed)
+					queue_draw ();
 			}
 			return Gdk.EVENT_PROPAGATE;
 		}
@@ -2458,6 +2585,9 @@ namespace Plank
 			}
 			pointer_down = true;
 			is_dragging = false;
+			var top = get_toplevel () as Gtk.Window;
+			bool win_active = (top != null && (top.is_active || top.has_toplevel_focus));
+			click_can_pin = (pin_mode && win_active);
 			drag_start_x = e.x;
 			drag_start_y = e.y;
 			drag_start_lon = center_lon;
@@ -2469,14 +2599,18 @@ namespace Plank
 		{
 			if (e.button != 1)
 				return Gdk.EVENT_PROPAGATE;
+			bool was_down = pointer_down;
 			bool was_dragging = is_dragging;
+			bool allow_pin = click_can_pin;
 			pointer_down = false;
 			is_dragging = false;
+			click_can_pin = false;
 			var gwin = get_window ();
 			if (gwin != null)
 				gwin.set_cursor (null);
 
-			if (!was_dragging) {
+			if (was_down && allow_pin && !was_dragging && pin_mode) {
+				pin_mode = false;
 				int w = get_allocated_width ();
 				int h = get_allocated_height ();
 				var city = find_nearest_map_city (e.x, e.y, w, h);
@@ -3142,7 +3276,7 @@ namespace Plank
 			bool lod_unlocked = (zoom >= LOD_ALL_CITIES_ZOOM);
 
 			foreach (var city in cfg.all_cities) {
-				if (cfg.is_selected (city.id) || city == cfg.home_city)
+				if (cfg.is_selected (city.id))
 					continue;
 				if (!lod_unlocked && !city.featured)
 					continue;
@@ -3326,25 +3460,9 @@ namespace Plank
 				}
 			}
 
-			// Home pin (emerald) + Selected pins (gold) + bold labels on top
+			// Selected pins (emerald for effective local home city, gold for others) + bold labels on top
 			cr.select_font_face ("Sans", Cairo.FontSlant.NORMAL, Cairo.FontWeight.BOLD);
 			cr.set_font_size (9.5);
-
-			if (cfg.home_city != null && !cfg.is_selected (cfg.home_city.id)) {
-				double hx = lon_to_x (cfg.home_city.lon, w, h);
-				double hy = lat_to_y (cfg.home_city.lat, w, h);
-				if (hx >= -12.0 && hx <= w + 12.0 && hy >= -12.0 && hy <= h + 12.0) {
-					cr.set_source_rgba (0.16, 0.85, 0.62, 0.32);
-					cr.arc (hx, hy, 7.5, 0, 2.0 * Math.PI);
-					cr.fill ();
-					cr.set_source_rgb (0.12, 0.78, 0.56);
-					cr.arc (hx, hy, 4.0, 0, 2.0 * Math.PI);
-					cr.fill_preserve ();
-					cr.set_source_rgb (1.0, 1.0, 1.0);
-					cr.set_line_width (1.2);
-					cr.stroke ();
-				}
-			}
 
 			foreach (string sid in cfg.selected_ids) {
 				var city = WorldClockConfig.find_city (sid);
@@ -3355,7 +3473,7 @@ namespace Plank
 				if (px < -14.0 || px > w + 14.0 || py < -14.0 || py > h + 14.0)
 					continue;
 				bool is_focus = (city == hovered_city || city == pinned_highlight_city);
-				bool is_home = (city == cfg.home_city);
+				bool is_home = cfg.is_effective_home_city (city);
 
 				if (is_home)
 					cr.set_source_rgba (0.16, 0.88, 0.65, is_focus ? 0.48 : 0.30);
@@ -3678,13 +3796,16 @@ namespace Plank
 		Gtk.Label local_banner_label;
 		Gtk.SearchEntry search_entry;
 		Gtk.Button btn_search_online;
+		Gtk.ToggleButton btn_pin_city;
 		Gtk.ListBox search_results_box;
 		Gtk.ScrolledWindow search_scroll;
+		Gtk.ScrolledWindow list_scroll;
 		Gtk.Box clocks_box;
 		Gtk.ToggleButton btn_24h;
 		Gtk.ToggleButton btn_sec;
 		uint tick_timer_id = 0;
 		uint online_debounce_id = 0;
+		uint scroll_idle_id = 0;
 		int online_search_gen = 0;
 		bool updating_toggles = false;
 		bool torn_down = false;
@@ -3695,6 +3816,7 @@ namespace Plank
 		class ClockRowWidgets : GLib.Object
 		{
 			public string city_id;
+			public Gtk.Widget row_widget;
 			public MiniAnalogClock analog;
 			public Gtk.Label time_label;
 			public Gtk.Label meta_label;
@@ -3835,24 +3957,28 @@ namespace Plank
 			btn_reset.tooltip_text = _("Reset Defaults");
 			btn_reset.clicked.connect (() => {
 				cfg.reset_defaults ();
-				map_area.recenter_home ();
+				map_area.recenter_home (true);
 			});
 			top_bar.pack_start (btn_reset, false, false, 0);
 			root.pack_start (top_bar, false, false, 0);
 
 			// Interactive Cairo TomTom-style Natural Earth World Map (expands proportionally on maximize!)
 			map_area = new WorldMapArea ();
+			map_area.notify["pin-mode"].connect (() => {
+				if (btn_pin_city != null && btn_pin_city.active != map_area.pin_mode)
+					btn_pin_city.active = map_area.pin_mode;
+			});
 			map_area.city_toggled.connect ((city_id) => {
 				cfg.toggle_city (city_id);
 			});
 			root.pack_start (map_area, true, true, 0);
 
-			var hint = new Gtk.Label (_("Click any city on the map to add or remove it, or search below:"));
+			var hint = new Gtk.Label (_("Drag to pan • Scroll/Pinch to zoom • Click 📍 Pin on Map or search below:"));
 			hint.halign = Gtk.Align.START;
 			hint.get_style_context ().add_class ("dim-label");
 			root.pack_start (hint, false, false, 0);
 
-			// Search entry + Search Online button
+			// Search entry + Search Online + one-shot Pin on Map button
 			var search_row = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6);
 			search_entry = new Gtk.SearchEntry ();
 			search_entry.placeholder_text = _("Search city, country, or timezone (e.g. Tokyo, UTC+9, New York)...");
@@ -3872,6 +3998,19 @@ namespace Plank
 					trigger_online_search (q);
 			});
 			search_row.pack_start (btn_search_online, false, false, 0);
+
+			btn_pin_city = new Gtk.ToggleButton.with_label (_("📍 Pin on Map"));
+			btn_pin_city.tooltip_text = _("Click a city on the map to pin or unpin it");
+			btn_pin_city.active = false;
+			btn_pin_city.toggled.connect (() => {
+				if (map_area != null) {
+					map_area.pin_mode = btn_pin_city.active;
+					var gw = map_area.get_window ();
+					if (gw != null && !btn_pin_city.active)
+						gw.set_cursor (null);
+				}
+			});
+			search_row.pack_start (btn_pin_city, false, false, 0);
 			root.pack_start (search_row, false, false, 0);
 
 			search_results_box = new Gtk.ListBox ();
@@ -3885,7 +4024,7 @@ namespace Plank
 			root.pack_start (search_scroll, false, false, 0);
 
 			// Scrollable active clocks list (compact height so map dominates when window is maximized)
-			var list_scroll = new Gtk.ScrolledWindow (null, null);
+			list_scroll = new Gtk.ScrolledWindow (null, null);
 			list_scroll.set_policy (Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
 			list_scroll.set_min_content_height (185);
 			list_scroll.vexpand = false;
@@ -3905,6 +4044,15 @@ namespace Plank
 
 			key_press_event.connect ((w, e) => {
 				if (e.keyval == Gdk.Key.Escape) {
+					if (map_area != null && map_area.pin_mode) {
+						map_area.pin_mode = false;
+						if (btn_pin_city != null)
+							btn_pin_city.active = false;
+						var gw = map_area.get_window ();
+						if (gw != null)
+							gw.set_cursor (null);
+						return Gdk.EVENT_STOP;
+					}
 					if (search_entry.text != "") {
 						search_entry.text = "";
 						return Gdk.EVENT_STOP;
@@ -3934,6 +4082,10 @@ namespace Plank
 				Source.remove (tick_timer_id);
 				tick_timer_id = 0;
 			}
+			if (scroll_idle_id != 0) {
+				Source.remove (scroll_idle_id);
+				scroll_idle_id = 0;
+			}
 			map_area.cleanup_signals ();
 			if (!torn_down) {
 				torn_down = true;
@@ -3942,6 +4094,7 @@ namespace Plank
 			}
 			if (active_instance == this)
 				active_instance = null;
+			WorldMapData.schedule_idle_reclaim ();
 			AbstractMain.sync_hide_all_docks ();
 			AbstractMain.check_collapse_all_docks (this);
 		}
@@ -3963,6 +4116,38 @@ namespace Plank
 
 			rebuild_clock_rows ();
 			update_times ();
+			string added_id = cfg.consume_last_added_city_id ();
+			if (added_id != "" && !torn_down) {
+				if (scroll_idle_id != 0) {
+					Source.remove (scroll_idle_id);
+					scroll_idle_id = 0;
+				}
+				string target_cid = added_id;
+				scroll_idle_id = Idle.add (() => {
+					scroll_idle_id = 0;
+					if (torn_down || list_scroll == null || clocks_box == null)
+						return Source.REMOVE;
+					foreach (var rw in active_rows) {
+						if (rw.city_id == target_cid && rw.row_widget != null) {
+							int rx, ry;
+							if (rw.row_widget.translate_coordinates (clocks_box, 0, 0, out rx, out ry)) {
+								var vadj = list_scroll.get_vadjustment ();
+								if (vadj != null) {
+									double row_h = (double) rw.row_widget.get_allocated_height ();
+									double top = (double) ry;
+									double bottom = top + row_h;
+									if (top < vadj.value)
+										vadj.value = top;
+									else if (bottom > vadj.value + vadj.page_size)
+										vadj.value = double.max (0.0, bottom - vadj.page_size);
+								}
+							}
+							break;
+						}
+					}
+					return Source.REMOVE;
+				});
+			}
 			if (search_entry.text.strip () != "")
 				render_search_results (search_entry.text.strip ().down ());
 			map_area.queue_draw ();
@@ -4040,7 +4225,7 @@ namespace Plank
 				row.pack_start (analog, false, false, 0);
 
 				var left_col = new Gtk.Box (Gtk.Orientation.VERTICAL, 2);
-				string home_tag = (city == cfg.home_city) ? "🏠 " : "";
+				string home_tag = cfg.is_effective_home_city (city) ? "🏠 " : "";
 				var name_lbl = new Gtk.Label ("<b>%s%s</b>  <small>%s</small>".printf (
 					home_tag,
 					Markup.escape_text (city.name),
@@ -4085,6 +4270,7 @@ namespace Plank
 
 				var rw = new ClockRowWidgets ();
 				rw.city_id = cid;
+				rw.row_widget = event_box;
 				rw.analog = analog;
 				rw.time_label = time_lbl;
 				rw.meta_label = meta_lbl;
@@ -4161,7 +4347,12 @@ namespace Plank
 			online_searching = true;
 			render_search_results (search_entry.text.strip ().down ());
 
-			var self_ref = GLib.WeakRef (this);
+			spawn_worldclock_geo_worker (this, gen, query);
+		}
+
+		private static void spawn_worldclock_geo_worker (WorldClockWindow target, int gen, string query)
+		{
+			var self_ref = GLib.WeakRef (target);
 
 			new Thread<void> ("wayplank-worldclock-geo", () => {
 				var fetched = WorldMapData.geocode_search_sync (query, true);

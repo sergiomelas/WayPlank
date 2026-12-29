@@ -1,6 +1,6 @@
 //
 //  Copyright (C) 2011-2012 Robert Dyer, Michal Hruby, Rico Tzschichholz
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -40,6 +40,7 @@ namespace Plank
 		Gdk.Pixbuf?[]? cached_tile_pixbufs = null;
 		bool is_window_connected = false;
 		ulong custom_icon_changed_id = 0UL;
+		ulong theme_changed_id = 0UL;
 		
 		/**
 		 * {@inheritDoc}
@@ -75,10 +76,13 @@ namespace Plank
 		construct
 		{
 			load_from_launcher ();
+			if (theme_changed_id == 0UL)
+				theme_changed_id = SystemTheme.get_default ().theme_changed.connect (handle_system_theme_changed);
 		}
 		
 		~FileDockItem ()
 		{
+			disconnect_theme_signal ();
 			stop_monitor ();
 			cached_tile_icons = null;
 			cached_tile_pixbufs = null;
@@ -86,10 +90,21 @@ namespace Plank
 
 		public override void cleanup ()
 		{
+			disconnect_theme_signal ();
 			stop_monitor ();
 			cached_tile_icons = null;
 			cached_tile_pixbufs = null;
 			base.cleanup ();
+		}
+
+		void disconnect_theme_signal ()
+		{
+			if (theme_changed_id != 0UL) {
+				var sys_theme = SystemTheme.get_default ();
+				if (GLib.SignalHandler.is_connected (sys_theme, theme_changed_id))
+					sys_theme.disconnect (theme_changed_id);
+				theme_changed_id = 0UL;
+			}
 		}
 		
 		/**
@@ -468,6 +483,24 @@ namespace Plank
 			cr.fill ();
 		}
 		
+		void handle_system_theme_changed (bool is_dark)
+		{
+			if (!has_default_icon_match ())
+				reset_icon_buffer ();
+		}
+
+		bool resolve_dark_dock_surface ()
+		{
+			unowned DefaultApplicationDockItemProvider? ap = Container as DefaultApplicationDockItemProvider;
+			if (ap != null && ap.Prefs != null && ap.Prefs.Theme != null) {
+				if (ap.Prefs.Theme.has_suffix (" Dark"))
+					return true;
+				if (ap.Prefs.Theme.has_suffix (" Light"))
+					return false;
+			}
+			return SystemTheme.get_default ().is_dark;
+		}
+
 		/**
 		 * {@inheritDoc}
 		 */
@@ -480,6 +513,16 @@ namespace Plank
 			
 			if (!has_default_icon_match ()) {
 				if (DrawingService.has_icon (Icon)) {
+					var pb = DrawingService.load_icon (Icon, surface.Width, surface.Height);
+					if (pb != null) {
+						pb = DrawingService.ensure_icon_contrast (pb, resolve_dark_dock_surface ());
+						unowned Cairo.Context ctx = surface.Context;
+						Gdk.cairo_set_source_pixbuf (ctx, pb,
+							(surface.Width - pb.width) / 2,
+							(surface.Height - pb.height) / 2);
+						ctx.paint ();
+						return;
+					}
 					base.draw_icon (surface);
 					return;
 				}
@@ -536,8 +579,10 @@ namespace Plank
 				return cached_tile_pixbufs;
 
 			var pbufs = new Gdk.Pixbuf?[tile_icons.length];
-			for (int i = 0; i < tile_icons.length; i++)
-				pbufs[i] = DrawingService.load_icon (tile_icons[i], 128, 128);
+			for (int i = 0; i < tile_icons.length; i++) {
+				var pb = DrawingService.load_icon (tile_icons[i], 128, 128);
+				pbufs[i] = (pb != null) ? DrawingService.ensure_icon_contrast (pb, true) : null;
+			}
 
 			cached_tile_pixbufs = (owned) pbufs;
 			return cached_tile_pixbufs;
@@ -560,8 +605,17 @@ namespace Plank
 					if (custom_icon != "" && DrawingService.has_icon (custom_icon))
 						icon = custom_icon;
 				} else {
-					icon = DrawingService.get_icon_from_file (file) ?? "";
-					text = display_name ?? "";
+					var link_desc = Hal.Apps.load_launcher (uri);
+					if (link_desc != null && link_desc.is_non_app_launcher && link_desc.url_target != "") {
+						icon = (link_desc.icon_token != "") ? link_desc.icon_token : "text-html";
+						string custom_icon = CustomIconService.get_default ().get_custom_icon (uri);
+						if (custom_icon != "" && DrawingService.has_icon (custom_icon))
+							icon = custom_icon;
+						text = (link_desc.display_name != "") ? link_desc.display_name : (display_name ?? "");
+					} else {
+						icon = DrawingService.get_icon_from_file (file) ?? "";
+						text = display_name ?? "";
+					}
 				}
 
 				var key = "%s%s".printf (text, uri);
@@ -895,14 +949,33 @@ namespace Plank
 						});
 						sort_key = "1_" + text.down ();
 					} else {
-						var icon = DrawingService.get_icon_from_file (child) ?? "text-x-generic";
-						item = create_literal_menu_item (display_name, icon);
-						item.activate.connect (() => {
-							System.get_default ().open (child);
-							ClickedAnimation = AnimationType.BOUNCE;
-							LastClicked = GLib.get_monotonic_time ();
-						});
-						sort_key = "1_" + display_name.down ();
+						var link_desc = Hal.Apps.load_launcher (uri);
+						if (link_desc != null && link_desc.is_non_app_launcher && link_desc.url_target != "") {
+							string link_icon = (link_desc.icon_token != "") ? link_desc.icon_token : "text-html";
+							string custom_icon = CustomIconService.get_default ().get_custom_icon (uri);
+							if (custom_icon != "" && DrawingService.has_icon (custom_icon))
+								link_icon = custom_icon;
+							string link_text = (link_desc.display_name != "") ? link_desc.display_name : display_name;
+							string custom_title = CustomNameService.get_default ().get_custom_name (uri);
+							if (custom_title != "")
+								link_text = custom_title;
+							item = create_literal_menu_item (link_text, link_icon, true);
+							item.activate.connect (() => {
+								System.get_default ().launch (child);
+								ClickedAnimation = AnimationType.BOUNCE;
+								LastClicked = GLib.get_monotonic_time ();
+							});
+							sort_key = "1_" + link_text.down ();
+						} else {
+							var icon = DrawingService.get_icon_from_file (child) ?? "text-x-generic";
+							item = create_literal_menu_item (display_name, icon);
+							item.activate.connect (() => {
+								System.get_default ().open (child);
+								ClickedAnimation = AnimationType.BOUNCE;
+								LastClicked = GLib.get_monotonic_time ();
+							});
+							sort_key = "1_" + display_name.down ();
+						}
 					}
 
 					var unique_key = "%s_%s".printf (sort_key, uri);

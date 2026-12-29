@@ -1,6 +1,6 @@
 //
 //  Copyright (C) 2011-2012 Robert Dyer, Michal Hruby, Rico Tzschichholz
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //  Copyright (C) 2026 史有虎 (IFtiger-hu)
 //
 //  This file is part of WayPlank.
@@ -64,6 +64,7 @@ namespace Plank
 
 		uint hover_reposition_timer_id = 0U;
 		uint popup_reposition_idle_id = 0U;
+		uint post_map_input_mask_idle_id = 0U;
 		uint icon_size_excl_timer_id = 0U;
 
 		uint long_press_timer_id = 0U;
@@ -104,13 +105,19 @@ namespace Plank
 				input_rect = { -1, -1, -1, -1 };
 				set_input_mask ();
 			});
+			notify["scale-factor"].connect (on_scale_factor_changed);
 			unmap.connect (() => {
 				cancel_long_press ();
 				disarm_drag_candidate ();
 				dismiss_menu (true);
+				input_rect = { -1, -1, -1, -1 };
 				if (popup_reposition_idle_id > 0U) {
 					GLib.Source.remove (popup_reposition_idle_id);
 					popup_reposition_idle_id = 0U;
+				}
+				if (post_map_input_mask_idle_id > 0U) {
+					GLib.Source.remove (post_map_input_mask_idle_id);
+					post_map_input_mask_idle_id = 0U;
 				}
 			});
 
@@ -245,6 +252,7 @@ namespace Plank
 			cancel_long_press ();
 			disarm_drag_candidate ();
 			Hal.Windows.state_changed.disconnect (on_compositor_state_changed);
+			notify["scale-factor"].disconnect (on_scale_factor_changed);
 			if (tracked_monitor != null) {
 				if (monitor_workarea_handler_id != 0UL) {
 					tracked_monitor.disconnect (monitor_workarea_handler_id);
@@ -275,6 +283,10 @@ namespace Plank
 			if (popup_reposition_idle_id > 0U) {
 				GLib.Source.remove (popup_reposition_idle_id);
 				popup_reposition_idle_id = 0U;
+			}
+			if (post_map_input_mask_idle_id > 0U) {
+				GLib.Source.remove (post_map_input_mask_idle_id);
+				post_map_input_mask_idle_id = 0U;
 			}
 			if (HoveredItem != null)
 				HoveredItem.notify["Text"].disconnect (on_hovered_item_text_changed);
@@ -361,6 +373,11 @@ namespace Plank
 			if (controller.folder_menu.get_visible ()) {
 				if (HoveredItem != controller.folder_menu.TargetItem)
 					controller.folder_menu.close_menu ();
+			}
+
+			if (controller.tray_popup.get_visible ()) {
+				if (HoveredItem != controller.tray_popup.TargetItem)
+					controller.tray_popup.close_menu ();
 			}
 
 			if (controller.window_cards.get_visible ()) {
@@ -521,6 +538,17 @@ namespace Plank
 					return Gdk.EVENT_STOP;
 				}
 
+				if (button == PopupButton.LEFT && ClickedItem is TrayMosaicDockItem) {
+					if (controller.tray_popup.get_visible () && controller.tray_popup.TargetItem == ClickedItem) {
+						controller.tray_popup.close_menu ();
+					} else {
+						controller.tray_popup.show_for_item ((TrayMosaicDockItem) ClickedItem);
+						ClickedItem.clicked (button, event.state, event.time);
+					}
+					ClickedItem = null;
+					return Gdk.EVENT_STOP;
+				}
+
 				// Plank-style Applications docklet, multi-drive Ejector, and menu-only Tray items open
 				// their menu on left-click release (so dragging still works). Pass the current
 				// GDK_BUTTON_RELEASE event so GtkMenuShell stays in click-to-select mode.
@@ -598,6 +626,9 @@ namespace Plank
 
 			if (controller.folder_menu.get_visible ())
 				controller.folder_menu.on_dock_leave ();
+
+			if (controller.tray_popup.get_visible ())
+				controller.tray_popup.on_dock_leave ();
 
 			if (controller.window_cards.get_visible ())
 				controller.window_cards.on_dock_leave ();
@@ -763,6 +794,9 @@ namespace Plank
 			if (controller.folder_menu.get_visible ())
 				controller.folder_menu.cancel_dismiss_timer ();
 
+			if (controller.tray_popup.get_visible ())
+				controller.tray_popup.cancel_dismiss_timer ();
+
 			if (controller.window_cards.get_visible ())
 				controller.window_cards.cancel_dismiss_timer ();
 
@@ -916,6 +950,9 @@ namespace Plank
 			if (controller.folder_menu.get_visible ())
 				controller.folder_menu.on_dock_hover (HoveredItem);
 
+			if (controller.tray_popup.get_visible ())
+				controller.tray_popup.on_dock_hover (HoveredItem);
+
 			if (controller.window_cards.get_visible ())
 				controller.window_cards.on_dock_hover (HoveredItem);
 			
@@ -1055,6 +1092,14 @@ namespace Plank
 			return false;
 		}
 
+		void on_scale_factor_changed ()
+		{
+			if (is_window_cleaned_up || controller == null || !get_mapped ())
+				return;
+			input_rect = { -1, -1, -1, -1 };
+			set_input_mask ();
+		}
+
 		/**
 		 * {@inheritDoc}
 		 */
@@ -1071,7 +1116,12 @@ namespace Plank
 				window_position_retry = 0;
 			}
 
-			return base.configure_event (event);
+			var res = base.configure_event (event);
+			if (get_mapped () && !is_window_cleaned_up && controller != null) {
+				input_rect = { -1, -1, -1, -1 };
+				set_input_mask ();
+			}
+			return res;
 		}
 
 		/**
@@ -1090,13 +1140,15 @@ namespace Plank
 			controller.renderer.draw (cr, controller.renderer.frame_time);
 
 			if (popup_reposition_idle_id == 0U
-				&& (controller.folder_menu.get_visible () || controller.window_cards.get_visible ())) {
+				&& (controller.folder_menu.get_visible () || controller.tray_popup.get_visible () || controller.window_cards.get_visible ())) {
 				popup_reposition_idle_id = GLib.Idle.add (() => {
 					popup_reposition_idle_id = 0U;
 					if (is_window_cleaned_up || controller == null)
 						return GLib.Source.REMOVE;
 					if (controller.folder_menu != null && controller.folder_menu.get_visible ())
 						controller.folder_menu.update_position ();
+					if (controller.tray_popup != null && controller.tray_popup.get_visible ())
+						controller.tray_popup.update_position ();
 					if (controller.window_cards != null && controller.window_cards.get_visible ())
 						controller.window_cards.update_position ();
 					return GLib.Source.REMOVE;
@@ -1111,7 +1163,23 @@ namespace Plank
 		 */
 		public override bool map_event (Gdk.EventAny event)
 		{
+			input_rect = { -1, -1, -1, -1 };
 			set_input_mask ();
+			if (post_map_input_mask_idle_id > 0U) {
+				GLib.Source.remove (post_map_input_mask_idle_id);
+				post_map_input_mask_idle_id = 0U;
+			}
+			// Re-apply input mask once after initial compositor configure/first-frame commit
+			// so Wayland surfaces (especially GNOME Mutter with static ReserveSpace) never
+			// retain a full-surface default input region above the dock (Issue #48).
+			post_map_input_mask_idle_id = GLib.Idle.add (() => {
+				post_map_input_mask_idle_id = 0U;
+				if (is_window_cleaned_up || controller == null || !get_mapped ())
+					return GLib.Source.REMOVE;
+				input_rect = { -1, -1, -1, -1 };
+				set_input_mask ();
+				return GLib.Source.REMOVE;
+			});
 			// Trigger an immediate frame draw upon mapping to prevent waiting for a click
 			controller.renderer.animated_draw ();
 			return base.map_event (event);
@@ -1159,7 +1227,7 @@ namespace Plank
 				|| controller.drag_manager.ExternalDragActive)
 				return;
 
-			if (menu_is_visible () || controller.folder_menu.get_visible () || controller.window_cards.get_visible ()) {
+			if (menu_is_visible () || controller.folder_menu.get_visible () || controller.tray_popup.get_visible () || controller.window_cards.get_visible ()) {
 				controller.hover.hide ();
 				return;
 			}
@@ -1406,6 +1474,9 @@ namespace Plank
 
 			if (controller.folder_menu.get_visible ())
 				controller.folder_menu.close_menu ();
+
+			if (controller.tray_popup.get_visible ())
+				controller.tray_popup.close_menu ();
 
 			if (controller.window_cards.get_visible ())
 				controller.window_cards.close_cards ();
@@ -1847,8 +1918,10 @@ namespace Plank
 		public void set_input_mask ()
 		{
 			var window = get_window ();
-			if (window == null)
+			if (window == null || !get_mapped ()) {
+				input_rect = { -1, -1, -1, -1 };
 				return;
+			}
 
 			var cursor_region = controller.position_manager.get_cursor_region ();
 			if (cursor_region.x == input_rect.x &&

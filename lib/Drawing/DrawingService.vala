@@ -1,6 +1,6 @@
 //
 //  Copyright (C) 2011-2012 Robert Dyer, Michal Hruby, Rico Tzschichholz
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -346,11 +346,59 @@ namespace Plank
 			return null;
 		}
 		
+		/**
+		 * Decodes a local PNG file 100% in-RAM via Cairo's built-in libpng stream
+		 * decoder (UTF-8 safe across Linux, FreeBSD & Windows via GLib.FileUtils.get_data;
+		 * zero temp files, zero g_file_delete/GVFS metadata IPC, zero subprocesses).
+		 */
+		public static Gdk.Pixbuf? load_png_pixbuf_fast (string path, int width = -1, int height = -1)
+		{
+			uint8[] contents;
+			try {
+				if (!GLib.FileUtils.get_data (path, out contents) || contents.length < 8)
+					return null;
+			} catch {
+				return null;
+			}
+
+			size_t offset = 0;
+			var surf = new Cairo.ImageSurface.from_png_stream ((buf) => {
+				if (buf.length == 0)
+					return Cairo.Status.SUCCESS;
+				if (offset + buf.length > contents.length)
+					return Cairo.Status.READ_ERROR;
+				GLib.Memory.copy (buf, &contents[offset], buf.length);
+				offset += buf.length;
+				return Cairo.Status.SUCCESS;
+			});
+
+			if (surf.status () != Cairo.Status.SUCCESS)
+				return null;
+			int sw = surf.get_width ();
+			int sh = surf.get_height ();
+			if (sw <= 0 || sh <= 0)
+				return null;
+
+			var pbuf = Gdk.pixbuf_get_from_surface (surf, 0, 0, sw, sh);
+			if (pbuf == null)
+				return null;
+			if (width > 0 && height > 0 && (sw != width || sh != height))
+				return ar_scale (pbuf, width, height);
+			return pbuf;
+		}
+
 		static Gdk.Pixbuf? load_pixbuf_from_file (File file, int width, int height)
 		{
 			Gdk.Pixbuf? pbuf = null;
 
 			string? base_name = file.get_basename ();
+			string? local_path = file.get_path ();
+			if (local_path != null && base_name != null && base_name.down ().has_suffix (".png")) {
+				pbuf = load_png_pixbuf_fast (local_path, width, height);
+				if (pbuf != null)
+					return pbuf;
+			}
+
 			if (base_name != null && base_name.down ().has_suffix (".svg")) {
 				try {
 					uint8[] contents;
@@ -446,16 +494,26 @@ namespace Plank
 			
 			try {
 				var info = icon_theme.lookup_icon (icon, size, 0);
-				if (info != null && !is_builtin_gtk_icon_info (info))
-					pbuf = info.load_icon ();
+				if (info != null && !is_builtin_gtk_icon_info (info)) {
+					unowned string? fname = info.get_filename ();
+					if (fname != null && fname.down ().has_suffix (".png"))
+						pbuf = load_png_pixbuf_fast (fname, size, size);
+					if (pbuf == null)
+						pbuf = info.load_icon ();
+				}
 			} catch { }
 			
 			try {
 				if (pbuf == null && icon.contains (".")) {
 					var parts = icon.split (".");
 					var info = icon_theme.lookup_icon (parts [0], size, 0);
-					if (info != null && !is_builtin_gtk_icon_info (info))
-						pbuf = info.load_icon ();
+					if (info != null && !is_builtin_gtk_icon_info (info)) {
+						unowned string? fname = info.get_filename ();
+						if (fname != null && fname.down ().has_suffix (".png"))
+							pbuf = load_png_pixbuf_fast (fname, size, size);
+						if (pbuf == null)
+							pbuf = info.load_icon ();
+					}
 				}
 			} catch { }
 			
@@ -1064,6 +1122,96 @@ namespace Plank
 			}
 			
 			return { rTotal, gTotal, bTotal, aTotal2 };
+		}
+
+		/**
+		 * Ensures monochrome alpha-silhouette icons (such as pure-black logos on a dark
+		 * folder surface or pure-white glyphs on a light surface) remain legible by
+		 * inverting RGB channels on a copy while preserving alpha. Colorful icons and
+		 * full-bleed opaque tiles are returned unchanged with zero allocation.
+		 *
+		 * @param source the icon pixbuf to evaluate
+		 * @param dark_surface true when compositing over a dark surface, false over light
+		 * @return either source unchanged or a contrast-inverted copy
+		 */
+		public static Gdk.Pixbuf ensure_icon_contrast (Gdk.Pixbuf source, bool dark_surface)
+		{
+			if (!source.has_alpha || source.n_channels < 4 || source.bits_per_sample != 8)
+				return source;
+
+			uint8* pixels_base = source.get_pixels ();
+			int width = source.width;
+			int height = source.height;
+			int n_channels = source.n_channels;
+			int rowstride = source.rowstride;
+			if (pixels_base == null || width <= 0 || height <= 0)
+				return source;
+
+			int visible = 0;
+			int bright_px = 0;
+			int dark_px = 0;
+			double luma_sum = 0.0;
+			double chroma_sum = 0.0;
+
+			for (int y = 0; y < height; y++) {
+				uint8* row = pixels_base + (size_t) y * (size_t) rowstride;
+				for (int x = 0; x < width; x++) {
+					uint8* p = row + x * n_channels;
+					if (p[3] < 32)
+						continue;
+
+					uint8 r = p[0];
+					uint8 g = p[1];
+					uint8 b = p[2];
+					uint8 min_c = uint8.min (r, uint8.min (g, b));
+					uint8 max_c = uint8.max (r, uint8.max (g, b));
+					double luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0;
+
+					visible++;
+					luma_sum += luma;
+					chroma_sum += (double) (max_c - min_c) / 255.0;
+					if (luma > 0.45)
+						bright_px++;
+					if (luma < 0.55)
+						dark_px++;
+				}
+			}
+
+			if (visible == 0)
+				return source;
+
+			double opaque_ratio = (double) visible / (double) (width * height);
+			double mean_luma = luma_sum / (double) visible;
+			double mean_chroma = chroma_sum / (double) visible;
+
+			if (mean_chroma >= 0.14 || opaque_ratio >= 0.88)
+				return source;
+
+			bool need_invert = dark_surface
+				? (mean_luma < 0.24 && ((double) bright_px / (double) visible) < 0.12)
+				: (mean_luma > 0.78 && ((double) dark_px / (double) visible) < 0.12);
+			if (!need_invert)
+				return source;
+
+			var inverted = source.copy ();
+			if (inverted == null)
+				return source;
+
+			uint8* dst_base = inverted.get_pixels ();
+			int dst_stride = inverted.rowstride;
+			int dst_ch = inverted.n_channels;
+			for (int y = 0; y < height; y++) {
+				uint8* row = dst_base + (size_t) y * (size_t) dst_stride;
+				for (int x = 0; x < width; x++) {
+					uint8* p = row + x * dst_ch;
+					if (p[3] > 0) {
+						p[0] = (uint8) (255 - p[0]);
+						p[1] = (uint8) (255 - p[1]);
+						p[2] = (uint8) (255 - p[2]);
+					}
+				}
+			}
+			return inverted;
 		}
 	}
 }

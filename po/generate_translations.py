@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 #
-#  Copyright (C) 2026 Sergio Melas
+#  Copyright (C) 2026-2027 Sergio Melas
 #  Copyright (C) 2026 史有虎 (IFtiger-hu)
 #  Copyright (C) 2026 Renate Schwiedernoch
 #  Copyright (C) 2026 Michailo Buchko
 #  Copyright (C) 2026 sfs
+#  Copyright (C) 2026 ds1s1s1
 #
 #  This file is part of WayPlank.
 #
@@ -2634,6 +2635,28 @@ translations = {
         "ru": "Можно извлечь",
         "ar": "آمن للإزالة"
     },
+    "Cannot Eject '%s'": {
+        "zh_CN": "无法弹出 “%s”",
+        "it": "Impossibile espellere '%s'",
+        "es": "No se puede expulsar '%s'",
+        "fr": "Impossible d'éjecter « %s »",
+        "ca": "No es pot expulsar '%s'",
+        "de": "'%s' kann nicht ausgeworfen werden",
+        "uk": "Не вдалося витягти «%s»",
+        "ru": "Не удалось извлечь «%s»",
+        "ar": "تعذر إخراج '%s'"
+    },
+    "The device is busy or in use by another application.": {
+        "zh_CN": "设备正忙或正被其他应用程序使用。",
+        "it": "Il dispositivo è occupato o in uso da un'altra applicazione.",
+        "es": "El dispositivo está ocupado o en uso por otra aplicación.",
+        "fr": "Le périphérique est occupé ou utilisé par une autre application.",
+        "ca": "El dispositiu està ocupat o en ús per una altra aplicació.",
+        "de": "Das Gerät ist beschäftigt oder wird von einer anderen Anwendung verwendet.",
+        "uk": "Пристрій зайнятий або використовується іншою програмою.",
+        "ru": "Устройство занято или используется другим приложением.",
+        "ar": "الجهاز مشغول أو قيد الاستخدام بواسطة تطبيق آخر."
+    },
     "Save & Apply": {
         "zh_CN": "保存并应用",
         "it": "Salva e applica",
@@ -5188,7 +5211,7 @@ translations = {
         "de": "Docklets rechts:",
         "uk": "Докліти праворуч:",
         "ru": "Доклеты справа:",
-        "ar": "الأدوات على اليمين:"
+        "ar": "الأدوات على اليسار:"
     },
     "Place the Docklets group on the right near the Trash (System Tray style) instead of on the left before applications": {
         "zh_CN": "将插件组放置在右侧回收站旁（系统托盘风格），而不是置于左侧应用程序之前",
@@ -5199,7 +5222,7 @@ translations = {
         "de": "Platzieren Sie die Docklet-Gruppe rechts neben dem Papierkorb (System-Tray-Stil) anstatt links vor den Anwendungen",
         "uk": "Розмістити групу доклітів праворуч біля Смітника (у стилі системного лотка) замість ліворуч перед програмами",
         "ru": "Размещать группу доклетов справа возле корзины (как системный лоток), а не слева перед приложениями",
-        "ar": "وضع مجموعة الأدوات على اليمين قرب سلة المهملات بدلًا من اليسار قبل التطبيقات"
+        "ar": "وضع مجموعة الأدوات على اليسار قرب سلة المهملات بدلًا من اليمين قبل التطبيقات"
     },
     "WayPlank Always Left:": {
         "zh_CN": "WayPlank 始终居左:",
@@ -5210,7 +5233,7 @@ translations = {
         "de": "WayPlank immer links:",
         "uk": "WayPlank завжди ліворуч:",
         "ru": "WayPlank всегда слева:",
-        "ar": "إبقاء WayPlank على اليسار:"
+        "ar": "إبقاء WayPlank على اليمين:"
     },
     "Always anchor the WayPlank icon at the far left of the dock with its own vertical separator": {
         "zh_CN": "始终将 WayPlank 图标固定在停靠栏最左侧，并带有独立的垂直分隔线",
@@ -5221,7 +5244,7 @@ translations = {
         "de": "Das WayPlank-Symbol immer ganz links im Dock mit einer eigenen vertikalen Trennlinie verankern",
         "uk": "Завжди закріплювати піктограму WayPlank крайньою ліворуч на доці з власним вертикальним розділювачем",
         "ru": "Всегда закреплять значок WayPlank с левого края дока с отдельным вертикальным разделителем",
-        "ar": "تثبيت أيقونة WayPlank دائمًا في أقصى يسار الشريط مع فاصل عمودي خاص بها"
+        "ar": "تثبيت أيقونة WayPlank دائمًا في أقصى يمين الشريط مع فاصل عمودي خاص بها"
     },
     "_Hibernate": {
         "zh_CN": "休眠(_H)",
@@ -7640,6 +7663,160 @@ translations = {
         "uk": "Перетягніть для переміщення • Колесо/щипок для масштабу • Натисніть 📍 Обрати на карті або пошук",
         "ru": "Перетащите для перемещения • Колесо/щипок для масштаба • Нажмите 📍 Выбрать на карте или поиск",
         "ar": "اسحب للتحريك • مرّر أو قرّب للتكبير • اضغط 📍 اختيار من الخريطة أو ابحث لتغيير المدينة"
+    },
+    "Applies only to %s — Unmarked settings apply to all docks": {
+        "zh_CN": "仅适用于 %s — 未标记的设置适用于所有停靠栏",
+        "it": "Si applica solo a %s — Le opzioni senza pallino valgono per tutte le dock",
+        "es": "Solo se aplica a %s — Las opciones sin punto se aplican a todos los docks",
+        "fr": "S'applique uniquement à %s — Les options sans point s'appliquent à tous les docks",
+        "ca": "Només s'aplica a %s — Les opcions sense punt s'apliquen a tots els docks",
+        "de": "Gilt nur für %s — Unmarkierte Optionen gelten für alle Docks",
+        "uk": "Застосовується лише до %s — Непозначені параметри діють для всіх доків",
+        "ru": "Применяется только к %s — Неотмеченные параметры действуют для всех доков",
+        "ar": "ينطبق فقط على %s — الإعدادات غير المعلّمة تنطبق على جميع الأشرطة"
+    },
+    "📍 Pin on Map": {
+        "zh_CN": "📍 在地图上固定",
+        "it": "📍 Fissa su Mappa",
+        "es": "📍 Fijar en el Mapa",
+        "fr": "📍 Épingler sur Carte",
+        "ca": "📍 Fixa al Mapa",
+        "de": "📍 Auf Karte anheften",
+        "uk": "📍 Закріпити на карті",
+        "ru": "📍 Закрепить на карте",
+        "ar": "📍 تثبيت على الخريطة"
+    },
+    "Click a city on the map to pin or unpin it": {
+        "zh_CN": "点击地图上的城市以固定或取消固定",
+        "it": "Clicca una città sulla mappa per fissarla o rimuoverla",
+        "es": "Haz clic en una ciudad del mapa para fijarla o quitarla",
+        "fr": "Cliquez sur une ville de la carte pour l'épingler ou la retirer",
+        "ca": "Fes clic en una ciutat del mapa per fixar-la o treure-la",
+        "de": "Klicken Sie auf eine Stadt auf der Karte, um sie anzuheften oder zu lösen",
+        "uk": "Натисніть на місто на карті, щоб закріпити або відкріпити його",
+        "ru": "Нажмите на город на карте, чтобы закрепить или открепить его",
+        "ar": "اضغط على مدينة على الخريطة لتثبيتها أو إزالتها"
+    },
+    "Drag to pan • Scroll/Pinch to zoom • Click 📍 Pin on Map or search below:": {
+        "zh_CN": "拖动平移 • 滚轮/双指缩放 • 点击 📍 在地图上固定 或在下方搜索：",
+        "it": "Trascina per spostare • Rotella/Pinch per zoom • Clicca 📍 Fissa su Mappa o cerca sotto:",
+        "es": "Arrastra para mover • Rueda/Pellizco para zoom • Pulsa 📍 Fijar en el Mapa o busca abajo:",
+        "fr": "Glisser pour déplacer • Molette/Pincement pour zoomer • Cliquez sur 📍 Épingler sur Carte ou recherchez :",
+        "ca": "Arrossega per moure • Roda/Pessic per zoom • Clica 📍 Fixa al Mapa o cerca a sota:",
+        "de": "Ziehen zum Verschieben • Scrollen/Pinch zum Zoomen • Klick auf 📍 Auf Karte anheften oder unten suchen:",
+        "uk": "Перетягніть для переміщення • Колесо/щипок для масштабу • Натисніть 📍 Закріпити на карті або пошук нижче:",
+        "ru": "Перетащите для перемещения • Колесо/щипок для масштаба • Нажмите 📍 Закрепить на карте или поиск ниже:",
+        "ar": "اسحب للتحريك • مرّر أو قرّب للتكبير • اضغط 📍 تثبيت على الخريطة أو ابحث أدناه:"
+    },
+    "Switch to Dark Theme": {
+        "zh_CN": "切换到深色主题",
+        "it": "Passa al tema scuro",
+        "es": "Cambiar al tema oscuro",
+        "fr": "Passer au thème sombre",
+        "ca": "Canvia al tema fosc",
+        "de": "Zum dunklen Thema wechseln",
+        "uk": "Перемкнути на темну тему",
+        "ru": "Переключиться на тёмную тему",
+        "ar": "التبديل إلى السمة الداكنة"
+    },
+    "Switch to Light Theme": {
+        "zh_CN": "切换到浅色主题",
+        "it": "Passa al tema chiaro",
+        "es": "Cambiar al tema claro",
+        "fr": "Passer au thème clair",
+        "ca": "Canvia al tema clar",
+        "de": "Zum hellen Thema wechseln",
+        "uk": "Перемкнути на світлу тему",
+        "ru": "Переключиться на светлую тему",
+        "ar": "التبديل إلى السمة الفاتحة"
+    },
+    "Switch dock popups & tooltips to Light (this theme has no Light/Dark variant)": {
+        "zh_CN": "将 Dock 弹窗与提示切换为浅色（此主题无明暗变体）",
+        "it": "Passa popup e tooltip della dock a chiaro (questo tema non ha varianti chiaro/scuro)",
+        "es": "Cambiar ventanas emergentes y sugerencias del dock a claro (este tema no tiene variante claro/oscuro)",
+        "fr": "Passer les popups et infobulles du dock en clair (ce thème n'a pas de variante clair/sombre)",
+        "ca": "Canvia els menús emergents i consells del dock a clar (aquest tema no té variant clar/fosc)",
+        "de": "Dock-Popups & Tooltips auf Hell umschalten (dieses Theme hat keine Hell/Dunkel-Variante)",
+        "uk": "Перемкнути спливні вікна та підказки дока на світлі (ця тема не має світлого/темного варіанта)",
+        "ru": "Переключить всплывающие окна и подсказки дока на светлые (у этой темы нет светлого/тёмного варианта)",
+        "ar": "تبديل النوافذ المنبثقة وتلميحات الشريط إلى الفاتح (لا يحتوي هذا المظهر على نسخة فاتحة/داكنة)"
+    },
+    "Switch dock popups & tooltips to Dark (this theme has no Light/Dark variant)": {
+        "zh_CN": "将 Dock 弹窗与提示切换为深色（此主题无明暗变体）",
+        "it": "Passa popup e tooltip della dock a scuro (questo tema non ha varianti chiaro/scuro)",
+        "es": "Cambiar ventanas emergentes y sugerencias del dock a oscuro (este tema no tiene variante claro/oscuro)",
+        "fr": "Passer les popups et infobulles du dock en sombre (ce thème n'a pas de variante clair/sombre)",
+        "ca": "Canvia els menús emergents i consells del dock a fosc (aquest tema no té variant clar/fosc)",
+        "de": "Dock-Popups & Tooltips auf Dunkel umschalten (dieses Theme hat keine Hell/Dunkel-Variante)",
+        "uk": "Перемкнути спливні вікна та підказки дока на темні (ця тема не має світлого/темного варіанта)",
+        "ru": "Переключить всплывающие окна и подсказки дока на тёмные (у этой темы нет светлого/тёмного варианта)",
+        "ar": "تبديل النوافذ المنبثقة وتلميحات الشريط إلى الداكن (لا يحتوي هذا المظهر على نسخة فاتحة/داكنة)"
+    },
+    "Show application tray icons (StatusNotifierItem) either inline on the dock or inside a compact 2×2 mosaic popup": {
+        "zh_CN": "在 Dock 上直接内联显示应用托盘图标（StatusNotifierItem），或在紧凑的 2×2 拼贴弹窗中显示",
+        "it": "Mostra le icone della tray di sistema (StatusNotifierItem) in linea sulla dock oppure in un popup compatto a mosaico 2×2",
+        "es": "Mostrar los iconos de la bandeja del sistema (StatusNotifierItem) en línea en el dock o en una ventana emergente compacta 2×2",
+        "fr": "Afficher les icônes de la zone de notification (StatusNotifierItem) en ligne sur le dock ou dans une fenêtre contextuelle mosaïque 2×2 compacte",
+        "ca": "Mostra les icones de la safata del sistema (StatusNotifierItem) en línia al dock o dins d'una finestra emergent compacta en mosaic 2×2",
+        "de": "System-Tray-Symbole (StatusNotifierItem) entweder direkt im Dock oder in einem kompakten 2×2-Mosaik-Popup anzeigen",
+        "uk": "Показувати значки системного лотка (StatusNotifierItem) безпосередньо на доку або у компактному спливаючому вікні 2×2",
+        "ru": "Показывать значки системного лотка (StatusNotifierItem) прямо на доке или в компактном всплывающем окне 2×2",
+        "ar": "عرض أيقونات صينية النظام (StatusNotifierItem) مباشرةً على الشريط أو داخل نافذة منبثقة مدمجة 2×2"
+    },
+    "Choose how System Tray icons appear on this dock: Off, Inline icons on the dock, or a single 2×2 live mosaic tile that opens a vertical popup": {
+        "zh_CN": "选择系统托盘图标在此 Dock 上的显示方式：关闭、在 Dock 上内联显示，或显示单个 2×2 实时拼贴图标并打开垂直弹窗",
+        "it": "Scegli come mostrare le icone della System Tray su questa dock: Disattivata, In linea sulla dock oppure un singolo riquadro mosaico 2×2 che apre un popup verticale",
+        "es": "Elige cómo se muestran los iconos de la bandeja en este dock: Desactivado, En línea en el dock o un único mosaico 2×2 en vivo que abre un menú vertical",
+        "fr": "Choisissez l'affichage de la zone de notification sur ce dock : Désactivé, En ligne sur le dock ou une tuile mosaïque 2×2 ouvrant une fenêtre verticale",
+        "ca": "Tria com mostrar les icones de la safata en aquest dock: Desactivat, En línia al dock o un únic mosaic 2×2 que obre un emergent vertical",
+        "de": "Wählen Sie, wie System-Tray-Symbole in diesem Dock angezeigt werden: Aus, Inline im Dock oder eine einzelne 2×2-Live-Mosaikkachel mit vertikalem Popup",
+        "uk": "Оберіть спосіб відображення значків системного лотка на цьому доку: Вимк., Вбудовано на доку або одна плитка 2×2 зі спливаючим списком",
+        "ru": "Выберите способ отображения значков системного лотка на этом доке: Выкл., В ряд на доке или одна плитка 2×2 со всплывающим списком",
+        "ar": "اختر طريقة عرض أيقونات صينية النظام على هذا الشريط: إيقاف، أو مضمّنة على الشريط، أو أيقونة فسيفساء 2×2 تفتح قائمة عمودية"
+    },
+    "Inline": {
+        "zh_CN": "内联",
+        "it": "In linea",
+        "es": "En línea",
+        "fr": "En ligne",
+        "ca": "En línia",
+        "de": "Inline",
+        "uk": "Вбудовано",
+        "ru": "В ряд",
+        "ar": "مضمّن"
+    },
+    "Popup 2×2": {
+        "zh_CN": "2×2 弹窗",
+        "it": "Popup 2×2",
+        "es": "Emergente 2×2",
+        "fr": "Popup 2×2",
+        "ca": "Emergent 2×2",
+        "de": "Popup 2×2",
+        "uk": "Спливаюче 2×2",
+        "ru": "Окно 2×2",
+        "ar": "منبثقة 2×2"
+    },
+    "Size (%):": {
+        "zh_CN": "大小 (%):",
+        "it": "Dimensione (%):",
+        "es": "Tamaño (%):",
+        "fr": "Taille (%) :",
+        "ca": "Mida (%):",
+        "de": "Größe (%):",
+        "uk": "Розмір (%):",
+        "ru": "Размер (%):",
+        "ar": "الحجم (%):"
+    },
+    "No active tray icons": {
+        "zh_CN": "无活动托盘图标",
+        "it": "Nessuna icona attiva nella tray",
+        "es": "No hay iconos activos en la bandeja",
+        "fr": "Aucune icône active dans la zone de notification",
+        "ca": "No hi ha icones actives a la safata",
+        "de": "Keine aktiven Tray-Symbole",
+        "uk": "Немає активних значків у лотку",
+        "ru": "Нет активных значков в лотке",
+        "ar": "لا توجد أيقونات نشطة في صينية النظام"
     }
 }
 
@@ -7754,6 +7931,7 @@ os.makedirs("po", exist_ok=True)
 import configparser
 version_file = os.path.join(repo_root, "VERSION")
 pkg_version = "0.7.1"
+pkg_year = "2026-2027"
 copyright_holder = "Sergio Melas"
 copyright_email = "sergiomelas@gmail.com"
 if os.path.exists(version_file):
@@ -7761,6 +7939,7 @@ if os.path.exists(version_file):
     _cfg.read(version_file, encoding="utf-8")
     if _cfg.has_section("Release"):
         pkg_version = _cfg.get("Release", "Version", fallback=pkg_version).strip()
+        pkg_year = _cfg.get("Release", "Year", fallback=pkg_year).strip()
         copyright_holder = _cfg.get("Release", "CopyrightHolder", fallback=copyright_holder).strip()
         copyright_email = _cfg.get("Release", "CopyrightEmail", fallback=copyright_email).strip()
 
@@ -7798,6 +7977,7 @@ for lang_info in languages:
 
     blocks = re.split(r'\n\n(?=#: )', content)
     header = blocks[0]
+    header = re.sub(r'# Copyright \(C\) [0-9-]+ ', f'# Copyright (C) {pkg_year} ', header)
     header = re.sub(r'"Project-Id-Version: [^\\]*\\n"', f'"Project-Id-Version: wayplank {pkg_version}\\\\n"', header)
     header = re.sub(r'"Last-Translator: [^\\]*\\n"', f'"Last-Translator: {lang_info["author"]}\\\\n"', header)
     header = re.sub(r'"Language-Team: [^\\]*\\n"', f'"Language-Team: {lang_info["team"]}\\\\n"', header)

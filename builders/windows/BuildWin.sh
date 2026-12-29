@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-#  Copyright (C) 2026 Sergio Melas
+#  Copyright (C) 2026-2027 Sergio Melas
 #
 #  This file is part of WayPlank.
 #
@@ -97,7 +97,8 @@ while [ $# -gt 0 ]; do
 done
 
 cleanup_win_temps() {
-    rm -rf "${BASE_DIR}/data/locale" "$BUILD_GRESOURCE_XML" "$WIN_C_DIR"
+    rm -rf "${BASE_DIR}/data/locale" "$BUILD_GRESOURCE_XML" "$WIN_C_DIR" \
+        "${WIN_C_DIR}_schemas" "${BASE_DIR}/data/.guide-banner.jpg" "${BASE_DIR}/data/.guide-images"
 }
 trap cleanup_win_temps EXIT
 
@@ -772,9 +773,11 @@ rm -rf "$SCHEMA_STAGE"
 EXTRA_XML_ENTRIES="${EXTRA_XML_ENTRIES}		<file compressed=\"true\">glib-2.0/schemas/gschemas.compiled</file>\n"
 
 USE_JPG_BANNER=0
-if sh "${BASE_DIR}/builders/prepare_guide_banner.sh" "${BASE_DIR}/Beta Release Pic - github.png" "${BASE_DIR}/data/.guide-banner.jpg"; then
+if sh "${BASE_DIR}/builders/prepare_guide_banner.sh" "${BASE_DIR}/Release Candidate Pic - github.png" "${BASE_DIR}/data/.guide-banner.jpg"; then
     USE_JPG_BANNER=1
     EXTRA_XML_ENTRIES="${EXTRA_XML_ENTRIES}		<file alias=\"doc/banner.jpg\" compressed=\"true\">.guide-banner.jpg</file>\n"
+else
+    echo "   ⚠️ Warning: prepare_guide_banner.sh failed — falling back to uncompressed PNG guide banner."
 fi
 mkdir -p "${BASE_DIR}/data/.guide-images"
 for img in "${BASE_DIR}/Documentation/images/"*.png; do

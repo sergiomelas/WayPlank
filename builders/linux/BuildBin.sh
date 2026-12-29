@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-#  Copyright (C) 2026 Sergio Melas
+#  Copyright (C) 2026-2027 Sergio Melas
 #
 #  This file is part of WayPlank.
 #
@@ -141,9 +141,11 @@ done
 echo "   📦 Encoded binary languages: ${EMBEDDED_LANGS}"
 
 USE_JPG_BANNER=0
-if sh "${BASE_DIR}/builders/prepare_guide_banner.sh" "${BASE_DIR}/Beta Release Pic - github.png" "${BASE_DIR}/data/.guide-banner.jpg"; then
+if sh "${BASE_DIR}/builders/prepare_guide_banner.sh" "${BASE_DIR}/Release Candidate Pic - github.png" "${BASE_DIR}/data/.guide-banner.jpg"; then
     USE_JPG_BANNER=1
     LOCALE_XML_ENTRIES="${LOCALE_XML_ENTRIES}		<file alias=\"doc/banner.jpg\" compressed=\"true\">.guide-banner.jpg</file>\n"
+else
+    echo "   ⚠️ Warning: prepare_guide_banner.sh failed — falling back to uncompressed PNG guide banner."
 fi
 mkdir -p "${BASE_DIR}/data/.guide-images"
 for img in "${BASE_DIR}/Documentation/images/"*.png; do

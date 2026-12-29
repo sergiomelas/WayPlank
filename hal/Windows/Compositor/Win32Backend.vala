@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -36,6 +36,7 @@ namespace Plank
 		Gee.HashMap<string, int64?> minimized_seqs;
 		Gee.HashSet<string> prev_live_ids;
 		Gee.HashMap<string, string> aumid_profile_cache;
+		Gee.HashMap<int, string> pid_aumid_cache;
 
 		construct
 		{
@@ -43,6 +44,7 @@ namespace Plank
 			minimized_seqs = new Gee.HashMap<string, int64?> ();
 			prev_live_ids = new Gee.HashSet<string> ();
 			aumid_profile_cache = new Gee.HashMap<string, string> ();
+			pid_aumid_cache = new Gee.HashMap<int, string> ();
 		}
 
 		~Win32Backend ()
@@ -112,6 +114,7 @@ namespace Plank
 			minimized_seqs.clear ();
 			prev_live_ids.clear ();
 			aumid_profile_cache.clear ();
+			pid_aumid_cache.clear ();
 			state_valid = false;
 		}
 
@@ -244,11 +247,14 @@ namespace Plank
 		{
 			var next_list = new Gee.ArrayList<WindowInfo> ();
 			var live_ids = new Gee.HashSet<string> ();
+			var live_pids = new Gee.HashSet<int> ();
 
 			Win32Bridge.enum_windows ((hwnd, pid, caption, class_name, exe_path, aumid,
 				x, y, width, height, minimized, active, maximized, fullscreen, is_dialog, urgent, current_desktop) => {
 				string id = "hwnd:0x%016llx".printf (hwnd);
 				live_ids.add (id);
+				if (pid > 0)
+					live_pids.add (pid);
 
 				string stem = extract_app_stem (exe_path);
 				var info = new WindowInfo ();
@@ -259,15 +265,32 @@ namespace Plank
 				info.ApplicationId = stem.length > 0 ? stem : class_name;
 				info.ResourceClass = (stem.length > 0 && is_generic_win32_class (class_name)) ? stem : (class_name.length > 0 ? class_name : stem);
 				info.ResourceName = stem.down ();
-				if (aumid.length > 0) {
-					info.DesktopFileName = aumid;
-					int crx_pos = aumid.index_of ("_crx_");
-					if (crx_pos >= 0 && crx_pos + 5 < aumid.length) {
-						string pwa_id = aumid.substring (crx_pos + 5).strip ();
+
+				/* Many UWP / Microsoft Store / MSIX windows return empty from
+				 * SHGetPropertyStoreForWindow; fall back to kernel32 GetApplicationUserModelId
+				 * on the unwrapped process PID so pinned aumid:// launchers match & focus reliably. */
+				string eff_aumid = aumid.strip ();
+				if (eff_aumid.length == 0 && pid > 0) {
+					if (pid_aumid_cache.has_key (pid)) {
+						eff_aumid = pid_aumid_cache.get (pid);
+					} else {
+						string? proc_aumid = Win32AppBridge.get_process_aumid (pid);
+						eff_aumid = (proc_aumid != null) ? proc_aumid.strip () : "";
+						if (pid_aumid_cache.size > 512)
+							pid_aumid_cache.clear ();
+						pid_aumid_cache.set (pid, eff_aumid);
+					}
+				}
+
+				if (eff_aumid.length > 0) {
+					info.DesktopFileName = eff_aumid;
+					int crx_pos = eff_aumid.index_of ("_crx_");
+					if (crx_pos >= 0 && crx_pos + 5 < eff_aumid.length) {
+						string pwa_id = eff_aumid.substring (crx_pos + 5).strip ();
 						info.ResourceName = "crx_" + pwa_id;
 						info.Cmdline = "\"%s\" --app-id=%s".printf (exe_path, pwa_id);
 					} else {
-						string prof_dir = extract_profile_dir_from_aumid (aumid, stem);
+						string prof_dir = extract_profile_dir_from_aumid (eff_aumid, stem);
 						if (prof_dir.length > 0) {
 							info.Cmdline = "\"%s\" --profile-directory=\"%s\"".printf (exe_path, prof_dir);
 						}
@@ -313,6 +336,14 @@ namespace Plank
 					Hal.Thumbnails.evict (old_id);
 			}
 			prev_live_ids = live_ids;
+
+			var stale_pids = new Gee.ArrayList<int> ();
+			foreach (int p in pid_aumid_cache.keys) {
+				if (!live_pids.contains (p))
+					stale_pids.add (p);
+			}
+			foreach (int p in stale_pids)
+				pid_aumid_cache.unset (p);
 
 			bool changed = (!state_valid || !windows_snapshot_equal (cached_windows, next_list));
 			cached_windows = next_list;

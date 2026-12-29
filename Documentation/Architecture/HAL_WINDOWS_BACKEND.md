@@ -4,16 +4,16 @@
 > **Pedigree:** Plank (X11) ➔ WayPlank (Wayland: KWin / Mutter / Labwc) ➔ WayPlank on Windows (`Win 7 ⟷ 11+` Unified Multi-Compositor Engine)  
 > **Mandate:** Compiled 100% on Linux — Zero Compilers or Runtimes Needed on Windows  
 > **Target Asset:** Single Monolithic Standalone Executable (`build/windows/wayplank.exe`) with **ZERO External DLLs**  
-> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-WIN-005` • **Revision `2.9`** (`2026-12-06` • **`V0.7.5` Public Beta 6 — `CONCLUDED & FROZEN` `100.0%` (`143/143` Windows, `984/984` 7-Platform) & `MOC-0.7.5-HAL-PARITY-001` `25/25` Windows `100.0%`**: Native COM `IDropTarget` (`RegisterDragDrop`/`CoLockObjectExternal`/`RevokeDragDrop`) live pre-drop gap + Pinned Accordion unfold, bidirectional Windows 11 DND (`IQuietHoursSettings` COM live toggle + `WNF_SHEL_QUIETHOURS_ACTIVE_PROFILE_CHANGED` push), kernel `$Recycle.Bin\<SID>` `FileMonitor` live Trash sync, host-only VMware `VMnet` no-gateway NIC filter, de-elevated NSIS Finish launch (`explorer.exe`), nested wrapper script unwrapping, `GFileMonitor` dir watches, `primary_monitor_changed` & AppBar workarea compensation, Named Pipe owner-only SID DACL + monotonic `req_gen` + 500 ms overlapped drain, **zero-polling event-driven `Win32TrayBus`** (`RegisterWaitForSingleObject` + `GLib.Mutex`), PEB + WOW64 `PEB32` cmdline/CWD & `child_pids`, `HSHELL_FLASH` `DemandsAttention`, `GLib.NetworkMonitor`, `CM_DEVCAP_SURPRISEREMOVALOK` (`0x80U`), Recycle Bin `DateDeleted` + `SHChangeNotifyRegister`, WTS lock/unlock, `g_once_init_enter` thread-safe lazy API resolution, `108` Embedded SVGs, `671/671` 9-Language Strings, Zero-DLL Gate `GREEN` at 25 Stock OS DLLs & `builders/windows/{BuildWin,BuildNsis}.sh` ➔ `build/windows/`)  
+> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026-2027  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-WIN-005` • **Revision `2.10`** (`2026-12-31` • **`MOC-0.8.0-RC1-SYNC-001` — `V0.8.0` RC1 CONCLUDED & FROZEN `100.0%` (`143/143` Windows, `984/984` 7-Platform):** Added `Win32Shell` pre-realize `wp-win32-pending-excl` deferred `SHAppBarMessage` strut replay (`FAT 3.10`), `Win32Backend` `get_process_aumid(pid)` UWP/MSIX focus fallback (`FAT 2.3`), `Win32AppSystem` Squirrel `Update.exe --processStart` shortcut unwrapping (`FAT 15.6`), `win32-app-bridge.c` `trim_and_center_icon_rgba()` eliminating `SHIL_JUMBO` top-left postage stamps and over-padded UWP tile icons (`FAT 6.21`/`15.6`), `win32-sys-bridge.c` + `WindowsHalBootstrap` + `BuildNsis.sh` `HKCU`/`HKLM`/`WOW6432Node` + `StartupApproved\Run` self-healing & startup/toggle/installer Autostart GC/deduplication + `ExecWait` / dual `WM_SETTINGCHANGE` NSIS `PATH` registration (`FAT 15.4`/`15.6`), `Win32Telemetry` clean empty-detail ejector failure fallback (`FAT 6.9`), `http_get_file_sync` `read_err` guard, `108` Embedded SVGs, `684/684` 10-Language Strings, Zero-DLL Gate `GREEN` at 25 Stock OS DLLs & `builders/windows/{BuildWin,BuildNsis}.sh` ➔ `build/windows/`)  
 > **Companion Master Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [Repository `README.md`](../../README.md) • [CONTRIBUTING.md](../../CONTRIBUTING.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md) • [USER_GUIDE.md](../USER_GUIDE.md)  
-> **Status:** **CONCLUDED & FROZEN — `V0.7.5` `100.0%` 7-PLATFORM FAT QUALIFIED (`984/984`, Windows `143/143` = `100.0%`, `0 [ko]`, `0 [  ]`, `25/25` Windows HAL Parity)** (`build/windows/wayplank.exe` `24 MB` + `build/windows/WayPlank-0.7.5-Setup.exe` `8.1 MB`)
+> **Status:** **CONCLUDED & FROZEN — `V0.8.0` RC1 `100.0%` 7-PLATFORM FAT QUALIFIED (`984/984`, Windows `143/143` = `100.0%`, `0 [ko]`, `0 [  ]`, `0 [ko->test]`, `0 [ko->imp]`)** (`build/windows/wayplank.exe` `24 MB` + `build/windows/WayPlank-0.8.0-Setup.exe` `8.2 MB`)
 
 ---
 
 > [!NOTE]
-> # 🪟 `V0.7.5` PUBLIC BETA 6 — FULL-HAL ZERO-STUB PARITY (`MOC-0.7.5-HAL-PARITY-001`)
-> **Builds on the `100.0%` 7-platform frozen `V0.7.4.2+` baseline (`970/970`, Windows 11 `141/141`) with `25/25` Windows `P1`+`P2` Zero-Stub parity items (`0` compiler warnings, `0` periodic polling timers, `0` `Sleep()` calls).** `build/windows/wayplank.exe` (`24 MB`, **25 evergreen Windows OS DLLs only**) and `build/windows/WayPlank-0.7.5-Setup.exe` (`8.1 MB` LZMA) cross-compile 100% on Linux via `builders/windows/{BuildWin,BuildNsis}.sh`.
+> # 🪟 `V0.8.0` RELEASE CANDIDATE 1 — `CONCLUDED & FROZEN` `100.0%` (`143/143` WINDOWS, `984/984` 7-PLATFORM)
+> **Builds on the `100.0%` 7-platform frozen `V0.7.5` baseline (`984/984`, `25/25` Windows HAL Parity, `0` compiler warnings, `0` periodic polling timers, `0` `Sleep()` calls).** `build/windows/wayplank.exe` (`24 MB`, **25 evergreen Windows OS DLLs only**) and `build/windows/WayPlank-0.8.0-Setup.exe` (`8.2 MB` LZMA) cross-compile 100% on Linux via `builders/windows/{BuildWin,BuildNsis}.sh`.
 
 ---
 
@@ -28,8 +28,9 @@
 | **`2.3`** | `2026-11-22` | Sergio Melas | **`v0.7.3.2` Public Beta 4 Hotfix Closure (`529/529` `100.0%` Qualified):** Added Linux-style 5-root flat directory watching + persistent versioned `.lnk` index cache (`%LOCALAPPDATA%\WayPlank\lnk-index-cache.ini`, non-blocking `SLGP_RAWPATH` + in-memory `SHGetPathFromIDListW`, `GetDriveTypeW` fixed-drive guard, low-priority background delta sync, immediate eviction of deleted local `.lnk` records, and `O(1)` `apps_by_id` lookup); early `Win32Backend.start()` + `O(N)` `win32_app_enum_processes()`; official COM **`IApplicationDocumentLists`** (`ADLT_RECENT`/`ADLT_FREQUENT`) per-app Taskbar Jump List enumerator (`win32_app_enum_jump_list_recent()` with strict default-handler fallback `match_level >= 2`, `FAT 12.2`); async WMI+DXVA2 brightness (`hw-caps-cache.ini`), Trash & Ejector startup probes; `ITaskbarList::DeleteTab` + pre-`show_all()` `WS_EX_TOOLWINDOW` + `Win32ShellState.taskbar_hidden` guard eliminating per-show COM instantiation; `g_last_foreign_fg_hwnd` 1st-click minimize; `on_app_deactivated()` `Gtk.Menu` auto-dismiss; WinRT `GSMTC` media bridge (`win32-media-bridge.c`) with balanced per-thread COM/RoUninit; direct `%LOCALAPPDATA%\WayPlank\glib-2.0\schemas` byte-exact extraction; and cached read-only Explorer icon stores (`imageres.dll`, `ddores.dll`, `shell32.dll`). Zero-DLL gate `GREEN` at 25 evergreen OS DLLs. |
 | **`2.5`** | `2026-11-25` | Sergio Melas | **`v0.7.4` Final Public Beta 5 Pre-Freeze Closure (`942/942` `100.0%` 7-Platform Qualified — Issue `#38`):** Hardened `hal/Windows/Telemetry/{win32-sys-bridge.c,Win32Telemetry.vala}` with `G_LOCK` hardware serialization and a 4-tier brightness cascade: (1) WMI `ROOT\WMI` (`CoSetProxyBlanket`, `Active == TRUE` preference + first-instance fallback, non-latching on transient COM errors), (2) kernel `\\.\LCD` (`IOCTL_VIDEO_QUERY/SET_DISPLAY_BRIGHTNESS` with `IOCTL_VIDEO_QUERY_SUPPORTED_BRIGHTNESS` discrete level snapping), (3) dynamic `dxva2.dll` High-Level `Get/SetMonitorBrightness`, and (4) Low-Level `VCP 0x10` Luminance fallback with `max_v > 0` clamp; added `ProbeVersion=2` cache invalidation in `%LOCALAPPDATA%\WayPlank\hw-caps-cache.ini` and single-worker coalesced async scroll writing + `1.5 s` cache window (`FAT 6.10a`/`6.10b`). Zero-DLL gate remains `GREEN` at 25 evergreen OS DLLs. |
 | **`2.7`** | `2026-12-03` | Sergio Melas | **`MOC-0.7.4-TRAY-002` (`V0.7.4.2+` Lightweight Windows System Tray Bridge `Win32TrayBus`):** Added `hal/Windows/Bus/Win32TrayBus.vala` implementing Zone 2 `ITrayBus` (`caps.supports_system_tray = true` in `WindowsHalBootstrap.vala`). Because Windows keeps `explorer.exe`'s `Shell_NotifyIcon` notification area private (no open SNI/DBusMenu equivalent), `Win32TrayBus` provides a clean, zero-hack background-app tray bridge reusing `Win32AppSystem` + `Hal.Windows.get_windows()` (upgraded in `Rev 2.8` to **100% event-driven with zero periodic polling** via `RegisterWaitForSingleObject` kernel PID exit watchers + `400 ms` burst coalesce, `0%` CPU when `ShowTray` is `false`), surfacing installed third-party user apps running with `0` visible windows with left-click and right-click `_Open`/`_Quit` activation. Zero-DLL gate remains `GREEN` at 25 evergreen OS DLLs. |
-| **`2.8`** | `2026-12-05` | Sergio Melas | **`MOC-0.7.5-HAL-PARITY-001` (Full-HAL Zero-Stub Convergence & Windows Zone 3D Parity):** Formalized non-destructive `WM_DROPFILES` peek (`win32_bridge_take_last_drop_uris`) + UIPI `ChangeWindowMessageFilterEx`, companion own-PID `EVENT_OBJECT_SHOW` `ITaskbarList::DeleteTab` sweep, target-less AUMID-only `.lnk` support, and `sanitize_filename_stem` (`3485314`); added `.bat`/`.cmd`/`.ps1`/`.vbs`/`.wsf`/`.js` nested wrapper unwrapping (`read_wrapper_script()`, depth ≤ 4, UTF-16/UTF-8) + 3-tier icon priority (`1) .lnk → 2) inner .exe → 3) fallback`), live `FileMonitor` directory watching (`set_extra_watched_directories`), `primary_monitor_changed`, `SetConsoleCtrlHandler` + `WM_ENDSESSION`, `invalidate_process_cache`, `.wayplank-folder` metadata + Zone 1 folder localization, persistent `custom-icons.ini`, multi-family browser watch (`Chrome`/`Edge`/`Brave`/`Chromium`/`Opera`/`Firefox`) + `AssocQueryStringW` + 4 seeds + `priority_ids`, `GetFullPathNameW`/`RtlGetVersion`/overlay clamping/AppBar self-strut compensation, `RegisterShellHookWindow` (`HSHELL_FLASH` `DemandsAttention`), `GLib.NetworkMonitor`, real `HKCU` Notifications DND write + sync, `GetFirmwareType`/`GetUserNameExW`, hotplug brightness + 5% snapping, `DRIVE_FIXED` USB (`BusTypeUsb`) + `CM_Request_Device_EjectW`, Trash `DateDeleted` + Screenshot toast/Win7-8 fallback, `Win32TrayBus` `_Quit`/UWP/restore, and `pdh.dll` teardown close (tracked in [`HAL_PARITY_STUB_REMEDIATION_CHECKLIST.txt`](HAL_PARITY_STUB_REMEDIATION_CHECKLIST.txt)). |
+| **`2.8`** | `2026-12-05` | Sergio Melas | **`MOC-0.7.5-HAL-PARITY-001` (Full-HAL Zero-Stub Convergence & Windows Zone 3D Parity):** Formalized non-destructive `WM_DROPFILES` peek (`win32_bridge_take_last_drop_uris`) + UIPI `ChangeWindowMessageFilterEx`, companion own-PID `EVENT_OBJECT_SHOW` `ITaskbarList::DeleteTab` sweep, target-less AUMID-only `.lnk` support, and `sanitize_filename_stem` (`3485314`); added `.bat`/`.cmd`/`.ps1`/`.vbs`/`.wsf`/`.js` nested wrapper unwrapping (`read_wrapper_script()`, depth ≤ 4, UTF-16/UTF-8) + 3-tier icon priority (`1) .lnk → 2) inner .exe → 3) fallback`), live `FileMonitor` directory watching (`set_extra_watched_directories`), `primary_monitor_changed`, `SetConsoleCtrlHandler` + `WM_ENDSESSION`, `invalidate_process_cache`, `.wayplank-folder` metadata + Zone 1 folder localization, persistent `custom-icons.ini`, multi-family browser watch (`Chrome`/`Edge`/`Brave`/`Chromium`/`Opera`/`Firefox`) + `AssocQueryStringW` + 4 seeds + `priority_ids`, `GetFullPathNameW`/`RtlGetVersion`/overlay clamping/AppBar self-strut compensation, `RegisterShellHookWindow` (`HSHELL_FLASH` `DemandsAttention`), `GLib.NetworkMonitor`, real `HKCU` Notifications DND write + sync, `GetFirmwareType`/`GetUserNameExW`, hotplug brightness + 5% snapping, `DRIVE_FIXED` USB (`BusTypeUsb`) + `CM_Request_Device_EjectW`, Trash `DateDeleted` + Screenshot toast/Win7-8 fallback, `Win32TrayBus` `_Quit`/UWP/restore, and `pdh.dll` teardown close (tracked in [`HAL_PARITY_STUB_REMEDIATION_CHECKLIST.txt`](Remediations/v0.7.5-HAL-Parity/HAL_PARITY_STUB_REMEDIATION_CHECKLIST.txt)). |
 | **`2.9`** | `2026-12-06` | Sergio Melas | **`V0.7.5` Windows `100.0%` Gate 2 Closure (`143/143` & `25/25` Windows HAL Parity — `CONCLUDED & FROZEN`):** Added native COM `IDropTarget` (`RegisterDragDrop`/`CoLockObjectExternal`/`RevokeDragDrop`) delivering live pre-drop gap + Pinned Accordion auto-unfold while keeping `GDK_DRAG_PROTO_LOCAL` internal drag (`FAT 1.4/1.14/13.8`), OS-dispatched Windows 7–11+ bidirectional DND via `IQuietHoursSettings` COM live toggle + `WNF_SHEL_QUIETHOURS_ACTIVE_PROFILE_CHANGED` push/unsub (`FAT 6.18`), kernel `<Drive>:\$Recycle.Bin\<SID>` `FileMonitor` + `SHCNE_UPDATEIMAGE` live Trash sync (`FAT 6.3`), host-only virtual adapter (`VMnet` no-gateway) filter (`FAT 6.13`), and de-elevated NSIS Finish launch (`explorer.exe`). Zero-DLL Gate remains `GREEN` at 25 evergreen Windows OS DLLs. |
+| **`2.10`** | `2026-12-31` | Sergio Melas | **`MOC-0.8.0-RC1-SYNC-001` (`V0.8.0` RC1 Windows `100.0%` Closure — `143/143` Windows, `984/984` 7-Platform `CONCLUDED & FROZEN`):** Added `Win32Shell` pre-realize `wp-win32-pending-excl` deferred `SHAppBarMessage` strut replay inside `commit_dock_geometry()` (`FAT 3.10`), `Win32Backend` `get_process_aumid(pid)` UWP/MSIX focus fallback (`FAT 2.3`), `Win32AppSystem` Squirrel `Update.exe --processStart` shortcut unwrapping (`FAT 15.6`), `win32-app-bridge.c` `trim_and_center_icon_rgba()` eliminating `SHIL_JUMBO` top-left postage stamps and over-padded UWP tile icons (`FAT 6.21`/`15.6`), `win32-sys-bridge.c` + `WindowsHalBootstrap` + `BuildNsis.sh` `HKCU`/`HKLM`/`WOW6432Node` + `StartupApproved\Run` self-healing & startup/toggle/installer Autostart GC/deduplication + `ExecWait` / dual `WM_SETTINGCHANGE` `PATH` registration (`FAT 15.4`/`15.6`), `Win32Telemetry` clean empty-detail ejector failure fallback (`FAT 6.9`), `http_get_file_sync` `read_err` guard, and `684/684` 10-language localization. Zero-DLL Gate remains `GREEN` at **25 evergreen Windows OS DLLs** (`wayplank.exe` `24 MB` + `WayPlank-0.8.0-Setup.exe` `8.2 MB`). |
 
 ---
 
@@ -58,7 +59,7 @@ flowchart TD
     subgraph HOST ["Linux Host Build Environment (Ubuntu / Debian)"]
         direction TB
         VALA["Vala Compiler (valac -C): src/ + lib/ + vapi/core/ + hal/Interfaces/ + hal/Windows/"] -->|"Transpiles to Portable ANSI C"| C_SRC["C Sources (*.c)"];
-        RES["glib-compile-resources + glib-compile-schemas"] -->|"Compiles Vectors, Themes, Schemas, 8 .mo Locales (9 Languages)"| RES_OBJ["plank-resources.o"];
+        RES["glib-compile-resources + glib-compile-schemas"] -->|"Compiles Vectors, Themes, Schemas, 9 .mo Locales (10 Languages)"| RES_OBJ["plank-resources.o"];
 
         C_SRC --> CROSS["Linux Cross-Compiler (x86_64-w64-mingw32-gcc -D_WIN32)"];
         RES_OBJ --> CROSS;
@@ -84,7 +85,7 @@ flowchart TD
         direction TB
         subgraph CORE ["Zone 1 Core + Zone 2 Translators + Zone 3D hal/Windows/"]
             V["Vala Core, hal/Interfaces & hal/Windows (Transpiled to Native C)"];
-            R["Embedded GResource (Vectors, Themes, UI, gschemas.compiled, 8 .mo Locales / 9 Languages)"];
+            R["Embedded GResource (Vectors, Themes, UI, gschemas.compiled, 9 .mo Locales / 10 Languages)"];
         end
         subgraph USERLAND ["Static Userland Libraries (.a Archives — Zero GVFS/D-Bus Needed)"]
             direction LR
@@ -290,7 +291,7 @@ flowchart TD
 
 ---
 
-## 🧩 6. Monolithic 16-Docklet Portability Matrix (Via `ISystemTelemetry` & `IBusBackend`)
+## 🧩 6. Monolithic 18-Docklet Portability Matrix (Via `ISystemTelemetry` & `IBusBackend`)
 
 | Docklet (`lib/Items/` — Zero OS Code) | Zone 2 Translator (`hal/Interfaces/`) | `v0.7.2` Linux Driver (`hal/Freedesktop/` & `hal/Linux/`) | `v0.7.3` Windows `7 ⟷ 11+` Driver (`hal/Windows/`) |
 | :--- | :--- | :--- | :--- |
@@ -308,7 +309,9 @@ flowchart TD
 | **Session & Power** (`3×3`) | `ISessionPowerProvider` | `FreedesktopSessionPower` (`systemd-logind` / `ConsoleKit2` / KDE / GNOME) | `ExitWindowsEx`, `LockWorkStation`, `WTSDisconnectSession`, `SetSuspendState`, dynamic `GetFirmwareType` (UEFI), `GetUserNameExW` |
 | **Media Player (MPRIS)** | `IMediaController` (`MediaPlayerSnapshot`) | `MprisDbusService` (`org.mpris.MediaPlayer2`) | `SendInput(VK_MEDIA_*)` + optional WinRT `GSMTC` via `GetProcAddress` |
 | **Weather Forecast & Atlas** | `IPlatformRuntime.http_get_sync` & `http_get_file_sync` | `LinuxPlatformRuntime` (`curl`) / `BsdPlatformRuntime` (`/usr/bin/fetch`) | Stock Windows **`WinHTTP.dll`** (HTTPS REST & binary PNG) |
-| **Preferences** | `IPlatformRuntime` | `GSettings` + isolated `fork()` KeyFile validator + `~/.config/autostart` | `GRegistrySettingsBackend` + `CreateProcessW("--validate-latch")` + `HKCU\...\Run` |
+| **Applications Menu** (`docklet://applications`) | `IAppSystem` (`discover_installed_apps`) | `XdgAppSystem` (XDG categories & `.desktop`) | `Win32AppSystem` (Start Menu `.lnk` + UWP `aumid://` categorized menu) |
+| **World Clock** (`docklet://worldclock`) | `IPlatformRuntime.http_get_sync` + pure Cairo solar atlas | Embedded `491`-city atlas + `curl` / `/usr/bin/fetch` geocoding + cross-OS DST | Embedded `491`-city atlas + `WinHTTP.dll` geocoding + cross-OS DST |
+| **Preferences** | `IPlatformRuntime` | `GSettings` + isolated `fork()` KeyFile validator + `~/.config/autostart` | `GRegistrySettingsBackend` + `CreateProcessW("--validate-latch")` + self-healing `HKCU`/`HKLM` `Run` & `StartupApproved` |
 
 ---
 
@@ -318,41 +321,41 @@ flowchart TD
 Cross-compiles all **20 static upstream C/C++/Vala libraries** from source tarballs on the Linux host using `x86_64-w64-mingw32-gcc-posix` / `g++-posix` (`-std=gnu17`, `-DATK_STATIC_COMPILATION`, cached via `.built` stamps):
 1. **Tier 1 — Foundational Primitives:** `zlib 1.3.1`, `libffi 3.4.6`, `libiconv 1.17`, `gettext-runtime 0.22.5`, `pcre2 10.44` (`--enable-unicode`).
 2. **Tier 2 — GLib Ecosystem & Vala Models:** `glib-2.0 2.80.5` (`giowin32` + `GRegistrySettingsBackend`, `--default-library=static`), `libgee-0.8 0.20.6`, `json-glib-1.0 1.8.0`.
-3. **Tier 3 — 2D Vector Graphics, Shaping & Built-In Static SVG Loader:** `libpng 1.6.44`, `pixman 0.43.4`, `freetype2 2.13.3`, `fribidi 1.0.16`, `harfbuzz 10.0.1`, `cairo 1.18.2` (`-Ddwrite=disabled`), `pango 1.54.0` (`pangowin32`), `lunasvg 2.4.1`, and `gdk-pixbuf-2.0 2.42.12` (`-Dbuiltin_loaders=png,bmp,ico,gif -Dgio_sniffing=false` + [`hal/Windows/win32-svg-loader.cpp`](../../hal/Windows/win32-svg-loader.cpp) compiled directly into `libgdk_pixbuf-2.0.a` via `-DINCLUDE_svg` with external `loaders.cache` probing disabled so all **107 embedded WayPlank SVGs** render at native HiDPI with 0 DLLs).
+3. **Tier 3 — 2D Vector Graphics, Shaping & Built-In Static SVG Loader:** `libpng 1.6.44`, `pixman 0.43.4`, `freetype2 2.13.3`, `fribidi 1.0.16`, `harfbuzz 10.0.1`, `cairo 1.18.2` (`-Ddwrite=disabled`), `pango 1.54.0` (`pangowin32`), `lunasvg 2.4.1`, and `gdk-pixbuf-2.0 2.42.12` (`-Dbuiltin_loaders=png,bmp,ico,gif -Dgio_sniffing=false` + [`hal/Windows/win32-svg-loader.cpp`](../../hal/Windows/win32-svg-loader.cpp) compiled directly into `libgdk_pixbuf-2.0.a` via `-DINCLUDE_svg` with external `loaders.cache` probing disabled so all **108 embedded WayPlank SVGs** render at native HiDPI with 0 DLLs).
 4. **Tier 4 — Widget Toolkit:** `libepoxy 1.5.10`, `atk 2.38.0`, `gtk+-3.0 3.24.43` (`-Dwin32_backend=true -Dx11_backend=false -Dwayland_backend=false -Dbuiltin_immodules=all --default-library=static`).
 
 ### 7.2 Cross-Build C/VAPI Hygiene & 64-Bit NSIS Installer (`./builders/windows/BuildNsis.sh`):
 1. **Pure `vapi/core/compat.vapi`:** Unix `<sys/prctl.h>` (`prctl`) and `<unistd.h>` (`getpid`, `setproctitle`) are isolated in `vapi/freedesktop/unix-compat.vapi`, so `valac -C` generates C code with zero Unix `#include` directives when compiling `src/` + `lib/` + `hal/Interfaces/` + `hal/Windows/`.
-2. **`#ifndef _WIN32` C Guards & Zero-DLL Allowlist Gate:** `lib/gtk-compat.c` and `include/config.h` guard Unix paths/ELF probes under `#ifndef _WIN32`; `./builders/windows/BuildWin.sh` verifies via `x86_64-w64-mingw32-objdump -p` that `build/windows/wayplank.exe` (`22 MB` stripped) imports **only 25 evergreen Windows OS DLLs** (`0` third-party/GTK/MinGW DLLs).
+2. **`#ifndef _WIN32` C Guards & Zero-DLL Allowlist Gate:** `lib/gtk-compat.c` and `include/config.h` guard Unix paths/ELF probes under `#ifndef _WIN32`; `./builders/windows/BuildWin.sh` verifies via `x86_64-w64-mingw32-objdump -p` that `build/windows/wayplank.exe` (`24 MB` stripped) imports **only 25 evergreen Windows OS DLLs** (`0` third-party/GTK/MinGW DLLs).
 3. **Zero-DLL `GSettings` Bootstrap:** `WindowsHalBootstrap` extracts embedded `gschemas.compiled` from `GResource` directly to `%LOCALAPPDATA%\WayPlank\glib-2.0\schemas\` (with byte-exact `Memory.cmp` skip) and sets `GSETTINGS_SCHEMA_DIR` before `DockPreferences` initializes.
-4. **64-Bit Windows Installer (`./builders/windows/BuildNsis.sh`):** Invokes `./builders/windows/BuildWin.sh` then packages `build/windows/wayplank.exe` via Linux-native `makensis` into **`build/windows/WayPlank-<ver>-Setup.exe` (`7.2 MB` LZMA)** supporting both System-Wide Admin (`C:\Program Files\WayPlank`) and Per-User (`%LOCALAPPDATA%\Programs\WayPlank`) installs (`MULTIUSER_USE_PROGRAMFILES64` + `SetRegView 64`), Start Menu / Desktop shortcuts, optional Autostart, Windows Installed Apps registration, and clean `Uninstall.exe`.
+4. **64-Bit Windows Installer (`./builders/windows/BuildNsis.sh`):** Invokes `./builders/windows/BuildWin.sh` then packages `build/windows/wayplank.exe` via Linux-native `makensis` into **`build/windows/WayPlank-<ver>-Setup.exe` (`8.2 MB` LZMA)** supporting both System-Wide Admin (`C:\Program Files\WayPlank`) and Per-User (`%LOCALAPPDATA%\Programs\WayPlank`) installs (`MULTIUSER_USE_PROGRAMFILES64` + `SetRegView 64`), Start Menu / Desktop shortcuts, `PATH` registration (`ExecWait` + dual `WM_SETTINGCHANGE`), deduplicating Autostart GC (`HKCU`/`HKLM`/`WOW6432Node` + `StartupApproved\Run`), Windows Installed Apps registration, and clean `Uninstall.exe`.
 
 ---
 
-## 🗺️ 8. Step-by-Step Implementation Roadmap (`v0.7.2` Translator Freeze ➔ `v0.7.3` Windows Plug-In)
+## 🗺️ 8. Multi-Milestone Windows Evolution Roadmap (`v0.7.2` ➔ `V0.8.0` RC1 — `100.0%` CONCLUDED & FROZEN)
 
 ```mermaid
 flowchart TD
-    M0["Prerequisite Gate (v0.7.2 Public Beta 3 — MOC-0.7.2-HAL-001): Freeze Agnostic Translators + Dual-Zone Firewall + 100% FAT 0.7.2"] ==> M1;
+    M0["Prerequisite Gate (v0.7.2 Beta 3 — MOC-0.7.2-HAL-001): Freeze Agnostic Translators + Dual-Zone Firewall (397/397)"] ==> M1;
     M1["Milestone W1: Linux Cross-Toolchain & 20-Library Static MinGW Sysroot + lunasvg"] ==> M2;
 
-    subgraph WIN_HAL_PLUG ["🪟 v0.7.3 WindowsHalBootstrap & Southbound Driver Plug-In"]
+    subgraph WIN_HAL_PLUG ["🪟 v0.7.3 / v0.7.3.2 WindowsHalBootstrap & Southbound Driver Plug-In (529/529)"]
         M2["Milestone W2: Win32Backend + Win32ThumbnailProvider + win32-bridge.c -> IWindowBackend & IThumbnailProvider"];
         M3["Milestone W3: Win32Shell (SHAppBarMessage + WS_EX_LAYERED + HTTRANSPARENT) -> IDockShell & PlatformCapabilities"];
-        M4["Milestone W4: Win32AppSystem (.lnk IShellLinkW, aumid://, SHIL_JUMBO, Recent .lnk) -> IAppSystem & CommandLineToArgvW"];
-        M5["Milestone W5: Win32BusBroker & Win32Telemetry (Named Pipes, VK_MEDIA_*, AppsUseLightTheme, SHQueryRecycleBinW, CM_Request_Device_EjectW, CoreAudio, DXVA2, WinHTTP) -> IBusBackend, ISystemTelemetry & IPlatformRuntime"];
-        M2 --> M3;
-        M3 --> M4;
-        M4 --> M5;
+        M4["Milestone W4: Win32AppSystem (.lnk IShellLinkW, aumid://, SHIL_JUMBO, IApplicationDocumentLists) -> IAppSystem"];
+        M5["Milestone W5: Win32BusBroker & Win32Telemetry (Named Pipes, GSMTC, AppsUseLightTheme, Recycle Bin, Ejector, CoreAudio, DXVA2, WinHTTP)"];
+        M2 --> M3 --> M4 --> M5;
     end
 
-    M5 ==> M6["Milestone W6: Release Automation (builders/windows/BuildWin.sh -> Zero-DLL build/windows/wayplank.exe)"];
+    M5 ==> M6["v0.7.4 / V0.7.4.2+ (970/970): 4-Tier Brightness (#38), Win32TrayBus & unified builders/windows/"];
+    M6 ==> M7["V0.7.5 Beta 6 (984/984): 25/25 Windows Zero-Stub Parity (COM IDropTarget, Win11 IQuietHoursSettings+WNF DND, $Recycle.Bin FileMonitor, VMnet Filter)"];
+    M7 ==> M8["V0.8.0 RC1 (CONCLUDED & FROZEN — 143/143 Windows, 984/984 7-Platform): Deferred AppBar, Process AUMID, Squirrel Unwrap, Icon Trim/Center, Autostart GC & PATH"];
 ```
 
 ---
 
 ## 🏆 Conclusion & Expected Outcome
 
-By enforcing the **Agnostic Boundary Translator Layer (`hal/Interfaces/`)** in `v0.7.2` (`MOC-0.7.2-HAL-001`) and building `hal/Windows/` entirely from Linux in `v0.7.3`:
-* **The Windows user experience is zero-friction:** Download `wayplank.exe` and double-click — zero installers, zero runtimes, zero external DLLs across `Windows 7 ⟷ 11+`.
-* **The WayPlank engineering architecture is uncompromising:** One 100% OS-agnostic Core (`src/` + `lib/`), one frozen Translator layer (`hal/Interfaces/`), and clean native drivers producing `.deb`, `.rpm`, and `.exe` from a single Linux terminal.
+By enforcing the **Agnostic Boundary Translator Layer (`hal/Interfaces/`)** in `v0.7.2` (`MOC-0.7.2-HAL-001`) and building `hal/Windows/` entirely from Linux through **`V0.8.0` RC1 (`100.0%` CONCLUDED & FROZEN)**:
+* **The Windows user experience is zero-friction:** Download `wayplank.exe` (`24 MB`, 25 stock OS DLLs) or `WayPlank-0.8.0-Setup.exe` (`8.2 MB` LZMA) and run — zero runtimes, zero external DLLs across `Windows 7 ⟷ 11+`.
+* **The WayPlank engineering architecture is uncompromising:** One 100% OS-agnostic Core (`src/` + `lib/`), one frozen Translator layer (`hal/Interfaces/`), and clean native drivers producing `.deb`, `.rpm`, `.pkg`, and `.exe` across Linux, FreeBSD, and Windows.

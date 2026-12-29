@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2026 Sergio Melas
+ *  Copyright (C) 2026-2027 Sergio Melas
  *
  *  This file is part of WayPlank.
  *
@@ -2804,6 +2804,7 @@ win32_sys_http_get_raw (const char *url, int timeout_sec, int require_200, char 
 	WCHAR full_path[3072];
 	full_path[0] = L'\0';
 	wcsncpy (full_path, path[0] ? path : L"/", 2047);
+	full_path[2047] = L'\0';
 	if (extra[0])
 		wcsncat (full_path, extra, 1023);
 
@@ -2849,7 +2850,14 @@ win32_sys_http_get_raw (const char *url, int timeout_sec, int require_200, char 
 			GString *buf = g_string_new ("");
 			DWORD avail = 0;
 			int capped = 0;
-			while (pAvail (hReq, &avail) && avail > 0) {
+			int read_err = 0;
+			for (;;) {
+				if (!pAvail (hReq, &avail)) {
+					read_err = 1;
+					break;
+				}
+				if (avail == 0)
+					break;
 				if (GetTickCount64 () > deadline) {
 					capped = 1;
 					break;
@@ -2864,13 +2872,18 @@ win32_sys_http_get_raw (const char *url, int timeout_sec, int require_200, char 
 					to_read = 65536U;
 				char *chunk = (char *) g_malloc (to_read + 1);
 				DWORD got = 0;
-				if (pRead (hReq, chunk, to_read, &got) && got > 0)
+				BOOL rd_ok = pRead (hReq, chunk, to_read, &got);
+				if (rd_ok && got > 0)
 					g_string_append_len (buf, chunk, (gssize) got);
 				g_free (chunk);
+				if (!rd_ok) {
+					read_err = 1;
+					break;
+				}
 				if (got == 0)
 					break;
 			}
-			if (!capped && out_data) {
+			if (!capped && !read_err && out_data) {
 				if (out_len) *out_len = buf->len;
 				*out_data = g_string_free (buf, FALSE);
 				ok = 1;
@@ -2935,21 +2948,148 @@ win32_sys_http_get_file_sync (const char *url, int timeout_sec, const char *dest
 }
 
 /* ============================================================================
- * 11. Registry Autostart (HKCU\Software\Microsoft\Windows\CurrentVersion\Run)
+ * 11. Registry Autostart (HKCU/HKLM\...\Run + StartupApproved\Run self-heal)
  * ============================================================================ */
+
+#ifdef _WIN32
+static const WCHAR * const WIN32_RUN_KEY = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+static const WCHAR * const WIN32_APPROVED_RUN_KEY = L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run";
+
+static int
+build_quoted_self_exe_w (WCHAR *out_val, size_t out_cap)
+{
+	if (out_val == NULL || out_cap < 8)
+		return 0;
+	WCHAR exe_w[MAX_PATH * 2];
+	DWORD len = GetModuleFileNameW (NULL, exe_w, MAX_PATH * 2);
+	if (len == 0 || len >= MAX_PATH * 2 || (size_t) len + 3 > out_cap)
+		return 0;
+	out_val[0] = L'"';
+	memcpy (out_val + 1, exe_w, (size_t) len * sizeof (WCHAR));
+	out_val[len + 1] = L'"';
+	out_val[len + 2] = L'\0';
+	return 1;
+}
+
+static int
+is_startup_approved_disabled (HKEY root)
+{
+	HKEY hKey = NULL;
+	if (RegOpenKeyExW (root, WIN32_APPROVED_RUN_KEY, 0, KEY_READ, &hKey) != ERROR_SUCCESS)
+		return 0;
+	DWORD type = 0;
+	BYTE buf[32];
+	DWORD sz = sizeof (buf);
+	LSTATUS st = RegQueryValueExW (hKey, L"WayPlank", NULL, &type, buf, &sz);
+	RegCloseKey (hKey);
+	/* Windows 10/11 StartupApproved: odd byte 0 (0x03/0x07/0x01) = disabled */
+	return (st == ERROR_SUCCESS && type == REG_BINARY && sz >= 1 && (buf[0] & 1) != 0) ? 1 : 0;
+}
+
+static void
+set_startup_approved_state (HKEY root, int enabled)
+{
+	HKEY hKey = NULL;
+	if (enabled) {
+		if (RegOpenKeyExW (root, WIN32_APPROVED_RUN_KEY, 0, KEY_SET_VALUE, &hKey) == ERROR_SUCCESS) {
+			RegDeleteValueW (hKey, L"WayPlank");
+			RegCloseKey (hKey);
+		}
+	} else {
+		if (RegCreateKeyExW (root, WIN32_APPROVED_RUN_KEY, 0, NULL, REG_OPTION_NON_VOLATILE,
+			KEY_SET_VALUE, NULL, &hKey, NULL) == ERROR_SUCCESS) {
+			BYTE disabled_val[12] = { 0x03, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+			RegSetValueExW (hKey, L"WayPlank", 0, REG_BINARY, disabled_val, sizeof (disabled_val));
+			RegCloseKey (hKey);
+		}
+	}
+}
+
+static int
+query_run_value_w (HKEY root, WCHAR *out_buf, DWORD out_chars)
+{
+	HKEY hKey = NULL;
+	if (RegOpenKeyExW (root, WIN32_RUN_KEY, 0, KEY_READ, &hKey) != ERROR_SUCCESS)
+		return 0;
+	DWORD type = 0;
+	DWORD sz = out_chars * (DWORD) sizeof (WCHAR);
+	LSTATUS st = RegQueryValueExW (hKey, L"WayPlank", NULL, &type, (LPBYTE) out_buf, &sz);
+	RegCloseKey (hKey);
+	if (st == ERROR_SUCCESS && (type == REG_SZ || type == REG_EXPAND_SZ) && sz > sizeof (WCHAR)) {
+		out_buf[out_chars - 1] = L'\0';
+		return 1;
+	}
+	return 0;
+}
+static void
+delete_run_value_w (HKEY root)
+{
+	HKEY hKey = NULL;
+	if (RegOpenKeyExW (root, WIN32_RUN_KEY, 0, KEY_SET_VALUE, &hKey) == ERROR_SUCCESS) {
+		RegDeleteValueW (hKey, L"WayPlank");
+		RegCloseKey (hKey);
+	}
+}
+
+/* Remove duplicate HKCU\...\Run\WayPlank when AllUsers HKLM\...\Run\WayPlank
+ * already points to the exact running executable (prevents 2 Task Manager entries). */
+static void
+gc_duplicate_autostart_entries (const WCHAR *cur_w)
+{
+	WCHAR hkcu_w[MAX_PATH * 2 + 8];
+	WCHAR hklm_w[MAX_PATH * 2 + 8];
+	memset (hkcu_w, 0, sizeof (hkcu_w));
+	memset (hklm_w, 0, sizeof (hklm_w));
+
+	int has_hkcu = query_run_value_w (HKEY_CURRENT_USER, hkcu_w, MAX_PATH * 2 + 8);
+	int has_hklm = query_run_value_w (HKEY_LOCAL_MACHINE, hklm_w, MAX_PATH * 2 + 8);
+
+	if (has_hkcu && has_hklm && cur_w != NULL && _wcsicmp (hklm_w, cur_w) == 0) {
+		/* HKLM already launches this exact binary; drop redundant HKCU Run entry.
+		 * Preserve HKCU StartupApproved if user explicitly disabled autostart. */
+		delete_run_value_w (HKEY_CURRENT_USER);
+		if (!is_startup_approved_disabled (HKEY_CURRENT_USER))
+			set_startup_approved_state (HKEY_CURRENT_USER, 1);
+	}
+}
+#endif
 
 int
 win32_sys_is_autostart_enabled (void)
 {
 #ifdef _WIN32
-	HKEY hKey = NULL;
-	if (RegOpenKeyExW (HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_READ, &hKey) != ERROR_SUCCESS)
-		return 0;
-	DWORD type = 0;
-	DWORD sz = 0;
-	LSTATUS st = RegQueryValueExW (hKey, L"WayPlank", NULL, &type, NULL, &sz);
-	RegCloseKey (hKey);
-	return (st == ERROR_SUCCESS && sz > 2) ? 1 : 0;
+	WCHAR cur_w[MAX_PATH * 2 + 8];
+	int has_cur = build_quoted_self_exe_w (cur_w, MAX_PATH * 2 + 8);
+	if (has_cur)
+		gc_duplicate_autostart_entries (cur_w);
+
+	WCHAR stored_w[MAX_PATH * 2 + 8];
+	memset (stored_w, 0, sizeof (stored_w));
+
+	if (query_run_value_w (HKEY_CURRENT_USER, stored_w, MAX_PATH * 2 + 8)) {
+		if (is_startup_approved_disabled (HKEY_CURRENT_USER))
+			return 0;
+		/* Self-heal stale HKCU Run path (e.g. moved portable binary or old folder) */
+		if (has_cur && _wcsicmp (stored_w, cur_w) != 0) {
+			HKEY hSet = NULL;
+			if (RegCreateKeyExW (HKEY_CURRENT_USER, WIN32_RUN_KEY, 0, NULL, REG_OPTION_NON_VOLATILE,
+				KEY_SET_VALUE, NULL, &hSet, NULL) == ERROR_SUCCESS) {
+				DWORD bytes = (DWORD) ((wcslen (cur_w) + 1) * sizeof (WCHAR));
+				RegSetValueExW (hSet, L"WayPlank", 0, REG_SZ, (const BYTE *) cur_w, bytes);
+				RegCloseKey (hSet);
+			}
+		}
+		return 1;
+	}
+
+	/* Fallback: AllUsers NSIS install registers HKLM\...\Run */
+	memset (stored_w, 0, sizeof (stored_w));
+	if (query_run_value_w (HKEY_LOCAL_MACHINE, stored_w, MAX_PATH * 2 + 8)) {
+		if (is_startup_approved_disabled (HKEY_LOCAL_MACHINE) || is_startup_approved_disabled (HKEY_CURRENT_USER))
+			return 0;
+		return 1;
+	}
+	return 0;
 #else
 	return 0;
 #endif
@@ -2960,27 +3100,54 @@ win32_sys_set_autostart_enabled (int enabled)
 {
 #ifdef _WIN32
 	HKEY hKey = NULL;
-	if (RegOpenKeyExW (HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_SET_VALUE, &hKey) != ERROR_SUCCESS)
+	if (RegCreateKeyExW (HKEY_CURRENT_USER, WIN32_RUN_KEY, 0, NULL, REG_OPTION_NON_VOLATILE,
+		KEY_SET_VALUE, NULL, &hKey, NULL) != ERROR_SUCCESS)
 		return 0;
 
 	LSTATUS st;
 	if (enabled) {
-		WCHAR exe_w[MAX_PATH * 2];
-		DWORD len = GetModuleFileNameW (NULL, exe_w, MAX_PATH * 2);
-		if (len == 0) {
+		WCHAR val_w[MAX_PATH * 2 + 8];
+		if (!build_quoted_self_exe_w (val_w, MAX_PATH * 2 + 8)) {
 			RegCloseKey (hKey);
 			return 0;
 		}
-		WCHAR val_w[MAX_PATH * 2 + 4];
-		val_w[0] = L'"';
-		wcsncpy (val_w + 1, exe_w, MAX_PATH * 2);
-		wcsncat (val_w, L"\"", 2);
-		DWORD bytes = (DWORD) ((wcslen (val_w) + 1) * sizeof (WCHAR));
-		st = RegSetValueExW (hKey, L"WayPlank", 0, REG_SZ, (const BYTE *) val_w, bytes);
+		/* If AllUsers HKLM Run already targets this exact binary and is not machine-disabled,
+		 * reuse HKLM instead of creating a duplicate HKCU Run entry. */
+		WCHAR hklm_val[MAX_PATH * 2 + 8];
+		memset (hklm_val, 0, sizeof (hklm_val));
+		if (query_run_value_w (HKEY_LOCAL_MACHINE, hklm_val, MAX_PATH * 2 + 8)
+			&& _wcsicmp (hklm_val, val_w) == 0
+			&& !is_startup_approved_disabled (HKEY_LOCAL_MACHINE)) {
+			st = RegDeleteValueW (hKey, L"WayPlank");
+			if (st == ERROR_FILE_NOT_FOUND)
+				st = ERROR_SUCCESS;
+			set_startup_approved_state (HKEY_CURRENT_USER, 1);
+		} else {
+			DWORD bytes = (DWORD) ((wcslen (val_w) + 1) * sizeof (WCHAR));
+			st = RegSetValueExW (hKey, L"WayPlank", 0, REG_SZ, (const BYTE *) val_w, bytes);
+			if (st == ERROR_SUCCESS) {
+				set_startup_approved_state (HKEY_CURRENT_USER, 1);
+				set_startup_approved_state (HKEY_LOCAL_MACHINE, 1);
+			}
+		}
 	} else {
 		st = RegDeleteValueW (hKey, L"WayPlank");
 		if (st == ERROR_FILE_NOT_FOUND)
 			st = ERROR_SUCCESS;
+		/* If an AllUsers HKLM Run entry exists, remove it when elevated or mark disabled for this user */
+		WCHAR hklm_val[MAX_PATH * 2 + 8];
+		if (query_run_value_w (HKEY_LOCAL_MACHINE, hklm_val, MAX_PATH * 2 + 8)) {
+			HKEY hLm = NULL;
+			int removed_lm = 0;
+			if (RegOpenKeyExW (HKEY_LOCAL_MACHINE, WIN32_RUN_KEY, 0, KEY_SET_VALUE, &hLm) == ERROR_SUCCESS) {
+				LSTATUS dst = RegDeleteValueW (hLm, L"WayPlank");
+				if (dst == ERROR_SUCCESS || dst == ERROR_FILE_NOT_FOUND)
+					removed_lm = 1;
+				RegCloseKey (hLm);
+			}
+			if (!removed_lm)
+				set_startup_approved_state (HKEY_CURRENT_USER, 0);
+		}
 	}
 	RegCloseKey (hKey);
 	return (st == ERROR_SUCCESS) ? 1 : 0;
@@ -4078,7 +4245,17 @@ wp_update_registry_path (int is_machine, int do_add)
 		: L"Environment";
 
 	HKEY hKey = NULL;
-	LONG rc = RegOpenKeyExW (root, subkey, 0, KEY_QUERY_VALUE | KEY_SET_VALUE | KEY_WOW64_64KEY, &hKey);
+	LONG rc = is_machine
+		? RegOpenKeyExW (root, subkey, 0, KEY_QUERY_VALUE | KEY_SET_VALUE | KEY_WOW64_64KEY, &hKey)
+		: RegCreateKeyExW (root, subkey, 0, NULL, REG_OPTION_NON_VOLATILE,
+			KEY_QUERY_VALUE | KEY_SET_VALUE | KEY_WOW64_64KEY, NULL, &hKey, NULL);
+	if ((rc != ERROR_SUCCESS || hKey == NULL) && is_machine) {
+		/* Standard-user fallback if HKLM Environment is not writable */
+		root = HKEY_CURRENT_USER;
+		subkey = L"Environment";
+		rc = RegCreateKeyExW (root, subkey, 0, NULL, REG_OPTION_NON_VOLATILE,
+			KEY_QUERY_VALUE | KEY_SET_VALUE | KEY_WOW64_64KEY, NULL, &hKey, NULL);
+	}
 	if (rc != ERROR_SUCCESS || hKey == NULL) {
 		g_free (exe_buf);
 		return 0;
@@ -4188,6 +4365,15 @@ wp_update_registry_path (int is_machine, int do_add)
 			WM_SETTINGCHANGE,
 			0,
 			(LPARAM) L"Environment",
+			SMTO_ABORTIFHUNG,
+			5000,
+			&msg_res
+		);
+		SendMessageTimeoutA (
+			HWND_BROADCAST,
+			WM_SETTINGCHANGE,
+			0,
+			(LPARAM) "Environment",
 			SMTO_ABORTIFHUNG,
 			5000,
 			&msg_res

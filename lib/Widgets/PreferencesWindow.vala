@@ -1,6 +1,6 @@
 //
 //  Copyright (C) 2011-2012 Robert Dyer, Michal Hruby, Rico Tzschichholz
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -44,6 +44,9 @@ namespace Plank
 		[GtkChild]
 		unowned Gtk.Button btn_del_theme;
 		[GtkChild]
+		unowned Gtk.Button btn_toggle_dark_light;
+		ulong sys_theme_changed_id = 0UL;
+		[GtkChild]
 		unowned Gtk.ComboBoxText cb_hidemode;
 		[GtkChild]
 		unowned Gtk.ComboBoxText cb_display_plug;
@@ -77,7 +80,13 @@ namespace Plank
 		[GtkChild]
 		unowned Gtk.Label l_iconsize_hint;
 		[GtkChild]
+		unowned Gtk.Label l_position;
+		[GtkChild]
+		unowned Gtk.Label l_alignment;
+		[GtkChild]
 		unowned Gtk.Label l_icon_alignment;
+		[GtkChild]
+		unowned Gtk.Label l_show_trash;
 		[GtkChild]
 		unowned Gtk.Label l_hide_mode;
 		[GtkChild]
@@ -88,13 +97,17 @@ namespace Plank
 		unowned Gtk.Label l_pressure;
 		[GtkChild]
 		unowned Gtk.Label l_anticipate_zoom;
+		[GtkChild]
+		unowned Gtk.Label l_docklets_header;
+		[GtkChild]
+		unowned Gtk.Label l_show_tray;
 		
 		[GtkChild]
 		unowned Gtk.Adjustment adj_hide_delay;
 		[GtkChild]
 		unowned Gtk.Adjustment adj_tray_scale;
 		[GtkChild]
-		unowned Gtk.Switch sw_show_tray;
+		unowned Gtk.ComboBoxText cb_tray_mode;
 		[GtkChild]
 		unowned Gtk.Box box_tray_scale;
 		[GtkChild]
@@ -294,6 +307,7 @@ namespace Plank
 		Gtk.Button? delete_dock_button = null;
 		Gtk.Box? title_bar_box = null;
 		Gtk.ComboBoxText? dock_selector_combo = null;
+		Gtk.Label? dock_scope_legend_label = null;
 		bool updating_dock_selector = false;
 
 		static string position_to_display_label (Gtk.PositionType pos)
@@ -352,12 +366,76 @@ namespace Plank
 			}
 		}
 
+		bool is_multi_dock_ui_active ()
+		{
+			return (AbstractMain.app_instance != null && AbstractMain.app_instance.get_dock_count () > 1)
+				|| (controller != null && controller.name != null && controller.name != "" && controller.name != "dock1");
+		}
+
+		static void apply_scope_dot (Gtk.Label? lbl, bool show_dot, string? override_base = null)
+		{
+			if (lbl == null)
+				return;
+			string? base_text = override_base;
+			if (base_text == null) {
+				base_text = lbl.get_data<string> ("wp-base-label");
+				if (base_text == null) {
+					base_text = lbl.get_text ();
+					lbl.set_data<string> ("wp-base-label", base_text);
+				}
+			} else {
+				lbl.set_data<string> ("wp-base-label", base_text);
+			}
+			if (show_dot)
+				lbl.set_markup ("<span foreground=\"#3584e4\">●</span> " + Markup.escape_text (base_text));
+			else
+				lbl.set_text (base_text);
+		}
+
+		bool is_on_behaviour_tab ()
+		{
+			return (dock_preferences != null && dock_preferences.get_visible_child_name () == "grid_behaviour");
+		}
+
+		void update_per_dock_scope_indicators (bool show_dock_banner)
+		{
+			// Appearance (5 per-dock labels)
+			apply_scope_dot (l_position, show_dock_banner);
+			apply_scope_dot (l_primary_display, show_dock_banner);
+			apply_scope_dot (l_alignment, show_dock_banner);
+			apply_scope_dot (l_icon_alignment, show_dock_banner);
+			apply_scope_dot (l_show_trash, show_dock_banner);
+
+			// Behaviour is 100% Global (0 per-dock dots; dock selector bar hides on this tab)
+
+			// Apps & Layout (2 per-dock accordion labels; dynamic base text synced in update_accordion_visibility)
+			apply_scope_dot (l_pinned_accordion, show_dock_banner);
+			apply_scope_dot (l_accordion_docklets, show_dock_banner);
+
+			// Docklets (2 per-dock headers: Built-in Docklets & System Tray; Tray Icon Size stays global)
+			apply_scope_dot (l_docklets_header, show_dock_banner);
+			apply_scope_dot (l_show_tray, show_dock_banner);
+
+			bool show_selector_bar = show_dock_banner && !is_on_behaviour_tab ();
+			if (dock_scope_legend_label != null) {
+				if (show_selector_bar) {
+					string raw = (controller != null && controller.name != null && controller.name != "") ? controller.name : "dock1";
+					string pretty = (raw.length > 0) ? (raw.substring (0, 1).up () + raw.substring (1)) : "Dock1";
+					dock_scope_legend_label.set_markup (
+						"<span foreground=\"#3584e4\">●</span> " +
+						Markup.escape_text (_("Applies only to %s — Unmarked settings apply to all docks").printf (pretty))
+					);
+				}
+				dock_scope_legend_label.visible = show_selector_bar;
+			}
+		}
+
 		void update_window_title ()
 		{
-			bool show_dock_banner = (AbstractMain.app_instance != null && AbstractMain.app_instance.get_dock_count () > 1)
-				|| (controller != null && controller.name != null && controller.name != "" && controller.name != "dock1");
+			bool show_dock_banner = is_multi_dock_ui_active ();
+			bool on_behaviour = is_on_behaviour_tab ();
 			string banner = format_dock_identity_title ();
-			set_title (show_dock_banner
+			set_title ((show_dock_banner && !on_behaviour)
 				? "%s — %s".printf (_("WayPlank Preferences"), banner)
 				: _("WayPlank Preferences"));
 			if (dock_selector_combo != null) {
@@ -373,8 +451,9 @@ namespace Plank
 					dock_selector_combo.set_active_id (controller.name);
 				updating_dock_selector = false;
 			}
+			update_per_dock_scope_indicators (show_dock_banner);
 			if (title_bar_box != null)
-				title_bar_box.visible = show_dock_banner;
+				title_bar_box.visible = show_dock_banner && !on_behaviour;
 		}
 
 		public void refresh_multi_dock_controls ()
@@ -429,6 +508,7 @@ namespace Plank
 
 		void on_stack_page_changed (GLib.Object sender, ParamSpec prop)
 		{
+			update_window_title ();
 			clear_spinbutton_focus ();
 		}
 		
@@ -535,9 +615,17 @@ namespace Plank
 			}
 			dock_selector_combo.changed.connect (on_dock_selector_changed);
 			dock_selector_combo.show ();
+			dock_scope_legend_label = new Gtk.Label ("");
+			dock_scope_legend_label.get_style_context ().add_class ("dim-label");
+			dock_scope_legend_label.set_xalign (0.5f);
+			dock_scope_legend_label.set_ellipsize (Pango.EllipsizeMode.END);
+			dock_scope_legend_label.set_margin_top (2);
+			dock_scope_legend_label.set_margin_bottom (2);
+			dock_scope_legend_label.show ();
 			var title_sep = new Gtk.Separator (Gtk.Orientation.HORIZONTAL);
 			title_sep.show ();
 			title_bar_box.pack_start (dock_selector_combo, false, false, 0);
+			title_bar_box.pack_start (dock_scope_legend_label, false, false, 0);
 			title_bar_box.pack_start (title_sep, false, false, 2);
 			update_window_title ();
 			content.pack_start (title_bar_box, false, false, 0);
@@ -887,8 +975,8 @@ namespace Plank
 				sw_docklets_on_right.set_active (prefs.DockletsOnRight);
 				break;
 			case "ShowTray":
-				sw_show_tray.set_active (prefs.ShowTray);
-				box_tray_scale.sensitive = Hal.Capabilities.supports_system_tray && prefs.ShowTray;
+			case "TrayMode":
+				update_tray_mode_widgets ();
 				break;
 			case "TrayIconScale":
 				adj_tray_scale.value = prefs.TrayIconScale;
@@ -1014,6 +1102,51 @@ namespace Plank
 			} else {
 				btn_del_theme.tooltip_text = _("System themes cannot be deleted");
 			}
+			bool is_dark_now = current.has_suffix (" Dark")
+				? true
+				: (current.has_suffix (" Light") ? false : SystemTheme.get_default ().is_dark);
+			bool has_theme_variant = (current == Plank.Theme.DEFAULT_NAME);
+			if (!has_theme_variant && current.has_suffix (" Light"))
+				has_theme_variant = Plank.Theme.is_valid_name (current.substring (0, current.length - 6) + " Dark");
+			else if (!has_theme_variant && current.has_suffix (" Dark"))
+				has_theme_variant = Plank.Theme.is_valid_name (current.substring (0, current.length - 5) + " Light");
+			btn_toggle_dark_light.label = is_dark_now ? "☀️" : "🌙";
+			if (has_theme_variant) {
+				btn_toggle_dark_light.tooltip_text = is_dark_now
+					? _("Switch to Light Theme")
+					: _("Switch to Dark Theme");
+			} else {
+				btn_toggle_dark_light.tooltip_text = is_dark_now
+					? _("Switch dock popups & tooltips to Light (this theme has no Light/Dark variant)")
+					: _("Switch dock popups & tooltips to Dark (this theme has no Light/Dark variant)");
+			}
+		}
+
+		void on_system_theme_changed (bool is_dark)
+		{
+			update_theme_buttons ();
+		}
+
+		void on_toggle_dark_light_clicked ()
+		{
+			string current = cb_theme.get_active_text () ?? prefs.Theme;
+			bool cur_dark = current.has_suffix (" Dark")
+				? true
+				: (current.has_suffix (" Light") ? false : SystemTheme.get_default ().is_dark);
+			bool want_dark = !cur_dark;
+
+			if (want_dark && current.has_suffix (" Light")) {
+				string counterpart = current.substring (0, current.length - 6) + " Dark";
+				if (Plank.Theme.is_valid_name (counterpart))
+					prefs.Theme = counterpart;
+			} else if (!want_dark && current.has_suffix (" Dark")) {
+				string counterpart = current.substring (0, current.length - 5) + " Light";
+				if (Plank.Theme.is_valid_name (counterpart))
+					prefs.Theme = counterpart;
+			}
+
+			SystemTheme.get_default ().apply_one_shot_mode (want_dark);
+			update_theme_buttons ();
 		}
 
 		void install_selected_themes_async (Gee.ArrayList<ThemePackageInfo> to_install, string tmp_dir)
@@ -1792,9 +1925,24 @@ namespace Plank
 			prefs.DockletsOnRight = ((Gtk.Switch) widget).get_active ();
 		}
 
-		void show_tray_toggled (GLib.Object widget, ParamSpec param)
+		void update_tray_mode_widgets ()
 		{
-			prefs.ShowTray = ((Gtk.Switch) widget).get_active ();
+			int mode = prefs.TrayMode.clamp (DockPreferences.TRAY_MODE_OFF, DockPreferences.TRAY_MODE_POPUP);
+			cb_tray_mode.active_id = mode.to_string ();
+			cb_tray_mode.sensitive = Hal.Capabilities.supports_system_tray;
+			bool show_scale = Hal.Capabilities.supports_system_tray && (mode == DockPreferences.TRAY_MODE_INLINE);
+			box_tray_scale.visible = show_scale;
+			box_tray_scale.sensitive = show_scale;
+		}
+
+		void tray_mode_changed ()
+		{
+			if (cb_tray_mode.active_id == null)
+				return;
+			int mode = int.parse (cb_tray_mode.active_id).clamp (DockPreferences.TRAY_MODE_OFF, DockPreferences.TRAY_MODE_POPUP);
+			if (prefs.TrayMode != mode)
+				prefs.TrayMode = mode;
+			update_tray_mode_widgets ();
 		}
 
 		void tray_scale_changed (Gtk.Adjustment adj)
@@ -1840,14 +1988,15 @@ namespace Plank
 			btn_reorder_free_items.sensitive = !cat_active;
 
 			// Smart Accordion (Pinned / All) works in both Categorized and Free mode
-			l_pinned_accordion.label = cat_active ? _("Accordion (Pinned):") : _("Accordion (All):");
+			bool multi_dock_ui = is_multi_dock_ui_active ();
+			apply_scope_dot (l_pinned_accordion, multi_dock_ui, cat_active ? _("Accordion (Pinned):") : _("Accordion (All):"));
 			l_pinned_accordion.sensitive = true;
 			cb_pinned_accordion.sensitive = true;
 			sp_pinned_count.sensitive = true;
 			sp_pinned_count.visible = (prefs.PinnedAccordionMode == DockPreferences.PINNED_ACCORDION_TOP_N);
 
 			// Smart Accordion (Docklets) is Categorized-only (entire row greyed out in Free mode)
-			l_accordion_docklets.label = cat_active ? _("Accordion (Docklets):") : _("Accordion (N/A):");
+			apply_scope_dot (l_accordion_docklets, multi_dock_ui, cat_active ? _("Accordion (Docklets):") : _("Accordion (N/A):"));
 			l_accordion_docklets.sensitive = cat_active;
 			cb_docklet_accordion.sensitive = cat_active;
 			sp_docklet_count.sensitive = cat_active;
@@ -2142,6 +2291,9 @@ namespace Plank
 			cb_theme.changed.connect (theme_changed);
 			btn_add_theme.clicked.connect (on_add_theme_clicked);
 			btn_del_theme.clicked.connect (on_del_theme_clicked);
+			btn_toggle_dark_light.clicked.connect (on_toggle_dark_light_clicked);
+			if (sys_theme_changed_id == 0UL)
+				sys_theme_changed_id = SystemTheme.get_default ().theme_changed.connect (on_system_theme_changed);
 			cb_hidemode.changed.connect (hidemode_changed);
 			cb_position.changed.connect (position_changed);
 			adj_hide_delay.value_changed.connect (hide_delay_changed);
@@ -2177,7 +2329,7 @@ namespace Plank
 			sw_categorize_items.notify["active"].connect (categorize_items_toggled);
 			btn_reorder_free_items.clicked.connect (reorder_free_items_clicked);
 			sw_docklets_on_right.notify["active"].connect (docklets_on_right_toggled);
-			sw_show_tray.notify["active"].connect (show_tray_toggled);
+			cb_tray_mode.changed.connect (tray_mode_changed);
 			adj_tray_scale.value_changed.connect (tray_scale_changed);
 			sw_anchor_always_left.notify["active"].connect (anchor_always_left_toggled);
 			sw_accordion_click_to_expand.notify["active"].connect (accordion_click_to_expand_toggled);
@@ -2229,6 +2381,11 @@ namespace Plank
 			cb_theme.changed.disconnect (theme_changed);
 			btn_add_theme.clicked.disconnect (on_add_theme_clicked);
 			btn_del_theme.clicked.disconnect (on_del_theme_clicked);
+			btn_toggle_dark_light.clicked.disconnect (on_toggle_dark_light_clicked);
+			if (sys_theme_changed_id != 0UL) {
+				SignalHandler.disconnect (SystemTheme.get_default (), sys_theme_changed_id);
+				sys_theme_changed_id = 0UL;
+			}
 			cb_hidemode.changed.disconnect (hidemode_changed);
 			cb_position.changed.disconnect (position_changed);
 			adj_hide_delay.value_changed.disconnect (hide_delay_changed);
@@ -2264,7 +2421,7 @@ namespace Plank
 			sw_categorize_items.notify["active"].disconnect (categorize_items_toggled);
 			btn_reorder_free_items.clicked.disconnect (reorder_free_items_clicked);
 			sw_docklets_on_right.notify["active"].disconnect (docklets_on_right_toggled);
-			sw_show_tray.notify["active"].disconnect (show_tray_toggled);
+			cb_tray_mode.changed.disconnect (tray_mode_changed);
 			adj_tray_scale.value_changed.disconnect (tray_scale_changed);
 			sw_anchor_always_left.notify["active"].disconnect (anchor_always_left_toggled);
 			sw_accordion_click_to_expand.notify["active"].disconnect (accordion_click_to_expand_toggled);
@@ -2422,9 +2579,7 @@ namespace Plank
 			sw_tooltips_enabled.set_active (prefs.TooltipsEnabled);
 			sw_categorize_items.set_active (prefs.CategorizeItems);
 			sw_docklets_on_right.set_active (prefs.DockletsOnRight);
-			sw_show_tray.set_active (prefs.ShowTray);
-			sw_show_tray.sensitive = Hal.Capabilities.supports_system_tray;
-			box_tray_scale.sensitive = Hal.Capabilities.supports_system_tray && prefs.ShowTray;
+			update_tray_mode_widgets ();
 			adj_tray_scale.value = prefs.TrayIconScale;
 			sw_anchor_always_left.set_active (prefs.AnchorAlwaysLeft);
 			sw_accordion_click_to_expand.set_active (prefs.AccordionClickToExpand);

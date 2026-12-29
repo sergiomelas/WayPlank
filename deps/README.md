@@ -1,6 +1,6 @@
 # 📦 WayPlank Static Cross-Build Dependencies (`deps/`)
 
-> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
+> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026-2027  
 > **Governed By:** [`Documentation/Architecture/HAL_WINDOWS_BACKEND.md`](../Documentation/Architecture/HAL_WINDOWS_BACKEND.md) • [`builders/windows/BuildWin.sh`](../builders/windows/BuildWin.sh)
 
 This directory holds the **locally generated, gitignored** static cross-compilation sysroot used to build WayPlank's Zero-DLL Windows executable (`build/windows/wayplank.exe`) 100% on Linux.

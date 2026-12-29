@@ -4,8 +4,8 @@
 > **Pedigree:** WayPlank 3-Zone Dichotomic HAL (`v0.7.2` Linux Freeze) ➔ Native Windows Plug-In (`v0.7.3.2` Qualified) ➔ Native FreeBSD Plug-In (`v0.7.4` Final Public Beta 5 — `100.0%` 7-Platform Qualified)  
 > **Target OS:** Stock **FreeBSD `14.x` / `15.x-RELEASE`** & **GhostBSD** (`x86_64` / `aarch64`, Wayland compositors: **GNOME Shell / Mutter**, **KDE Plasma 6 / KWin**, **Labwc / wlroots**)  
 > **Target Assets:** Native ELF Monolith (`build/bsd/wayplank`) & Native FreeBSD Package (`build/bsd/wayplank-<ver>.pkg`) via `builders/bsd/{BuildBsd,BuildPkg}.sh`  
-> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-BSD-006` • **Revision `1.6`** (`2026-12-06` • **CONCLUDED & FROZEN `984/984` `100.0%`** [FreeBSD GNOME `144/144`, FreeBSD KDE `144/144`, FreeBSD Labwc `139/139` = `427/427` `100.0%`] & **`MOC-0.7.5-HAL-PARITY-001` `36/36` `100.0%`** (`P3-05` Wi-Fi RSSI `IEEE80211_IOC_STA_INFO` aligned union, `P3-06` ConsoleKit2 `PrepareForSleep`/`Unlock`/`CloseSession` + hardware backlight fallback, `http_get_file_sync` via `/usr/bin/fetch`) in [`FAT/2026-12-05 FAT 0.7.5.txt`](../../FAT/2026-12-05%20FAT%200.7.5.txt))  
+> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026-2027  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-BSD-006` • **Revision `1.7`** (`2026-12-31` • **`MOC-0.8.0-RC1-SYNC-001` — `V0.8.0` RC1 CONCLUDED & FROZEN `984/984` `100.0%`** [FreeBSD GNOME `144/144`, FreeBSD KDE `144/144`, FreeBSD Labwc `139/139` = `427/427` `100.0%`]: `BsdPlatformRuntime.http_get_file_sync` unique `.tmp.<pid>.<time>` + `curl -L` + `st_size > 0`, `684/684` 10-language localization, `8/8` Firewall `GREEN`, `0` Gate 8 UAF, and FreeBSD `jemalloc` live verification of Zone 1 `AbstractMain.{close,delete}_dock()` strong-ref teardown fix in [`FAT/2026-12-31 FAT 0.8.0.txt`](../../FAT/2026-12-31%20FAT%200.8.0.txt))  
 > **Companion Master Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [HAL_BUSES.md](HAL_BUSES.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) *(Peer As-Built Contract)* • [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)
 
 ---
@@ -39,7 +39,7 @@
 | **MOC Identifier & Revision** | **`MOC-0.7.4-BSD-001` (`Rev 1.0` — 2026-11-22)** • Approval Authority: **Sergio Melas** (Maintainer) |
 | **Architectural Objective** | Deliver first-class native **FreeBSD** support (`v0.7.4` Public Beta 5) by plugging **`hal/BSD/`** (Zone 3C) directly into the existing **`wayplank_hal_kernel_*`** link-seam below **`hal/Freedesktop/`** (Zone 3A), with **zero edits to Zone 1 (`src/`, `lib/`, `vapi/core/`)** and **zero edits to Zone 2 (`hal/Interfaces/`)**. |
 | **Zone Purity & Isolation Law** | `hal/BSD/` **MUST NEVER** import `DbusBroker`, `DBus*`, `Xdg*`, `GtkLayerShell`, `KWin`, `Mutter`, `Labwc`, `/proc/`, `/sys/`, or `Win32`. `hal/Freedesktop/` **MUST NEVER** import `Bsd*` or `Linux*` classes directly. `hal/Linux/` **MUST** remain untouched except for a 1-line `false` stub if the optional network fallback link-seam (`#15`) is added. |
-| **GPLv3 File Header Law** | Every new file created under `hal/BSD/`, `vapi/bsd/`, `BuildBsd.sh`, and `BuildPkg.sh` is 100% original WayPlank code and **MUST** carry **ONLY** `Copyright (C) 2026 Sergio Melas` under GPLv3+ (never legacy 2011–2012 Plank copyright lines). |
+| **GPLv3 File Header Law** | Every new file created under `hal/BSD/`, `vapi/bsd/`, `BuildBsd.sh`, and `BuildPkg.sh` is 100% original WayPlank code and **MUST** carry **ONLY** `Copyright (C) 2026-2027 Sergio Melas` under GPLv3+ (never legacy 2011–2012 Plank copyright lines). |
 | **FAT Qualification Standard** | Every milestone `B1`–`B5` passes automated Gate 1 (8-Gate Firewall + `0` warnings + `0` Pitfall #14 UAFs) before live human Gate 2 verification on a FreeBSD Wayland session (`Labwc` and/or `KDE Plasma Wayland`) plus zero regression across Linux (`KWin`, `Mutter`, `Labwc`) and Windows 11. |
 
 ### 1.1 Document Revision History
@@ -50,6 +50,7 @@
 | **`1.1`** | `2026-11-25` | Sergio Melas | **As-Built Closure (`v0.7.4` Final Public Beta 5 — `100.0%` 7-Platform Qualified):** Closed Milestones `B1`–`B5` across all 3 FreeBSD Wayland compositors (GNOME/Mutter `138/138`, KDE Plasma 6/KWin `138/138`, Labwc `133/133` — including live dual-monitor `FAT 7.6`), Windows 11 (`137/137`), and Linux (`396/396`) = **`942/942` (`100.0% FROZEN`)** in [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt). |
 | **`1.4`** | `2026-12-03` | Sergio Melas | **`V0.7.4.2+` Frozen Sync (`970/970` `100.0%`, FreeBSD `421/421`):** Verified 16 C link-seam exports (adding `wayplank_hal_kernel_list_network_interfaces`), `ITrayBus` (`StatusNotifierHost`), Applications Menu (`PR #46`), and Labwc `ext-image-copy-capture-v1` (`#43`). |
 | **`1.5`** | `2026-12-06` | Sergio Melas | **`MOC-0.7.5-HAL-PARITY-001` & `MOC-0.7.5-SATIR-001` (`V0.7.5`):** Added aligned `IEEE80211_IOC_STA_INFO` Wi-Fi RSSI probing (`P3-05`) in `bsd-kernel-bridge.c`, ConsoleKit2 `PrepareForSleep`/`Unlock`/`CloseSession` & FreeBSD backlight fallback (`P3-06`), and `/usr/bin/fetch` `http_get_file_sync`; synced 16 link-seams and 18 built-in docklets. |
+| **`1.7`** | `2026-12-31` | Sergio Melas | **`MOC-0.8.0-RC1-SYNC-001` (`V0.8.0` RC1 As-Built Closure — `CONCLUDED & FROZEN` `984/984` `100.0%`, FreeBSD `427/427`):** Hardened `BsdPlatformRuntime.http_get_file_sync` with unique `.tmp.<pid>.<time>` staging, `curl -L` redirects, and `st_size > 0` check before `rename()`; FreeBSD `jemalloc` live-caught and verified the Zone 1 `AbstractMain.{close,delete}_dock()` strong-ref UAF fix (`FAT 14.6`); synced `684/684` 10-language localization, `8/8` Firewall `GREEN`, `0` Gate 8 UAF (`build/bsd/wayplank-0.8.0.pkg`). |
 
 ### 1.2 Zero-Hack Mandate & 100% Official FreeBSD Kernel APIs
 
@@ -63,7 +64,7 @@ Per [`Documentation/Architecture/README.md §1.1`](README.md):
 ```mermaid
 flowchart TD
     subgraph ZONE1 ["🎨 ZONE 1: 100% OS-Agnostic Core (src/ + lib/ + vapi/core/) — 0 Edits"]
-        CORE["Cairo Dock • 18 Docklets • 6-Layer Identity Solver • Multi-Dock • CustomName • ReleaseMetadata • 9-Language GResource"]
+        CORE["Cairo Dock • 18 Docklets • System Tray • 6-Layer Identity Solver • Multi-Dock • CustomName • ReleaseMetadata • 10-Language GResource"]
     end
 
     subgraph ZONE2 ["🔀 ZONE 2: Pure Vala Boundary Translators (hal/Interfaces/) — 0 Edits"]
@@ -202,7 +203,9 @@ Only **two** targeted, Linux-regression-free extensions are required in `hal/Fre
 | 13 | **Show Desktop** | `IWindowBackend.toggle_show_desktop()` (`KWin`/`Mutter`/`Labwc`) | 100% Native |
 | 14 | **Weather Forecast & Atlas** | `IPlatformRuntime.http_get_sync()` & `http_get_file_sync()` | Native FreeBSD base `/usr/bin/fetch` (+ `curl` fallback) |
 | 15 | **Session & Power** | `FreedesktopSessionPower` + `ConsoleKit2` | `ConsoleKit2` D-Bus + `swaylock`/`waylock` + `acpiconf -s 3` + `shutdown -p/-r now` |
-| 16 | **WayPlank Preferences** | Pure GTK3/Cairo + `latch-state.ini` | 100% Native |
+| 16 | **Applications Menu** | `XdgAppSystem` (XDG categories & `.desktop`) | 100% Native |
+| 17 | **World Clock** | `IPlatformRuntime.http_get_sync()` + Cairo solar atlas | Native FreeBSD base `/usr/bin/fetch` (+ `curl` fallback) + cross-OS DST |
+| 18 | **WayPlank Preferences** | Pure GTK3/Cairo + `latch-state.ini` | 100% Native |
 
 ---
 
@@ -244,4 +247,6 @@ sudo pkg install -y \
 - [x] **Milestone `B4` — Native FreeBSD `.pkg` Packaging (`builders/bsd/BuildPkg.sh`), `builders/{linux,bsd,windows}/` & `build/{linux,bsd,windows}/` Parity, 5-Pillar Audit:**
   - Delivered `builders/bsd/BuildPkg.sh` → `build/bsd/wayplank-<ver>.pkg` (`ABI FreeBSD:15:amd64`), verified all 7 deliverables across Linux (`BuildDeb.sh` + `BuildRpm.sh`), FreeBSD (`BuildBsd.sh` + `BuildPkg.sh`), and Windows (`BuildWin.sh` + `BuildNsis.sh`) `100% GREEN`, and passed the 5-Pillar Forensic Scan (`0` Pitfall #14 UAFs).
 - [x] **Milestone `B5` — Live 7-Platform ISA-88 FAT Qualification (`FAT 0.7.4`) & Release Closeout (`CONCLUDED & FROZEN 2026-11-25`):**
-  - Expanded [`FAT/Template/FAT Template.txt`](../../FAT/Template/FAT%20Template.txt) and signed [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt) across all **7 platforms** (**FreeBSD GNOME `138/138`**, **FreeBSD KDE `138/138`**, **FreeBSD Labwc `133/133`**, **Windows 11 `137/137`**, **Linux GNOME `134/134`**, **Linux KDE `134/134`**, **Linux Labwc `128/128`** = **`942/942` `100.0%`**, `0 [ko]`), live-certified dual-monitor `FAT 7.6` on all 7 platforms, and synchronized all release documentation atomically.
+  - Expanded [`FAT/Template/FAT Template.txt`](../../FAT/Template/FAT%20Template.txt) and signed [`FAT/2026-12-01 FAT 0.7.4.txt`](../../FAT/2026-12-01%20FAT%200.7.4.txt) across all **7 platforms** (`942/942` ➔ `970/970` in `V0.7.4.2+` with `ITrayBus` `StatusNotifierHost` & Labwc `ext-image-copy-capture-v1`, FreeBSD `421/421`), live-certified dual-monitor `FAT 7.6` on all 7 platforms, and synchronized all release documentation atomically.
+- [x] **`V0.7.5` (Public Beta 6 — `CONCLUDED & FROZEN` `2026-12-06`):** Closed `P3-05` aligned `IEEE80211_IOC_STA_INFO` Wi-Fi RSSI probing, `P3-06` ConsoleKit2 `PrepareForSleep`/`Unlock`/`CloseSession` + hardware backlight fallback, and `/usr/bin/fetch` `http_get_file_sync`, qualifying FreeBSD **`427/427`** (`984/984` 7-platform `100.0%` in [`FAT/2026-12-05 FAT 0.7.5.txt`](../../FAT/2026-12-05%20FAT%200.7.5.txt)).
+- [x] **`V0.8.0` (Release Candidate 1 — `CONCLUDED & FROZEN` `2026-12-31`):** Hardened `BsdPlatformRuntime.http_get_file_sync` with atomic `.tmp.<pid>.<time>` staging, `curl -L`, and `st_size > 0` validation; live-caught and verified the Zone 1 `AbstractMain.{close,delete}_dock()` strong-ref UAF fix under FreeBSD `jemalloc` (`FAT 14.6`); and froze FreeBSD at **`427/427` `100.0%`** (FreeBSD GNOME `144/144`, FreeBSD KDE `144/144`, FreeBSD Labwc `139/139` — **`984/984` 7-platform** in [`FAT/2026-12-31 FAT 0.8.0.txt`](../../FAT/2026-12-31%20FAT%200.8.0.txt), `684/684` 10 languages, `build/bsd/wayplank-0.8.0.pkg`).

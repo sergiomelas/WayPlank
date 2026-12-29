@@ -1,7 +1,7 @@
 [Release]
-Version=0.7.5
-Decoration=Public Beta 6
-Year=2026
+Version=0.8.0
+Decoration=Release Candidate 1
+Year=2026-2027
 ProgramName=WayPlank
 CopyrightHolder=Sergio Melas
 CopyrightEmail=sergiomelas@gmail.com
@@ -13,7 +13,7 @@ FullySupportedCompositors=KWin (KDE Plasma), GNOME Shell (Mutter), Labwc, Window
 PartiallySupportedCompositors=wlroots-compatible compositors
 
 [Credits]
-TabTitle=🚀 WayPlank (2026)
+TabTitle=🚀 WayPlank (2026-2027)
 Groups=lead;code;translators;artwork;qa
 
 [Credits:lead]
@@ -22,8 +22,8 @@ Layout=stacked
 Author1=Sergio Melas <sergiomelas@gmail.com>
 Documenter1=Sergio Melas <sergiomelas@gmail.com>
 Artist1=Sergio Melas <sergiomelas@gmail.com>
-Entry1=Sergio Melas | Wayland HAL, Core Engine, Identity & Multi-OS Architecture | https://github.com/sergiomelas | sergiomelas@gmail.com
-HallOfFame1=Lead Architect/Programmer & Maintainer: Sergio Melas (@sergiomelas — Wayland HAL, Core Engine, IT / ES / FR / CA)
+Entry1=Sergio Melas | Multi-OS HAL (Linux, FreeBSD & Windows), Core Engine & Identity | https://github.com/sergiomelas | sergiomelas@gmail.com
+HallOfFame1=Lead Architect/Programmer & Maintainer: Sergio Melas (@sergiomelas — Linux / FreeBSD / Windows HAL, Core Engine, IT / ES / FR / CA)
 
 [Credits:code]
 Heading=Code & Packaging
@@ -43,9 +43,10 @@ Entry2=史有虎 (IFtiger-hu) | 简体中文 (zh_CN) | https://github.com/IFtige
 Entry3=Renate Schwiedernoch (@reni001) | Deutsch (de) | https://github.com/reni001
 Entry4=Michailo Buchko (@Gabenoh) | Українська (uk) | https://github.com/Gabenoh
 Entry5=sfs (@sfs-pra) | Русский (ru) | https://github.com/sfs-pra
+Entry6=ds1s1s1 (@ds1s1s1) | العربية (ar) | https://github.com/ds1s1s1
 HallOfFame1=German (de) Localization: Renate Schwiedernoch (@reni001)
 HallOfFame2=Ukrainian (uk) Localization & Ergonomics: Michailo Buchko (@Gabenoh)
-HallOfFame3=Russian (ru) Localization: sfs (@sfs-pra)
+HallOfFame3=Arabic (ar) Localization (#52): ds1s1s1 (@ds1s1s1)
 
 [Credits:artwork]
 Heading=Themes & Artwork
@@ -64,4 +65,4 @@ Entry2=@tcliuqiang | Multi-Compositor Qualification & Testing | https://github.c
 Entry3=@winteriscariot | Multi-Monitor & Compositor Verification | https://github.com/winteriscariot
 Entry4=@Jolmas | Desktop Integration & Feedback | https://github.com/Jolmas
 Entry5=@polpodan | KDE Plasma 6 Edit Mode Coexistence (#27) | https://github.com/polpodan
-HallOfFame1=Multi-Compositor Qualification & Bug Hunting: @tcliuqiang, @winteriscariot, @Jolmas, @polpodan
+HallOfFame1=Multi-OS Qualification & Bug Hunting: @tcliuqiang, @winteriscariot, @Jolmas, @polpodan

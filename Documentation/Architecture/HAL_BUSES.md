@@ -2,8 +2,8 @@
 
 > **Canonical Specification for the Agnostic IPC, Event Bus & Telemetry Boundary Translator (`hal/Interfaces/`) — `D-Bus` ➔ Translator ➔ `Windows Bus`**  
 > **Pedigree:** Scattered Per-Widget `GLib.Bus.get_sync` & `/proc` Calls (`v0.7.0`–`v0.7.1.2`) ➔ Frozen Agnostic Bus/Telemetry Translators + `hal/{Freedesktop,Linux}/` (`v0.7.2` Public Beta 3) ➔ Native `hal/Windows/{Bus,Telemetry}/` Plug-In (`v0.7.3` Public Beta 4)  
-> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **ISA-88 Document Control & MOC:** `DOC-ARCH-BUS-003` • **Revision `2.8`** (`2026-12-06` • `V0.7.5` Public Beta 6 — **CONCLUDED & FROZEN `984/984` `100.0%` & `MOC-0.7.5-HAL-PARITY-001` `36/36` `100.0%` & `MOC-0.7.5-SATIR-001..005`**: Named Pipe IPC with owner-only SID DACL + monotonic `req_gen` + 500 ms cancellable overlapped drain + refcounted teardown, OS-dispatched Windows 7–11+ bidirectional DND (`IQuietHoursSettings` COM + WNF push / Registry fallback), `GLib.NetworkMonitor` + host-only `VMnet` filter, kernel `$Recycle.Bin\<SID>` `FileMonitor` live Trash sync, **zero-polling event-driven `Win32TrayBus`** (`RegisterWaitForSingleObject` PID exit watcher + `GLib.Mutex`), `StatusNotifierHost` Menu/SecondaryActivate/Scroll fallback, `DesktopThemeDbusService.get_font_scale_factor()`, KDE Plasma 6 DND, `BrightnessControl` `NO_AUTO_START` + FreeBSD hardware backlight fallback, ConsoleKit2 `PrepareForSleep`/`Unlock`/`CloseSession` & ordered DE/WM logout cascade, `VariantType("(b)")` validation, `CM_DEVCAP_SURPRISEREMOVALOK` (`0x80U`), and `IPlatformRuntime.http_get_file_sync`)  
+> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026-2027  
+> **ISA-88 Document Control & MOC:** `DOC-ARCH-BUS-003` • **Revision `2.9`** (`2026-12-31` • **`MOC-0.8.0-RC1-SYNC-001` — `V0.8.0` RC1 CONCLUDED & FROZEN `984/984` `100.0%` (`0` Zone 2 Edits) + Planned `V0.8.1` RC2 `org.wayplank.CinnamonBridge` Wire Contract (`§3.4b`, Issue `#50`):** Added Zone 1 System Tray Option B (`TrayMosaicDockItem` + `TrayPopupWindow`), `EjectorDockItem.notify_eject_failed()` error toast (`FAT 6.9`), atomic `http_get_file_sync`, Windows `HKCU`/`HKLM`/`WOW6432Node` + `StartupApproved\Run` Autostart GC (`FAT 15.4`/`15.6`), and added the `V0.8.1` RC2 Cinnamon/Muffin D-Bus bridge contract (`§3.4b` & `§3.6`, `0` RC1 code edits))  
 > **Companion Architecture Specifications:** [Master Architecture Overview (`README.md`)](README.md) • [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md) • [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md) • [HAL_LINUX_BACKEND.md](HAL_LINUX_BACKEND.md) • [HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md) • [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)  
 > **Single Source of Truth:** Master System & IPC Bus HAL reference linked by [README.md](../../README.md), [CONTRIBUTING.md](../../CONTRIBUTING.md), [HAL_COMPOSITORS.md](HAL_COMPOSITORS.md), [APPLICATION_IDENTITY_ENGINE.md](APPLICATION_IDENTITY_ENGINE.md), and [HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)  
 > **Staged Execution & Qualification Record (`v0.7.1.2` ➔ `v0.7.2` ➔ `v0.7.3.2` ➔ `V0.7.4.2`):**
@@ -11,6 +11,7 @@
 > - **Translator Freeze `v0.7.2` (Public Beta 3 — Concluded 2026-11-18, `100.0%` FAT Qualified `397/397`):** Unpacked and translated 100% of D-Bus `GLib.Variant` payloads, GVFS/XDG protocols, and Linux `/proc`/`/sys` telemetry behind frozen OS-blind domain contracts (`IBusBackend`, `ISystemTelemetry`, `IPlatformRuntime`) in `hal/Interfaces/`.
 > - **Windows Plug-In `v0.7.3` / `v0.7.3.2` (Public Beta 4 + Hotfix — Concluded 2026-11-22, `100.0%` 4-Platform FAT Qualified `529/529`):** Implemented and live-certified `hal/Windows/{Bus,Telemetry}/` using **Pure Baseline Win32 C APIs + Dynamic `GetProcAddress`** (`Win32AppMenuBus` + `Local State`, WinRT `GSMTC`, Registry `AppsUseLightTheme`, CoreAudio, WMI+`DXVA2`, `PowrProf`, `SHQueryRecycleBinW`, `DeviceIoControl` Ejector, `WinHTTP`, `BitBlt`/`PrintWindow` Screenshot, `CreateMutexW`, `WM_POWERBROADCAST`).
 > - **Concluded Release `V0.7.5` (Public Beta 6 — CONCLUDED & FROZEN `984/984` `100.0%`, `2026-12-06` — `MOC-0.7.5-HAL-PARITY-001` `36/36` `100.0%`):** Hardened Windows Named Pipe IPC (owner-only SID DACL, `CancelIoEx`+`GetOverlappedResult` teardown, monotonic `req_gen`, 500 ms cancellable overlapped drain, clean exit on consecutive `ConnectNamedPipe` errors), OS-dispatched Windows 7–11+ bidirectional DND (`IQuietHoursSettings` COM + WNF push / Registry fallback), `GLib.NetworkMonitor` + host-only `VMnet` filter, zero-polling event-driven `Win32TrayBus` (`RegisterWaitForSingleObject`), `CM_DEVCAP_SURPRISEREMOVALOK` (`0x80U`) ejector guard, Recycle Bin `DateDeleted` + kernel `$Recycle.Bin\<SID>` `FileMonitor` + `SHChangeNotifyRegister`, `StatusNotifierHost` Menu/SecondaryActivate/Scroll fallback, `DesktopThemeDbusService.get_font_scale_factor()`, KDE Plasma 6 DND, `BrightnessControl` `NO_AUTO_START` + FreeBSD backlight fallback, ConsoleKit2 signals/logout & ordered DE/WM logout cascade, `VariantType("(b)")` signal checks, and `IPlatformRuntime.http_get_file_sync`.
+> - **Concluded Release `V0.8.0` (Release Candidate 1 — CONCLUDED & FROZEN `984/984` `100.0%`, `2026-12-31` — `MOC-0.8.0-RC1-SYNC-001`):** Added Zone 1 `TrayPopupWindow` + `TrayMosaicDockItem` Option B (`Popup 2×2`) consuming frozen `ITrayBus`, `EjectorDockItem.notify_eject_failed()` busy/failure desktop error toast (`FAT 6.9`, `Win32Telemetry` clean empty-detail fallback), cross-OS `http_get_file_sync` atomic download hardening, and Windows `HKCU`/`HKLM`/`WOW6432Node` + `StartupApproved\Run` self-healing & deduplicating Autostart GC (`FAT/2026-12-31 FAT 0.8.0.txt`).
 
 ---
 
@@ -27,15 +28,16 @@
   - [3.2 KDE Plasma 6 Data-Path: In-Compositor KWin ECMAScript (`KWinBridge.vala` ⟷ `org.wayplank.KWinBridge`)](#32-kde-plasma-6-data-path-in-compositor-kwin-ecmascript-kwinbridgevala--orgwayplankkwinbridge)
   - [3.3 GNOME Shell Data-Path: Companion JS Extension (`wayplank-bridge@wayplank.org` ⟷ `org.wayplank.GnomeBridge`)](#33-gnome-shell-data-path-companion-js-extension-wayplank-bridgewayplankorg--orgwayplankgnomebridge)
   - [3.4 Labwc / wlroots Data-Path: Direct Wayland Wire Protocol (`zwlr_foreign_toplevel_management_v1` & `gtk-layer-shell`)](#34-labwc--wlroots-data-path-direct-wayland-wire-protocol-zwlr_foreign_toplevel_management_v1--gtk-layer-shell)
+  - [3.4b Cinnamon / Muffin Wayland Data-Path (Planned `V0.8.1` RC2): Companion GJS Extension (`wayplank-bridge@wayplank.org` ⟷ `org.wayplank.CinnamonBridge`)](#34b-cinnamon--muffin-wayland-data-path-planned-v081-rc2-companion-gjs-extension-wayplank-bridgewayplankorg--orgwayplankcinnamonbridge)
   - [3.5 Windows 7 ⟷ 11+ Data-Path (`v0.7.3`): Pure Baseline `Win32` + Dynamic `GetProcAddress(DWM)` Scene-Graph Bus (`hal/Windows/`)](#35-windows-7--11-data-path-v073-pure-baseline-win32--dynamic-getprocaddressdwm-scene-graph-bus-halwindows)
-  - [3.6 4-Way Compositor Geometry & Positioning Data-Path Matrix](#36-4-way-compositor-geometry--positioning-data-path-matrix)
+  - [3.6 5-Way Compositor Geometry & Positioning Data-Path Matrix](#36-5-way-compositor-geometry--positioning-data-path-matrix)
 - [4. Driver 1: Freedesktop `D-Bus` & Linux Telemetry Backend (`hal/Freedesktop/` + `hal/Linux/` — Frozen in `v0.7.2`)](#4-driver-1-freedesktop-d-bus--linux-telemetry-backend-halfreedesktop--hallinux--frozen-in-v072)
   - [4.1 Shared Connection Pool & `NameOwnerChanged` / PID Cache (`DbusBroker`)](#41-shared-connection-pool--nameownerchanged--pid-cache-dbusbroker)
   - [4.2 Event-Driven Chrome/Chromium Multi-Profile Introspection (`com.canonical.dbusmenu` `id=61` + `Local State`)](#42-event-driven-chromechromium-multi-profile-introspection-comcanonicaldbusmenu-id61--local-state)
   - [4.3 Complete Audit of Freedesktop D-Bus, XDG & Linux Telemetry Endpoints](#43-complete-audit-of-freedesktop-d-bus-xdg--linux-telemetry-endpoints)
 - [5. Driver 2: Native `Windows Bus` & Telemetry Backend (`hal/Windows/{Bus,Telemetry}/` — Plugged in `v0.7.3`)](#5-driver-2-native-windows-bus--telemetry-backend-halwindowsbustelemetry--plugged-in-v073)
 - [6. 1:1 Cross-OS Equivalence & Translator Hook-Up Matrix (`D-Bus/Linux` ⟷ `hal/Interfaces/` ⟷ `Windows Bus`)](#6-11-cross-os-equivalence--translator-hook-up-matrix-d-buslinux--halinterfaces--windows-bus)
-- [7. Multi-OS Bus Consolidation Roadmap (`v0.7.2` ➔ `v0.7.3` ➔ `v0.7.4` — Complete)](#7-multi-os-bus-consolidation-roadmap-v072--v073--v074--complete)
+- [7. Multi-OS Bus Consolidation & Release Candidate Roadmap (`v0.7.2` ➔ `V0.8.0` RC1 ➔ `V0.8.1` RC2)](#7-multi-os-bus-consolidation--release-candidate-roadmap-v072--v080-rc1--v081-rc2)
 
 ---
 
@@ -52,6 +54,7 @@
 | **`2.4`** | `2026-11-25` | Sergio Melas | **`v0.7.4` Final Public Beta 5 Closure (`942/942` `100.0%` 7-Platform Qualified):** Unified `FreedesktopSessionPower.vala` (`systemd-logind` + `ConsoleKit2`/`acpiconf`/`shutdown`), plugged native FreeBSD `hal/BSD/` kernel telemetry (`libprocstat`, OpenZFS ARC, `libdevstat`, ACPI, OSS `/dev/mixer*`, `<sys/backlight.h>`, `getifaddrs`/`PF_ROUTE`), added multi-OS priority Network + live 1s RX/TX (`LinuxNetworkTelemetry.vala`, `NetworkManagerDbusService.vala`, `bsd-kernel-bridge.c`, `Win32Telemetry.vala`), and hardened Windows 4-tier brightness (`WMI Active==TRUE` ➔ `\\.\LCD` IOCTL ➔ `DXVA2` High-Level ➔ `VCP 0x10`, `G_LOCK`, async coalesced scroll writer, `ProbeVersion=2` — Issue `#38`). |
 | **`2.6`** | `2026-12-03` | Sergio Melas | **`MOC-0.7.4-TRAY-002` (`V0.7.4.2+` System Tray `ITrayBus` — `PR #47` & `Win32TrayBus`):** Added Zone 2 **`ITrayBus`** (`TrayItemInfo`, `TrayMenuNode`, `NullTrayBus`, `Hal.Tray`, `PlatformCapabilities.supports_system_tray`); implemented Zone 3A **`StatusNotifierHost`** (`org.kde.StatusNotifierWatcher` / `StatusNotifierItem` / `com.canonical.dbusmenu` with bounded `350 ms` timeout & `Cancellable` teardown for Linux & FreeBSD) and Zone 3D **`Win32TrayBus`** (lightweight Windows background-app tray bridge reusing `Win32AppSystem` + `Hal.Windows` with zero extra DLLs and zero `explorer.exe` hooks). |
 | **`2.7`** | `2026-12-06` | Sergio Melas | **`MOC-0.7.5-HAL-PARITY-001` & `MOC-0.7.5-SATIR-001..005` (`V0.7.5` Full-HAL Zero-Stub Bus & Telemetry Parity):** Upgraded Windows Named Pipe IPC (`FILE_FLAG_FIRST_PIPE_INSTANCE`, `PIPE_REJECT_REMOTE_CLIENTS`, owner-only SID DACL, refcounted teardown with `CancelIoEx`+`GetOverlappedResult`, monotonic `req_gen`, 500 ms cancellable overlapped drain, clean exit on fatal connect errors with zero `Sleep()`), real HKCU DND write/watch & `GLib.NetworkMonitor`, **zero-polling event-driven `Win32TrayBus`** (`RegisterWaitForSingleObject` PID exit watcher + `Win32AppBridge.enum_processes()` + `GLib.Mutex`), `CM_DEVCAP_SURPRISEREMOVALOK` (`0x80U`) fail-closed ejector guard, Recycle Bin `DateDeleted` + `SHChangeNotifyRegister`, `StatusNotifierHost` Menu/SecondaryActivate/Scroll fallback, `DesktopThemeDbusService.get_font_scale_factor()`, KDE Plasma 6 DND, `BrightnessControl` `DBusCallFlags.NO_AUTO_START` + FreeBSD hardware backlight fallback, ConsoleKit2 `PrepareForSleep`/`Unlock`/`CloseSession` + ordered DE/WM logout cascade, `VariantType("(b)")` validation, and `IPlatformRuntime.http_get_file_sync`. |
+| **`2.9`** | `2026-12-31` | Sergio Melas | **`MOC-0.8.0-RC1-SYNC-001` (`V0.8.0` RC1 As-Built Closure — `984/984` `100.0%` Frozen + Planned `V0.8.1` RC2 Cinnamon/Muffin Wire Contract):** Added Zone 1 `TrayMosaicDockItem` + `TrayPopupWindow`, `EjectorDockItem.notify_eject_failed()` error toast (`FAT 6.9`), cross-OS atomic `http_get_file_sync`, Windows `HKCU`/`HKLM`/`WOW6432Node` + `StartupApproved\Run` Autostart GC (`FAT 15.4`/`15.6`), and added `§3.4b` + `§3.6` column specifying the `org.wayplank.CinnamonBridge` D-Bus protocol and `org.Cinnamon.ReloadXlet` lifecycle symmetrically alongside KWin (`§3.2`), Mutter (`§3.3`), Labwc (`§3.4`), and Windows (`§3.5`) for `V0.8.1` RC2 (Issue `#50`, zero RC1 code edits). |
 
 > [!IMPORTANT]
 > **THE SYSTEM BUS & AGNOSTIC TRANSLATOR PRIME DIRECTIVE:**  
@@ -147,7 +150,7 @@ The Zone 1 Core hooks into Zone 2 exclusively through pure, OS-blind Vala transl
    - Struct: `LauncherBadgeState` (`launcher_uri`, `count`, `count_visible`, `progress`, `progress_visible`, `urgent`).
    - Signal: `badge_state_changed (string sender_id, LauncherBadgeState state)`, `sender_vanished (string sender_id)`.
    - `ApplicationDockItemProvider` implements `ILauncherBadgeClient` receiving pre-unpacked `LauncherBadgeState` — **zero `'(sa{sv})'` `GLib.Variant` unpacking in `lib/`** (with KDE DND `Inhibited` state suppressing launcher badges on Plasma).
-7. **`ISystemTelemetry` (9 Pure Hardware, Storage & Session Providers for the 16 Docklets):**
+7. **`ISystemTelemetry` (9 Pure Hardware, Storage & Session Providers for the 18 Built-in Docklets):**
    - `ISessionPowerProvider` (`SessionDockItem` + `SessionWindow` 3×3 power actions & `can_hibernate` / `can_hybrid_sleep` / `can_reboot_to_firmware` flags).
    - `IBatteryProvider`, `IAudioProvider`, `IBrightnessProvider` *(Zone 1 `PreferencesWindow` & `PreferencesDockItem` honor `IBrightnessProvider.is_available()` symmetrically with `PlatformCapabilities.supports_system_tray` — disabling the Brightness toggle when no backlight/DDC-CI hardware exists while keeping `BrightnessDockItem.is_valid() == true` so an active docklet's right-click menu never bricks on monitor hot-unplug)*, `INetworkProvider` (including `NetworkInterfaceInfo` / `list_interfaces_sync()` for multi-interface priority & 64-bit RX/TX byte counters), `ICpuMemoryProvider`, `IScreenshotProvider`.
    - **`ITrashProvider`** (`TrashItemInfo` struct: `id`, `display_name`, `original_path`, `deletion_date`, `is_directory`; `trash_changed ()`, `get_item_count ()`, `list_items ()`, `move_uri_to_trash (uri)`, `restore_item (id)`, `empty_trash ()`, `open_trash_ui ()` — eliminates GVFS `trash:///`, `~/.local/share/Trash`, and `file.trash()` from `TrashDockItem.vala`).
@@ -219,6 +222,12 @@ flowchart TD
         WLR_WIRE["zwlr_foreign_toplevel_management_v1 + zwlr_layer_shell_v1 — Margins, Exclusive Zone & /proc PID Resolver"];
     end
 
+    subgraph MUFFIN_PATH ["🌿 Cinnamon / Muffin Data-Path (Planned V0.8.1 RC2 — #50)"]
+        MUFFIN_EXT["wayplank-bridge@wayplank.org GJS — Meta.get_window_actors, Meta.later_add(BEFORE_REDRAW), addChrome, Meta.ShapedTexture"];
+        MUFFIN_DBUS["Session D-Bus: org.wayplank.CinnamonBridge + org.Cinnamon.ReloadXlet"];
+        MUFFIN_EXT <--> MUFFIN_DBUS;
+    end
+
     subgraph WIN32_PATH ["🪟 Windows 7 ⟷ 11+ Data-Path (v0.7.3 Pure Win32 + Dynamic DWM)"]
         WIN_HOOK["SetWinEventHook OUTOFCONTEXT — CREATE / DESTROY / FOREGROUND / NAMECHANGE / LOCATIONCHANGE >=50ms"];
         WIN_DWM["GetWindowRect + GetProcAddress(DwmGetWindowAttribute) + SetWindowPos + SHAppBarMessage + PrintWindow"];
@@ -232,6 +241,7 @@ flowchart TD
     IFACE_GEO ==>|"KDE Plasma 6"| KWIN_DBUS;
     IFACE_GEO ==>|"GNOME Shell"| GNOME_DBUS;
     IFACE_GEO ==>|"Labwc / wlroots"| WLR_WIRE;
+    IFACE_GEO -.->|"Cinnamon Wayland (Planned V0.8.1 RC2)"| MUFFIN_DBUS;
     IFACE_GEO ==>|"Windows 7 ⟷ 11+ — v0.7.3"| WIN_HOOK;
 ```
 
@@ -278,6 +288,24 @@ On GNOME Shell (Mutter 45–48+), the companion extension **`wayplank-bridge@way
 
 ---
 
+### 3.4b Cinnamon / Muffin Wayland Data-Path (Planned `V0.8.1` RC2): Companion GJS Extension (`wayplank-bridge@wayplank.org` ⟷ `org.wayplank.CinnamonBridge`)
+
+Specified for **`V0.8.1` / RC2** (Issue `#50`; compositor architecture & safety invariants in [`HAL_COMPOSITORS.md §3.2`](HAL_COMPOSITORS.md#32-cinnamon--muffin-wayland-design-before-build-blueprint-v081--rc2-target--issue-50)), the Cinnamon Wayland companion GJS extension deploys to `~/.local/share/cinnamon/extensions/wayplank-bridge@wayplank.org/`, activates via GSettings `org.cinnamon` `enabled-extensions` + `org.Cinnamon.ReloadXlet("wayplank-bridge@wayplank.org", "EXTENSION")`, and exports `/org/wayplank/CinnamonBridge` on session D-Bus name `org.wayplank.CinnamonBridge` strictly via `DbusBroker` (Firewall Gate 7 compliant):
+
+| D-Bus Member (`org.wayplank.CinnamonBridge`) | Signature | Behavior on Cinnamon / Muffin Wayland (`cinnamon-6.6+` / `muffin-6.6+`) |
+| :--- | :--- | :--- |
+| **`GetWindows()`** | `→ (s json)` | Enumerates `Meta.get_window_actors(global.display)` excluding exact-classified internal WayPlank surfaces, returning normalized JSON (`id`, `pid`, `wm_class`, `wm_class_instance`, `gtk_app_id`, `title`, `x`, `y`, `w`, `h`, `minimized`, `active`, `maximized`, `fullscreen`, `urgent`, `monitor`, `workspace`, `current_workspace`, `is_dialog`, `skip_taskbar`). |
+| **`PerformAction(id, action)`** | `(s, i) → (b)` | Dispatches `ACTIVATE` (`activate_with_workspace`), `TOGGLE`, `MINIMIZE`, `MAXIMIZE`, `RESTORE`, `CLOSE` (`win.delete(global.get_current_time())`). |
+| **`ToggleShowDesktop()`** | `→ (b)` | Invokes `global.workspace_manager.toggle_desktop(global.get_current_time())`. |
+| **`PositionDockFor(dock_key, x, y, w, h)`** | `(s, i, i, i, i) → (b)` | Moves/resizes mapped `wayplank` (`dock1`–`dock4`) via `win.move_resize_frame(false, x, y, w, h)` inside `Meta.later_add(Meta.LaterType.BEFORE_REDRAW, ...)`, enforcing `make_above()` and `stick()`. |
+| **`PositionHoverFor(pid, kind, x, y, w, h)`** | `(i, s, i, i, i, i) → (b)` | Positions `wayplank-hover`, `wayplank-folder-menu`, `wayplank-hover-cards`, and `wayplank-poof` strictly when mapped and exact-classified. |
+| **`SetReserveSpaceFor(dock_key, enabled, thickness, pos, mon_x, mon_y, mon_w, mon_h)`** | `(s, b, i, i, i, i, i, i) → (b)` | 3-way idempotent synthetic `Clutter.Actor` strut via `Main.layoutManager.addChrome(actor, { affectsStruts: true, affectsInputRegion: false })` anchored strictly to physical `Main.layoutManager.monitors[idx]` (accounting for 4-edge Cinnamon panels via `Main.panelManager.panels`). |
+| **`ReleaseDock(dock_key)`** | `(s) → (b)` | Destroys the synthetic strut actor for `dock_key` (`Close This Dock` / `Delete This Dock` / clean shutdown). |
+| **`CaptureWindow(id, dest_path)`** | `(s, s) → (b)` | Non-focus-stealing live RGBA capture via `meta_window_actor_get_texture(actor)` → `Meta.ShapedTexture.get_image(clip)` to `$XDG_RUNTIME_DIR` PNG (decoded in RAM by `DrawingService.load_png_pixbuf_fast()`). |
+| **`WindowsChanged`** *(signal)* | `()` | Coalesced `50 ms` debounced signal on window open/close/focus/minimize/title/workspace/geometry changes. |
+
+---
+
 ### 3.5 Windows 7 ⟷ 11+ Data-Path (`v0.7.3`): Pure Baseline `Win32` + Dynamic `GetProcAddress(DWM)` Scene-Graph Bus (`hal/Windows/`)
 
 Because WayPlank renders **100% of its dock graphics, parabolic zoom, 35 visual effects, badges, tooltips, folder drawers, and preview cards in software via Cairo**, `hal/Windows/` requires **zero version-locked UI frameworks** (no WPF, no UWP XAML, no WinUI 3), running a single `wayplank.exe` binary unmodified across **`Windows 7 ⟷ 11+ & Future Windows`** via baseline Win32 APIs + dynamic `GetProcAddress`:
@@ -293,16 +321,16 @@ Because WayPlank renders **100% of its dock graphics, parabolic zoom, 35 visual 
 
 ---
 
-### 3.6 4-Way Compositor Geometry & Positioning Data-Path Matrix
+### 3.6 5-Way Compositor Geometry & Positioning Data-Path Matrix
 
-| Translator Operation (`hal/Interfaces/`) | KDE Plasma 6 (`KWinBridge` JS + D-Bus) | GNOME Shell (`wayplank-bridge` JS + D-Bus) | Labwc / wlroots (Wayland Wire Socket) | Windows `7 ⟷ 11+` (`v0.7.3` Pure Win32 + Dynamic `DWM`) |
-| :--- | :--- | :--- | :--- | :--- |
-| **`IDockShell.configure_dock_geometry`** | `gtk-layer-shell` (`TOP` layer + edge anchors) | Extension `PositionDock()` (`move_resize_frame` on `monitor_geometry`) | `gtk-layer-shell` (`TOP` layer + edge anchors) | `SetWindowPos(HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE)` |
-| **`IDockShell.update_exclusive_zone`** | `gtk_layer_shell_set_exclusive_zone(thickness)` | Extension `Main.layoutManager.addChrome({ affectsStruts: true })` | `gtk_layer_shell_set_exclusive_zone(thickness)` | `SHAppBarMessage(ABM_NEW / ABM_SETPOS)` |
-| **`IDockShell.apply_input_region` (`#34`)** | `window.input_shape_combine_region(region)` | `window.input_shape_combine_region(region)` | `window.input_shape_combine_region(region)` | `SetWindowRgn` + `WM_NCHITTEST` (`HTTRANSPARENT`) |
-| **`IDockShell.position_popup_surface` & `place_transient_overlay`** | `gtk-layer-shell` margins + `PositionHover` (`PoofWindow` VSync 3-Beat) | Extension `PositionHover(exact_title, x, y)` (`move_frame`) | `gtk-layer-shell` edge anchors + margins (`supports_poof_overlay = false`) | `SetWindowPos(popup_hwnd, HWND_TOPMOST, x, y, ...)` |
-| **`IWindowBackend` Foreign Window Rect** | KWin JS `client.frameGeometry` | Extension JS `win.get_frame_rect()` | Output-scoped (`dock_output`) approximation (`t->active`) | `DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)` / `GetWindowRect` |
-| **`IThumbnailProvider` Live Capture** | `org.kde.KWin.ScreenShot2` UNIX pipe (`alpha = 255`) | Extension `CaptureWindowPreview` via `/dev/shm/*.png` | On-demand `wl_shm` via `ext-image-copy-capture-v1` (+ `frame_transform` upright rotation) on Labwc/wlroots `0.20+` (`#43`; icon cards on `< 0.20`) | `PrintWindow(PW_RENDERFULLCONTENT)` / `BitBlt` (`alpha = 255`) |
+| Translator Operation (`hal/Interfaces/`) | KDE Plasma 6 (`KWinBridge` JS + D-Bus) | GNOME Shell (`wayplank-bridge` JS + D-Bus) | Labwc / wlroots (Wayland Wire Socket) | Cinnamon / Muffin *(Planned `V0.8.1` RC2 — `#50`)* | Windows `7 ⟷ 11+` (`v0.7.3` Pure Win32 + Dynamic `DWM`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`IDockShell.configure_dock_geometry`** | `gtk-layer-shell` (`TOP` layer + edge anchors) | Extension `PositionDock()` (`move_resize_frame` on `monitor_geometry`) | `gtk-layer-shell` (`TOP` layer + edge anchors) | Extension `PositionDockFor()` (`move_resize_frame` via `Meta.later_add(BEFORE_REDRAW)`) | `SetWindowPos(HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE)` |
+| **`IDockShell.update_exclusive_zone`** | `gtk_layer_shell_set_exclusive_zone(thickness)` | Extension `Main.layoutManager.addChrome({ affectsStruts: true })` | `gtk_layer_shell_set_exclusive_zone(thickness)` | Extension `Main.layoutManager.addChrome({ affectsStruts: true })` + 4-edge `Main.panelManager.panels` offset | `SHAppBarMessage(ABM_NEW / ABM_SETPOS)` |
+| **`IDockShell.apply_input_region` (`#34`)** | `window.input_shape_combine_region(region)` | `window.input_shape_combine_region(region)` | `window.input_shape_combine_region(region)` | `window.input_shape_combine_region(region)` | `SetWindowRgn` + `WM_NCHITTEST` (`HTTRANSPARENT`) |
+| **`IDockShell.position_popup_surface` & `place_transient_overlay`** | `gtk-layer-shell` margins + `PositionHover` (`PoofWindow` VSync 3-Beat) | Extension `PositionHover(exact_title, x, y)` (`move_frame`) | `gtk-layer-shell` edge anchors + margins (`supports_poof_overlay = false`) | Extension `PositionHoverFor(pid, kind, x, y, w, h)` (`move_frame` on mapped exact-classified surface) | `SetWindowPos(popup_hwnd, HWND_TOPMOST, x, y, ...)` |
+| **`IWindowBackend` Foreign Window Rect** | KWin JS `client.frameGeometry` | Extension JS `win.get_frame_rect()` | Output-scoped (`dock_output`) approximation (`t->active`) | Extension GJS `Meta.get_window_actors` → `win.get_frame_rect()` | `DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)` / `GetWindowRect` |
+| **`IThumbnailProvider` Live Capture** | `org.kde.KWin.ScreenShot2` UNIX pipe (`alpha = 255`) | Extension `CaptureWindowPreview` via `/dev/shm/*.png` | On-demand `wl_shm` via `ext-image-copy-capture-v1` (+ `frame_transform` upright rotation) on Labwc/wlroots `0.20+` (`#43`; icon cards on `< 0.20`) | Extension `CaptureWindow()` via `Meta.ShapedTexture.get_image()` → `$XDG_RUNTIME_DIR` PNG (`load_png_pixbuf_fast()`) | `PrintWindow(PW_RENDERFULLCONTENT)` / `BitBlt` (`alpha = 255`) |
 
 ---
 
@@ -412,7 +440,7 @@ flowchart TD
 
 ---
 
-## 7. Multi-OS Bus Consolidation Roadmap (`v0.7.2` ➔ `v0.7.3` ➔ `v0.7.4` — Complete)
+## 7. Multi-OS Bus Consolidation & Release Candidate Roadmap (`v0.7.2` ➔ `V0.8.0` RC1 ➔ `V0.8.1` RC2)
 
 ### Phase 1 — `v0.7.2` (Public Beta 3): Agnostic Bus/Telemetry Translators & Linux Freeze (`MOC-0.7.2-HAL-001`)
 1. **[x] Step B1 (`hal/Interfaces/{IBusBackend,ISystemTelemetry,IPlatformRuntime}.vala` — Move 3):** Froze all pure Vala bus, telemetry, and runtime translator contracts.
@@ -425,3 +453,12 @@ flowchart TD
 
 ### Phase 3 — `v0.7.4` (Final Public Beta 5): Native FreeBSD Kernel Telemetry & Priority Network (`hal/BSD/`)
 6. **[x] Step B6 (`BsdKernelBootstrap.vala`, `bsd-kernel-bridge.{c,h}`, `FreedesktopSessionPower.vala`, Priority Network & Windows 4-Tier Brightness `#38` — Qualified `942/942` across 7 Platforms):** Plugged native FreeBSD `libprocstat`/OpenZFS ARC/`libdevstat`/ACPI/OSS/`<sys/backlight.h>`/`getifaddrs`+`PF_ROUTE`/`ConsoleKit2` drivers with zero `/proc` and zero `/sys` ([HAL_BSD_BACKEND.md](HAL_BSD_BACKEND.md)) and hardened Windows 4-tier brightness ([HAL_WINDOWS_BACKEND.md](HAL_WINDOWS_BACKEND.md)).
+
+### Phase 4 — `V0.7.4.2+` & `V0.7.5` (Public Beta 5 Hotfix & Beta 6 — CONCLUDED & FROZEN `984/984`): `ITrayBus` & Full-HAL Zero-Stub Parity (`36/36`)
+7. **[x] Step B7 (`ITrayBus`, `StatusNotifierHost`, `Win32TrayBus` & `MOC-0.7.5-HAL-PARITY-001` — Qualified `984/984`):** Added the 8th Zone 2 contract `ITrayBus` (`PR #47` / zero-polling `RegisterWaitForSingleObject` `Win32TrayBus`), hardened Windows Named Pipe DACL/overlapped teardown, added OS-dispatched Win7–11+ `IQuietHoursSettings` + WNF DND, kernel `$Recycle.Bin\<SID>` `FileMonitor`, `CM_DEVCAP_SURPRISEREMOVALOK` ejector guard, ConsoleKit2 resume/logout signals, and `IPlatformRuntime.http_get_file_sync`.
+
+### Phase 5 — `V0.8.0` (Release Candidate 1 — CONCLUDED & FROZEN `984/984` `100.0%`, `2026-12-31`): RC1 Bus & Runtime Hardening (`MOC-0.8.0-RC1-SYNC-001`)
+8. **[x] Step B8 (`TrayPopupWindow` Option B, `Ejector` Toast, Atomic `http_get_file_sync` & Windows Autostart GC):** Shipped Zone 1 `TrayMosaicDockItem` + `TrayPopupWindow` consuming frozen `ITrayBus` (`0` Zone 2/3 edits), `EjectorDockItem.notify_eject_failed()` busy/failure desktop error toast via `INotificationBus` (`FAT 6.9`), cross-OS atomic `http_get_file_sync` hardening (`.tmp.<pid>.<time>` + `curl -L` + `st_size > 0` / Windows `read_err`), and Windows `HKCU`/`HKLM`/`WOW6432Node` + `StartupApproved\Run` self-healing & deduplicating Autostart GC (`FAT 15.4`/`15.6`).
+
+### Phase 6 — `V0.8.1` (Release Candidate 2 — Planned): Cinnamon / Muffin Wayland Bridge on `DbusBroker` (Issue `#50`)
+9. **[ ] Step B9 (`org.wayplank.CinnamonBridge` & `org.Cinnamon.ReloadXlet` — Design-Before-Build [`§3.4b`](#34b-cinnamon--muffin-wayland-data-path-planned-v081-rc2-companion-gjs-extension-wayplank-bridgewayplankorg--orgwayplankcinnamonbridge) & [`HAL_COMPOSITORS.md §3.2`](HAL_COMPOSITORS.md#32-cinnamon--muffin-wayland-design-before-build-blueprint-v081--rc2-target--issue-50)):** Route Cinnamon Wayland extension lifecycle (`org.Cinnamon.ReloadXlet`) and bridge IPC (`org.wayplank.CinnamonBridge`) exclusively through the existing shared `DbusBroker` session bus with `0` edits to Zone 1 Core or Zone 2 `hal/Interfaces/`.

@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -106,7 +106,7 @@ namespace Plank
 		// new URL, so updated bridge code goes live on WayPlank restart without logout/login.
 		const string EXTENSION_LOADER_JS = """//
 //  Wayplank Bridge GNOME Shell Extension - versioned implementation loader
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //  Part of Wayplank - native Wayland dock
 //
 
@@ -169,7 +169,7 @@ export default class WayplankBridgeLoader extends Extension {
 		// Bridge implementation, deployed as impl-<hash>.js and imported by EXTENSION_LOADER_JS.
 		const string EXTENSION_JS = """//
 //  Wayplank Bridge GNOME Shell Extension
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //  Part of Wayplank - native Wayland dock
 //
 

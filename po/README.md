@@ -1,7 +1,7 @@
 # 🌍 WayPlank Monolithic Localization & Internationalization Guide
 
 > **Project:** WayPlank (Lightweight native Wayland dock based on Plank architecture)  
-> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026
+> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026-2027
 
 WayPlank is designed from the ground up as a high-performance, standalone, and monolithic Wayland desktop dock. Unlike legacy applications that depend on scattered filesystem paths (`/usr/share/locale/<lang>/LC_MESSAGES/...`), WayPlank's localization architecture is designed to be **100% SELF-CONTAINED** and **EMBEDDED** directly into the single binary executable (`wayplank`).
 
@@ -13,26 +13,26 @@ WayPlank will **NEVER** be distributed as a multi-file bundle requiring external
 
 ---
 
-## 1. 🗣️ Supported Languages & Status (671 / 671 Strings Qualified — 100%)
+## 1. 🗣️ Supported Languages & Status (684 / 684 Strings — 100%)
 
 | # | Language | Locale | Contributor & Reviewer | Status |
 | :---: | :--- | :---: | :--- | :---: |
-| 1 | **简体中文** (Simplified Chinese) | `zh_CN` | 史有虎 (IFtiger-hu) `<2212363803@qq.com>` | **100% Translated** (671/671) |
-| 2 | **Italiano** (Italian) | `it` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (671/671) |
-| 3 | **Español** (Spanish) | `es` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (671/671) |
-| 4 | **Français** (French) | `fr` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (671/671) |
-| 5 | **Català** (Catalan) | `ca` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (671/671) |
-| 6 | **Deutsch** (German) | `de` | Renate Schwiedernoch `<renate.schwiedernoch@gmail.com>` | **100% Translated** (671/671) |
-| 7 | **Українська** (Ukrainian) | `uk` | Michailo Buchko `<mixabuchko@gmail.com>` | **100% Translated** (671/671) |
-| 8 | **Русский** (Russian) | `ru` | sfs `<sfslinux@gmail.com>` | **100% Translated** (671/671) |
-| 9 | **العربية** (Arabic) | `ar` | ds1s1s1 | **100% Translated** (671/671) |
+| 1 | **简体中文** (Simplified Chinese) | `zh_CN` | 史有虎 (IFtiger-hu) `<2212363803@qq.com>` | **100% Translated** (684/684) |
+| 2 | **Italiano** (Italian) | `it` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (684/684) |
+| 3 | **Español** (Spanish) | `es` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (684/684) |
+| 4 | **Français** (French) | `fr` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (684/684) |
+| 5 | **Català** (Catalan) | `ca` | Sergio Melas `<sergiomelas@gmail.com>` | **100% Translated** (684/684) |
+| 6 | **Deutsch** (German) | `de` | Renate Schwiedernoch `<renate.schwiedernoch@gmail.com>` | **100% Translated** (684/684) |
+| 7 | **Українська** (Ukrainian) | `uk` | Michailo Buchko `<mixabuchko@gmail.com>` | **100% Translated** (684/684) |
+| 8 | **Русский** (Russian) | `ru` | sfs `<sfslinux@gmail.com>` | **100% Translated** (684/684) |
+| 9 | **العربية** (Arabic) | `ar` | ds1s1s1 | **100% Translated** (684/684) |
 | 10 | **English** | `en` | Native in-source fallback language | **100% Native** (Zero files needed) |
 
 ---
 
-## 2. 🗺️ Monolithic Integration Architecture & Step-by-Step Implementation (Public Beta 6 `V0.7.5`)
+## 2. 🗺️ Monolithic Integration Architecture & Step-by-Step Implementation (`V0.8.0` RC1)
 
-In **WayPlank Public Beta 6 (`V0.7.5`)**, all 8 translation catalogs (`671/671` strings — 100%, plus native English = **9 languages**) and generation tools are maintained in the `po/` directory for monolithic in-memory `GResource` integration across Linux (`build/linux/wayplank`), FreeBSD (`build/bsd/wayplank`), and Windows (`build/windows/wayplank.exe`).
+In **WayPlank `V0.8.0` RC1**, all 9 translation catalogs (`684/684` strings — 100%, plus native English = **10 languages**) and generation tools are maintained in the `po/` directory for monolithic in-memory `GResource` integration across Linux (`build/linux/wayplank`), FreeBSD (`build/bsd/wayplank`), and Windows (`build/windows/wayplank.exe`).
 
 The 100% monolithic embedded localization engine follows these exact technical steps:
 
@@ -89,21 +89,21 @@ wayplank_i18n_init ();
 
 ### Step 5: Zero Host Pollution & Pure Monolithic Packaging (`builders/{linux,bsd,windows}/`)
 In strict compliance with WayPlank's **Zero Host Pollution** architecture (identical to how embedded docklet SVG assets are handled):
-- **Zero `/usr/share/locale/` Files**: Neither `builders/linux/BuildDeb.sh`, `builders/linux/BuildRpm.sh`, `builders/bsd/BuildPkg.sh`, nor `builders/windows/BuildNsis.sh` installs external `.mo` files into system locale directories. All 8 language catalogs live exclusively inside the single monolithic executable via `GResource` in RAM.
+- **Zero `/usr/share/locale/` Files**: Neither `builders/linux/BuildDeb.sh`, `builders/linux/BuildRpm.sh`, `builders/bsd/BuildPkg.sh`, nor `builders/windows/BuildNsis.sh` installs external `.mo` files into system locale directories. All 9 embedded language catalogs (+ native English = 10 languages) live exclusively inside the single monolithic executable via `GResource` in RAM.
 - **Full Debian, RPM & FreeBSD `pkg(8)` Policy Compliance**: Because the binary resolves translations entirely from internal memory and no external locale tree is created in the package payload, `dpkg-deb`, `lintian`, `rpmbuild`, and `pkg create` validate the package with **0 warnings and 0 errors**.
 
 ---
 
 ## 3. 🛠️ Maintenance & Tools
 
-To regenerate or re-verify all 8 language catalogs from the active codebase:
+To regenerate or re-verify all 9 language catalogs (+ native English = 10 languages) from the active codebase:
 
 ```bash
 python3 po/generate_translations.py
 ```
 
 This script guarantees:
-- **100% message coverage** (`671/671` messages across all 8 languages).
+- **100% message coverage** (`672/672` messages across all 9 embedded languages + native English = 10 languages).
 - **Validation** with GNU `msgfmt -c -v`.
 - **Consistent ordering and validation** across all catalogs.
 

@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -114,8 +114,10 @@ namespace Plank
 					return;
 				if (success) {
 					notify_ejected (drive_name);
-					update_ejector_status ();
+				} else {
+					notify_eject_failed (drive_name, error_message);
 				}
+				update_ejector_status ();
 			});
 		}
 
@@ -126,8 +128,10 @@ namespace Plank
 					return;
 				if (success) {
 					notify_ejected (drive_name);
-					update_ejector_status ();
+				} else {
+					notify_eject_failed (drive_name, error_message);
 				}
+				update_ejector_status ();
 			});
 		}
 
@@ -137,6 +141,18 @@ namespace Plank
 				_("Safe to Remove"),
 				_("Device '%s' has been safely unmounted.").printf (drive_name),
 				"media-eject"
+			);
+		}
+
+		private void notify_eject_failed (string drive_name, string error_message)
+		{
+			string detail = (error_message != null && error_message.strip () != "")
+				? error_message.strip ()
+				: _("The device is busy or in use by another application.");
+			Hal.Bus.Notifications.send_toast (
+				_("Cannot Eject '%s'").printf (drive_name),
+				detail,
+				"dialog-warning"
 			);
 		}
 

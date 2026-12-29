@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -390,6 +390,67 @@ namespace Plank
 			return rec;
 		}
 
+		static string extract_squirrel_process_start_exe (string arg_str)
+		{
+			if (arg_str.length == 0)
+				return "";
+			string[] argv = Hal.Runtime.parse_command_argv (arg_str);
+			for (int i = 0; i < argv.length; i++) {
+				string tok = argv[i].strip ();
+				string low = tok.down ();
+				string val = "";
+				if (low == "--processstart" && i + 1 < argv.length) {
+					val = argv[i + 1].strip ();
+				} else if (low.has_prefix ("--processstart=")) {
+					val = tok.substring ("--processstart=".length).strip ();
+				}
+				if (val.length == 0)
+					continue;
+				val = strip_outer_quotes (val);
+				string base_exe = basename_win (val);
+				string base_low = base_exe.down ();
+				if (base_exe.length > 0 && !base_exe.has_prefix ("-")
+					&& (base_low.has_suffix (".exe") || base_low.has_suffix (".com") || !base_exe.contains ("."))) {
+					return base_exe;
+				}
+			}
+			return "";
+		}
+
+		static string find_squirrel_exe_in_app_dir (string update_exe_path, string inner_exe_name)
+		{
+			if (update_exe_path.length == 0 || inner_exe_name.length == 0)
+				return "";
+			if (Win32AppBridge.is_fixed_local_drive (update_exe_path) == 0)
+				return "";
+			string parent_dir = Path.get_dirname (update_exe_path);
+			if (parent_dir.length == 0 || !FileUtils.test (parent_dir, FileTest.IS_DIR))
+				return "";
+
+			string direct = Path.build_filename (parent_dir, inner_exe_name);
+			if (FileUtils.test (direct, FileTest.IS_REGULAR))
+				return direct;
+
+			string best_path = "";
+			string best_dir_name = "";
+			try {
+				var dir = Dir.open (parent_dir);
+				string? entry;
+				while ((entry = dir.read_name ()) != null) {
+					if (!entry.down ().has_prefix ("app-"))
+						continue;
+					string cand = Path.build_filename (parent_dir, entry, inner_exe_name);
+					if (FileUtils.test (cand, FileTest.IS_REGULAR)) {
+						if (best_dir_name == "" || strcmp (entry, best_dir_name) > 0) {
+							best_dir_name = entry;
+							best_path = cand;
+						}
+					}
+				}
+			} catch (Error e) {}
+			return best_path;
+		}
+
 		AppDescriptor build_descriptor_from_record (CachedLnkRecord rec)
 		{
 			var d = new AppDescriptor ();
@@ -420,7 +481,17 @@ namespace Plank
 			string arg_low = arg_str.down ();
 			string tgt_base = (tgt.length > 0) ? basename_win (tgt) : "";
 			string tgt_base_low = tgt_base.down ();
+			/* Unwrap Squirrel/Electron updater shortcuts (e.g. Update.exe --processStart Discord.exe)
+			 * so pinned shortcuts match the live target process instead of "update". */
+			string squirrel_exe_name = (tgt_base_low == "update.exe" && arg_str.length > 0)
+				? extract_squirrel_process_start_exe (arg_str)
+				: "";
+			string squirrel_stem = (squirrel_exe_name.length > 0) ? path_stem (squirrel_exe_name) : "";
+			string squirrel_exe_path = (squirrel_exe_name.length > 0)
+				? find_squirrel_exe_in_app_dir (tgt, squirrel_exe_name)
+				: "";
 			bool is_wrapper_shortcut = is_script_target
+				|| squirrel_stem.length > 0
 				|| (tgt_base.length > 0 && is_os_wrapper_binary (tgt_base)
 					&& (arg_str.length > 0 || tgt_base_low == "rundll32.exe" || tgt_base_low == "mshta.exe"
 						|| tgt_base_low == "wscript.exe" || tgt_base_low == "cscript.exe"));
@@ -435,21 +506,30 @@ namespace Plank
 			d.unlocalized_name = lnk_stem;
 			d.comment = rec.description;
 			d.working_dir = rec.workdir;
-			d.base_id = (!use_lnk_stem && tgt_stem.length > 0)
-				? normalize_app_id (tgt_stem)
-				: normalize_app_id (lnk_stem);
+			if (squirrel_stem.length > 0) {
+				d.base_id = normalize_app_id (squirrel_stem);
+				d.wm_classes_or_aumids.add (normalize_app_id (squirrel_stem));
+			} else {
+				d.base_id = (!use_lnk_stem && tgt_stem.length > 0)
+					? normalize_app_id (tgt_stem)
+					: normalize_app_id (lnk_stem);
+				if (!use_lnk_stem && tgt_stem.length > 0)
+					d.wm_classes_or_aumids.add (normalize_app_id (tgt_stem));
+			}
 			if (normalize_app_id (lnk_stem) != d.base_id)
 				d.alias_ids.add (normalize_app_id (lnk_stem));
 			d.alias_ids.add (normalize_app_id (lnk_stem).replace (" ", "-"));
-			if (!use_lnk_stem && tgt_stem.length > 0)
-				d.wm_classes_or_aumids.add (normalize_app_id (tgt_stem));
 			if (has_aumid) {
 				d.startup_wm_class_or_aumid = rec.aumid;
 				if (!d.wm_classes_or_aumids.contains (rec.aumid.down ()))
 					d.wm_classes_or_aumids.add (rec.aumid.down ());
 			}
 
-			if (tgt.length > 0) {
+			if (squirrel_exe_path.length > 0) {
+				d.exec_command = quote_win_arg (squirrel_exe_path);
+			} else if (squirrel_exe_name.length > 0) {
+				d.exec_command = quote_win_arg (squirrel_exe_name);
+			} else if (tgt.length > 0) {
 				d.exec_command = (arg_str.length > 0)
 					? "%s %s".printf (quote_win_arg (tgt), arg_str)
 					: quote_win_arg (tgt);
@@ -466,6 +546,9 @@ namespace Plank
 				chosen_icon = rec.icon_path.down ().has_suffix (".ico")
 					? ("winico:" + rec.icon_path)
 					: ((rec.icon_idx != 0) ? "%s,%d".printf (rec.icon_path, rec.icon_idx) : rec.icon_path);
+			}
+			if (chosen_icon.length == 0 && squirrel_exe_path.length > 0) {
+				chosen_icon = squirrel_exe_path;
 			}
 			if (chosen_icon.length == 0 && (is_script_target || is_wrapper_shortcut) && tgt.length > 0) {
 				string inner_exe = resolve_wrapper_icon_exe (tgt, arg_str, rec.workdir);

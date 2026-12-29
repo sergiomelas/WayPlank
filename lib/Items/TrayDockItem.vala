@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //  Copyright (C) 2026 sfs
 //
 //  This file is part of WayPlank.
@@ -78,7 +78,7 @@ namespace Plank
 			return opens_menu;
 		}
 
-		public void update_from_tray ()
+		public virtual void update_from_tray ()
 		{
 			var info = Hal.Tray.get_item (TrayKey);
 			if (info == null)
@@ -138,6 +138,11 @@ namespace Plank
 			string path = name.has_prefix ("file://") ? name.substring ("file://".length) : name;
 			if (!Path.is_absolute (path) || path.down ().has_suffix (".svg") || path.down ().has_suffix (".svgz"))
 				return null;
+			if (path.down ().has_suffix (".png")) {
+				var fast = DrawingService.load_png_pixbuf_fast (path);
+				if (fast != null)
+					return fast;
+			}
 			try {
 				return new Gdk.Pixbuf.from_file (path);
 			} catch (Error e) {
@@ -235,20 +240,66 @@ namespace Plank
 			return AnimationType.NONE;
 		}
 
-		public override Gee.ArrayList<Gtk.MenuItem> get_menu_items ()
+		public static string resolve_label_for_info (TrayItemInfo info)
+		{
+			string hover = (info.tooltip != "") ? strip_markup (info.tooltip) : (info.title != "" ? info.title : info.id);
+			return (hover != "") ? hover : _("Tray Icon");
+		}
+
+		public static Gdk.Pixbuf? resolve_pixbuf_for_key (string key, int size, bool dark_surface)
+		{
+			var info = Hal.Tray.get_item (key);
+			if (info == null)
+				return null;
+			if (info.icon_theme_path != "") {
+				if (added_theme_paths == null)
+					added_theme_paths = new Gee.HashSet<string> ();
+				if (added_theme_paths.add (info.icon_theme_path))
+					DrawingService.get_icon_theme ().append_search_path (info.icon_theme_path);
+			}
+			bool attention = (info.status == "NeedsAttention");
+			string name = (attention && info.attention_icon_name != "") ? info.attention_icon_name : info.icon_name;
+			Gdk.Pixbuf? pixmap = (attention && info.attention_pixbuf != null) ? info.attention_pixbuf : info.icon_pixbuf;
+
+			Gdk.Pixbuf? pb = null;
+			if (name != "") {
+				pb = DrawingService.try_load_icon (name, size, size);
+				if (pb == null && !name.has_suffix ("-symbolic") && !Path.is_absolute (name) && !name.has_prefix ("file://"))
+					pb = DrawingService.try_load_icon (name + "-symbolic", size, size);
+				if (pb == null)
+					pb = load_bitmap_file (name);
+			}
+			if (pb == null && pixmap != null)
+				pb = pixmap;
+			if (pb == null && name != "")
+				pb = DrawingService.load_icon (name, size, size);
+			if (pb == null)
+				pb = DrawingService.load_icon ("image-missing", size, size);
+			if (pb != null) {
+				pb = DrawingService.ar_scale (pb, size, size);
+				if (pb != null)
+					pb = DrawingService.ensure_icon_contrast (pb, dark_surface);
+			}
+			return pb;
+		}
+
+		public delegate void TrayMenuActionCallback ();
+
+		public static Gee.ArrayList<Gtk.MenuItem> build_menu_items_for_key (string key, owned TrayMenuActionCallback? on_action = null)
 		{
 			var items = new Gee.ArrayList<Gtk.MenuItem> ();
-			var root = Hal.Tray.get_menu (TrayKey);
-			if (root != null)
+			var root = Hal.Tray.get_menu (key);
+			if (root != null) {
 				foreach (var node in root.children) {
-					var item = build_menu_item (node);
+					var item = build_menu_item_static (key, node, on_action);
 					if (item != null)
 						items.add (item);
 				}
+			}
 			return items;
 		}
 
-		Gtk.MenuItem? build_menu_item (TrayMenuNode node)
+		static Gtk.MenuItem? build_menu_item_static (string key, TrayMenuNode node, TrayMenuActionCallback? on_action)
 		{
 			if (!node.visible)
 				return null;
@@ -259,7 +310,6 @@ namespace Plank
 			if (node.toggle_type == "checkmark" || node.toggle_type == "radio") {
 				var check = new Gtk.CheckMenuItem.with_mnemonic (node.label);
 				check.draw_as_radio = (node.toggle_type == "radio");
-				// set_active() emits activate, so it must happen before the handler is connected
 				check.active = (node.toggle_state == 1);
 				item = check;
 			} else if (node.icon_pixbuf != null) {
@@ -272,7 +322,7 @@ namespace Plank
 			if (node.children.size > 0) {
 				var submenu = new Gtk.Menu ();
 				foreach (var child in node.children) {
-					var sub = build_menu_item (child);
+					var sub = build_menu_item_static (key, child, on_action);
 					if (sub != null) {
 						sub.show_all ();
 						submenu.append (sub);
@@ -280,16 +330,179 @@ namespace Plank
 				}
 				item.submenu = submenu;
 			} else {
-				string key = TrayKey;
+				string k_cap = key;
 				int id = node.id;
-				item.activate.connect (() => Hal.Tray.menu_clicked (key, id));
+				item.activate.connect (() => {
+					Hal.Tray.menu_clicked (k_cap, id);
+					if (on_action != null)
+						on_action ();
+				});
 			}
 			return item;
+		}
+
+		public override Gee.ArrayList<Gtk.MenuItem> get_menu_items ()
+		{
+			return build_menu_items_for_key (TrayKey, null);
 		}
 	}
 
 	/**
-	 * Keeps the tray icons of one dock in sync with `Hal.Tray` and the dock settings.
+	 * Single 2x2 live mosaic System Tray dock tile (Option B) opening TrayPopupWindow
+	 * on left-click. Subclasses TrayDockItem with IconScale = 1.0 so Provider/PositionManager
+	 * automatically anchor it in the rightmost [Tray] zone before Trash.
+	 */
+	public class TrayMosaicDockItem : TrayDockItem
+	{
+		public const string MOSAIC_KEY = "__wayplank_tray_mosaic__";
+
+		bool any_attention = false;
+
+		public TrayMosaicDockItem ()
+		{
+			base (MOSAIC_KEY);
+			IconScale = 1.0;
+			Button = PopupButton.RIGHT;
+			refresh_from_tray ();
+		}
+
+		public override void update_from_tray ()
+		{
+			refresh_from_tray ();
+		}
+
+		public void refresh_from_tray ()
+		{
+			var keys = Hal.Tray.list_items ();
+			any_attention = false;
+			string urgent_name = "";
+			foreach (var k in keys) {
+				var info = Hal.Tray.get_item (k);
+				if (info != null && info.status == "NeedsAttention") {
+					any_attention = true;
+					if (urgent_name == "")
+						urgent_name = resolve_label_for_info (info);
+				}
+			}
+
+			if (keys.size == 0) {
+				Text = _("System Tray");
+			} else if (any_attention && urgent_name != "") {
+				Text = "%s (%d) — %s".printf (_("System Tray"), keys.size, urgent_name);
+			} else {
+				Text = "%s (%d)".printf (_("System Tray"), keys.size);
+			}
+
+			reset_icon_buffer ();
+		}
+
+		protected override void draw_icon_fast (Surface surface)
+		{
+			unowned Cairo.Context cr = surface.Context;
+			var width = surface.Width;
+			var height = surface.Height;
+			var radius = 3 + 6 * height / (128 - 48);
+			double x_scale = 1.0, y_scale = 1.0;
+			surface.Internal.get_device_scale (out x_scale, out y_scale);
+			var line_width_half = 0.5 * (int) double.max (x_scale, y_scale);
+
+			cr.move_to (radius, line_width_half);
+			cr.arc (width - radius - line_width_half, radius + line_width_half, radius, -Math.PI_2, 0);
+			cr.arc (width - radius - line_width_half, height - radius - line_width_half, radius, 0, Math.PI_2);
+			cr.arc (radius + line_width_half, height - radius - line_width_half, radius, Math.PI_2, Math.PI);
+			cr.arc (radius + line_width_half, radius + line_width_half, radius, Math.PI, -Math.PI_2);
+			cr.close_path ();
+
+			if (any_attention)
+				cr.set_source_rgba (0.96, 0.62, 0.04, 0.92);
+			else
+				cr.set_source_rgba (1, 1, 1, 0.6);
+			cr.set_line_width (any_attention ? 3 * line_width_half : 2 * line_width_half);
+			cr.stroke_preserve ();
+
+			var rg = new Cairo.Pattern.radial (width / 2, height, height / 8, width / 2, height, height);
+			rg.add_color_stop_rgba (0, 0, 0, 0, 1);
+			rg.add_color_stop_rgba (1, 0, 0, 0, 0.6);
+			cr.set_source (rg);
+			cr.fill ();
+		}
+
+		protected override void draw_icon (Surface surface)
+		{
+			unowned Cairo.Context cr = surface.Context;
+			var width = surface.Width;
+			var height = surface.Height;
+			var radius = 3 + 6 * height / (128 - 48);
+
+			draw_icon_fast (surface);
+
+			var all_keys = Hal.Tray.list_items ();
+			if (all_keys.size == 0) {
+				var empty_pb = DrawingService.load_icon ("preferences-system-notifications;;docklet-dnd", (int) (width * 0.62), (int) (height * 0.62));
+				if (empty_pb != null) {
+					empty_pb = DrawingService.ensure_icon_contrast (empty_pb, true);
+					Gdk.cairo_set_source_pixbuf (cr, empty_pb,
+						(width - empty_pb.width) / 2,
+						(height - empty_pb.height) / 2);
+					cr.paint ();
+				}
+				return;
+			}
+
+			// Promote NeedsAttention items to slot #0 so urgent notifications are visible immediately
+			var ordered = new Gee.ArrayList<string> ();
+			foreach (var k in all_keys) {
+				var info = Hal.Tray.get_item (k);
+				if (info != null && info.status == "NeedsAttention")
+					ordered.add (k);
+			}
+			foreach (var k in all_keys) {
+				if (!ordered.contains (k))
+					ordered.add (k);
+			}
+
+			var icon_width = (int) ((width - 80 * radius / 33.0) / 2.0);
+			var icon_height = (int) ((height - 80 * radius / 33.0) / 2.0);
+			var offset = (int) ((width - 2 * icon_width) / 3.0);
+			int limit = int.min (4, ordered.size);
+
+			for (int pos = 0; pos < limit; pos++) {
+				int x = pos % 2;
+				int y = pos / 2;
+				if (icon_width <= 0 || icon_height <= 0)
+					continue;
+				var pb = resolve_pixbuf_for_key (ordered.get (pos), int.max (icon_width, icon_height), true);
+				if (pb != null) {
+					pb = DrawingService.ar_scale (pb, icon_width, icon_height);
+					if (pb != null) {
+						Gdk.cairo_set_source_pixbuf (cr, pb,
+							x * (icon_width + offset) + offset + (icon_width - pb.width) / 2,
+							y * (icon_height + offset) + offset + (icon_height - pb.height) / 2);
+						cr.paint ();
+					}
+				}
+			}
+		}
+
+		protected override AnimationType on_clicked (PopupButton button, Gdk.ModifierType mod, uint32 event_time)
+		{
+			return AnimationType.NONE;
+		}
+
+		protected override AnimationType on_scrolled (Gdk.ScrollDirection direction, Gdk.ModifierType mod, uint32 event_time)
+		{
+			return AnimationType.NONE;
+		}
+
+		public override Gee.ArrayList<Gtk.MenuItem> get_menu_items ()
+		{
+			return new Gee.ArrayList<Gtk.MenuItem> ();
+		}
+	}
+
+	/**
+	 * Keeps the tray icons of one dock in sync with `Hal.Tray` and the dock settings
+	 * (Option A: Inline Strip vs Option B: 2x2 Live Mosaic Icon + TrayPopupWindow).
 	 */
 	public class TrayManager : GLib.Object
 	{
@@ -297,13 +510,17 @@ namespace Plank
 
 		unowned DockController controller;
 		Gee.HashMap<string, TrayDockItem> items = new Gee.HashMap<string, TrayDockItem> ();
+		TrayMosaicDockItem? mosaic_item = null;
 		bool connected = false;
 		bool is_cleaning_up = false;
+		int last_synced_mode = -1;
+		uint mosaic_refresh_timer_id = 0U;
 
 		public TrayManager (DockController controller)
 		{
 			this.controller = controller;
 			controller.prefs.notify["ShowTray"].connect (sync);
+			controller.prefs.notify["TrayMode"].connect (sync);
 			controller.prefs.notify["TrayIconScale"].connect (apply_scale);
 			sync ();
 		}
@@ -313,12 +530,38 @@ namespace Plank
 			if (is_cleaning_up)
 				return;
 			is_cleaning_up = true;
+			last_synced_mode = -1;
+			cancel_mosaic_refresh_timer ();
 			controller.prefs.notify["ShowTray"].disconnect (sync);
+			controller.prefs.notify["TrayMode"].disconnect (sync);
 			controller.prefs.notify["TrayIconScale"].disconnect (apply_scale);
 			disconnect_tray ();
-			foreach (var item in items.values)
-				item.cleanup ();
-			items.clear ();
+			remove_all ();
+			remove_mosaic_item ();
+		}
+
+		void cancel_mosaic_refresh_timer ()
+		{
+			if (mosaic_refresh_timer_id > 0U) {
+				GLib.Source.remove (mosaic_refresh_timer_id);
+				mosaic_refresh_timer_id = 0U;
+			}
+		}
+
+		void schedule_mosaic_refresh ()
+		{
+			if (is_cleaning_up || mosaic_refresh_timer_id > 0U)
+				return;
+			mosaic_refresh_timer_id = GLib.Timeout.add (120, () => {
+				mosaic_refresh_timer_id = 0U;
+				if (is_cleaning_up || effective_tray_mode () != DockPreferences.TRAY_MODE_POPUP)
+					return GLib.Source.REMOVE;
+				if (mosaic_item != null)
+					mosaic_item.refresh_from_tray ();
+				if (controller.tray_popup != null)
+					controller.tray_popup.refresh_if_visible ();
+				return GLib.Source.REMOVE;
+			});
 		}
 
 		void disconnect_tray ()
@@ -334,13 +577,32 @@ namespace Plank
 				Hal.Tray.cleanup ();
 		}
 
+		int effective_tray_mode ()
+		{
+			if (!controller.prefs.ShowTray)
+				return DockPreferences.TRAY_MODE_OFF;
+			int m = controller.prefs.TrayMode;
+			return (m == DockPreferences.TRAY_MODE_POPUP)
+				? DockPreferences.TRAY_MODE_POPUP
+				: DockPreferences.TRAY_MODE_INLINE;
+		}
+
 		void sync ()
 		{
 			if (is_cleaning_up)
 				return;
-			if (!controller.prefs.ShowTray) {
+			int mode = effective_tray_mode ();
+			if (mode == last_synced_mode)
+				return;
+			last_synced_mode = mode;
+			cancel_mosaic_refresh_timer ();
+			if (mode == DockPreferences.TRAY_MODE_OFF) {
+				if (controller.tray_popup != null && controller.tray_popup.get_visible ())
+					controller.tray_popup.close_menu (true);
 				disconnect_tray ();
 				remove_all ();
+				remove_mosaic_item ();
+				refresh ();
 				controller.schedule_auto_delete_if_empty ();
 				return;
 			}
@@ -352,8 +614,75 @@ namespace Plank
 				active_tray_docks++;
 			}
 			Hal.Tray.start ();
-			foreach (var key in Hal.Tray.list_items ())
-				add_key (key);
+
+			if (mode == DockPreferences.TRAY_MODE_POPUP) {
+				remove_all ();
+				sync_mosaic_item ();
+			} else {
+				if (controller.tray_popup != null && controller.tray_popup.get_visible ())
+					controller.tray_popup.close_menu (true);
+				remove_mosaic_item ();
+				foreach (var key in Hal.Tray.list_items ())
+					add_key (key);
+			}
+		}
+
+		bool is_tray_only_dock ()
+		{
+			unowned DefaultApplicationDockItemProvider? prov = provider ();
+			if (prov == null)
+				return false;
+			foreach (var el in prov.Elements) {
+				if (el is SeparatorDockItem || el is PinnedExpanderDockItem
+					|| el is PlaceholderDockItem || el is TrayDockItem)
+					continue;
+				return false;
+			}
+			return true;
+		}
+
+		void sync_mosaic_item ()
+		{
+			if (is_cleaning_up)
+				return;
+			unowned DefaultApplicationDockItemProvider? prov = provider ();
+			if (prov == null)
+				return;
+
+			bool has_items = (Hal.Tray.list_items ().size > 0);
+			bool should_show = has_items || is_tray_only_dock ();
+
+			if (!should_show) {
+				if (controller.tray_popup != null && controller.tray_popup.get_visible ())
+					controller.tray_popup.close_menu (true);
+				if (mosaic_item != null) {
+					remove_mosaic_item ();
+					refresh ();
+				}
+				return;
+			}
+
+			if (mosaic_item == null) {
+				mosaic_item = new TrayMosaicDockItem ();
+				prov.add (mosaic_item);
+			} else {
+				mosaic_item.refresh_from_tray ();
+			}
+			if (controller.tray_popup != null)
+				controller.tray_popup.refresh_if_visible ();
+			refresh ();
+		}
+
+		void remove_mosaic_item ()
+		{
+			if (mosaic_item == null)
+				return;
+			var old = mosaic_item;
+			mosaic_item = null;
+			unowned DefaultApplicationDockItemProvider? prov = provider ();
+			if (prov != null && prov.Elements.contains (old))
+				prov.remove (old);
+			old.cleanup ();
 		}
 
 		double scale ()
@@ -363,7 +692,7 @@ namespace Plank
 
 		void apply_scale ()
 		{
-			if (is_cleaning_up)
+			if (is_cleaning_up || effective_tray_mode () != DockPreferences.TRAY_MODE_INLINE)
 				return;
 			double s = scale ();
 			foreach (var item in items.values)
@@ -394,6 +723,10 @@ namespace Plank
 		{
 			if (is_cleaning_up)
 				return;
+			if (effective_tray_mode () == DockPreferences.TRAY_MODE_POPUP) {
+				sync_mosaic_item ();
+				return;
+			}
 			unowned DefaultApplicationDockItemProvider? prov = provider ();
 			if (prov == null || items.has_key (key))
 				return;
@@ -410,6 +743,10 @@ namespace Plank
 		{
 			if (is_cleaning_up)
 				return;
+			if (effective_tray_mode () == DockPreferences.TRAY_MODE_POPUP) {
+				sync_mosaic_item ();
+				return;
+			}
 			var item = items[key];
 			if (item == null)
 				return;
@@ -425,6 +762,10 @@ namespace Plank
 		{
 			if (is_cleaning_up)
 				return;
+			if (effective_tray_mode () == DockPreferences.TRAY_MODE_POPUP) {
+				schedule_mosaic_refresh ();
+				return;
+			}
 			var item = items[key];
 			if (item != null) {
 				bool was_attention = item.NeedsAttention;
@@ -439,8 +780,16 @@ namespace Plank
 
 		void remove_all ()
 		{
-			foreach (var key in items.keys.to_array ())
-				remove_key (key);
+			foreach (var key in items.keys.to_array ()) {
+				var item = items[key];
+				items.unset (key);
+				if (item != null) {
+					unowned DefaultApplicationDockItemProvider? prov = provider ();
+					if (prov != null && prov.Elements.contains (item))
+						prov.remove (item);
+					item.cleanup ();
+				}
+			}
 		}
 
 		void refresh ()

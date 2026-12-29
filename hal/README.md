@@ -1,7 +1,7 @@
 # WayPlank Hardware & OS Abstraction Layer (`hal/`)
 
-> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026  
-> **Canonical Architecture Specs:** [`Documentation/Architecture/README.md`](../Documentation/Architecture/README.md) · [`HAL_COMPOSITORS.md`](../Documentation/Architecture/HAL_COMPOSITORS.md) · [`HAL_BUSES.md`](../Documentation/Architecture/HAL_BUSES.md) · [`APPLICATION_IDENTITY_ENGINE.md`](../Documentation/Architecture/APPLICATION_IDENTITY_ENGINE.md) · [`HAL_LINUX_BACKEND.md`](../Documentation/Architecture/HAL_LINUX_BACKEND.md) · [`HAL_BSD_BACKEND.md`](../Documentation/Architecture/HAL_BSD_BACKEND.md) · [`HAL_WINDOWS_BACKEND.md`](../Documentation/Architecture/HAL_WINDOWS_BACKEND.md)  
+> **Author & Maintainer:** Sergio Melas (<sergiomelas@gmail.com>) © 2026-2027  
+> **Canonical Architecture Specs:** [`Documentation/Architecture/README.md`](../Documentation/Architecture/README.md) · [`HAL_COMPOSITORS.md`](../Documentation/Architecture/HAL_COMPOSITORS.md) · [`HAL_BUSES.md`](../Documentation/Architecture/HAL_BUSES.md) · [`APPLICATION_IDENTITY_ENGINE.md`](../Documentation/Architecture/APPLICATION_IDENTITY_ENGINE.md) · [`HAL_LINUX_BACKEND.md`](../Documentation/Architecture/HAL_LINUX_BACKEND.md) · [`HAL_BSD_BACKEND.md`](../Documentation/Architecture/HAL_BSD_BACKEND.md) · [`HAL_WINDOWS_BACKEND.md`](../Documentation/Architecture/HAL_WINDOWS_BACKEND.md) · [`WEATHER_ATLAS_ENGINE.md`](../Documentation/Architecture/WEATHER_ATLAS_ENGINE.md)  
 > **Multi-OS Build System:** [`builders/README.md`](../builders/README.md) · [`build/README.md`](../build/README.md)
 
 ---
@@ -23,10 +23,11 @@ Instead of dumping everything into a single monolithic Unix folder, POSIX deskto
 4. **`hal/Windows/` (🪟 Native Windows `7 ⟷ 11+` Zero-DLL `wayplank.exe` — Live on `main`, `v0.7.3+`):** Plugs Win32, DWM Thumbnails, `IVirtualDesktopManager` (`Workspace Only`), `GA_ROOTOWNER` popup focus retention, `ITaskbarList::DeleteTab`, WinRT GSMTC Media Player, COM Shell Links + UWP/Metro `aumid://` + persistent `.lnk` index cache + `IApplicationDocumentLists` Recent Files, static `lunasvg` SVG loading, and Win32 telemetry directly into `hal/Interfaces/` (`builders/windows/{BuildWin,BuildNsis}.sh` → `build/windows/`), bypassing `Freedesktop/`, `Linux/`, and `BSD/` cleanly.
 
 ### Why `Wlroots/` Instead of `Labwc/`?
-All three compositor subdirectories under `hal/Freedesktop/` are named after the **compositor engine / protocol family** rather than a single desktop or window manager:
+All active (and planned) compositor subdirectories under `hal/Freedesktop/` are named after the **compositor engine / protocol family** rather than a single desktop or window manager:
 - **`KWin/`** (engine behind KDE Plasma, rather than `Plasma/`)
 - **`Mutter/`** (engine behind GNOME Shell, rather than `GNOME/`)
 - **`Wlroots/`** (protocol family behind **Labwc**, **Sway**, **Wayfire**, **Hyprland**, and **River**, rather than `Labwc/`): houses the shared `zwlr_foreign_toplevel_management_v1` XML/C wire bridge (`wlr-toplevel-bridge.c`) alongside `LabwcBackend.vala`, ready for additional `wlroots` compositors without misnaming their parent directory.
+- **`Muffin/`** *(Planned `V0.8.1` RC2 — Issue `#50`, [`HAL_COMPOSITORS.md §3.2`](../Documentation/Architecture/HAL_COMPOSITORS.md#32-cinnamon--muffin-wayland-design-before-build-blueprint-v081--rc2-target--issue-50))*: engine behind **Cinnamon Wayland** (Linux Mint 27+ & FreeBSD Cinnamon).
 
 ---
 
@@ -51,7 +52,8 @@ hal/
 │   ├── FreedesktopHalBootstrap.vala # Session probe & Hal.* dependency injection at startup
 │   ├── Shell/               # GtkLayerShell surface/strut/mask driver & coordinate helper
 │   ├── KWin/                # KDE Plasma 6 D-Bus script bridge (transientFor), ScreenShot2 pipe & KIO trash
-│   ├── Mutter/              # GNOME Shell auto-deployed JS bridge (v074_bridge_8) & SHM thumbnails
+│   ├── Mutter/              # GNOME Shell auto-deployed JS bridge (v074_bridge_9) & SHM thumbnails
+│   ├── Muffin/              # (Planned V0.8.1 RC2 — #50) Cinnamon Wayland JS bridge (see HAL_COMPOSITORS.md §3.2)
 │   ├── Wlroots/             # zwlr_foreign_toplevel_management_v1 C bridge, LabwcBackend,
 │   │                        # WlrootsThumbnailService & ext-capture-bridge.c (ext-image-copy-capture-v1)
 │   ├── Dbus/                # Shared DbusBroker + MPRIS, Unity LauncherEntry, Portals, NetworkManager,

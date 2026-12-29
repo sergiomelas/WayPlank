@@ -1,15 +1,15 @@
 # Russian translations for wayplank package
 # Английские переводы для пакета wayplank.
-# Copyright (C) 2026 Sergio Melas <sergiomelas@gmail.com>
+# Copyright (C) 2026-2027 Sergio Melas <sergiomelas@gmail.com>
 # This file is distributed under the same license as the wayplank package.
 # Automatically generated, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: wayplank 0.7.5\n"
+"Project-Id-Version: wayplank 0.8.0\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-06 18:48+0100\n"
-"PO-Revision-Date: 2026-12-06 18:48+0100\n"
+"POT-Creation-Date: 2026-12-30 14:50+0100\n"
+"PO-Revision-Date: 2026-12-30 14:50+0100\n"
 "Last-Translator: sfs <sfslinux@gmail.com>\n"
 "Language-Team: Russian <ru@li.org>\n"
 "Language: ru\n"
@@ -50,96 +50,94 @@ msgstr "WayPlank предназначен исключительно для се
 
 #: hal/Freedesktop/Xdg/FreedesktopScreenshotProvider.vala:88
 #: hal/Windows/Telemetry/Win32Telemetry.vala:821
-#: lib/Items/ScreenshotDockItem.vala:38 data/ui/preferences.ui:2400
+#: lib/Items/ScreenshotDockItem.vala:38 data/ui/preferences.ui:2415
 msgid "Screenshot"
 msgstr "Снимок экрана"
 
 #: hal/Interfaces/ISystemTelemetry.vala:316
-#: hal/Windows/Telemetry/Win32Telemetry.vala:721
-#: hal/Windows/Telemetry/Win32Telemetry.vala:765
 msgid "Drive not available"
 msgstr "Накопитель недоступен"
 
-#: hal/Windows/Bus/Win32TrayBus.vala:220 lib/Items/FileDockItem.vala:942
-#: lib/Widgets/FolderMenuWindow.vala:1353
-#: lib/Widgets/PreferencesWindow.vala:1065
+#: hal/Windows/Bus/Win32TrayBus.vala:220 lib/Items/FileDockItem.vala:1015
+#: lib/Widgets/FolderMenuWindow.vala:1449
+#: lib/Widgets/PreferencesWindow.vala:1198 lib/Widgets/TrayPopupWindow.vala:581
 msgid "_Open"
 msgstr "_Открыть"
 
-#: hal/Windows/Bus/Win32TrayBus.vala:234 lib/Items/PlankDockItem.vala:137
-#: lib/Items/PreferencesDockItem.vala:438 lib/Widgets/DockWindow.vala:1599
+#: hal/Windows/Bus/Win32TrayBus.vala:234 lib/Items/PlankDockItem.vala:144
+#: lib/Items/PreferencesDockItem.vala:445 lib/Widgets/DockWindow.vala:1670
 msgid "_Quit"
 msgstr "_Выход"
 
-#: hal/Windows/WindowsHalBootstrap.vala:501
+#: hal/Windows/WindowsHalBootstrap.vala:503
 msgid ""
 "Not supported on Windows 7/8 (Virtual Desktops require Windows 10 or newer)"
 msgstr "Не поддерживается в Windows 7/8 (виртуальные рабочие столы требуют Windows 10 или новее)"
 
-#: lib/DockPreferences.vala:1145 lib/DockPreferences.vala:1156
-#: lib/Factories/AbstractMain.vala:2269
+#: lib/DockPreferences.vala:1434 lib/DockPreferences.vala:1445
+#: lib/Factories/AbstractMain.vala:2285
 msgid "All settings (corrupted latch-state.ini)"
 msgstr "Все параметры (повреждён latch-state.ini)"
 
-#: lib/Factories/AbstractMain.vala:1162 lib/Factories/AbstractMain.vala:1477
+#: lib/Factories/AbstractMain.vala:1172 lib/Factories/AbstractMain.vala:1487
 msgid "About WayPlank"
 msgstr "О WayPlank"
 
-#: lib/Factories/AbstractMain.vala:1191
+#: lib/Factories/AbstractMain.vala:1201
 msgid "Fully supported compositors: none"
 msgstr "Полностью поддерживаемые композиторы: нет"
 
-#: lib/Factories/AbstractMain.vala:1192
+#: lib/Factories/AbstractMain.vala:1202
 #, c-format
 msgid "Fully supported compositors: %s"
 msgstr "Полностью поддерживаемые композиторы: %s"
 
-#: lib/Factories/AbstractMain.vala:1197
+#: lib/Factories/AbstractMain.vala:1207
 msgid "Partially supported compositors: none"
 msgstr "Частично поддерживаемые композиторы: нет"
 
-#: lib/Factories/AbstractMain.vala:1198
+#: lib/Factories/AbstractMain.vala:1208
 #, c-format
 msgid "Partially supported compositors: %s"
 msgstr "Частично поддерживаемые композиторы: %s"
 
-#: lib/Factories/AbstractMain.vala:1202
+#: lib/Factories/AbstractMain.vala:1212
 #, c-format
 msgid "Supported operating systems: %s"
 msgstr "Поддерживаемые операционные системы: %s"
 
-#: lib/Factories/AbstractMain.vala:1257
+#: lib/Factories/AbstractMain.vala:1267
 msgid "Website"
 msgstr "Веб-сайт"
 
-#: lib/Factories/AbstractMain.vala:2260 lib/Factories/AbstractMain.vala:2270
+#: lib/Factories/AbstractMain.vala:2276 lib/Factories/AbstractMain.vala:2286
 msgid "Defaulting partially to default config for:"
 msgstr "Частично применена конфигурация по умолчанию для:"
 
-#: lib/Factories/AbstractMain.vala:2262 lib/Factories/AbstractMain.vala:2266
+#: lib/Factories/AbstractMain.vala:2278 lib/Factories/AbstractMain.vala:2282
 msgid "Discarded corrupted or invalid dockitem:"
 msgstr "Отброшен повреждённый или недопустимый dockitem:"
 
-#: lib/Factories/AbstractMain.vala:2289 lib/Factories/AbstractMain.vala:2292
+#: lib/Factories/AbstractMain.vala:2305 lib/Factories/AbstractMain.vala:2308
 msgid "Load environment failed"
 msgstr "Не удалось загрузить окружение"
 
 #: lib/Items/ApplicationDockItem.vala:306
-#: lib/Widgets/FolderMenuWindow.vala:1296
+#: lib/Widgets/FolderMenuWindow.vala:1392
 msgid "Close _All"
 msgstr "Закрыть _все"
 
 #: lib/Items/ApplicationDockItem.vala:315
-#: lib/Widgets/FolderMenuWindow.vala:1306
+#: lib/Widgets/FolderMenuWindow.vala:1402
 msgid "_Close"
 msgstr "_Закрыть"
 
-#: lib/Items/ApplicationDockItem.vala:371 lib/Items/FileDockItem.vala:778
-#: lib/Items/FileDockItem.vala:930
+#: lib/Items/ApplicationDockItem.vala:371 lib/Items/FileDockItem.vala:832
+#: lib/Items/FileDockItem.vala:1003
 msgid "_Keep in Dock"
 msgstr "_Оставить в доке"
 
-#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1450
+#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1521
 msgid "Keep Always _Visible"
 msgstr "Всегда _видимый"
 
@@ -148,17 +146,17 @@ msgid "Move to _Folder"
 msgstr "Переместить в _папку"
 
 #: lib/Items/ApplicationDockItem.vala:393 lib/Widgets/DockFolderDialogs.vala:65
-#: lib/Widgets/DockWindow.vala:1135
+#: lib/Widgets/DockWindow.vala:1203
 msgid "Folder"
 msgstr "Папка"
 
-#: lib/Items/ApplicationDockItem.vala:412 lib/Items/FileDockItem.vala:796
-#: lib/Items/FileDockItem.vala:954 lib/Widgets/FolderMenuWindow.vala:1389
+#: lib/Items/ApplicationDockItem.vala:412 lib/Items/FileDockItem.vala:850
+#: lib/Items/FileDockItem.vala:1027 lib/Widgets/FolderMenuWindow.vala:1485
 msgid "Change _Icon..."
 msgstr "Сменить _значок..."
 
 #: lib/Items/ApplicationDockItem.vala:419
-#: lib/Widgets/FolderMenuWindow.vala:1397
+#: lib/Widgets/FolderMenuWindow.vala:1493
 msgid "Rename _Shortcut..."
 msgstr "Переименовать _ярлык..."
 
@@ -187,7 +185,7 @@ msgstr "Программирование"
 msgid "Education"
 msgstr "Образование"
 
-#: lib/Items/ApplicationsDockItem.vala:53 lib/Items/FileDockItem.vala:1014
+#: lib/Items/ApplicationsDockItem.vala:53 lib/Items/FileDockItem.vala:1087
 msgid "Games"
 msgstr "Игры"
 
@@ -195,11 +193,11 @@ msgstr "Игры"
 msgid "Graphics"
 msgstr "Графика"
 
-#: lib/Items/ApplicationsDockItem.vala:55 lib/Items/FileDockItem.vala:1008
+#: lib/Items/ApplicationsDockItem.vala:55 lib/Items/FileDockItem.vala:1081
 msgid "Internet"
 msgstr "Интернет"
 
-#: lib/Items/ApplicationsDockItem.vala:56 lib/Items/FileDockItem.vala:1010
+#: lib/Items/ApplicationsDockItem.vala:56 lib/Items/FileDockItem.vala:1083
 msgid "Office"
 msgstr "Офис"
 
@@ -222,7 +220,7 @@ msgstr "Нет доступных приложений"
 #: lib/Items/ApplicationsDockItem.vala:273 lib/Items/BatteryDockItem.vala:208
 #: lib/Items/BrightnessDockItem.vala:198 lib/Items/ClockDockItem.vala:256
 #: lib/Items/CpuDockItem.vala:162 lib/Items/DigitalClockDockItem.vala:241
-#: lib/Items/DoNotDisturbDockItem.vala:238 lib/Items/EjectorDockItem.vala:228
+#: lib/Items/DoNotDisturbDockItem.vala:238 lib/Items/EjectorDockItem.vala:244
 #: lib/Items/MprisDockItem.vala:499 lib/Items/NetworkDockItem.vala:619
 #: lib/Items/ScreenshotDockItem.vala:139 lib/Items/SessionDockItem.vala:121
 #: lib/Items/ShowDesktopDockItem.vala:75 lib/Items/TrashDockItem.vala:155
@@ -243,7 +241,7 @@ msgstr "Разряжается"
 msgid "Not charging"
 msgstr "Не заряжается"
 
-#: lib/Items/BatteryDockItem.vala:124 lib/Items/FileDockItem.vala:1024
+#: lib/Items/BatteryDockItem.vala:124 lib/Items/FileDockItem.vala:1097
 msgid "Unknown"
 msgstr "Неизвестно"
 
@@ -270,7 +268,7 @@ msgstr "Батарея: %d%% (%s)"
 msgid "_Power Settings..."
 msgstr "Параметры _питания..."
 
-#: lib/Items/BrightnessDockItem.vala:85 data/ui/preferences.ui:2502
+#: lib/Items/BrightnessDockItem.vala:85 data/ui/preferences.ui:2517
 msgid "Screen Brightness"
 msgstr "Яркость экрана"
 
@@ -352,16 +350,18 @@ msgstr "Скрытые доклеты: %d"
 
 #: lib/Items/DefaultApplicationDockItemProvider.vala:1127
 #: lib/Items/DefaultApplicationDockItemProvider.vala:1129
-#: lib/Items/PreferencesDockItem.vala:307 data/ui/preferences.ui:2826
+#: lib/Items/PreferencesDockItem.vala:307 lib/Items/TrayDockItem.vala:389
+#: lib/Items/TrayDockItem.vala:391 lib/Items/TrayDockItem.vala:393
+#: lib/Widgets/TrayPopupWindow.vala:430 data/ui/preferences.ui:2841
 msgid "System Tray"
 msgstr "Системный лоток"
 
-#: lib/Items/DigitalClockDockItem.vala:39 data/ui/preferences.ui:2194
+#: lib/Items/DigitalClockDockItem.vala:39 data/ui/preferences.ui:2209
 msgid "Digital Clock"
 msgstr "Цифровые часы"
 
 #: lib/Items/DoNotDisturbDockItem.vala:46
-#: lib/Items/DoNotDisturbDockItem.vala:217 data/ui/preferences.ui:2037
+#: lib/Items/DoNotDisturbDockItem.vala:217 data/ui/preferences.ui:2052
 msgid "Do Not Disturb"
 msgstr "Не беспокоить"
 
@@ -385,7 +385,7 @@ msgstr "Отключить уведомления"
 msgid "_Notification Settings..."
 msgstr "Параметры _уведомлений..."
 
-#: lib/Items/EjectorDockItem.vala:41 data/ui/preferences.ui:2553
+#: lib/Items/EjectorDockItem.vala:41 data/ui/preferences.ui:2568
 msgid "Removable Drives"
 msgstr "Съёмные накопители"
 
@@ -398,64 +398,73 @@ msgstr "Съёмные накопители (смонтировано: %u)"
 msgid "Removable Drives (None connected)"
 msgstr "Съёмные накопители (не подключены)"
 
-#: lib/Items/EjectorDockItem.vala:137
+#: lib/Items/EjectorDockItem.vala:141
 msgid "Safe to Remove"
 msgstr "Можно извлечь"
 
-#: lib/Items/EjectorDockItem.vala:138
+#: lib/Items/EjectorDockItem.vala:142
 #, c-format
 msgid "Device '%s' has been safely unmounted."
 msgstr "Устройство «%s» безопасно отключено."
 
-#: lib/Items/EjectorDockItem.vala:176 lib/Items/EjectorDockItem.vala:209
+#: lib/Items/EjectorDockItem.vala:151
+msgid "The device is busy or in use by another application."
+msgstr "Устройство занято или используется другим приложением."
+
+#: lib/Items/EjectorDockItem.vala:153
+#, c-format
+msgid "Cannot Eject '%s'"
+msgstr "Не удалось извлечь «%s»"
+
+#: lib/Items/EjectorDockItem.vala:192 lib/Items/EjectorDockItem.vala:225
 #, c-format
 msgid "Eject '%s'"
 msgstr "Извлечь «%s»"
 
-#: lib/Items/EjectorDockItem.vala:182 lib/Items/EjectorDockItem.vala:215
+#: lib/Items/EjectorDockItem.vala:198 lib/Items/EjectorDockItem.vala:231
 msgid "Eject All Devices"
 msgstr "Извлечь все устройства"
 
-#: lib/Items/EjectorDockItem.vala:196
+#: lib/Items/EjectorDockItem.vala:212
 msgid "No removable devices connected"
 msgstr "Съёмные устройства не подключены"
 
-#: lib/Items/EjectorDockItem.vala:220
+#: lib/Items/EjectorDockItem.vala:236
 msgid "No Removable Devices"
 msgstr "Нет съёмных устройств"
 
-#: lib/Items/FileDockItem.vala:623
+#: lib/Items/FileDockItem.vala:677
 #, c-format
 msgid "Drop to copy into %s"
 msgstr "Перетащите, чтобы скопировать в %s"
 
-#: lib/Items/FileDockItem.vala:763 lib/Widgets/FolderMenuWindow.vala:803
-#: lib/Widgets/FolderMenuWindow.vala:1093
+#: lib/Items/FileDockItem.vala:817 lib/Widgets/FolderMenuWindow.vala:841
+#: lib/Widgets/FolderMenuWindow.vala:1175
 msgid "Empty Folder"
 msgstr "Пустая папка"
 
-#: lib/Items/FileDockItem.vala:790
+#: lib/Items/FileDockItem.vala:844
 msgid "_Open in File Browser"
 msgstr "_Открыть в файловом менеджере"
 
-#: lib/Items/FileDockItem.vala:862
+#: lib/Items/FileDockItem.vala:916
 msgid "Empty"
 msgstr "Пусто"
 
-#: lib/Items/FileDockItem.vala:946
+#: lib/Items/FileDockItem.vala:1019
 msgid "Open Containing _Folder"
 msgstr "Открыть содержащую _папку"
 
-#: lib/Items/FileDockItem.vala:1012
+#: lib/Items/FileDockItem.vala:1085
 msgid "Media"
 msgstr "Мультимедиа"
 
-#: lib/Items/FileDockItem.vala:1016
+#: lib/Items/FileDockItem.vala:1089
 msgid "Utilities"
 msgstr "Утилиты"
 
 #: lib/Items/MprisDockItem.vala:49 lib/Items/MprisDockItem.vala:266
-#: lib/Services/ApplicationIdentity.vala:3559 data/ui/preferences.ui:2245
+#: lib/Services/ApplicationIdentity.vala:3559 data/ui/preferences.ui:2260
 msgid "Media Player"
 msgstr "Медиаплеер"
 
@@ -579,7 +588,7 @@ msgid "Report a _Bug Online..."
 msgstr "Сообщить об _ошибке..."
 
 #: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:408
-#: lib/Widgets/DockWindow.vala:1583
+#: lib/Widgets/DockWindow.vala:1654
 msgid "_Shortcuts & Gestures..."
 msgstr "_Сочетания клавиш и жесты..."
 
@@ -604,7 +613,7 @@ msgid "_About"
 msgstr "_О программе"
 
 #: lib/Items/PlankDockItem.vala:124 lib/Items/PreferencesDockItem.vala:426
-#: lib/Widgets/PreferencesWindow.vala:554
+#: lib/Widgets/PreferencesWindow.vala:642
 msgid "_Close This Dock"
 msgstr "_Закрыть этот док"
 
@@ -688,7 +697,7 @@ msgstr "_Мировые часы"
 msgid "_Apply"
 msgstr "_Применить"
 
-#: lib/Items/PreferencesDockItem.vala:363 lib/Widgets/DockWindow.vala:1589
+#: lib/Items/PreferencesDockItem.vala:363 lib/Widgets/DockWindow.vala:1660
 msgid "_Preferences..."
 msgstr "_Параметры..."
 
@@ -724,7 +733,7 @@ msgstr "Снимок активного окна"
 msgid "Open Screenshots Folder"
 msgstr "Открыть папку снимков экрана"
 
-#: lib/Items/SessionDockItem.vala:38 data/ui/preferences.ui:2451
+#: lib/Items/SessionDockItem.vala:38 data/ui/preferences.ui:2466
 msgid "Session / Power"
 msgstr "Сеанс / питание"
 
@@ -824,7 +833,7 @@ msgstr "Выключить"
 msgid "Cancel"
 msgstr "Отмена"
 
-#: lib/Items/ShowDesktopDockItem.vala:38 data/ui/preferences.ui:2142
+#: lib/Items/ShowDesktopDockItem.vala:38 data/ui/preferences.ui:2157
 msgid "Show Desktop"
 msgstr "Показать рабочий стол"
 
@@ -857,7 +866,7 @@ msgstr "_Открыть корзину"
 msgid "_Empty Trash"
 msgstr "_Очистить корзину"
 
-#: lib/Items/TrayDockItem.vala:127
+#: lib/Items/TrayDockItem.vala:128 lib/Items/TrayDockItem.vala:246
 msgid "Tray Icon"
 msgstr "Значок лотка"
 
@@ -897,7 +906,7 @@ msgid "Weather"
 msgstr "Погода"
 
 #: lib/Items/WeatherDockItem.vala:205 lib/Items/WeatherDockItem.vala:260
-#: lib/Items/WeatherDockItem.vala:665 lib/Widgets/WeatherMapWindow.vala:9426
+#: lib/Items/WeatherDockItem.vala:665 lib/Widgets/WeatherMapWindow.vala:9521
 #: lib/Widgets/WeatherWindow.vala:356
 msgid "Detecting location..."
 msgstr "Определение местоположения..."
@@ -908,9 +917,9 @@ msgstr "Обновление погоды..."
 
 #: lib/Items/WeatherDockItem.vala:260 lib/Items/WeatherDockItem.vala:458
 #: lib/Items/WeatherDockItem.vala:645 lib/Items/WeatherDockItem.vala:665
-#: lib/Widgets/WeatherMapWindow.vala:8507
-#: lib/Widgets/WeatherMapWindow.vala:8518
-#: lib/Widgets/WorldClockWindow.vala:3547
+#: lib/Widgets/WeatherMapWindow.vala:8601
+#: lib/Widgets/WeatherMapWindow.vala:8612
+#: lib/Widgets/WorldClockWindow.vala:3665
 msgid "Offline"
 msgstr "Нет сети"
 
@@ -922,7 +931,7 @@ msgstr "Местоположение не найдено"
 msgid "No internet connection"
 msgstr "Нет подключения к интернету"
 
-#: lib/Items/WeatherDockItem.vala:741 lib/Widgets/WeatherMapWindow.vala:9121
+#: lib/Items/WeatherDockItem.vala:741 lib/Widgets/WeatherMapWindow.vala:9215
 #: lib/Widgets/WeatherWindow.vala:304
 msgid "Refresh Weather"
 msgstr "Обновить погоду"
@@ -1012,7 +1021,7 @@ msgid "Thunderstorm with hail"
 msgstr "Гроза с градом"
 
 #: lib/Items/WorldClockDockItem.vala:47 lib/Items/WorldClockDockItem.vala:130
-#: lib/Widgets/WorldClockWindow.vala:3760 data/ui/preferences.ui:2759
+#: lib/Widgets/WorldClockWindow.vala:3882 data/ui/preferences.ui:2774
 msgid "World Clock"
 msgstr "Мировые часы"
 
@@ -1024,11 +1033,11 @@ msgstr "Нажмите, чтобы открыть карту мира"
 msgid "Open World Clock & Map..."
 msgstr "Открыть мировые часы и карту..."
 
-#: lib/Items/WorldClockDockItem.vala:347 lib/Widgets/WorldClockWindow.vala:3817
+#: lib/Items/WorldClockDockItem.vala:347 lib/Widgets/WorldClockWindow.vala:3939
 msgid "24-Hour Format"
 msgstr "24-часовой формат"
 
-#: lib/Items/WorldClockDockItem.vala:354 lib/Widgets/WorldClockWindow.vala:3826
+#: lib/Items/WorldClockDockItem.vala:354 lib/Widgets/WorldClockWindow.vala:3948
 msgid "Show Seconds"
 msgstr "Показывать секунды"
 
@@ -1063,8 +1072,8 @@ msgstr "Добавить папку"
 #: lib/Widgets/DockFolderDialogs.vala:350
 #: lib/Widgets/DockFolderDialogs.vala:600
 #: lib/Widgets/DockFolderDialogs.vala:667
-#: lib/Widgets/PreferencesWindow.vala:1064
-#: lib/Widgets/PreferencesWindow.vala:1271
+#: lib/Widgets/PreferencesWindow.vala:1197
+#: lib/Widgets/PreferencesWindow.vala:1404
 msgid "_Cancel"
 msgstr "_Отмена"
 
@@ -1147,22 +1156,22 @@ msgid "_Position:"
 msgstr "_Положение:"
 
 #: lib/Widgets/DockFolderDialogs.vala:407
-#: lib/Widgets/PreferencesWindow.vala:310 data/ui/preferences.ui:229
+#: lib/Widgets/PreferencesWindow.vala:324 data/ui/preferences.ui:244
 msgid "Bottom"
 msgstr "Снизу"
 
 #: lib/Widgets/DockFolderDialogs.vala:408
-#: lib/Widgets/PreferencesWindow.vala:303 data/ui/preferences.ui:228
+#: lib/Widgets/PreferencesWindow.vala:317 data/ui/preferences.ui:243
 msgid "Top"
 msgstr "Сверху"
 
 #: lib/Widgets/DockFolderDialogs.vala:409
-#: lib/Widgets/PreferencesWindow.vala:305 data/ui/preferences.ui:226
+#: lib/Widgets/PreferencesWindow.vala:319 data/ui/preferences.ui:241
 msgid "Left"
 msgstr "Слева"
 
 #: lib/Widgets/DockFolderDialogs.vala:410
-#: lib/Widgets/PreferencesWindow.vala:307 data/ui/preferences.ui:227
+#: lib/Widgets/PreferencesWindow.vala:321 data/ui/preferences.ui:242
 msgid "Right"
 msgstr "Справа"
 
@@ -1227,43 +1236,43 @@ msgstr "Сбросить по _умолчанию"
 msgid "_Rename"
 msgstr "_Переименовать"
 
-#: lib/Widgets/DockWindow.vala:1137
+#: lib/Widgets/DockWindow.vala:1205
 msgid "Running"
 msgstr "Запущено"
 
-#: lib/Widgets/DockWindow.vala:1139
+#: lib/Widgets/DockWindow.vala:1207
 msgid "Docklet"
 msgstr "Доклет"
 
-#: lib/Widgets/DockWindow.vala:1629 lib/Widgets/DockWindow.vala:1671
+#: lib/Widgets/DockWindow.vala:1700 lib/Widgets/DockWindow.vala:1742
 msgid "Developer _Tools"
 msgstr "Инструменты _разработчика"
 
-#: lib/Widgets/DockWindow.vala:1636
+#: lib/Widgets/DockWindow.vala:1707
 msgid "Open config folder"
 msgstr "Открыть папку конфигурации"
 
-#: lib/Widgets/DockWindow.vala:1645
+#: lib/Widgets/DockWindow.vala:1716
 msgid "Open current theme file"
 msgstr "Открыть файл текущей темы"
 
-#: lib/Widgets/DockWindow.vala:1652
+#: lib/Widgets/DockWindow.vala:1723
 msgid "Print app usage ranking"
 msgstr "Вывести рейтинг использования приложений"
 
-#: lib/Widgets/DockWindow.vala:1678
+#: lib/Widgets/DockWindow.vala:1749
 msgid "Print info to stdout"
 msgstr "Вывести сведения в stdout"
 
-#: lib/Widgets/DockWindow.vala:1688
+#: lib/Widgets/DockWindow.vala:1759
 msgid "Open dockitem file"
 msgstr "Открыть файл dockitem"
 
-#: lib/Widgets/DockWindow.vala:1697
+#: lib/Widgets/DockWindow.vala:1768
 msgid "Open launcher file"
 msgstr "Открыть файл значка запуска"
 
-#: lib/Widgets/DockWindow.vala:1704
+#: lib/Widgets/DockWindow.vala:1775
 msgid "Print usage score"
 msgstr "Вывести оценку использования"
 
@@ -1340,20 +1349,20 @@ msgid ""
 "You can switch or customize any feature at any time in WayPlank Preferences."
 msgstr "Любую возможность можно переключить или настроить в любое время в параметрах WayPlank."
 
-#: lib/Widgets/FolderMenuWindow.vala:838
-msgid "Back"
-msgstr "Назад"
-
-#: lib/Widgets/FolderMenuWindow.vala:1252
+#: lib/Widgets/FolderMenuWindow.vala:350 lib/Widgets/FolderMenuWindow.vala:1342
 #, c-format
 msgid "Application is running (%d windows)"
 msgstr "Приложение запущено (окон: %d)"
 
-#: lib/Widgets/FolderMenuWindow.vala:1346
+#: lib/Widgets/FolderMenuWindow.vala:876
+msgid "Back"
+msgstr "Назад"
+
+#: lib/Widgets/FolderMenuWindow.vala:1442
 msgid "_New Window"
 msgstr "_Новое окно"
 
-#: lib/Widgets/FolderMenuWindow.vala:1374
+#: lib/Widgets/FolderMenuWindow.vala:1470
 msgid "Move to _Dock"
 msgstr "Переместить в _док"
 
@@ -1652,7 +1661,7 @@ msgstr "Сочетания и инструменты"
 msgid "WayPlank Shortcuts & Gestures"
 msgstr "Сочетания клавиш и жесты WayPlank"
 
-#: lib/Widgets/HelpWindow.vala:175 lib/Widgets/PreferencesWindow.vala:574
+#: lib/Widgets/HelpWindow.vala:175 lib/Widgets/PreferencesWindow.vala:662
 msgid "OK"
 msgstr "ОК"
 
@@ -1702,52 +1711,75 @@ msgid "Image Files (*.png, *.svg, *.ico, *.jpg)"
 msgstr "Изображения (*.png, *.svg, *.ico, *.jpg)"
 
 #: lib/Widgets/IconChooserDialog.vala:458
-#: lib/Widgets/PreferencesWindow.vala:1082
+#: lib/Widgets/PreferencesWindow.vala:1215
 msgid "All Files"
 msgstr "Все файлы"
 
-#: lib/Widgets/PreferencesWindow.vala:330
+#: lib/Widgets/PreferencesWindow.vala:344
 #, c-format
 msgid "Screen %d"
 msgstr "Экран %d"
 
-#: lib/Widgets/PreferencesWindow.vala:361
-#: lib/Widgets/PreferencesWindow.vala:362
+#: lib/Widgets/PreferencesWindow.vala:426
+#, c-format
+msgid "Applies only to %s — Unmarked settings apply to all docks"
+msgstr "Применяется только к %s — Неотмеченные параметры действуют для всех доков"
+
+#: lib/Widgets/PreferencesWindow.vala:439
+#: lib/Widgets/PreferencesWindow.vala:440
 msgid "WayPlank Preferences"
 msgstr "Параметры WayPlank"
 
-#: lib/Widgets/PreferencesWindow.vala:557
+#: lib/Widgets/PreferencesWindow.vala:645
 msgid ""
 "Hide and close this dock while keeping all of its pinned items and screen "
 "settings for later"
 msgstr "Скрыть и закрыть этот док, сохранив все его закреплённые элементы и параметры экрана на будущее"
 
-#: lib/Widgets/PreferencesWindow.vala:564
+#: lib/Widgets/PreferencesWindow.vala:652
 msgid "_Delete This Dock..."
 msgstr "_Удалить этот док..."
 
-#: lib/Widgets/PreferencesWindow.vala:567
+#: lib/Widgets/PreferencesWindow.vala:655
 msgid "Permanently remove this dock and delete its pinned item configuration"
 msgstr "Безвозвратно удалить этот док и конфигурацию его закреплённых элементов"
 
-#: lib/Widgets/PreferencesWindow.vala:1013
+#: lib/Widgets/PreferencesWindow.vala:1101
 #, c-format
 msgid "Delete user theme '%s'"
 msgstr "Удалить пользовательскую тему «%s»"
 
-#: lib/Widgets/PreferencesWindow.vala:1015
+#: lib/Widgets/PreferencesWindow.vala:1103
 msgid "System themes cannot be deleted"
 msgstr "Системные темы удалить нельзя"
 
-#: lib/Widgets/PreferencesWindow.vala:1061
+#: lib/Widgets/PreferencesWindow.vala:1116
+msgid "Switch to Light Theme"
+msgstr "Переключиться на светлую тему"
+
+#: lib/Widgets/PreferencesWindow.vala:1117 data/ui/preferences.ui:205
+msgid "Switch to Dark Theme"
+msgstr "Переключиться на тёмную тему"
+
+#: lib/Widgets/PreferencesWindow.vala:1120
+msgid ""
+"Switch dock popups & tooltips to Light (this theme has no Light/Dark variant)"
+msgstr "Переключить всплывающие окна и подсказки дока на светлые (у этой темы нет светлого/тёмного варианта)"
+
+#: lib/Widgets/PreferencesWindow.vala:1121
+msgid ""
+"Switch dock popups & tooltips to Dark (this theme has no Light/Dark variant)"
+msgstr "Переключить всплывающие окна и подсказки дока на тёмные (у этой темы нет светлого/тёмного варианта)"
+
+#: lib/Widgets/PreferencesWindow.vala:1194
 msgid "Install WayPlank Theme"
 msgstr "Установка темы WayPlank"
 
-#: lib/Widgets/PreferencesWindow.vala:1069
+#: lib/Widgets/PreferencesWindow.vala:1202
 msgid "Theme Archives (*.zip, *.tar.gz, *.tar.xz, *.theme)"
 msgstr "Архивы тем (*.zip, *.tar.gz, *.tar.xz, *.theme)"
 
-#: lib/Widgets/PreferencesWindow.vala:1160
+#: lib/Widgets/PreferencesWindow.vala:1293
 msgid ""
 "No valid WayPlank/Plank theme found in the selected file.\n"
 "A valid theme must contain a 'dock.theme' configuration file."
@@ -1755,7 +1787,7 @@ msgstr ""
 "В выбранном файле не найдено подходящей темы WayPlank/Plank.\n"
 "Тема должна содержать файл конфигурации «dock.theme»."
 
-#: lib/Widgets/PreferencesWindow.vala:1210
+#: lib/Widgets/PreferencesWindow.vala:1343
 #, c-format
 msgid ""
 "A theme named '%s' already exists.\n"
@@ -1764,19 +1796,19 @@ msgstr ""
 "Тема с именем «%s» уже существует.\n"
 "Заменить её?"
 
-#: lib/Widgets/PreferencesWindow.vala:1268
+#: lib/Widgets/PreferencesWindow.vala:1401
 msgid "Install Themes"
 msgstr "Установка тем"
 
-#: lib/Widgets/PreferencesWindow.vala:1272
+#: lib/Widgets/PreferencesWindow.vala:1405
 msgid "_Install"
 msgstr "_Установить"
 
-#: lib/Widgets/PreferencesWindow.vala:1279
+#: lib/Widgets/PreferencesWindow.vala:1412
 msgid "The archive contains multiple themes. Select which ones to install:"
 msgstr "Архив содержит несколько тем. Выберите, какие установить:"
 
-#: lib/Widgets/PreferencesWindow.vala:1371
+#: lib/Widgets/PreferencesWindow.vala:1504
 #, c-format
 msgid ""
 "Are you sure you want to delete the theme '%s'?\n"
@@ -1785,53 +1817,53 @@ msgstr ""
 "Удалить тему «%s»?\n"
 "Она будет удалена из ~/.local/share/wayplank/themes/."
 
-#: lib/Widgets/PreferencesWindow.vala:1632 data/ui/preferences.ui:1499
-#: data/ui/preferences.ui:1513
+#: lib/Widgets/PreferencesWindow.vala:1765 data/ui/preferences.ui:1514
+#: data/ui/preferences.ui:1528
 msgid "Show only windows and running indicators from the current workspace"
 msgstr "Показывать только окна и индикаторы запуска текущего рабочего стола"
 
-#: lib/Widgets/PreferencesWindow.vala:1637
+#: lib/Widgets/PreferencesWindow.vala:1770
 msgid "Workspace filtering is not supported by this compositor"
 msgstr "Фильтрация по рабочим столам не поддерживается этим композитором"
 
-#: lib/Widgets/PreferencesWindow.vala:1823 data/ui/preferences.ui:568
+#: lib/Widgets/PreferencesWindow.vala:1971 data/ui/preferences.ui:583
 msgid "Docklets Only"
 msgstr "Только доклеты"
 
-#: lib/Widgets/PreferencesWindow.vala:1824 data/ui/preferences.ui:569
+#: lib/Widgets/PreferencesWindow.vala:1972 data/ui/preferences.ui:584
 msgid "Docklets Only (with fallback)"
 msgstr "Только доклеты (с запасным вариантом)"
 
-#: lib/Widgets/PreferencesWindow.vala:1825 data/ui/preferences.ui:570
+#: lib/Widgets/PreferencesWindow.vala:1973 data/ui/preferences.ui:585
 msgid "All Icons (integrated)"
 msgstr "Все значки (встроенно)"
 
-#: lib/Widgets/PreferencesWindow.vala:1826 data/ui/preferences.ui:571
+#: lib/Widgets/PreferencesWindow.vala:1974 data/ui/preferences.ui:586
 msgid "Dedicated Icon (on dock)"
 msgstr "Отдельный значок (в доке)"
 
-#: lib/Widgets/PreferencesWindow.vala:1843 data/ui/preferences.ui:1683
+#: lib/Widgets/PreferencesWindow.vala:1992 data/ui/preferences.ui:1698
 msgid "Accordion (Pinned):"
 msgstr "Выдвижная панель (закреплённые):"
 
-#: lib/Widgets/PreferencesWindow.vala:1843
+#: lib/Widgets/PreferencesWindow.vala:1992
 msgid "Accordion (All):"
 msgstr "Выдвижная панель (все):"
 
-#: lib/Widgets/PreferencesWindow.vala:1850 data/ui/preferences.ui:1749
+#: lib/Widgets/PreferencesWindow.vala:1999 data/ui/preferences.ui:1764
 msgid "Accordion (Docklets):"
 msgstr "Выдвижная панель (доклеты):"
 
-#: lib/Widgets/PreferencesWindow.vala:1850
+#: lib/Widgets/PreferencesWindow.vala:1999
 msgid "Accordion (N/A):"
 msgstr "Выдвижная панель (н/д):"
 
-#: lib/Widgets/PreferencesWindow.vala:2037
+#: lib/Widgets/PreferencesWindow.vala:2186
 #, c-format
 msgid "Scroll on Overflow active: %dpx preserved"
 msgstr "Прокрутка при переполнении включена: сохраняется %d пикс."
 
-#: lib/Widgets/PreferencesWindow.vala:2040
+#: lib/Widgets/PreferencesWindow.vala:2189
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
@@ -1841,12 +1873,12 @@ msgstr ""
 "Целевой размер значков: %d пикс.\n"
 "В разделе «Поведение» включена «Прокрутка при переполнении»: значки никогда не уменьшаются, а док плавно прокручивается колёсиком мыши, если элементы не помещаются на экране."
 
-#: lib/Widgets/PreferencesWindow.vala:2051
+#: lib/Widgets/PreferencesWindow.vala:2200
 #, c-format
 msgid "⚠️ Limited to %dpx by screen space (auto-shrunk)"
 msgstr "⚠️ Ограничено до %d пикс. размером экрана (автоуменьшение)"
 
-#: lib/Widgets/PreferencesWindow.vala:2053
+#: lib/Widgets/PreferencesWindow.vala:2202
 #, c-format
 msgid ""
 "⚠️ Icon size set to %dpx, but clamped to %dpx by screen space.\n"
@@ -1858,12 +1890,12 @@ msgstr ""
 "Значки будут автоматически уменьшаться, чтобы поместиться на экране.\n"
 "Чтобы использовать большие размеры без уменьшения, включите «Прокрутку при переполнении» в разделе «Поведение»."
 
-#: lib/Widgets/PreferencesWindow.vala:2061
+#: lib/Widgets/PreferencesWindow.vala:2210
 #, c-format
 msgid "Fits on screen without shrinking (limit: %dpx)"
 msgstr "Помещается на экране без уменьшения (предел: %d пикс.)"
 
-#: lib/Widgets/PreferencesWindow.vala:2063
+#: lib/Widgets/PreferencesWindow.vala:2212
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
@@ -1873,31 +1905,31 @@ msgstr ""
 "Целевой размер значков: %d пикс.\n"
 "Свободно помещается на экране (предел экрана до включения автоуменьшения: %d пикс.)."
 
-#: lib/Widgets/PreferencesWindow.vala:2326
+#: lib/Widgets/PreferencesWindow.vala:2483
 #, c-format
 msgid "Screen %d (Disconnected)"
 msgstr "Экран %d (отключён)"
 
-#: lib/Widgets/PreferencesWindow.vala:2332
+#: lib/Widgets/PreferencesWindow.vala:2489
 msgid ""
 "Automatically display the dock on the primary monitor; disable to choose a "
 "logical multi-seat screen index"
 msgstr "Автоматически показывать док на основном мониторе; отключите, чтобы выбрать логический номер экрана в многоместной конфигурации"
 
-#: lib/Widgets/PreferencesWindow.vala:2333
+#: lib/Widgets/PreferencesWindow.vala:2490
 msgid "Not supported by this compositor"
 msgstr "Не поддерживается этим композитором"
 
-#: lib/Widgets/PreferencesWindow.vala:2413 data/ui/preferences.ui:863
-#: data/ui/preferences.ui:876
+#: lib/Widgets/PreferencesWindow.vala:2570 data/ui/preferences.ui:878
+#: data/ui/preferences.ui:891
 msgid ""
 "Requires touching the physical screen edge (1px) to reveal the dock, "
 "preventing accidental triggers; when disabled, reveals 10px before the edge "
 "for fluid unhiding"
 msgstr "Для появления дока нужно коснуться физического края экрана (1 пикс.), что предотвращает случайные срабатывания; если отключено, док появляется за 10 пикс. до края для плавного показа"
 
-#: lib/Widgets/PreferencesWindow.vala:2417 data/ui/preferences.ui:890
-#: data/ui/preferences.ui:903
+#: lib/Widgets/PreferencesWindow.vala:2574 data/ui/preferences.ui:905
+#: data/ui/preferences.ui:918
 msgid ""
 "Reserve screen space matching the dock thickness (Panel Mode) so maximized "
 "windows tile without overlapping the dock; enabling this automatically turns "
@@ -1905,8 +1937,8 @@ msgid ""
 "Reserve Screen Space"
 msgstr "Резервировать место на экране по толщине дока (режим панели), чтобы развёрнутые окна не перекрывали док; включение автоматически отключает «Скрывать док» и «Увеличение значков», а включение любого из них автоматически отключает «Резервировать место на экране»"
 
-#: lib/Widgets/PreferencesWindow.vala:2420 data/ui/preferences.ui:1022
-#: data/ui/preferences.ui:1036
+#: lib/Widgets/PreferencesWindow.vala:2577 data/ui/preferences.ui:1037
+#: data/ui/preferences.ui:1051
 msgid ""
 "Begins icon magnification as the cursor approaches the dock for a fluid, "
 "magnetic feel; disable to strictly pass mouse clicks through to windows "
@@ -2037,6 +2069,10 @@ msgid ""
 "lost."
 msgstr "Выключить компьютер? Несохранённые изменения будут потеряны."
 
+#: lib/Widgets/TrayPopupWindow.vala:440
+msgid "No active tray icons"
+msgstr "Нет активных значков в лотке"
+
 #: lib/Widgets/WeatherCityDialog.vala:82
 msgid "Weather Location Settings"
 msgstr "Местоположение для погоды"
@@ -2050,7 +2086,7 @@ msgid "e.g. Rome, London, New York..."
 msgstr "например: Москва, Лондон, Нью-Йорк..."
 
 #: lib/Widgets/WeatherCityDialog.vala:115
-#: lib/Widgets/WeatherMapWindow.vala:9152
+#: lib/Widgets/WeatherMapWindow.vala:9246
 msgid "Clear location (re-detect via IP)"
 msgstr "Очистить местоположение (определить заново по IP)"
 
@@ -2079,164 +2115,164 @@ msgstr "Сохранить и применить"
 msgid "Location not found. Please choose from suggestions or leave blank."
 msgstr "Местоположение не найдено. Выберите из подсказок или оставьте пустым."
 
-#: lib/Widgets/WeatherMapWindow.vala:8505
+#: lib/Widgets/WeatherMapWindow.vala:8599
 msgid "Loading radar..."
 msgstr "Загрузка радара..."
 
-#: lib/Widgets/WeatherMapWindow.vala:8509
-#: lib/Widgets/WorldClockWindow.vala:3536
+#: lib/Widgets/WeatherMapWindow.vala:8603
+#: lib/Widgets/WorldClockWindow.vala:3654
 msgid "Loading HD..."
 msgstr "Загрузка HD..."
 
-#: lib/Widgets/WeatherMapWindow.vala:8512
-#: lib/Widgets/WorldClockWindow.vala:3539
+#: lib/Widgets/WeatherMapWindow.vala:8606
+#: lib/Widgets/WorldClockWindow.vala:3657
 msgid "Loading Cities..."
 msgstr "Загрузка городов..."
 
-#: lib/Widgets/WeatherMapWindow.vala:8573
+#: lib/Widgets/WeatherMapWindow.vala:8667
 msgid "Temperature"
 msgstr "Температура"
 
-#: lib/Widgets/WeatherMapWindow.vala:8575
+#: lib/Widgets/WeatherMapWindow.vala:8669
 msgid "Rain Intensity"
 msgstr "Интенсивность дождя"
 
-#: lib/Widgets/WeatherMapWindow.vala:8577
+#: lib/Widgets/WeatherMapWindow.vala:8671
 msgid "Elevation"
 msgstr "Высота"
 
-#: lib/Widgets/WeatherMapWindow.vala:8583
-#: lib/Widgets/WeatherMapWindow.vala:9087
+#: lib/Widgets/WeatherMapWindow.vala:8677
+#: lib/Widgets/WeatherMapWindow.vala:9181
 msgid "Wind"
 msgstr "Ветер"
 
-#: lib/Widgets/WeatherMapWindow.vala:8592
+#: lib/Widgets/WeatherMapWindow.vala:8686
 msgid "High"
 msgstr "Высокое"
 
-#: lib/Widgets/WeatherMapWindow.vala:8593
+#: lib/Widgets/WeatherMapWindow.vala:8687
 msgid "Low"
 msgstr "Низкое"
 
-#: lib/Widgets/WeatherMapWindow.vala:9022
+#: lib/Widgets/WeatherMapWindow.vala:9116
 msgid "Weather Map"
 msgstr "Карта погоды"
 
-#: lib/Widgets/WeatherMapWindow.vala:9047
+#: lib/Widgets/WeatherMapWindow.vala:9141
 msgid "Radar"
 msgstr "Радар"
 
-#: lib/Widgets/WeatherMapWindow.vala:9048
+#: lib/Widgets/WeatherMapWindow.vala:9142
 msgid "Temp"
 msgstr "Темп"
 
-#: lib/Widgets/WeatherMapWindow.vala:9049 data/ui/preferences.ui:1165
-#: data/ui/preferences.ui:1201 data/ui/preferences.ui:1238
-#: data/ui/preferences.ui:1275
+#: lib/Widgets/WeatherMapWindow.vala:9143 data/ui/preferences.ui:1180
+#: data/ui/preferences.ui:1216 data/ui/preferences.ui:1253
+#: data/ui/preferences.ui:1290
 msgid "None"
 msgstr "Нет"
 
-#: lib/Widgets/WeatherMapWindow.vala:9051
+#: lib/Widgets/WeatherMapWindow.vala:9145
 msgid "Precipitation Radar & Clouds"
 msgstr "Радар осадков и облачность"
 
-#: lib/Widgets/WeatherMapWindow.vala:9060
-#: lib/Widgets/WorldClockWindow.vala:3783
+#: lib/Widgets/WeatherMapWindow.vala:9154
+#: lib/Widgets/WorldClockWindow.vala:3905
 msgid "Relief"
 msgstr "Рельеф"
 
-#: lib/Widgets/WeatherMapWindow.vala:9061
-#: lib/Widgets/WorldClockWindow.vala:3784
+#: lib/Widgets/WeatherMapWindow.vala:9155
+#: lib/Widgets/WorldClockWindow.vala:3906
 msgid "Physical Elevation & 3D Hillshade"
 msgstr "Физический рельеф и 3D-тени"
 
-#: lib/Widgets/WeatherMapWindow.vala:9070
-#: lib/Widgets/WorldClockWindow.vala:3793
+#: lib/Widgets/WeatherMapWindow.vala:9164
+#: lib/Widgets/WorldClockWindow.vala:3915
 msgid "Highways & Major Roads"
 msgstr "Автомагистрали и главные дороги"
 
-#: lib/Widgets/WeatherMapWindow.vala:9079
+#: lib/Widgets/WeatherMapWindow.vala:9173
 msgid "Isobars & Pressure (H/L)"
 msgstr "Изобары и давление (H/L)"
 
-#: lib/Widgets/WeatherMapWindow.vala:9088
+#: lib/Widgets/WeatherMapWindow.vala:9182
 msgid "Wind Vectors"
 msgstr "Векторы ветра"
 
-#: lib/Widgets/WeatherMapWindow.vala:9097
+#: lib/Widgets/WeatherMapWindow.vala:9191
 msgid "Timezones & Day/Night"
 msgstr "Часовые пояса и День/Ночь"
 
-#: lib/Widgets/WeatherMapWindow.vala:9106
-#: lib/Widgets/WorldClockWindow.vala:3802
+#: lib/Widgets/WeatherMapWindow.vala:9200
+#: lib/Widgets/WorldClockWindow.vala:3924
 msgid "Zoom Out"
 msgstr "Уменьшить"
 
-#: lib/Widgets/WeatherMapWindow.vala:9111
-#: lib/Widgets/WorldClockWindow.vala:3807
+#: lib/Widgets/WeatherMapWindow.vala:9205
+#: lib/Widgets/WorldClockWindow.vala:3929
 msgid "Zoom In"
 msgstr "Увеличить"
 
-#: lib/Widgets/WeatherMapWindow.vala:9116
-#: lib/Widgets/WorldClockWindow.vala:3812
+#: lib/Widgets/WeatherMapWindow.vala:9210
+#: lib/Widgets/WorldClockWindow.vala:3934
 msgid "Center on Home"
 msgstr "Центрировать на доме"
 
-#: lib/Widgets/WeatherMapWindow.vala:9137
+#: lib/Widgets/WeatherMapWindow.vala:9231
 msgid "Switch Temperature Units (°C / °F)"
 msgstr "Переключить единицы температуры (°C / °F)"
 
-#: lib/Widgets/WeatherMapWindow.vala:9151
+#: lib/Widgets/WeatherMapWindow.vala:9245
 msgid "Auto"
 msgstr "Авто"
 
-#: lib/Widgets/WeatherMapWindow.vala:9165
+#: lib/Widgets/WeatherMapWindow.vala:9259
 msgid "Search any city or town worldwide online..."
 msgstr "Поиск любого города или населённого пункта в мире онлайн..."
 
-#: lib/Widgets/WeatherMapWindow.vala:9173
-#: lib/Widgets/WorldClockWindow.vala:3867
+#: lib/Widgets/WeatherMapWindow.vala:9267
+#: lib/Widgets/WorldClockWindow.vala:3993
 msgid "Search Online"
 msgstr "Искать онлайн"
 
-#: lib/Widgets/WeatherMapWindow.vala:9180
+#: lib/Widgets/WeatherMapWindow.vala:9274
 msgid "📍 Pick on Map"
 msgstr "📍 Выбрать на карте"
 
-#: lib/Widgets/WeatherMapWindow.vala:9181
+#: lib/Widgets/WeatherMapWindow.vala:9275
 msgid "Click the map to choose your weather city"
 msgstr "Нажмите на карту, чтобы выбрать город для погоды"
 
-#: lib/Widgets/WeatherMapWindow.vala:9223
+#: lib/Widgets/WeatherMapWindow.vala:9317
 msgid "Play / Pause 12-hour weather timeline (-6h Satellite to +6h Forecast)"
 msgstr "Воспроизвести / Пауза 12-часовой шкалы погоды (-6 ч Спутник до +6 ч Прогноз)"
 
-#: lib/Widgets/WeatherMapWindow.vala:9232
-#: lib/Widgets/WeatherMapWindow.vala:9243
-#: lib/Widgets/WeatherMapWindow.vala:9328
+#: lib/Widgets/WeatherMapWindow.vala:9326
+#: lib/Widgets/WeatherMapWindow.vala:9337
+#: lib/Widgets/WeatherMapWindow.vala:9422
 msgid "Live"
 msgstr "Прямой эфир"
 
-#: lib/Widgets/WeatherMapWindow.vala:9244
+#: lib/Widgets/WeatherMapWindow.vala:9338
 msgid "Jump back to Live weather"
 msgstr "Вернуться к текущей погоде"
 
-#: lib/Widgets/WeatherMapWindow.vala:9258
+#: lib/Widgets/WeatherMapWindow.vala:9352
 msgid ""
 "Drag to pan • Scroll/Pinch to zoom • Click 📍 Pick on Map or search to "
 "change city"
 msgstr "Перетащите для перемещения • Колесо/щипок для масштаба • Нажмите 📍 Выбрать на карте или поиск"
 
-#: lib/Widgets/WeatherMapWindow.vala:9335
+#: lib/Widgets/WeatherMapWindow.vala:9429
 msgid "Satellite"
 msgstr "Спутник"
 
-#: lib/Widgets/WeatherMapWindow.vala:9352
-#: lib/Widgets/WeatherMapWindow.vala:9359
+#: lib/Widgets/WeatherMapWindow.vala:9446
+#: lib/Widgets/WeatherMapWindow.vala:9453
 msgid "Forecast"
 msgstr "Прогноз"
 
-#: lib/Widgets/WeatherWindow.vala:176 data/ui/preferences.ui:2604
+#: lib/Widgets/WeatherWindow.vala:176 data/ui/preferences.ui:2619
 msgid "Weather Forecast"
 msgstr "Прогноз погоды"
 
@@ -2268,7 +2304,7 @@ msgstr "Закрыть"
 msgid "Please verify internet connection or location in Settings."
 msgstr "Проверьте подключение к интернету или местоположение в параметрах."
 
-#: lib/Widgets/WeatherWindow.vala:379 lib/Widgets/WorldClockWindow.vala:1683
+#: lib/Widgets/WeatherWindow.vala:379 lib/Widgets/WorldClockWindow.vala:1760
 msgid "Today"
 msgstr "Сегодня"
 
@@ -2289,69 +2325,78 @@ msgstr "Приложение"
 msgid "Minimized"
 msgstr "Свёрнуто"
 
-#: lib/Widgets/WorldClockWindow.vala:1685
+#: lib/Widgets/WorldClockWindow.vala:1762
 msgid "Tomorrow"
 msgstr "Завтра"
 
-#: lib/Widgets/WorldClockWindow.vala:1687
+#: lib/Widgets/WorldClockWindow.vala:1764
 msgid "Yesterday"
 msgstr "Вчера"
 
-#: lib/Widgets/WorldClockWindow.vala:1690
-#: lib/Widgets/WorldClockWindow.vala:4103
+#: lib/Widgets/WorldClockWindow.vala:1767
+#: lib/Widgets/WorldClockWindow.vala:4289
 msgid "Local"
 msgstr "Местное"
 
-#: lib/Widgets/WorldClockWindow.vala:3816
+#: lib/Widgets/WorldClockWindow.vala:3938
 msgid "24h"
 msgstr "24ч"
 
-#: lib/Widgets/WorldClockWindow.vala:3825
+#: lib/Widgets/WorldClockWindow.vala:3947
 msgid "Sec"
 msgstr "Сек"
 
-#: lib/Widgets/WorldClockWindow.vala:3834
+#: lib/Widgets/WorldClockWindow.vala:3956
 msgid "Reset"
 msgstr "Сбросить"
 
-#: lib/Widgets/WorldClockWindow.vala:3835
+#: lib/Widgets/WorldClockWindow.vala:3957
 msgid "Reset Defaults"
 msgstr "Сбросить по умолчанию"
 
-#: lib/Widgets/WorldClockWindow.vala:3850
-msgid "Click any city on the map to add or remove it, or search below:"
-msgstr "Нажмите на любой город на карте, чтобы добавить или удалить его, или найдите ниже:"
+#: lib/Widgets/WorldClockWindow.vala:3976
+msgid ""
+"Drag to pan • Scroll/Pinch to zoom • Click 📍 Pin on Map or search below:"
+msgstr "Перетащите для перемещения • Колесо/щипок для масштаба • Нажмите 📍 Закрепить на карте или поиск ниже:"
 
-#: lib/Widgets/WorldClockWindow.vala:3858
+#: lib/Widgets/WorldClockWindow.vala:3984
 msgid "Search city, country, or timezone (e.g. Tokyo, UTC+9, New York)..."
 msgstr "Поиск города, страны или часового пояса (напр. Tokyo, UTC+9, New York)..."
 
-#: lib/Widgets/WorldClockWindow.vala:3868
+#: lib/Widgets/WorldClockWindow.vala:3994
 msgid "Search any city or town worldwide online"
 msgstr "Найти онлайн любой город мира"
 
-#: lib/Widgets/WorldClockWindow.vala:4007
+#: lib/Widgets/WorldClockWindow.vala:4002
+msgid "📍 Pin on Map"
+msgstr "📍 Закрепить на карте"
+
+#: lib/Widgets/WorldClockWindow.vala:4003
+msgid "Click a city on the map to pin or unpin it"
+msgstr "Нажмите на город на карте, чтобы закрепить или открепить его"
+
+#: lib/Widgets/WorldClockWindow.vala:4192
 msgid "No world clocks selected. Click any city on the map above to add one."
 msgstr "Мировые часы не выбраны. Нажмите на любой город на карте выше, чтобы добавить."
 
-#: lib/Widgets/WorldClockWindow.vala:4066
+#: lib/Widgets/WorldClockWindow.vala:4251
 msgid "Copy Time"
 msgstr "Копировать время"
 
-#: lib/Widgets/WorldClockWindow.vala:4075
-#: lib/Widgets/WorldClockWindow.vala:4217
+#: lib/Widgets/WorldClockWindow.vala:4260
+#: lib/Widgets/WorldClockWindow.vala:4408
 msgid "Remove"
 msgstr "Удалить"
 
-#: lib/Widgets/WorldClockWindow.vala:4217
+#: lib/Widgets/WorldClockWindow.vala:4408
 msgid "Add"
 msgstr "Добавить"
 
-#: lib/Widgets/WorldClockWindow.vala:4290
+#: lib/Widgets/WorldClockWindow.vala:4481
 msgid "Searching online..."
 msgstr "Поиск онлайн..."
 
-#: lib/Widgets/WorldClockWindow.vala:4295
+#: lib/Widgets/WorldClockWindow.vala:4486
 msgid "No matching city found."
 msgstr "Подходящих городов не найдено."
 
@@ -2375,598 +2420,615 @@ msgstr "Установить тему из архива (.zip, .tar.gz, .theme).
 msgid "Delete Selected User Theme"
 msgstr "Удалить выбранную пользовательскую тему"
 
-#: data/ui/preferences.ui:211
+#: data/ui/preferences.ui:226
 msgid "Position:"
 msgstr "Положение:"
 
-#: data/ui/preferences.ui:244
+#: data/ui/preferences.ui:259
 msgid "On Primary Display:"
 msgstr "На основном дисплее:"
 
-#: data/ui/preferences.ui:246 data/ui/preferences.ui:259
+#: data/ui/preferences.ui:261 data/ui/preferences.ui:274
 msgid ""
 "Automatically display the dock on the primary monitor; disable to choose a "
 "specific display"
 msgstr "Автоматически показывать док на основном мониторе; отключите, чтобы выбрать конкретный дисплей"
 
-#: data/ui/preferences.ui:284
+#: data/ui/preferences.ui:299
 msgid "Alignment:"
 msgstr "Выравнивание:"
 
-#: data/ui/preferences.ui:306
+#: data/ui/preferences.ui:321
 msgid "Fill"
 msgstr "Заполнение"
 
-#: data/ui/preferences.ui:307 data/ui/preferences.ui:382
+#: data/ui/preferences.ui:322 data/ui/preferences.ui:397
 msgid "Start"
 msgstr "Начало"
 
-#: data/ui/preferences.ui:308 data/ui/preferences.ui:383
+#: data/ui/preferences.ui:323 data/ui/preferences.ui:398
 msgid "End"
 msgstr "Конец"
 
-#: data/ui/preferences.ui:309 data/ui/preferences.ui:384
+#: data/ui/preferences.ui:324 data/ui/preferences.ui:399
 msgid "Center"
 msgstr "Центр"
 
-#: data/ui/preferences.ui:329 data/ui/preferences.ui:343
+#: data/ui/preferences.ui:344 data/ui/preferences.ui:358
 msgid "Offset in percent from the center of the screen-edge"
 msgstr "Смещение в процентах от центра края экрана"
 
-#: data/ui/preferences.ui:368
+#: data/ui/preferences.ui:383
 msgid "Icon Alignment:"
 msgstr "Выравнивание значков:"
 
-#: data/ui/preferences.ui:401
+#: data/ui/preferences.ui:416
 msgid "Icon Size:"
 msgstr "Размер значков:"
 
-#: data/ui/preferences.ui:403
+#: data/ui/preferences.ui:418
 msgid ""
 "Preferred dock item size in pixels (24px to 128px); when screen space is "
 "full, items auto-shrink unless Scroll on Overflow is enabled"
 msgstr "Желаемый размер элементов дока в пикселях (от 24 до 128 пикс.); если место на экране закончилось, элементы автоматически уменьшаются, если не включена «Прокрутка при переполнении»"
 
-#: data/ui/preferences.ui:434
+#: data/ui/preferences.ui:449
 msgid "Adjust dock item size in pixels (24px to 128px)"
 msgstr "Размер элементов дока в пикселях (от 24 до 128 пикс.)"
 
-#: data/ui/preferences.ui:452
+#: data/ui/preferences.ui:467
 msgid ""
 "Adjust dock item size in pixels; turning red indicates the screen capacity "
 "is exceeded and icons are auto-shrunk"
 msgstr "Размер элементов дока в пикселях; красный цвет означает, что место на экране превышено и значки автоматически уменьшены"
 
-#: data/ui/preferences.ui:474
+#: data/ui/preferences.ui:489
 msgid "Dynamic indicator of screen space capacity and auto-shrink status"
 msgstr "Динамический индикатор заполнения экрана и состояния автоуменьшения"
 
-#: data/ui/preferences.ui:495
+#: data/ui/preferences.ui:510
 msgid "Scroll on Overflow:"
 msgstr "Прокрутка при переполнении:"
 
-#: data/ui/preferences.ui:497 data/ui/preferences.ui:510
+#: data/ui/preferences.ui:512 data/ui/preferences.ui:525
 msgid ""
 "Smoothly scroll items with mouse wheel when dock exceeds screen space, "
 "preserving full icon size instead of auto-shrinking icons"
 msgstr "Плавная прокрутка элементов колёсиком мыши, когда док не помещается на экране, с сохранением полного размера значков вместо их автоуменьшения"
 
-#: data/ui/preferences.ui:524
+#: data/ui/preferences.ui:539
 msgid "Icon Tooltips:"
 msgstr "Подсказки значков:"
 
-#: data/ui/preferences.ui:526 data/ui/preferences.ui:539
+#: data/ui/preferences.ui:541 data/ui/preferences.ui:554
 msgid "Show a name tooltip when hovering dock icons"
 msgstr "Показывать подсказку с названием при наведении на значки дока"
 
-#: data/ui/preferences.ui:552
+#: data/ui/preferences.ui:567
 msgid "Preferences & System Menu:"
 msgstr "Параметры и системное меню:"
 
-#: data/ui/preferences.ui:554 data/ui/preferences.ui:566
+#: data/ui/preferences.ui:569 data/ui/preferences.ui:581
 msgid ""
 "Controls where the Preferences icon and system control menu appear on the "
 "dock"
 msgstr "Определяет, где в доке располагаются значок параметров и системное меню"
 
-#: data/ui/preferences.ui:586
+#: data/ui/preferences.ui:601
 msgid "WayPlank Always Left:"
 msgstr "WayPlank всегда слева:"
 
-#: data/ui/preferences.ui:588 data/ui/preferences.ui:601
+#: data/ui/preferences.ui:603 data/ui/preferences.ui:616
 msgid ""
 "Always anchor the WayPlank icon at the far left of the dock with its own "
 "vertical separator"
 msgstr "Всегда закреплять значок WayPlank с левого края дока с отдельным вертикальным разделителем"
 
-#: data/ui/preferences.ui:615
+#: data/ui/preferences.ui:630
 msgid "Show Trash:"
 msgstr "Показывать корзину:"
 
-#: data/ui/preferences.ui:617 data/ui/preferences.ui:630
+#: data/ui/preferences.ui:632 data/ui/preferences.ui:645
 msgid "Show the Trash Bin icon on the dock"
 msgstr "Показывать значок корзины в доке"
 
-#: data/ui/preferences.ui:640
+#: data/ui/preferences.ui:655
 msgid "Appearance"
 msgstr "Внешний вид"
 
-#: data/ui/preferences.ui:661
+#: data/ui/preferences.ui:676
 msgid "Hide Dock"
 msgstr "Скрывать док"
 
-#: data/ui/preferences.ui:677
+#: data/ui/preferences.ui:692
 msgid "Hide Dock:"
 msgstr "Скрывать док:"
 
-#: data/ui/preferences.ui:678 data/ui/preferences.ui:691
+#: data/ui/preferences.ui:693 data/ui/preferences.ui:706
 msgid ""
 "Enable automatic dock hiding according to the selected Hide Mode; when "
 "disabled, the dock remains permanently visible"
 msgstr "Включить автоматическое скрытие дока согласно выбранному режиму скрытия; если отключено, док всегда виден"
 
-#: data/ui/preferences.ui:704
+#: data/ui/preferences.ui:719
 msgid "Hide Mode:"
 msgstr "Режим скрытия:"
 
-#: data/ui/preferences.ui:717
+#: data/ui/preferences.ui:732
 msgid "Intellihide"
 msgstr "Умное скрытие"
 
-#: data/ui/preferences.ui:718
+#: data/ui/preferences.ui:733
 msgid "Autohide"
 msgstr "Автоскрытие"
 
-#: data/ui/preferences.ui:719
+#: data/ui/preferences.ui:734
 msgid "Dodge maximized window"
 msgstr "Уклоняться от развёрнутого окна"
 
-#: data/ui/preferences.ui:720
+#: data/ui/preferences.ui:735
 msgid "Window Dodge"
 msgstr "Уклонение от окон"
 
-#: data/ui/preferences.ui:721
+#: data/ui/preferences.ui:736
 msgid "Dodge active window"
 msgstr "Уклоняться от активного окна"
 
-#: data/ui/preferences.ui:734
+#: data/ui/preferences.ui:749
 msgid "Hide Delay (ms):"
 msgstr "Задержка скрытия (мс):"
 
-#: data/ui/preferences.ui:735 data/ui/preferences.ui:753
-#: data/ui/preferences.ui:778
+#: data/ui/preferences.ui:750 data/ui/preferences.ui:768
+#: data/ui/preferences.ui:793
 msgid "Delay in ms before hiding the dock"
 msgstr "Задержка в мс перед скрытием дока"
 
-#: data/ui/preferences.ui:798
+#: data/ui/preferences.ui:813
 msgid "Unhide Delay (ms):"
 msgstr "Задержка показа (мс):"
 
-#: data/ui/preferences.ui:799 data/ui/preferences.ui:817
-#: data/ui/preferences.ui:842
+#: data/ui/preferences.ui:814 data/ui/preferences.ui:832
+#: data/ui/preferences.ui:857
 msgid "Delay in ms before showing the dock"
 msgstr "Задержка в мс перед показом дока"
 
-#: data/ui/preferences.ui:862
+#: data/ui/preferences.ui:877
 msgid "Pressure Reveal:"
 msgstr "Показ по нажиму:"
 
-#: data/ui/preferences.ui:889
+#: data/ui/preferences.ui:904
 msgid "Reserve Screen Space:"
 msgstr "Резервировать место на экране:"
 
-#: data/ui/preferences.ui:918
+#: data/ui/preferences.ui:933
 msgid "Item Management"
 msgstr "Управление элементами"
 
-#: data/ui/preferences.ui:934
+#: data/ui/preferences.ui:949
 msgid "Icon Zoom:"
 msgstr "Увеличение значков:"
 
-#: data/ui/preferences.ui:936 data/ui/preferences.ui:956
-#: data/ui/preferences.ui:975 data/ui/preferences.ui:993
+#: data/ui/preferences.ui:951 data/ui/preferences.ui:971
+#: data/ui/preferences.ui:990 data/ui/preferences.ui:1008
 msgid "Smoothly magnify icons under the mouse cursor"
 msgstr "Плавно увеличивать значки под курсором мыши"
 
-#: data/ui/preferences.ui:1021
+#: data/ui/preferences.ui:1036
 msgid "Anticipate Icon Zoom:"
 msgstr "Упреждающее увеличение:"
 
-#: data/ui/preferences.ui:1050
+#: data/ui/preferences.ui:1065
 msgid "Lock Icons:"
 msgstr "Заблокировать значки:"
 
-#: data/ui/preferences.ui:1051 data/ui/preferences.ui:1065
+#: data/ui/preferences.ui:1066 data/ui/preferences.ui:1080
 msgid ""
 "Lock dock icons in place to prevent accidental dragging, reordering, or "
 "removal"
 msgstr "Закрепить значки дока на месте, чтобы избежать случайного перетаскивания, перемещения или удаления"
 
-#: data/ui/preferences.ui:1079
+#: data/ui/preferences.ui:1094
 msgid "Start on Login:"
 msgstr "Запускать при входе:"
 
-#: data/ui/preferences.ui:1080 data/ui/preferences.ui:1093
+#: data/ui/preferences.ui:1095 data/ui/preferences.ui:1108
 msgid "Automatically launch WayPlank when logging into your desktop session"
 msgstr "Автоматически запускать WayPlank при входе в сеанс рабочего стола"
 
-#: data/ui/preferences.ui:1115
+#: data/ui/preferences.ui:1130
 msgid "Icons Visual Effects"
 msgstr "Визуальные эффекты значков"
 
-#: data/ui/preferences.ui:1146
+#: data/ui/preferences.ui:1161
 msgid "Launch Effect:"
 msgstr "Эффект запуска:"
 
-#: data/ui/preferences.ui:1147 data/ui/preferences.ui:1155
+#: data/ui/preferences.ui:1162 data/ui/preferences.ui:1170
 msgid "Animation played when launching or clicking an application icon"
 msgstr "Анимация при запуске приложения или щелчке по его значку"
 
-#: data/ui/preferences.ui:1157
+#: data/ui/preferences.ui:1172
 msgid "Bounce"
 msgstr "Подпрыгивание"
 
-#: data/ui/preferences.ui:1158
+#: data/ui/preferences.ui:1173
 msgid "Elastic"
 msgstr "Упругость"
 
-#: data/ui/preferences.ui:1159
+#: data/ui/preferences.ui:1174
 msgid "Pulse"
 msgstr "Пульсация"
 
-#: data/ui/preferences.ui:1160
+#: data/ui/preferences.ui:1175
 msgid "Spring"
 msgstr "Пружина"
 
-#: data/ui/preferences.ui:1161
+#: data/ui/preferences.ui:1176
 msgid "Ripple"
 msgstr "Рябь"
 
-#: data/ui/preferences.ui:1162
+#: data/ui/preferences.ui:1177
 msgid "Flip"
 msgstr "Переворот"
 
-#: data/ui/preferences.ui:1163
+#: data/ui/preferences.ui:1178
 msgid "Swing"
 msgstr "Покачивание"
 
-#: data/ui/preferences.ui:1164
+#: data/ui/preferences.ui:1179
 msgid "Flash"
 msgstr "Вспышка"
 
-#: data/ui/preferences.ui:1183
+#: data/ui/preferences.ui:1198
 msgid "Focused App:"
 msgstr "Активное приложение:"
 
-#: data/ui/preferences.ui:1184 data/ui/preferences.ui:1192
+#: data/ui/preferences.ui:1199 data/ui/preferences.ui:1207
 msgid "Highlight style for the currently focused application on the dock"
 msgstr "Стиль выделения приложения, находящегося в фокусе"
 
-#: data/ui/preferences.ui:1194
+#: data/ui/preferences.ui:1209
 msgid "Classic Box"
 msgstr "Классическая рамка"
 
-#: data/ui/preferences.ui:1195
+#: data/ui/preferences.ui:1210
 msgid "Icon Glow"
 msgstr "Свечение значка"
 
-#: data/ui/preferences.ui:1196
+#: data/ui/preferences.ui:1211
 msgid "Spotlight"
 msgstr "Прожектор"
 
-#: data/ui/preferences.ui:1197
+#: data/ui/preferences.ui:1212
 msgid "Rounded Card"
 msgstr "Скруглённая карточка"
 
-#: data/ui/preferences.ui:1198
+#: data/ui/preferences.ui:1213
 msgid "Accent Bar"
 msgstr "Акцентная полоса"
 
-#: data/ui/preferences.ui:1199
+#: data/ui/preferences.ui:1214
 msgid "Rim Halo"
 msgstr "Ободок-ореол"
 
-#: data/ui/preferences.ui:1200
+#: data/ui/preferences.ui:1215
 msgid "Floor Reflection"
 msgstr "Отражение на полу"
 
-#: data/ui/preferences.ui:1219
+#: data/ui/preferences.ui:1234
 msgid "Add Effect:"
 msgstr "Эффект добавления:"
 
-#: data/ui/preferences.ui:1220 data/ui/preferences.ui:1228
+#: data/ui/preferences.ui:1235 data/ui/preferences.ui:1243
 msgid "Animation played when pinning or dropping an icon onto the dock"
 msgstr "Анимация при закреплении или перетаскивании значка на док"
 
-#: data/ui/preferences.ui:1230
+#: data/ui/preferences.ui:1245
 msgid "Poof Appear"
 msgstr "Появление из облачка"
 
-#: data/ui/preferences.ui:1231
+#: data/ui/preferences.ui:1246
 msgid "Grow & Fade"
 msgstr "Рост и появление"
 
-#: data/ui/preferences.ui:1232
+#: data/ui/preferences.ui:1247
 msgid "Unwind Spin"
 msgstr "Раскручивание"
 
-#: data/ui/preferences.ui:1233
+#: data/ui/preferences.ui:1248
 msgid "Shard Assemble"
 msgstr "Сборка осколков"
 
-#: data/ui/preferences.ui:1234
+#: data/ui/preferences.ui:1249
 msgid "Materialize"
 msgstr "Материализация"
 
-#: data/ui/preferences.ui:1235
+#: data/ui/preferences.ui:1250
 msgid "3D Flip In"
 msgstr "3D-переворот"
 
-#: data/ui/preferences.ui:1236
+#: data/ui/preferences.ui:1251
 msgid "Pulse Converge"
 msgstr "Сходящаяся волна"
 
-#: data/ui/preferences.ui:1237
+#: data/ui/preferences.ui:1252
 msgid "Pixel Assemble"
 msgstr "Сборка пикселей"
 
-#: data/ui/preferences.ui:1256
+#: data/ui/preferences.ui:1271
 msgid "Remove Effect:"
 msgstr "Эффект удаления:"
 
-#: data/ui/preferences.ui:1257 data/ui/preferences.ui:1265
+#: data/ui/preferences.ui:1272 data/ui/preferences.ui:1280
 msgid "Animation played when removing or unpinning an icon from the dock"
 msgstr "Анимация при удалении или откреплении значка из дока"
 
-#: data/ui/preferences.ui:1267
+#: data/ui/preferences.ui:1282
 msgid "Poof Cloud"
 msgstr "Облачко"
 
-#: data/ui/preferences.ui:1268
+#: data/ui/preferences.ui:1283
 msgid "Shrink & Fade"
 msgstr "Сжатие и исчезновение"
 
-#: data/ui/preferences.ui:1269
+#: data/ui/preferences.ui:1284
 msgid "Implode Spin"
 msgstr "Схлопывание с вращением"
 
-#: data/ui/preferences.ui:1270
+#: data/ui/preferences.ui:1285
 msgid "Shatter Burst"
 msgstr "Разлёт осколков"
 
-#: data/ui/preferences.ui:1271
+#: data/ui/preferences.ui:1286
 msgid "Vaporize"
 msgstr "Испарение"
 
-#: data/ui/preferences.ui:1272
+#: data/ui/preferences.ui:1287
 msgid "3D Tumble"
 msgstr "3D-кувырок"
 
-#: data/ui/preferences.ui:1273
+#: data/ui/preferences.ui:1288
 msgid "Shockwave"
 msgstr "Ударная волна"
 
-#: data/ui/preferences.ui:1274
+#: data/ui/preferences.ui:1289
 msgid "Pixel Dissolve"
 msgstr "Растворение пикселей"
 
-#: data/ui/preferences.ui:1294
+#: data/ui/preferences.ui:1309
 msgid "Effect Duration:"
 msgstr "Длительность эффекта:"
 
-#: data/ui/preferences.ui:1295 data/ui/preferences.ui:1320
-#: data/ui/preferences.ui:1338
+#: data/ui/preferences.ui:1310 data/ui/preferences.ui:1335
+#: data/ui/preferences.ui:1353
 msgid "Duration in milliseconds (300 ms to 1500 ms) for icon visual animations"
 msgstr "Длительность анимаций значков в миллисекундах (от 300 до 1500 мс)"
 
-#: data/ui/preferences.ui:1356
+#: data/ui/preferences.ui:1371
 msgid "Behaviour"
 msgstr "Поведение"
 
-#: data/ui/preferences.ui:1377
+#: data/ui/preferences.ui:1392
 msgid "Window Management"
 msgstr "Управление окнами"
 
-#: data/ui/preferences.ui:1390
+#: data/ui/preferences.ui:1405
 msgid "Click Behavior:"
 msgstr "Действие при щелчке:"
 
-#: data/ui/preferences.ui:1391 data/ui/preferences.ui:1403
+#: data/ui/preferences.ui:1406 data/ui/preferences.ui:1418
 msgid "How clicking a running application icon interacts with its windows"
 msgstr "Как щелчок по значку запущенного приложения влияет на его окна"
 
-#: data/ui/preferences.ui:1405
+#: data/ui/preferences.ui:1420
 msgid "Smart: Focus, toggle or cycle windows"
 msgstr "Умное: фокус, переключение или перебор окон"
 
-#: data/ui/preferences.ui:1406
+#: data/ui/preferences.ui:1421
 msgid "Focus: Raise active window to front"
 msgstr "Фокус: вывести активное окно на передний план"
 
-#: data/ui/preferences.ui:1407
+#: data/ui/preferences.ui:1422
 msgid "Cycle: Step through open windows"
 msgstr "Перебор: переключение между открытыми окнами"
 
-#: data/ui/preferences.ui:1420
+#: data/ui/preferences.ui:1435
 msgid "Window Preview Cards:"
 msgstr "Карточки предпросмотра окон:"
 
-#: data/ui/preferences.ui:1421 data/ui/preferences.ui:1433
+#: data/ui/preferences.ui:1436 data/ui/preferences.ui:1448
 msgid ""
 "Display floating visual preview cards when interacting with applications "
 "that have multiple open windows"
 msgstr "Показывать всплывающие карточки предпросмотра при работе с приложениями, у которых открыто несколько окон"
 
-#: data/ui/preferences.ui:1445
+#: data/ui/preferences.ui:1460
 msgid "Restore Minimized:"
 msgstr "Восстанавливать свёрнутые:"
 
-#: data/ui/preferences.ui:1446 data/ui/preferences.ui:1458
+#: data/ui/preferences.ui:1461 data/ui/preferences.ui:1473
 msgid "Restore and unminimize windows when clicking their dock icon"
 msgstr "Восстанавливать свёрнутые окна при щелчке по значку в доке"
 
-#: data/ui/preferences.ui:1470
+#: data/ui/preferences.ui:1485
 msgid "Show Unpinned:"
 msgstr "Показывать незакреплённые:"
 
-#: data/ui/preferences.ui:1471 data/ui/preferences.ui:1484
+#: data/ui/preferences.ui:1486 data/ui/preferences.ui:1499
 msgid "Display running applications on the dock even if they are not pinned"
 msgstr "Показывать в доке запущенные приложения, даже если они не закреплены"
 
-#: data/ui/preferences.ui:1497
+#: data/ui/preferences.ui:1512
 msgid "Workspace Only:"
 msgstr "Только текущий рабочий стол:"
 
-#: data/ui/preferences.ui:1527
+#: data/ui/preferences.ui:1542
 msgid "Indicators"
 msgstr "Индикаторы"
 
-#: data/ui/preferences.ui:1540
+#: data/ui/preferences.ui:1555
 msgid "Show Running:"
 msgstr "Показывать запущенные:"
 
-#: data/ui/preferences.ui:1541 data/ui/preferences.ui:1553
+#: data/ui/preferences.ui:1556 data/ui/preferences.ui:1568
 msgid "Display indicator dots beneath icons for actively running applications"
 msgstr "Показывать точки-индикаторы под значками запущенных приложений"
 
-#: data/ui/preferences.ui:1565
+#: data/ui/preferences.ui:1580
 msgid "Show Attention:"
 msgstr "Показывать внимание:"
 
-#: data/ui/preferences.ui:1566 data/ui/preferences.ui:1578
+#: data/ui/preferences.ui:1581 data/ui/preferences.ui:1593
 msgid ""
 "Highlight or animate indicator dots when an application requests user "
 "attention"
 msgstr "Выделять или анимировать индикаторы, когда приложение требует внимания"
 
-#: data/ui/preferences.ui:1593
+#: data/ui/preferences.ui:1608
 msgid "Categories & Layout"
 msgstr "Категории и раскладка"
 
-#: data/ui/preferences.ui:1607
+#: data/ui/preferences.ui:1622
 msgid "Categorize Items:"
 msgstr "Группировать по категориям:"
 
-#: data/ui/preferences.ui:1609 data/ui/preferences.ui:1628
+#: data/ui/preferences.ui:1624 data/ui/preferences.ui:1643
 msgid ""
 "Group dock items into Folders, Pinned Apps, Docklets, and Running Apps with "
 "dynamic separators"
 msgstr "Группировать элементы дока в папки, закреплённые приложения, доклеты и запущенные приложения с динамическими разделителями"
 
-#: data/ui/preferences.ui:1641
+#: data/ui/preferences.ui:1656
 msgid ""
 "One-shot reorder: arrange dock items by Folders, Docklets, and Applications "
 "without enabling rigid categories or extra separators"
 msgstr "Однократная сортировка: упорядочить элементы дока по папкам, доклетам и приложениям без жёстких категорий и дополнительных разделителей"
 
-#: data/ui/preferences.ui:1659
+#: data/ui/preferences.ui:1674
 msgid "Align by Type"
 msgstr "Выровнять по типу"
 
-#: data/ui/preferences.ui:1685 data/ui/preferences.ui:1704
+#: data/ui/preferences.ui:1700 data/ui/preferences.ui:1719
 msgid ""
 "Hide the least used items behind an expander. Auto-Fit keeps as many as fit "
 "on screen, Top Most Used keeps the N most used. Running apps, folders with "
 "running apps, urgent apps and items marked Keep Always Visible always stay"
 msgstr "Скрывать наименее используемые элементы за кнопкой развёртывания. «Автоподбор» оставляет столько, сколько помещается на экране, «Самые используемые» — N самых используемых. Запущенные приложения, папки с запущенными приложениями, срочные приложения и элементы с отметкой «Всегда видимый» остаются всегда"
 
-#: data/ui/preferences.ui:1706 data/ui/preferences.ui:1772
+#: data/ui/preferences.ui:1721 data/ui/preferences.ui:1787
+#: data/ui/preferences.ui:2860
 msgid "Off"
 msgstr "Выкл."
 
-#: data/ui/preferences.ui:1707 data/ui/preferences.ui:1773
+#: data/ui/preferences.ui:1722 data/ui/preferences.ui:1788
 msgid "Auto-Fit Capacity"
 msgstr "Автоподбор по месту"
 
-#: data/ui/preferences.ui:1708 data/ui/preferences.ui:1774
+#: data/ui/preferences.ui:1723 data/ui/preferences.ui:1789
 msgid "Top Most Used"
 msgstr "Самые используемые"
 
-#: data/ui/preferences.ui:1729
+#: data/ui/preferences.ui:1744
 msgid "Number of most used items kept visible"
 msgstr "Число самых используемых элементов, остающихся видимыми"
 
-#: data/ui/preferences.ui:1751 data/ui/preferences.ui:1770
+#: data/ui/preferences.ui:1766 data/ui/preferences.ui:1785
 msgid ""
 "Hide the least used docklets behind an expander in Categorized mode. Auto-"
 "Fit keeps as many as fit on screen, Top Most Used keeps the N most used. "
 "Docklets marked Keep Always Visible always stay"
 msgstr "Скрывать наименее используемые доклеты за кнопкой развёртывания в режиме категорий. «Автоподбор» оставляет столько, сколько помещается на экране, «Самые используемые» — N самых используемых. Доклеты с отметкой «Всегда видимый» остаются всегда"
 
-#: data/ui/preferences.ui:1795
+#: data/ui/preferences.ui:1810
 msgid "Number of most used docklets kept visible"
 msgstr "Число самых используемых доклетов, остающихся видимыми"
 
-#: data/ui/preferences.ui:1815
+#: data/ui/preferences.ui:1830
 msgid "Collapse Delay:"
 msgstr "Задержка сворачивания:"
 
-#: data/ui/preferences.ui:1842 data/ui/preferences.ui:1860
+#: data/ui/preferences.ui:1857 data/ui/preferences.ui:1875
 msgid "Delay before collapsing accordions"
 msgstr "Задержка перед сворачиванием выдвижных панелей"
 
-#: data/ui/preferences.ui:1880
+#: data/ui/preferences.ui:1895
 msgid "Click to Expand/Compress:"
 msgstr "Развернуть/свернуть по щелчку:"
 
-#: data/ui/preferences.ui:1881 data/ui/preferences.ui:1894
+#: data/ui/preferences.ui:1896 data/ui/preferences.ui:1909
 msgid "Expand accordions only when clicking the expander instead of on hover"
 msgstr "Разворачивать панели только по щелчку на кнопке развёртывания, а не при наведении"
 
-#: data/ui/preferences.ui:1907
+#: data/ui/preferences.ui:1922
 msgid "Docklets on Right:"
 msgstr "Доклеты справа:"
 
-#: data/ui/preferences.ui:1908 data/ui/preferences.ui:1921
+#: data/ui/preferences.ui:1923 data/ui/preferences.ui:1936
 msgid ""
 "Place the Docklets group on the right near the Trash (System Tray style) "
 "instead of on the left before applications"
 msgstr "Размещать группу доклетов справа возле корзины (как системный лоток), а не слева перед приложениями"
 
-#: data/ui/preferences.ui:1931
+#: data/ui/preferences.ui:1946
 msgid "Apps & Layout"
 msgstr "Приложения и раскладка"
 
-#: data/ui/preferences.ui:1952
+#: data/ui/preferences.ui:1967
 msgid "Built-in Docklets"
 msgstr "Встроенные доклеты"
 
-#: data/ui/preferences.ui:1986
+#: data/ui/preferences.ui:2001
 msgid "CPU & RAM Monitor"
 msgstr "Монитор ЦП и ОЗУ"
 
-#: data/ui/preferences.ui:2038 data/ui/preferences.ui:2052
+#: data/ui/preferences.ui:2053 data/ui/preferences.ui:2067
 msgid "Toggle desktop notifications and Do Not Disturb mode"
 msgstr "Включение и выключение уведомлений рабочего стола и режима «Не беспокоить»"
 
-#: data/ui/preferences.ui:2091
+#: data/ui/preferences.ui:2106
 msgid "Analog Clock"
 msgstr "Аналоговые часы"
 
-#: data/ui/preferences.ui:2297
+#: data/ui/preferences.ui:2312
 msgid "Battery Monitor"
 msgstr "Монитор батареи"
 
-#: data/ui/preferences.ui:2348
+#: data/ui/preferences.ui:2363
 msgid "Volume Control"
 msgstr "Регулятор громкости"
 
-#: data/ui/preferences.ui:2655
+#: data/ui/preferences.ui:2670
 msgid "Network / Wi-Fi"
 msgstr "Сеть / Wi-Fi"
 
-#: data/ui/preferences.ui:2707
+#: data/ui/preferences.ui:2722
 msgid "Applications Menu"
 msgstr "Меню приложений"
 
-#: data/ui/preferences.ui:2827
-msgid "Show tray icons of applications (StatusNotifierItem) as docklets"
-msgstr "Показывать значки приложений в системном лотке (StatusNotifierItem) как доклеты"
+#: data/ui/preferences.ui:2842
+msgid ""
+"Show application tray icons (StatusNotifierItem) either inline on the dock "
+"or inside a compact 2×2 mosaic popup"
+msgstr "Показывать значки системного лотка (StatusNotifierItem) прямо на доке или в компактном всплывающем окне 2×2"
 
-#: data/ui/preferences.ui:2860
-msgid "Tray Icon Size (%):"
-msgstr "Размер значков лотка (%):"
+#: data/ui/preferences.ui:2858
+msgid ""
+"Choose how System Tray icons appear on this dock: Off, Inline icons on the "
+"dock, or a single 2×2 live mosaic tile that opens a vertical popup"
+msgstr "Выберите способ отображения значков системного лотка на этом доке: Выкл., В ряд на доке или одна плитка 2×2 со всплывающим списком"
 
-#: data/ui/preferences.ui:2918
+#: data/ui/preferences.ui:2861
+msgid "Inline"
+msgstr "В ряд"
+
+#: data/ui/preferences.ui:2862
+msgid "Popup 2×2"
+msgstr "Окно 2×2"
+
+#: data/ui/preferences.ui:2884
+msgid "Size (%):"
+msgstr "Размер (%):"
+
+#: data/ui/preferences.ui:2942
 msgid "Docklets"
 msgstr "Доклеты"

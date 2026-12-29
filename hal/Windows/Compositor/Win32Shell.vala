@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -378,10 +378,19 @@ namespace Plank
 		{
 			/* Defer 3-way idempotence caching solely to Win32Bridge.set_appbar_strut()
 			 * (single source of truth in Win32ShellState) so TaskbarCreated resets and
-			 * hung-Explorer retries always re-register the AppBar automatically. */
+			 * hung-Explorer retries always re-register the AppBar automatically.
+			 * If invoked before window realization (startup / wayplank -r), cache the
+			 * desired AppBar state so commit_dock_geometry() replays it right after realize. */
+			window.set_data<bool> ("wp-win32-excl-en", enabled);
+			window.set_data<int> ("wp-win32-excl-th", thickness);
+			window.set_data<int> ("wp-win32-excl-pos", (int) position);
+
 			var gdk_win = window.get_window ();
-			if (gdk_win == null)
+			if (gdk_win == null) {
+				window.set_data<bool> ("wp-win32-pending-excl", enabled && thickness > 0);
 				return;
+			}
+			window.set_data<bool> ("wp-win32-pending-excl", false);
 
 			var display = window.get_display ();
 			Gdk.Monitor? mon = window.get_data<Gdk.Monitor?> ("wp-win32-mon");
@@ -458,6 +467,15 @@ namespace Plank
 						win_rect.width,
 						win_rect.height,
 						int.max (1, window.get_scale_factor ())
+					);
+				}
+				if (window.get_data<bool> ("wp-win32-pending-excl")) {
+					window.set_data<bool> ("wp-win32-pending-excl", false);
+					update_exclusive_zone (
+						window,
+						window.get_data<bool> ("wp-win32-excl-en"),
+						window.get_data<int> ("wp-win32-excl-th"),
+						(Gtk.PositionType) window.get_data<int> ("wp-win32-excl-pos")
 					);
 				}
 			}

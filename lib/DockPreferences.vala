@@ -1,6 +1,6 @@
 //
 //  Copyright (C) 2011-2012 Robert Dyer, Michal Hruby, Rico Tzschichholz
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -54,6 +54,10 @@ namespace Plank
 		public const int MIN_EFFECT_DURATION = 300;
 		public const int MAX_EFFECT_DURATION = 1500;
 		public const int DEFAULT_EFFECT_DURATION = 600;
+
+		public const int TRAY_MODE_OFF = 0;
+		public const int TRAY_MODE_INLINE = 1;
+		public const int TRAY_MODE_POPUP = 2;
 		
 		[Description(nick = "current-workspace-only", blurb = "Whether to show only windows of the current workspace.")]
 		public bool CurrentWorkspaceOnly { get; set; }
@@ -153,6 +157,9 @@ namespace Plank
 
 		[Description(nick = "show-tray", blurb = "Whether to show system tray (StatusNotifierItem) icons as docklets.")]
 		public bool ShowTray { get; set; default = false; }
+
+		[Description(nick = "tray-mode", blurb = "System tray display mode: 0 off, 1 inline dock icons, 2 compact 2x2 mosaic popup.")]
+		public int TrayMode { get; set; default = TRAY_MODE_OFF; }
 
 		[Description(nick = "tray-icon-scale", blurb = "Size of tray icons in percent of the dock icon size (50-100).")]
 		public int TrayIconScale { get; set; default = 100; }
@@ -284,6 +291,7 @@ namespace Plank
 
 		bool updating_sr_latch = false;
 		bool syncing_docklet_mode_compat = false;
+		bool syncing_tray_mode_compat = false;
 		bool loading_profile_settings = false;
 		bool profile_settings_dirty = false;
 		HideType saved_hide_mode_before_reserve = HideType.NONE;
@@ -313,12 +321,113 @@ namespace Plank
 
 		public const int MAX_DOCK_SLOTS = 4;
 
+		/**
+		 * Per-dock settings stored inside [Dock2]..[Dock4] in latch-state.ini
+		 * (and inside [DockPreferences] / [LatchState] for dock1).
+		 */
+		class PerDockProfileData : GLib.Object
+		{
+			public bool initialized = false;
+			public Gee.HashMap<string, GLib.Variant> props = new Gee.HashMap<string, GLib.Variant> ();
+			public bool has_saved_pre_reserve_state = false;
+			public HideType saved_hide_mode_before_reserve = HideType.NONE;
+			public bool saved_zoom_before_reserve = false;
+			public bool docklets_expanded_latch = false;
+			public bool pinned_expanded_latch = false;
+
+			public void copy_from (PerDockProfileData src)
+			{
+				initialized = src.initialized;
+				props.clear ();
+				foreach (var entry in src.props.entries)
+					props.set (entry.key, entry.value);
+				has_saved_pre_reserve_state = src.has_saved_pre_reserve_state;
+				saved_hide_mode_before_reserve = src.saved_hide_mode_before_reserve;
+				saved_zoom_before_reserve = src.saved_zoom_before_reserve;
+				docklets_expanded_latch = src.docklets_expanded_latch;
+				pinned_expanded_latch = src.pinned_expanded_latch;
+			}
+
+			public void clear ()
+			{
+				initialized = false;
+				props.clear ();
+				has_saved_pre_reserve_state = false;
+				saved_hide_mode_before_reserve = HideType.NONE;
+				saved_zoom_before_reserve = false;
+				docklets_expanded_latch = false;
+				pinned_expanded_latch = false;
+			}
+		}
+
+		/**
+		 * Single Source of Truth for per-dock properties persisted in [Dock2]..[Dock4].
+		 * Only edge alignment/offset (Alignment, Offset, ItemsAlignment) live in [Dock2]..[Dock4]
+		 * alongside Position/Monitor/Items/Accordions/ShowTray/TrayMode in [MultiDock] (15 per-dock total).
+		 * All of Behaviour (HideMode/Delays/Pressure, ReserveSpace, Zoom, Visual Effects), Theme,
+		 * IconSize, TrayIconScale, and Window/Indicator preferences stay 100% Global.
+		 */
+		public static bool is_section_per_dock_property (string prop_name)
+		{
+			switch (prop_name) {
+			// Edge alignment & offset (per-dock alongside Position & Monitor)
+			case "Alignment":
+			case "Offset":
+			case "ItemsAlignment":
+				return true;
+			default:
+				return false;
+			}
+		}
+
+		// Keys from intermediate V0.8.0 pre-RC local builds promoted back to Global:
+		// silently ignored & pruned from [Dock2]..[Dock4] on upgrade (zero false popups).
+		static bool is_retired_section_key (string key)
+		{
+			return (key == "HideMode" || key == "HideDelay" || key == "UnhideDelay" || key == "PressureReveal"
+				|| key == "IconSize" || key == "ZoomEnabled" || key == "ReserveSpace" || key == "TrayIconScale"
+				|| key == "HasSavedPreReserveState" || key == "SavedHideModeBeforeReserve" || key == "SavedZoomBeforeReserve");
+		}
+
+		/**
+		 * Single Source of Truth for ALL per-dock properties (referenced by AbstractMain & DockPreferences).
+		 */
+		public static bool is_per_dock_property (string prop_name)
+		{
+			if (is_section_per_dock_property (prop_name))
+				return true;
+			return (prop_name == "Position"
+				|| prop_name == "Monitor"
+				|| prop_name == "DockItems"
+				|| prop_name == "FreeDockItems"
+				|| prop_name == "CategorizedDockItems"
+				|| prop_name == "PinnedAccordionMode"
+				|| prop_name == "PinnedAccordionCount"
+				|| prop_name == "DockletAccordionMode"
+				|| prop_name == "DockletAccordionCount"
+				|| prop_name == "AccordionDocklets"
+				|| prop_name == "ShowTray"
+				|| prop_name == "TrayMode");
+		}
+
+		static bool is_per_dock_latch_key (string key)
+		{
+			return (key == "DockletsExpanded" || key == "PinnedExpanded");
+		}
+
 		// IMPORTANT: Zero static array/field initializers here — in Vala, non-zero static
 		// initializers on a GLib.Object subclass run lazily inside class_init, which leaves
 		// pointers NULL before first instantiation and overwrites pre-loaded state afterwards.
 		static bool multidock_loaded;
 		static bool preserve_disk_on_load_fault;
 		static bool startup_phase_completed;
+		static bool global_has_saved_pre_reserve_state;
+		static HideType global_saved_hide_mode_before_reserve;
+		static bool global_saved_zoom_before_reserve;
+		static bool sr_reset_in_progress;
+		static bool global_has_saved_anchor_always_left;
+		static bool global_saved_anchor_always_left;
+		static PerDockProfileData?[]? slot_profiles;
 		static int[]? slot_enabled;
 		static int[]? slot_positions;
 		static int[]? slot_screens;
@@ -327,6 +436,7 @@ namespace Plank
 		static int[]? slot_docklet_modes;
 		static int[]? slot_docklet_counts;
 		static int[]? slot_show_tray;
+		static int[]? slot_tray_modes;
 		static string[]? slot1_items;
 		static string[]? slot1_free_items;
 		static string[]? slot1_cat_items;
@@ -344,6 +454,16 @@ namespace Plank
 
 		static void ensure_slot_arrays_allocated ()
 		{
+			if (slot_profiles == null || slot_profiles.length < MAX_DOCK_SLOTS) {
+				slot_profiles = new PerDockProfileData?[MAX_DOCK_SLOTS];
+				for (int i = 0; i < MAX_DOCK_SLOTS; i++)
+					slot_profiles[i] = new PerDockProfileData ();
+			} else {
+				for (int i = 0; i < MAX_DOCK_SLOTS; i++) {
+					if (slot_profiles[i] == null)
+						slot_profiles[i] = new PerDockProfileData ();
+				}
+			}
 			if (slot_enabled == null || slot_enabled.length < MAX_DOCK_SLOTS)
 				slot_enabled = { 1, -1, -1, -1 };
 			if (slot_positions == null || slot_positions.length < MAX_DOCK_SLOTS)
@@ -360,6 +480,123 @@ namespace Plank
 				slot_docklet_counts = { -1, -1, -1, -1 };
 			if (slot_show_tray == null || slot_show_tray.length < MAX_DOCK_SLOTS)
 				slot_show_tray = { 0, -1, -1, -1 };
+			if (slot_tray_modes == null || slot_tray_modes.length < MAX_DOCK_SLOTS)
+				slot_tray_modes = { TRAY_MODE_OFF, -1, -1, -1 };
+		}
+
+		void snapshot_into_slot_profile (int slot)
+		{
+			if (slot < 1 || slot > MAX_DOCK_SLOTS)
+				return;
+			ensure_slot_arrays_allocated ();
+			var prof = slot_profiles[slot - 1];
+			if (prof == null)
+				return;
+			(unowned ParamSpec)[] properties = get_class ().list_properties ();
+			foreach (unowned ParamSpec p in properties) {
+				unowned string prop_name = p.get_name ();
+				if (!is_section_per_dock_property (prop_name))
+					continue;
+				var type = p.value_type;
+				if (type == typeof (bool)) {
+					bool v = false;
+					@get (prop_name, out v);
+					prof.props.set (prop_name, new GLib.Variant.boolean (v));
+				} else if (type == typeof (int) || type.is_enum ()) {
+					int v = 0;
+					@get (prop_name, out v);
+					if (prop_name == "IconSize" && v >= MIN_ICON_SIZE && v <= MAX_ICON_SIZE && (v % 2) != 0)
+						v -= 1;
+					prof.props.set (prop_name, new GLib.Variant.int32 (v));
+				} else if (type == typeof (uint)) {
+					uint v = 0U;
+					@get (prop_name, out v);
+					prof.props.set (prop_name, new GLib.Variant.uint32 (v));
+				} else if (type == typeof (string)) {
+					string? v = null;
+					@get (prop_name, out v);
+					prof.props.set (prop_name, new GLib.Variant.string (v ?? ""));
+				}
+			}
+			prof.has_saved_pre_reserve_state = has_saved_pre_reserve_state;
+			prof.saved_hide_mode_before_reserve = saved_hide_mode_before_reserve;
+			prof.saved_zoom_before_reserve = saved_zoom_before_reserve;
+			prof.docklets_expanded_latch = docklets_expanded_latch;
+			prof.pinned_expanded_latch = pinned_expanded_latch;
+			prof.initialized = true;
+		}
+
+		void apply_slot_profile_to_self (int slot)
+		{
+			if (slot < 1 || slot > MAX_DOCK_SLOTS)
+				return;
+			ensure_slot_arrays_allocated ();
+			var prof = slot_profiles[slot - 1];
+			if (prof == null || !prof.initialized)
+				return;
+			(unowned ParamSpec)[] properties = get_class ().list_properties ();
+			foreach (unowned ParamSpec p in properties) {
+				unowned string prop_name = p.get_name ();
+				if (!is_section_per_dock_property (prop_name))
+					continue;
+				var v = prof.props.get (prop_name);
+				if (v == null)
+					continue;
+				var type = p.value_type;
+				if (type == typeof (bool) && v.is_of_type (VariantType.BOOLEAN)) {
+					bool new_v = v.get_boolean ();
+					bool old_v = false;
+					@get (prop_name, out old_v);
+					if (old_v != new_v)
+						@set (prop_name, new_v);
+				} else if ((type == typeof (int) || type.is_enum ()) && v.is_of_type (VariantType.INT32)) {
+					int new_v = v.get_int32 ();
+					int old_v = 0;
+					@get (prop_name, out old_v);
+					if (old_v != new_v)
+						@set (prop_name, new_v);
+				} else if (type == typeof (uint) && v.is_of_type (VariantType.UINT32)) {
+					uint new_v = v.get_uint32 ();
+					uint old_v = 0U;
+					@get (prop_name, out old_v);
+					if (old_v != new_v)
+						@set (prop_name, new_v);
+				} else if (type == typeof (string) && v.is_of_type (VariantType.STRING)) {
+					string new_v = v.get_string ();
+					string? old_v = null;
+					@get (prop_name, out old_v);
+					if ((old_v ?? "") != new_v)
+						@set (prop_name, new_v);
+				}
+				verify (prop_name);
+			}
+			has_saved_pre_reserve_state = prof.has_saved_pre_reserve_state;
+			saved_hide_mode_before_reserve = prof.saved_hide_mode_before_reserve;
+			saved_zoom_before_reserve = prof.saved_zoom_before_reserve;
+			docklets_expanded_latch = prof.docklets_expanded_latch;
+			pinned_expanded_latch = prof.pinned_expanded_latch;
+		}
+
+		/**
+		 * Seeds a brand-new secondary dock slot from primary_dock's current settings
+		 * so newly created docks start with a familiar template while evolving independently.
+		 */
+		public static void seed_new_slot_from_prefs (int slot, DockPreferences src)
+		{
+			if (slot < 2 || slot > MAX_DOCK_SLOTS)
+				return;
+			ensure_slot_arrays_allocated ();
+			int src_slot = slot_index_for_dock_name (src.dock_name);
+			if (src_slot >= 1 && src_slot <= MAX_DOCK_SLOTS)
+				src.snapshot_into_slot_profile (src_slot);
+			var target = slot_profiles[slot - 1];
+			if (target == null)
+				return;
+			if (src_slot >= 1 && src_slot <= MAX_DOCK_SLOTS && slot_profiles[src_slot - 1] != null && slot_profiles[src_slot - 1].initialized) {
+				target.copy_from (slot_profiles[src_slot - 1]);
+			} else {
+				src.snapshot_into_slot_profile (slot);
+			}
 		}
 
 		public static void finish_startup_phase ()
@@ -552,7 +789,8 @@ namespace Plank
 					|| key == "Dock%dPinnedAccordionCount".printf (s)
 					|| key == "Dock%dDockletAccordionMode".printf (s)
 					|| key == "Dock%dDockletAccordionCount".printf (s)
-					|| key == "Dock%dShowTray".printf (s))
+					|| key == "Dock%dShowTray".printf (s)
+					|| key == "Dock%dTrayMode".printf (s))
 					return true;
 				if (s >= 2 && (key == "Dock%dItems".printf (s)
 					|| key == "Dock%dFreeItems".printf (s)
@@ -579,6 +817,7 @@ namespace Plank
 				slot_docklet_modes[0] = PINNED_ACCORDION_TOP_N;
 				slot_docklet_counts[0] = DEFAULT_DOCKLET_ACCORDION_COUNT;
 				slot_show_tray[0] = 0;
+				slot_tray_modes[0] = TRAY_MODE_OFF;
 				for (int i = 1; i < MAX_DOCK_SLOTS; i++) {
 					slot_enabled[i] = -1;
 					slot_positions[i] = -1;
@@ -588,6 +827,7 @@ namespace Plank
 					slot_docklet_modes[i] = -1;
 					slot_docklet_counts[i] = -1;
 					slot_show_tray[i] = -1;
+					slot_tray_modes[i] = -1;
 				}
 				multidock_loaded = true;
 				return;
@@ -602,6 +842,7 @@ namespace Plank
 				int fallback_dm1 = PINNED_ACCORDION_TOP_N;
 				int fallback_dc1 = DEFAULT_DOCKLET_ACCORDION_COUNT;
 				int fallback_tray1 = 0;
+				int fallback_tray_mode1 = TRAY_MODE_OFF;
 				if (kf.has_group ("DockPreferences")) {
 					try {
 						if (kf.has_key ("DockPreferences", "Position")) {
@@ -649,8 +890,16 @@ namespace Plank
 						}
 					} catch { }
 					try {
-						if (kf.has_key ("DockPreferences", "ShowTray"))
+						if (kf.has_key ("DockPreferences", "TrayMode")) {
+							int tm = kf.get_integer ("DockPreferences", "TrayMode");
+							if (tm >= TRAY_MODE_OFF && tm <= TRAY_MODE_POPUP) {
+								fallback_tray_mode1 = tm;
+								fallback_tray1 = (tm != TRAY_MODE_OFF) ? 1 : 0;
+							}
+						} else if (kf.has_key ("DockPreferences", "ShowTray")) {
 							fallback_tray1 = kf.get_boolean ("DockPreferences", "ShowTray") ? 1 : 0;
+							fallback_tray_mode1 = (fallback_tray1 == 1) ? TRAY_MODE_INLINE : TRAY_MODE_OFF;
+						}
 					} catch { }
 				}
 				if (kf.has_group ("MultiDock")) {
@@ -663,6 +912,7 @@ namespace Plank
 						string dmk = "Dock%dDockletAccordionMode".printf (s);
 						string dck = "Dock%dDockletAccordionCount".printf (s);
 						string trk = "Dock%dShowTray".printf (s);
+						string trmk = "Dock%dTrayMode".printf (s);
 						try {
 							if (kf.has_key ("MultiDock", pk)) {
 								bool ok_tok;
@@ -749,15 +999,29 @@ namespace Plank
 							}
 
 							try {
-								if (kf.has_key ("MultiDock", trk)) {
+								if (kf.has_key ("MultiDock", trmk)) {
+									int trmv = kf.get_integer ("MultiDock", trmk);
+									if (trmv >= TRAY_MODE_OFF && trmv <= TRAY_MODE_POPUP) {
+										slot_tray_modes[s - 1] = trmv;
+										slot_show_tray[s - 1] = (trmv != TRAY_MODE_OFF) ? 1 : 0;
+									} else {
+										slot_tray_modes[s - 1] = (s == 1) ? fallback_tray_mode1 : TRAY_MODE_OFF;
+										slot_show_tray[s - 1] = (slot_tray_modes[s - 1] != TRAY_MODE_OFF) ? 1 : 0;
+									}
+								} else if (kf.has_key ("MultiDock", trk)) {
 									bool ok_tr;
 									int trv = parse_multidock_enabled_token (kf.get_string ("MultiDock", trk), out ok_tr);
 									slot_show_tray[s - 1] = (ok_tr && trv >= 0) ? trv : ((s == 1) ? fallback_tray1 : 0);
+									slot_tray_modes[s - 1] = (slot_show_tray[s - 1] == 1)
+										? ((s == 1 && fallback_tray_mode1 != TRAY_MODE_OFF) ? fallback_tray_mode1 : TRAY_MODE_INLINE)
+										: TRAY_MODE_OFF;
 								} else {
-									slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : 0;
+									slot_tray_modes[s - 1] = (s == 1) ? fallback_tray_mode1 : TRAY_MODE_OFF;
+									slot_show_tray[s - 1] = (slot_tray_modes[s - 1] != TRAY_MODE_OFF) ? 1 : 0;
 								}
 							} catch {
-								slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : 0;
+								slot_tray_modes[s - 1] = (s == 1) ? fallback_tray_mode1 : TRAY_MODE_OFF;
+								slot_show_tray[s - 1] = (slot_tray_modes[s - 1] != TRAY_MODE_OFF) ? 1 : 0;
 							}
 						} else {
 							slot_enabled[s - 1] = (s == 1) ? 1 : -1;
@@ -767,6 +1031,7 @@ namespace Plank
 							slot_docklet_modes[s - 1] = (s == 1) ? fallback_dm1 : -1;
 							slot_docklet_counts[s - 1] = (s == 1) ? fallback_dc1 : -1;
 							slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : -1;
+							slot_tray_modes[s - 1] = (s == 1) ? fallback_tray_mode1 : -1;
 						}
 					}
 					if (slot_positions[0] < 0) {
@@ -778,6 +1043,7 @@ namespace Plank
 						slot_docklet_modes[0] = fallback_dm1;
 						slot_docklet_counts[0] = fallback_dc1;
 						slot_show_tray[0] = fallback_tray1;
+						slot_tray_modes[0] = fallback_tray_mode1;
 					}
 				} else {
 					slot_enabled[0] = 1;
@@ -788,6 +1054,7 @@ namespace Plank
 					slot_docklet_modes[0] = fallback_dm1;
 					slot_docklet_counts[0] = fallback_dc1;
 					slot_show_tray[0] = fallback_tray1;
+					slot_tray_modes[0] = fallback_tray_mode1;
 					for (int i = 1; i < MAX_DOCK_SLOTS; i++) {
 						slot_enabled[i] = -1;
 						slot_positions[i] = -1;
@@ -797,6 +1064,7 @@ namespace Plank
 						slot_docklet_modes[i] = -1;
 						slot_docklet_counts[i] = -1;
 						slot_show_tray[i] = -1;
+						slot_tray_modes[i] = -1;
 					}
 				}
 			} catch {
@@ -809,6 +1077,7 @@ namespace Plank
 				slot_docklet_modes[0] = PINNED_ACCORDION_TOP_N;
 				slot_docklet_counts[0] = DEFAULT_DOCKLET_ACCORDION_COUNT;
 				slot_show_tray[0] = 0;
+				slot_tray_modes[0] = TRAY_MODE_OFF;
 				for (int i = 1; i < MAX_DOCK_SLOTS; i++) {
 					slot_enabled[i] = -1;
 					slot_positions[i] = -1;
@@ -818,6 +1087,7 @@ namespace Plank
 					slot_docklet_modes[i] = -1;
 					slot_docklet_counts[i] = -1;
 					slot_show_tray[i] = -1;
+					slot_tray_modes[i] = -1;
 				}
 			}
 			multidock_loaded = true;
@@ -891,6 +1161,8 @@ namespace Plank
 					slot_docklet_counts[slot - 1] = (slot_docklet_counts[0] >= MIN_DOCKLET_ACCORDION_COUNT) ? slot_docklet_counts[0] : DEFAULT_DOCKLET_ACCORDION_COUNT;
 				if (slot_show_tray[slot - 1] < 0)
 					slot_show_tray[slot - 1] = 0;
+				if (slot_tray_modes[slot - 1] < 0)
+					slot_tray_modes[slot - 1] = TRAY_MODE_OFF;
 			} else {
 				slot_enabled[slot - 1] = -1;
 				slot_screens[slot - 1] = -1;
@@ -899,6 +1171,9 @@ namespace Plank
 				slot_docklet_modes[slot - 1] = -1;
 				slot_docklet_counts[slot - 1] = -1;
 				slot_show_tray[slot - 1] = -1;
+				slot_tray_modes[slot - 1] = -1;
+				if (slot_profiles[slot - 1] != null)
+					slot_profiles[slot - 1].clear ();
 				if (slot >= 2) {
 					set_slot_item_array (slot, "DockItems", new string[0]);
 					set_slot_item_array (slot, "FreeDockItems", new string[0]);
@@ -985,7 +1260,7 @@ namespace Plank
 
 		void on_any_pref_changed (GLib.Object sender, ParamSpec pspec)
 		{
-			if (loading_profile_settings)
+			if (loading_profile_settings || syncing_docklet_mode_compat || syncing_tray_mode_compat)
 				return;
 			if (startup_phase_completed && !updating_sr_latch && PreferencesWindow.is_open)
 				preserve_disk_on_load_fault = false;
@@ -1062,6 +1337,8 @@ namespace Plank
 				return (val >= MIN_EFFECT_DURATION && val <= MAX_EFFECT_DURATION);
 			case "TrayIconScale":
 				return (val >= 50 && val <= 100);
+			case "TrayMode":
+				return (val >= TRAY_MODE_OFF && val <= TRAY_MODE_POPUP);
 			default:
 				return true;
 			}
@@ -1100,10 +1377,20 @@ namespace Plank
 			has_saved_pre_reserve_state = false;
 			saved_hide_mode_before_reserve = HideType.NONE;
 			saved_zoom_before_reserve = false;
+			global_has_saved_pre_reserve_state = false;
+			global_saved_hide_mode_before_reserve = HideType.NONE;
+			global_saved_zoom_before_reserve = false;
+			sr_reset_in_progress = false;
 			has_saved_anchor_always_left = false;
 			saved_anchor_always_left = false;
+			global_has_saved_anchor_always_left = false;
+			global_saved_anchor_always_left = false;
 			docklets_expanded_latch = false;
 			pinned_expanded_latch = false;
+			for (int i = 0; i < MAX_DOCK_SLOTS; i++) {
+				if (slot_profiles[i] != null)
+					slot_profiles[i].clear ();
+			}
 			slot_enabled[0] = 1;
 			slot_positions[0] = (int) Gtk.PositionType.BOTTOM;
 			slot_screens[0] = 0;
@@ -1112,6 +1399,7 @@ namespace Plank
 			slot_docklet_modes[0] = PINNED_ACCORDION_TOP_N;
 			slot_docklet_counts[0] = DEFAULT_DOCKLET_ACCORDION_COUNT;
 			slot_show_tray[0] = 0;
+			slot_tray_modes[0] = TRAY_MODE_OFF;
 			for (int i = 1; i < MAX_DOCK_SLOTS; i++) {
 				slot_enabled[i] = -1;
 				slot_positions[i] = -1;
@@ -1121,6 +1409,7 @@ namespace Plank
 				slot_docklet_modes[i] = -1;
 				slot_docklet_counts[i] = -1;
 				slot_show_tray[i] = -1;
+				slot_tray_modes[i] = -1;
 			}
 			multidock_loaded = true;
 			base.reset_all ();
@@ -1160,7 +1449,8 @@ namespace Plank
 			var failed_keys = new Gee.ArrayList<string> ();
 
 			foreach (unowned string grp in kf.get_groups ()) {
-				if (grp != "LatchState" && grp != "DockPreferences" && grp != "MultiDock")
+				if (grp != "LatchState" && grp != "DockPreferences" && grp != "MultiDock"
+					&& grp != "Dock2" && grp != "Dock3" && grp != "Dock4")
 					failed_keys.add ("[%s]".printf (grp));
 			}
 
@@ -1193,8 +1483,10 @@ namespace Plank
 					if (!kf.has_key ("LatchState", "HasSavedPreReserveState"))
 						throw new KeyFileError.KEY_NOT_FOUND ("Missing key");
 					has_saved_pre_reserve_state = kf.get_boolean ("LatchState", "HasSavedPreReserveState");
+					global_has_saved_pre_reserve_state = has_saved_pre_reserve_state;
 				} catch (Error e) {
 					has_saved_pre_reserve_state = false;
+					global_has_saved_pre_reserve_state = false;
 					failed_keys.add ("HasSavedPreReserveState");
 				}
 				try {
@@ -1204,32 +1496,40 @@ namespace Plank
 					if (hm < (int) HideType.NONE || hm > (int) HideType.DODGE_ACTIVE)
 						throw new KeyFileError.INVALID_VALUE ("Out of range");
 					saved_hide_mode_before_reserve = (HideType) hm;
+					global_saved_hide_mode_before_reserve = saved_hide_mode_before_reserve;
 				} catch (Error e) {
 					saved_hide_mode_before_reserve = HideType.NONE;
+					global_saved_hide_mode_before_reserve = HideType.NONE;
 					failed_keys.add ("SavedHideModeBeforeReserve");
 				}
 				try {
 					if (!kf.has_key ("LatchState", "SavedZoomBeforeReserve"))
 						throw new KeyFileError.KEY_NOT_FOUND ("Missing key");
 					saved_zoom_before_reserve = kf.get_boolean ("LatchState", "SavedZoomBeforeReserve");
+					global_saved_zoom_before_reserve = saved_zoom_before_reserve;
 				} catch (Error e) {
 					saved_zoom_before_reserve = false;
+					global_saved_zoom_before_reserve = false;
 					failed_keys.add ("SavedZoomBeforeReserve");
 				}
 				try {
 					if (!kf.has_key ("LatchState", "HasSavedAnchorAlwaysLeft"))
 						throw new KeyFileError.KEY_NOT_FOUND ("Missing key");
 					has_saved_anchor_always_left = kf.get_boolean ("LatchState", "HasSavedAnchorAlwaysLeft");
+					global_has_saved_anchor_always_left = has_saved_anchor_always_left;
 				} catch (Error e) {
 					has_saved_anchor_always_left = false;
+					global_has_saved_anchor_always_left = false;
 					failed_keys.add ("HasSavedAnchorAlwaysLeft");
 				}
 				try {
 					if (!kf.has_key ("LatchState", "SavedAnchorAlwaysLeft"))
 						throw new KeyFileError.KEY_NOT_FOUND ("Missing key");
 					saved_anchor_always_left = kf.get_boolean ("LatchState", "SavedAnchorAlwaysLeft");
+					global_saved_anchor_always_left = saved_anchor_always_left;
 				} catch (Error e) {
 					saved_anchor_always_left = false;
+					global_saved_anchor_always_left = false;
 					failed_keys.add ("SavedAnchorAlwaysLeft");
 				}
 				try {
@@ -1295,6 +1595,28 @@ namespace Plank
 				var type = prop.value_type;
 				try {
 					if (!kf.has_key ("DockPreferences", prop_name)) {
+						// Backward-compatible silent migration for TrayMode (v0.8.0+): derive from legacy ShowTray
+						if (prop_name == "TrayMode") {
+							bool legacy_st = false;
+							try {
+								if (kf.has_key ("DockPreferences", "ShowTray"))
+									legacy_st = kf.get_boolean ("DockPreferences", "ShowTray");
+							} catch { }
+							int migrated_tm = legacy_st ? TRAY_MODE_INLINE : TRAY_MODE_OFF;
+							if (TrayMode != migrated_tm)
+								TrayMode = migrated_tm;
+							needs_startup_sync = true;
+							continue;
+						}
+						if (prop_name == "ShowTray" && kf.has_key ("DockPreferences", "TrayMode")) {
+							bool derived_st = false;
+							try {
+								derived_st = (kf.get_integer ("DockPreferences", "TrayMode") != TRAY_MODE_OFF);
+							} catch { }
+							if (ShowTray != derived_st)
+								ShowTray = derived_st;
+							continue;
+						}
 						// Tray keys are newer than existing latch-state.ini files: keep defaults silently
 						if (prop_name == "ShowTray" || prop_name == "TrayIconScale")
 							continue;
@@ -1400,6 +1722,7 @@ namespace Plank
 					slot1_items = get_strv_property ("DockItems");
 					slot1_free_items = get_strv_property ("FreeDockItems");
 					slot1_cat_items = get_strv_property ("CategorizedDockItems");
+					snapshot_into_slot_profile (1);
 				}
 
 				int fallback_pos1 = (int) Position;
@@ -1408,7 +1731,19 @@ namespace Plank
 				int fallback_count1 = PinnedAccordionCount.clamp (MIN_PINNED_ACCORDION_COUNT, MAX_PINNED_ACCORDION_COUNT);
 				int fallback_dmode1 = DockletAccordionMode.clamp (PINNED_ACCORDION_OFF, PINNED_ACCORDION_TOP_N);
 				int fallback_dcount1 = DockletAccordionCount.clamp (MIN_DOCKLET_ACCORDION_COUNT, MAX_DOCKLET_ACCORDION_COUNT);
-				int fallback_tray1 = ShowTray ? 1 : 0;
+				int fallback_tray_mode1 = TrayMode.clamp (TRAY_MODE_OFF, TRAY_MODE_POPUP);
+				bool has_global_tray_mode = false;
+				try {
+					has_global_tray_mode = kf.has_key ("DockPreferences", "TrayMode");
+				} catch { }
+				if (fallback_tray_mode1 == TRAY_MODE_OFF && ShowTray && !has_global_tray_mode)
+					fallback_tray_mode1 = TRAY_MODE_INLINE;
+				int fallback_tray1 = (fallback_tray_mode1 != TRAY_MODE_OFF) ? 1 : 0;
+				if (TrayMode != fallback_tray_mode1)
+					TrayMode = fallback_tray_mode1;
+				bool synced_st1 = (fallback_tray1 == 1);
+				if (ShowTray != synced_st1)
+					ShowTray = synced_st1;
 				bool synced_ad1 = (fallback_dmode1 != PINNED_ACCORDION_OFF);
 				if (AccordionDocklets != synced_ad1)
 					AccordionDocklets = synced_ad1;
@@ -1559,23 +1894,48 @@ namespace Plank
 							}
 
 							string tray_k = "Dock%dShowTray".printf (s);
+							string tray_mode_k = "Dock%dTrayMode".printf (s);
+							bool has_explicit_mode = false;
 							try {
-								if (kf.has_key ("MultiDock", tray_k)) {
-									bool ok_tr;
-									int trv = parse_multidock_enabled_token (kf.get_string ("MultiDock", tray_k), out ok_tr);
-									if (!ok_tr || trv < 0) {
-										failed_keys.add (tray_k);
-										slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : 0;
+								if (kf.has_key ("MultiDock", tray_mode_k)) {
+									int trmv = kf.get_integer ("MultiDock", tray_mode_k);
+									if (trmv < TRAY_MODE_OFF || trmv > TRAY_MODE_POPUP) {
+										failed_keys.add (tray_mode_k);
+										slot_tray_modes[s - 1] = (s == 1) ? fallback_tray_mode1 : TRAY_MODE_OFF;
 									} else {
-										slot_show_tray[s - 1] = trv;
+										slot_tray_modes[s - 1] = trmv;
+										has_explicit_mode = true;
 									}
-								} else {
-									// Backward-compatible migration: dock1 inherits global ShowTray, dock2..4 default false
-									slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : 0;
+									slot_show_tray[s - 1] = (slot_tray_modes[s - 1] != TRAY_MODE_OFF) ? 1 : 0;
 								}
 							} catch {
-								failed_keys.add (tray_k);
-								slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : 0;
+								failed_keys.add (tray_mode_k);
+								slot_tray_modes[s - 1] = (s == 1) ? fallback_tray_mode1 : TRAY_MODE_OFF;
+								slot_show_tray[s - 1] = (slot_tray_modes[s - 1] != TRAY_MODE_OFF) ? 1 : 0;
+							}
+							if (!has_explicit_mode) {
+								try {
+									if (kf.has_key ("MultiDock", tray_k)) {
+										bool ok_tr;
+										int trv = parse_multidock_enabled_token (kf.get_string ("MultiDock", tray_k), out ok_tr);
+										if (!ok_tr || trv < 0) {
+											failed_keys.add (tray_k);
+											slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : 0;
+										} else {
+											slot_show_tray[s - 1] = trv;
+										}
+									} else {
+										// Backward-compatible migration: dock1 inherits global ShowTray, dock2..4 default false
+										slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : 0;
+									}
+								} catch {
+									failed_keys.add (tray_k);
+									slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : 0;
+								}
+								slot_tray_modes[s - 1] = (slot_show_tray[s - 1] == 1)
+									? ((s == 1 && fallback_tray_mode1 != TRAY_MODE_OFF) ? fallback_tray_mode1 : TRAY_MODE_INLINE)
+									: TRAY_MODE_OFF;
+								needs_startup_sync = true;
 							}
 						} else {
 							slot_enabled[s - 1] = (s == 1) ? 1 : -1;
@@ -1585,6 +1945,7 @@ namespace Plank
 							slot_docklet_modes[s - 1] = (s == 1) ? fallback_dmode1 : -1;
 							slot_docklet_counts[s - 1] = (s == 1) ? fallback_dcount1 : -1;
 							slot_show_tray[s - 1] = (s == 1) ? fallback_tray1 : -1;
+							slot_tray_modes[s - 1] = (s == 1) ? fallback_tray_mode1 : -1;
 						}
 
 						if (s >= 2) {
@@ -1635,10 +1996,112 @@ namespace Plank
 								slot_docklet_modes[s - 1] = -1;
 								slot_docklet_counts[s - 1] = -1;
 								slot_show_tray[s - 1] = -1;
+								slot_tray_modes[s - 1] = -1;
+								if (slot_profiles[s - 1] != null)
+									slot_profiles[s - 1].clear ();
 								set_slot_item_array (s, "DockItems", new string[0]);
 								set_slot_item_array (s, "FreeDockItems", new string[0]);
 								set_slot_item_array (s, "CategorizedDockItems", new string[0]);
 								needs_startup_sync = true;
+							}
+						}
+					}
+					// Load/migrate per-dock [Dock2]..[Dock4] override sections.
+					// Backward compatibility: pre-existing profiles without [DockN] silently
+					// inherit global [DockPreferences]/[LatchState] values and schedule a clean
+					// disk upgrade once startup succeeds (zero false popups on upgrade).
+					if (slot_profiles[0] == null || !slot_profiles[0].initialized)
+						snapshot_into_slot_profile (1);
+					for (int s = 2; s <= MAX_DOCK_SLOTS; s++) {
+						string dock_grp = "Dock%d".printf (s);
+						var prof = slot_profiles[s - 1];
+						if (prof == null)
+							continue;
+						if (slot_positions[s - 1] < 0) {
+							prof.clear ();
+							if (kf.has_group (dock_grp))
+								needs_startup_sync = true;
+							continue;
+						}
+						prof.copy_from (slot_profiles[0]);
+						if (!kf.has_group (dock_grp)) {
+							needs_startup_sync = true;
+							continue;
+						}
+						try {
+							foreach (unowned string dk in kf.get_keys (dock_grp)) {
+								if (is_retired_section_key (dk)) {
+									needs_startup_sync = true;
+									continue;
+								}
+								if (!is_section_per_dock_property (dk) && !is_per_dock_latch_key (dk))
+									failed_keys.add ("%s.%s".printf (dock_grp, dk));
+							}
+						} catch { }
+
+						try {
+							if (kf.has_key (dock_grp, "DockletsExpanded"))
+								prof.docklets_expanded_latch = kf.get_boolean (dock_grp, "DockletsExpanded");
+							else
+								needs_startup_sync = true;
+						} catch {
+							failed_keys.add ("%s.DockletsExpanded".printf (dock_grp));
+						}
+						try {
+							if (kf.has_key (dock_grp, "PinnedExpanded"))
+								prof.pinned_expanded_latch = kf.get_boolean (dock_grp, "PinnedExpanded");
+							else
+								needs_startup_sync = true;
+						} catch {
+							failed_keys.add ("%s.PinnedExpanded".printf (dock_grp));
+						}
+
+						foreach (unowned string skey in settings.settings_schema.list_keys ()) {
+							ParamSpec? sprop = null;
+							foreach (unowned ParamSpec p in properties) {
+								if (p.get_nick () == skey) {
+									sprop = p;
+									break;
+								}
+							}
+							if (sprop == null)
+								continue;
+							unowned string sp_name = sprop.get_name ();
+							if (!is_section_per_dock_property (sp_name))
+								continue;
+							bool has_sp_key = false;
+							try {
+								has_sp_key = kf.has_key (dock_grp, sp_name);
+							} catch { }
+							if (!has_sp_key) {
+								needs_startup_sync = true;
+								continue;
+							}
+							var s_type = sprop.value_type;
+							var schema_key = settings.settings_schema.get_key (skey);
+							try {
+								if (s_type == typeof (bool)) {
+									prof.props.set (sp_name, new GLib.Variant.boolean (kf.get_boolean (dock_grp, sp_name)));
+								} else if (s_type == typeof (int) || s_type.is_enum ()) {
+									int nv = kf.get_integer (dock_grp, sp_name);
+									if ((schema_key.get_value_type ().equal (VariantType.INT32) && !schema_key.range_check (new Variant.int32 (nv)))
+										|| !is_valid_int_or_enum_value (sp_name, nv))
+										throw new KeyFileError.INVALID_VALUE ("Out of schema range");
+									prof.props.set (sp_name, new GLib.Variant.int32 (nv));
+								} else if (s_type == typeof (uint)) {
+									int64 raw = kf.get_int64 (dock_grp, sp_name);
+									if (!is_valid_uint_value (sp_name, raw)
+										|| (schema_key.get_value_type ().equal (VariantType.INT32) && !schema_key.range_check (new Variant.int32 ((int) raw))))
+										throw new KeyFileError.INVALID_VALUE ("Out of schema range");
+									prof.props.set (sp_name, new GLib.Variant.uint32 ((uint) raw));
+								} else if (s_type == typeof (string)) {
+									string nv = kf.get_string (dock_grp, sp_name);
+									if (sp_name == "Theme" && (nv == "" || nv == "." || nv == ".." || nv.contains ("/") || nv.contains ("\\")))
+										throw new KeyFileError.INVALID_VALUE ("Invalid string");
+									prof.props.set (sp_name, new GLib.Variant.string (nv));
+								}
+							} catch {
+								failed_keys.add ("%s.%s".printf (dock_grp, sp_name));
 							}
 						}
 					}
@@ -1653,6 +2116,7 @@ namespace Plank
 					slot_docklet_modes[0] = fallback_dmode1;
 					slot_docklet_counts[0] = fallback_dcount1;
 					slot_show_tray[0] = fallback_tray1;
+					slot_tray_modes[0] = fallback_tray_mode1;
 					for (int s = 2; s <= MAX_DOCK_SLOTS; s++) {
 						slot_enabled[s - 1] = -1;
 						slot_positions[s - 1] = -1;
@@ -1662,6 +2126,7 @@ namespace Plank
 						slot_docklet_modes[s - 1] = -1;
 						slot_docklet_counts[s - 1] = -1;
 						slot_show_tray[s - 1] = -1;
+						slot_tray_modes[s - 1] = -1;
 						set_slot_item_array (s, "DockItems", new string[0]);
 						set_slot_item_array (s, "FreeDockItems", new string[0]);
 						set_slot_item_array (s, "CategorizedDockItems", new string[0]);
@@ -1690,10 +2155,20 @@ namespace Plank
 					}
 					if (slot_docklet_counts[my_slot - 1] >= MIN_DOCKLET_ACCORDION_COUNT && DockletAccordionCount != slot_docklet_counts[my_slot - 1])
 						DockletAccordionCount = slot_docklet_counts[my_slot - 1];
-					if (slot_show_tray[my_slot - 1] >= 0) {
+					if (slot_tray_modes[my_slot - 1] >= TRAY_MODE_OFF) {
+						int slot_tm = slot_tray_modes[my_slot - 1].clamp (TRAY_MODE_OFF, TRAY_MODE_POPUP);
+						if (TrayMode != slot_tm)
+							TrayMode = slot_tm;
+						bool slot_tr = (slot_tm != TRAY_MODE_OFF);
+						if (ShowTray != slot_tr)
+							ShowTray = slot_tr;
+					} else if (slot_show_tray[my_slot - 1] >= 0) {
 						bool slot_tr = (slot_show_tray[my_slot - 1] == 1);
 						if (ShowTray != slot_tr)
 							ShowTray = slot_tr;
+						int slot_tm = slot_tr ? TRAY_MODE_INLINE : TRAY_MODE_OFF;
+						if (TrayMode != slot_tm)
+							TrayMode = slot_tm;
 					}
 				}
 				if (my_slot == 1 && is_slot_empty_after_onboarding (1)
@@ -1707,6 +2182,7 @@ namespace Plank
 					set_strv_property ("DockItems", get_slot_item_array (my_slot, "DockItems"));
 					set_strv_property ("FreeDockItems", get_slot_item_array (my_slot, "FreeDockItems"));
 					set_strv_property ("CategorizedDockItems", get_slot_item_array (my_slot, "CategorizedDockItems"));
+					apply_slot_profile_to_self (my_slot);
 				}
 			}
 
@@ -1777,10 +2253,12 @@ namespace Plank
 				slot_pinned_counts[0] = PinnedAccordionCount.clamp (MIN_PINNED_ACCORDION_COUNT, MAX_PINNED_ACCORDION_COUNT);
 				slot_docklet_modes[0] = DockletAccordionMode.clamp (PINNED_ACCORDION_OFF, PINNED_ACCORDION_TOP_N);
 				slot_docklet_counts[0] = DockletAccordionCount.clamp (MIN_DOCKLET_ACCORDION_COUNT, MAX_DOCKLET_ACCORDION_COUNT);
-				slot_show_tray[0] = ShowTray ? 1 : 0;
+				slot_tray_modes[0] = TrayMode.clamp (TRAY_MODE_OFF, TRAY_MODE_POPUP);
+				slot_show_tray[0] = (slot_tray_modes[0] != TRAY_MODE_OFF) ? 1 : 0;
 				slot1_items = get_strv_property ("DockItems");
 				slot1_free_items = get_strv_property ("FreeDockItems");
 				slot1_cat_items = get_strv_property ("CategorizedDockItems");
+				snapshot_into_slot_profile (1);
 			} else if (my_slot >= 2 && my_slot <= MAX_DOCK_SLOTS && slot_positions[my_slot - 1] >= 0) {
 				slot_positions[my_slot - 1] = (int) Position;
 				slot_screens[my_slot - 1] = PositionManager.screen_index_for_monitor_token (Gdk.Display.get_default (), Monitor);
@@ -1788,24 +2266,30 @@ namespace Plank
 				slot_pinned_counts[my_slot - 1] = PinnedAccordionCount.clamp (MIN_PINNED_ACCORDION_COUNT, MAX_PINNED_ACCORDION_COUNT);
 				slot_docklet_modes[my_slot - 1] = DockletAccordionMode.clamp (PINNED_ACCORDION_OFF, PINNED_ACCORDION_TOP_N);
 				slot_docklet_counts[my_slot - 1] = DockletAccordionCount.clamp (MIN_DOCKLET_ACCORDION_COUNT, MAX_DOCKLET_ACCORDION_COUNT);
-				slot_show_tray[my_slot - 1] = ShowTray ? 1 : 0;
+				slot_tray_modes[my_slot - 1] = TrayMode.clamp (TRAY_MODE_OFF, TRAY_MODE_POPUP);
+				slot_show_tray[my_slot - 1] = (slot_tray_modes[my_slot - 1] != TRAY_MODE_OFF) ? 1 : 0;
 				set_slot_item_array (my_slot, "DockItems", get_strv_property ("DockItems"));
 				set_slot_item_array (my_slot, "FreeDockItems", get_strv_property ("FreeDockItems"));
 				set_slot_item_array (my_slot, "CategorizedDockItems", get_strv_property ("CategorizedDockItems"));
+				snapshot_into_slot_profile (my_slot);
 			}
+
+			if (slot_profiles[0] == null || !slot_profiles[0].initialized)
+				snapshot_into_slot_profile (1);
+			var d1_prof = slot_profiles[0];
 
 			var path = get_latch_state_path ();
 			var dir = Path.get_dirname (path);
 			DirUtils.create_with_parents (dir, 0755);
 
 			var kf = new KeyFile ();
-			kf.set_boolean ("LatchState", "HasSavedPreReserveState", has_saved_pre_reserve_state);
-			kf.set_integer ("LatchState", "SavedHideModeBeforeReserve", (int) saved_hide_mode_before_reserve);
-			kf.set_boolean ("LatchState", "SavedZoomBeforeReserve", saved_zoom_before_reserve);
-			kf.set_boolean ("LatchState", "HasSavedAnchorAlwaysLeft", has_saved_anchor_always_left);
-			kf.set_boolean ("LatchState", "SavedAnchorAlwaysLeft", saved_anchor_always_left);
-			kf.set_boolean ("LatchState", "DockletsExpanded", docklets_expanded_latch);
-			kf.set_boolean ("LatchState", "PinnedExpanded", pinned_expanded_latch);
+			kf.set_boolean ("LatchState", "HasSavedPreReserveState", global_has_saved_pre_reserve_state);
+			kf.set_integer ("LatchState", "SavedHideModeBeforeReserve", (int) global_saved_hide_mode_before_reserve);
+			kf.set_boolean ("LatchState", "SavedZoomBeforeReserve", global_saved_zoom_before_reserve);
+			kf.set_boolean ("LatchState", "HasSavedAnchorAlwaysLeft", global_has_saved_anchor_always_left);
+			kf.set_boolean ("LatchState", "SavedAnchorAlwaysLeft", global_saved_anchor_always_left);
+			kf.set_boolean ("LatchState", "DockletsExpanded", d1_prof.docklets_expanded_latch);
+			kf.set_boolean ("LatchState", "PinnedExpanded", d1_prof.pinned_expanded_latch);
 
 			int d1_dmode = (slot_docklet_modes[0] >= 0) ? slot_docklet_modes[0] : DockletAccordionMode.clamp (PINNED_ACCORDION_OFF, PINNED_ACCORDION_TOP_N);
 			int d1_dcnt = (slot_docklet_counts[0] >= MIN_DOCKLET_ACCORDION_COUNT) ? slot_docklet_counts[0] : DockletAccordionCount.clamp (MIN_DOCKLET_ACCORDION_COUNT, MAX_DOCKLET_ACCORDION_COUNT);
@@ -1824,6 +2308,8 @@ namespace Plank
 
 				unowned string prop_name = prop.get_name ();
 				var type = prop.value_type;
+				bool is_sec_pd = is_section_per_dock_property (prop_name);
+				var d1_var = is_sec_pd ? d1_prof.props.get (prop_name) : null;
 
 				if (type == typeof (bool)) {
 					bool v = false;
@@ -1831,6 +2317,8 @@ namespace Plank
 						v = (d1_dmode != PINNED_ACCORDION_OFF);
 					} else if (prop_name == "ShowTray") {
 						v = (slot_show_tray[0] == 1);
+					} else if (d1_var != null && d1_var.is_of_type (VariantType.BOOLEAN)) {
+						v = d1_var.get_boolean ();
 					} else {
 						@get (prop_name, out v);
 					}
@@ -1847,6 +2335,10 @@ namespace Plank
 						v = d1_dmode;
 					} else if (prop_name == "DockletAccordionCount") {
 						v = d1_dcnt;
+					} else if (prop_name == "TrayMode") {
+						v = (slot_tray_modes[0] >= TRAY_MODE_OFF) ? slot_tray_modes[0].clamp (TRAY_MODE_OFF, TRAY_MODE_POPUP) : TrayMode.clamp (TRAY_MODE_OFF, TRAY_MODE_POPUP);
+					} else if (d1_var != null && d1_var.is_of_type (VariantType.INT32)) {
+						v = d1_var.get_int32 ();
 					} else {
 						@get (prop_name, out v);
 					}
@@ -1855,12 +2347,17 @@ namespace Plank
 					kf.set_integer ("DockPreferences", prop_name, v);
 				} else if (type == typeof (uint)) {
 					uint v = 0U;
-					@get (prop_name, out v);
+					if (d1_var != null && d1_var.is_of_type (VariantType.UINT32))
+						v = d1_var.get_uint32 ();
+					else
+						@get (prop_name, out v);
 					kf.set_int64 ("DockPreferences", prop_name, (int64) v);
 				} else if (type == typeof (string)) {
 					string? v = null;
 					if (prop_name == "Monitor") {
 						v = PositionManager.monitor_token_for_screen_index (int.max (0, slot_screens[0]));
+					} else if (d1_var != null && d1_var.is_of_type (VariantType.STRING)) {
+						v = d1_var.get_string ();
 					} else {
 						@get (prop_name, out v);
 					}
@@ -1882,7 +2379,9 @@ namespace Plank
 			kf.set_integer ("MultiDock", "Dock1PinnedAccordionCount", d1_cnt);
 			kf.set_integer ("MultiDock", "Dock1DockletAccordionMode", d1_dmode);
 			kf.set_integer ("MultiDock", "Dock1DockletAccordionCount", d1_dcnt);
-			kf.set_string ("MultiDock", "Dock1ShowTray", (slot_show_tray[0] == 1) ? "true" : "false");
+			int d1_tmode = (slot_tray_modes[0] >= TRAY_MODE_OFF) ? slot_tray_modes[0].clamp (TRAY_MODE_OFF, TRAY_MODE_POPUP) : TrayMode.clamp (TRAY_MODE_OFF, TRAY_MODE_POPUP);
+			kf.set_string ("MultiDock", "Dock1ShowTray", (d1_tmode != TRAY_MODE_OFF) ? "true" : "false");
+			kf.set_integer ("MultiDock", "Dock1TrayMode", d1_tmode);
 			for (int s = 2; s <= MAX_DOCK_SLOTS; s++) {
 				int sp = slot_positions[s - 1];
 				int se = slot_enabled[s - 1];
@@ -1894,7 +2393,9 @@ namespace Plank
 					kf.set_integer ("MultiDock", "Dock%dPinnedAccordionCount".printf (s), (slot_pinned_counts[s - 1] >= MIN_PINNED_ACCORDION_COUNT) ? slot_pinned_counts[s - 1] : d1_cnt);
 					kf.set_integer ("MultiDock", "Dock%dDockletAccordionMode".printf (s), (slot_docklet_modes[s - 1] >= 0) ? slot_docklet_modes[s - 1] : d1_dmode);
 					kf.set_integer ("MultiDock", "Dock%dDockletAccordionCount".printf (s), (slot_docklet_counts[s - 1] >= MIN_DOCKLET_ACCORDION_COUNT) ? slot_docklet_counts[s - 1] : d1_dcnt);
-					kf.set_string ("MultiDock", "Dock%dShowTray".printf (s), (slot_show_tray[s - 1] == 1) ? "true" : "false");
+					int s_tmode = (slot_tray_modes[s - 1] >= TRAY_MODE_OFF) ? slot_tray_modes[s - 1].clamp (TRAY_MODE_OFF, TRAY_MODE_POPUP) : ((slot_show_tray[s - 1] == 1) ? TRAY_MODE_INLINE : TRAY_MODE_OFF);
+					kf.set_string ("MultiDock", "Dock%dShowTray".printf (s), (s_tmode != TRAY_MODE_OFF) ? "true" : "false");
+					kf.set_integer ("MultiDock", "Dock%dTrayMode".printf (s), s_tmode);
 					string[] s_items = get_slot_item_array (s, "DockItems");
 					string[] s_free = get_slot_item_array (s, "FreeDockItems");
 					string[] s_cat = get_slot_item_array (s, "CategorizedDockItems");
@@ -1908,6 +2409,54 @@ namespace Plank
 					kf.set_string ("MultiDock", "Dock%dEnabled".printf (s), "null");
 					kf.set_string ("MultiDock", "Dock%dPosition".printf (s), "null");
 					kf.set_string ("MultiDock", "Dock%dScreen".printf (s), "null");
+				}
+			}
+
+			// Persist per-dock [Dock2]..[Dock4] sections for all active or saved secondary docks
+			for (int s = 2; s <= MAX_DOCK_SLOTS; s++) {
+				int sp = slot_positions[s - 1];
+				int se = slot_enabled[s - 1];
+				if (sp < 0 || se < 0)
+					continue;
+				var prof = slot_profiles[s - 1];
+				if (prof == null)
+					continue;
+				if (!prof.initialized)
+					prof.copy_from (d1_prof);
+
+				string dock_grp = "Dock%d".printf (s);
+				kf.set_boolean (dock_grp, "DockletsExpanded", prof.docklets_expanded_latch);
+				kf.set_boolean (dock_grp, "PinnedExpanded", prof.pinned_expanded_latch);
+
+				foreach (unowned string key in settings.settings_schema.list_keys ()) {
+					ParamSpec? prop = null;
+					foreach (unowned ParamSpec p in properties) {
+						if (p.get_nick () == key) {
+							prop = p;
+							break;
+						}
+					}
+					if (prop == null)
+						continue;
+					unowned string prop_name = prop.get_name ();
+					if (!is_section_per_dock_property (prop_name))
+						continue;
+					var v = prof.props.get (prop_name) ?? d1_prof.props.get (prop_name);
+					if (v == null)
+						continue;
+					var type = prop.value_type;
+					if (type == typeof (bool) && v.is_of_type (VariantType.BOOLEAN)) {
+						kf.set_boolean (dock_grp, prop_name, v.get_boolean ());
+					} else if ((type == typeof (int) || type.is_enum ()) && v.is_of_type (VariantType.INT32)) {
+						int iv = v.get_int32 ();
+						if (prop_name == "IconSize" && iv >= MIN_ICON_SIZE && iv <= MAX_ICON_SIZE && (iv % 2) != 0)
+							iv -= 1;
+						kf.set_integer (dock_grp, prop_name, iv);
+					} else if (type == typeof (uint) && v.is_of_type (VariantType.UINT32)) {
+						kf.set_int64 (dock_grp, prop_name, (int64) v.get_uint32 ());
+					} else if (type == typeof (string) && v.is_of_type (VariantType.STRING)) {
+						kf.set_string (dock_grp, prop_name, v.get_string ());
+					}
 				}
 			}
 
@@ -1933,8 +2482,13 @@ namespace Plank
 			bool state_dirty = false;
 
 			if (ReserveSpace && (HideMode != HideType.NONE || ZoomEnabled)) {
-				saved_hide_mode_before_reserve = HideMode;
-				saved_zoom_before_reserve = ZoomEnabled;
+				if (!global_has_saved_pre_reserve_state) {
+					global_saved_hide_mode_before_reserve = HideMode;
+					global_saved_zoom_before_reserve = ZoomEnabled;
+					global_has_saved_pre_reserve_state = true;
+				}
+				saved_hide_mode_before_reserve = global_saved_hide_mode_before_reserve;
+				saved_zoom_before_reserve = global_saved_zoom_before_reserve;
 				has_saved_pre_reserve_state = true;
 				state_dirty = true;
 				updating_sr_latch = true;
@@ -1948,12 +2502,18 @@ namespace Plank
 			if (SystemMenuAccess != 4 && AnchorAlwaysLeft) {
 				saved_anchor_always_left = true;
 				has_saved_anchor_always_left = true;
+				global_saved_anchor_always_left = true;
+				global_has_saved_anchor_always_left = true;
 				state_dirty = true;
 				updating_sr_latch = true;
 				AnchorAlwaysLeft = false;
 				updating_sr_latch = false;
 			}
 			last_system_menu_access = SystemMenuAccess;
+
+			int init_slot = slot_index_for_dock_name (dock_name);
+			if (init_slot >= 1 && init_slot <= MAX_DOCK_SLOTS)
+				snapshot_into_slot_profile (init_slot);
 
 			if (!load_environment_failed && !preserve_disk_on_load_fault
 				&& (state_dirty || (!loaded_from_disk && has_existing_launchers_on_disk ()))) {
@@ -1967,12 +2527,16 @@ namespace Plank
 			notify["AnchorAlwaysLeft"].connect (on_sr_anchor_always_left_changed);
 			notify["DockletAccordionMode"].connect (on_docklet_accordion_mode_changed);
 			notify["AccordionDocklets"].connect (on_legacy_accordion_docklets_changed);
+			notify["TrayMode"].connect (on_tray_mode_changed);
+			notify["ShowTray"].connect (on_legacy_show_tray_changed);
 			notify.connect (on_any_pref_changed);
 		}
 		
 		~DockPreferences ()
 		{
 			notify.disconnect (on_any_pref_changed);
+			notify["TrayMode"].disconnect (on_tray_mode_changed);
+			notify["ShowTray"].disconnect (on_legacy_show_tray_changed);
 			notify["DockletAccordionMode"].disconnect (on_docklet_accordion_mode_changed);
 			notify["AccordionDocklets"].disconnect (on_legacy_accordion_docklets_changed);
 			notify["ReserveSpace"].disconnect (on_sr_reserve_changed);
@@ -2006,15 +2570,45 @@ namespace Plank
 			syncing_docklet_mode_compat = false;
 		}
 
+		void on_tray_mode_changed ()
+		{
+			if (loading_profile_settings || syncing_tray_mode_compat)
+				return;
+			bool target_st = (TrayMode != TRAY_MODE_OFF);
+			if (ShowTray != target_st) {
+				syncing_tray_mode_compat = true;
+				ShowTray = target_st;
+				syncing_tray_mode_compat = false;
+			}
+		}
+
+		void on_legacy_show_tray_changed ()
+		{
+			if (loading_profile_settings || syncing_tray_mode_compat)
+				return;
+			syncing_tray_mode_compat = true;
+			if (!ShowTray && TrayMode != TRAY_MODE_OFF)
+				TrayMode = TRAY_MODE_OFF;
+			else if (ShowTray && TrayMode == TRAY_MODE_OFF)
+				TrayMode = TRAY_MODE_INLINE;
+			syncing_tray_mode_compat = false;
+		}
+
 		void on_sr_reserve_changed ()
 		{
 			if (updating_sr_latch)
 				return;
 
-			// S = rising edge of ReserveSpace: memorize pre-reserve state, then deactivate Hide Dock and Icon Zoom
+			// S = rising edge of global ReserveSpace: memorize global HideMode & ZoomEnabled,
+			// then deactivate Hide Dock and Icon Zoom across all docks.
 			if (ReserveSpace) {
-				saved_hide_mode_before_reserve = HideMode;
-				saved_zoom_before_reserve = ZoomEnabled;
+				if (!global_has_saved_pre_reserve_state) {
+					global_saved_hide_mode_before_reserve = HideMode;
+					global_saved_zoom_before_reserve = ZoomEnabled;
+					global_has_saved_pre_reserve_state = true;
+				}
+				saved_hide_mode_before_reserve = global_saved_hide_mode_before_reserve;
+				saved_zoom_before_reserve = global_saved_zoom_before_reserve;
 				has_saved_pre_reserve_state = true;
 				save_latch_state ();
 				updating_sr_latch = true;
@@ -2023,15 +2617,21 @@ namespace Plank
 				if (ZoomEnabled)
 					ZoomEnabled = false;
 				updating_sr_latch = false;
-			} else if (has_saved_pre_reserve_state) {
-				// Falling edge of ReserveSpace: restore the memorized HideMode and ZoomEnabled states
+			} else if (sr_reset_in_progress) {
 				has_saved_pre_reserve_state = false;
 				save_latch_state ();
+			} else if (global_has_saved_pre_reserve_state) {
+				// Falling edge of global ReserveSpace: restore global HideMode & ZoomEnabled.
+				var target_hide = global_saved_hide_mode_before_reserve;
+				bool target_zoom = global_saved_zoom_before_reserve;
+				has_saved_pre_reserve_state = false;
+				global_has_saved_pre_reserve_state = false;
+				save_latch_state ();
 				updating_sr_latch = true;
-				if (HideMode != saved_hide_mode_before_reserve)
-					HideMode = saved_hide_mode_before_reserve;
-				if (ZoomEnabled != saved_zoom_before_reserve)
-					ZoomEnabled = saved_zoom_before_reserve;
+				if (HideMode != target_hide)
+					HideMode = target_hide;
+				if (ZoomEnabled != target_zoom)
+					ZoomEnabled = target_zoom;
 				updating_sr_latch = false;
 			}
 		}
@@ -2041,12 +2641,16 @@ namespace Plank
 			if (updating_sr_latch)
 				return;
 
-			// R = rising edge of Hide Dock or Icon Zoom: deactivate ReserveSpace without locking
+			// R = rising edge of any dock's Hide Dock or global Icon Zoom:
+			// deactivate global ReserveSpace across all docks without restoring stale latches.
 			if ((HideMode != HideType.NONE || ZoomEnabled) && ReserveSpace) {
 				has_saved_pre_reserve_state = false;
+				global_has_saved_pre_reserve_state = false;
 				save_latch_state ();
 				updating_sr_latch = true;
+				sr_reset_in_progress = true;
 				ReserveSpace = false;
+				sr_reset_in_progress = false;
 				updating_sr_latch = false;
 			}
 		}
@@ -2064,18 +2668,22 @@ namespace Plank
 			if (prev == 4 && SystemMenuAccess != 4) {
 				saved_anchor_always_left = AnchorAlwaysLeft;
 				has_saved_anchor_always_left = true;
+				global_saved_anchor_always_left = saved_anchor_always_left;
+				global_has_saved_anchor_always_left = true;
 				save_latch_state ();
 				if (AnchorAlwaysLeft) {
 					updating_sr_latch = true;
 					AnchorAlwaysLeft = false;
 					updating_sr_latch = false;
 				}
-			} else if (prev != 4 && SystemMenuAccess == 4 && has_saved_anchor_always_left) {
+			} else if (prev != 4 && SystemMenuAccess == 4 && global_has_saved_anchor_always_left) {
+				bool restore_anchor = global_saved_anchor_always_left;
 				has_saved_anchor_always_left = false;
+				global_has_saved_anchor_always_left = false;
 				save_latch_state ();
-				if (AnchorAlwaysLeft != saved_anchor_always_left) {
+				if (AnchorAlwaysLeft != restore_anchor) {
 					updating_sr_latch = true;
-					AnchorAlwaysLeft = saved_anchor_always_left;
+					AnchorAlwaysLeft = restore_anchor;
 					updating_sr_latch = false;
 				}
 			}
@@ -2097,6 +2705,8 @@ namespace Plank
 
 			saved_anchor_always_left = AnchorAlwaysLeft;
 			has_saved_anchor_always_left = false;
+			global_saved_anchor_always_left = AnchorAlwaysLeft;
+			global_has_saved_anchor_always_left = false;
 			if (AnchorAlwaysLeft && SystemMenuAccess != 4) {
 				save_latch_state ();
 				last_system_menu_access = 4;
@@ -2143,6 +2753,10 @@ namespace Plank
 			case "TrayIconScale":
 				if (TrayIconScale < 50 || TrayIconScale > 100)
 					TrayIconScale = TrayIconScale.clamp (50, 100);
+				break;
+			case "TrayMode":
+				if (TrayMode < TRAY_MODE_OFF || TrayMode > TRAY_MODE_POPUP)
+					TrayMode = TrayMode.clamp (TRAY_MODE_OFF, TRAY_MODE_POPUP);
 				break;
 			case "IconSize":
 				if (IconSize < MIN_ICON_SIZE)

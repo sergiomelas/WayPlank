@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-#  Copyright (C) 2026 Sergio Melas <sergiomelas@gmail.com>
+#  Copyright (C) 2026-2027 Sergio Melas <sergiomelas@gmail.com>
 #
 #  This file is part of WayPlank.
 #

@@ -2,8 +2,8 @@
                     WAYPLANK MULTI-OS & MULTI-COMPOSITOR TEST PROTOCOL
 ================================================================================
 Date: YYYY-MM-DD
-Milestone: V0.7.5 (Public Beta 6: Mirrored Add Effect Arrival, World Clock
-           Interactive Solar Map & 8x2 Docklets Grid — 100% Zone 1 Core)
+Milestone: V0.8.0 (Release Candidate 1: Issue #48 Deadzone, PR #52 Arabic,
+           Per-Dock [Dock2..4], Global Behaviour, Blue-Dot UX & Win32/Core)
 Author & Tester: Sergio Melas
 Platform Validation Status & Qualification Scoreboard (7 Platforms):
   - FREEBSD GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD):
@@ -223,8 +223,8 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           F11 from unmaximized window: verify dock hides across all HideModes
           (including 'None') and 100% of 0px edge clicks reach the tester; Esc
           restores dock.
-   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop & Reboot
-        Persistence (Issues #9, #17):
+   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop, Reboot
+        Persistence & Zero Startup Deadzone (Issues #9, #17, #48):
         - Verify 'Reserve Screen Space', 'Hide Dock', and 'Icon Zoom' remain
           100% clickable (never greyed out) in Preferences -> Behaviour.
         - Toggle 'Reserve Screen Space' ON -> auto-clears 'Hide Dock' and
@@ -234,6 +234,11 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+        - Issue #48 (Startup Deadzone): Enable 'Reserve Screen Space' on Bottom
+          dock, reboot/re-login or restart WayPlank, maximize an app (e.g. VS
+          Code/terminal), and click/hover its bottom edge directly above the
+          dock WITHOUT changing dock position: verify zero click-swallowing
+          deadzone immediately after startup.
    [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
         - Under Intellihide / Autohide / Dodge with an overlapping window,
           open and dismiss a context menu, folder drawer, or preview cards:
@@ -318,7 +323,7 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
         - Left-click: safely unmounts/ejects (if 1 device) or opens device
           selection menu (if multiple).
         - Desktop notification displayed on safe removal ("Drive safely
-          removed").
+          removed") and on busy/failed unmount ("Cannot Eject '<drive>'").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
    [  ] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
@@ -536,11 +541,14 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to ~/.config/wayplank/latch-state.ini and restored 100%
           across restarts even after dconf reset.
-        - Run '"FAT/Test Files/Freedesktop/Environment/Test environments.sh"' across
-          Corrupted, Partial, OutOfRange, InvalidTypesAndPaths,
-          CorruptedDockItems, ValidCustomProfile, and EmptyProfile: verify
-          subprocess fallback, per-key validation, and 'Load environment failed'
-          startup popup listing defaulted keys/items.
+        - Verify backward-compatible upgrade from pre-V0.8.0 latch-state.ini
+          without [Dock2]..[Dock4]: secondary docks silently inherit prior
+          global values (zero false popup) and flush [Dock2]..[Dock4] sections
+          to ~/.config/wayplank/latch-state.ini after startup.
+        - Run '"FAT/Test Files/Freedesktop/Environment/Test environments.sh"'
+          across all 9 profiles (including MultiDockValid & MultiDockInvalid):
+          verify subprocess fallback, per-key validation (including [Dock2..4]),
+          and 'Load environment failed' popup listing defaulted keys/items.
 8. MULTI MONITOR VALIDATION MATRIX
    [  ] 8.1 Cross-Compositor FAT Validation Matrix:
         move to all screens and all edges
@@ -571,7 +579,7 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
         - Lock screen, trigger DPMS monitor sleep/wake or output reconnect,
           and unlock: verify dock restores visibility, anchoring, and
           exclusive space automatically with zero manual CLI restart.
-        - Run 'sudo pkg add -f build/bsd/wayplank-0.7.5.pkg' while WayPlank is
+        - Run 'sudo pkg add -f build/bsd/wayplank-0.8.0.pkg' while WayPlank is
           running: verify seamless SIGWINCH live binary reload with zero
           duplicate processes.
 10. FORK INTEGRATION, OVERFLOW SMOOTH SCROLLING & RPM PACKAGING (v0.6.2.1 FOCUS)
@@ -767,19 +775,19 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
           speed live and auto-hides when all 4 selectors are 'None'; cycle all
           9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
-          across edges, HiDPI, and all 9 languages.
+          across edges, HiDPI, and all 10 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
         (IWindowBackend.is_compositor_managed):
-        - Cold start and hot restart ('sudo pkg add -f build/bsd/wayplank-0.7.5.pkg'
+        - Cold start and hot restart ('sudo pkg add -f build/bsd/wayplank-0.8.0.pkg'
           and 'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
           or 'Top N Most Used') and collapsed ('PinnedExpanded=false'): verify
           the '›|' accordion divisor renders immediately on frame 0 without
           requiring any window open/close event, and headless background daemons
           (e.g. 'easyeffects --gapplication-service') or unmapped browser helper
           processes never inflate running state via libprocstat fallback.
-   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34 Input-Region
+   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34/#48 Input-Region
         Translator Parity:
         - Verify DockWindow anchoring (Bottom/Top/Left/Right), Panel Mode
           exclusive-zone / strut reservation, #34 AnticipateZoom input-region
@@ -787,7 +795,8 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           TOOLTIP (HoverWindow), FOLDER_MENU (FolderMenuWindow), PREVIEW_CARDS
           (WindowCardsWindow), and POOF_ANIMATION (PoofWindow) operate cleanly
           through Hal.Shell (IDockShell) with zero direct GtkLayerShell calls in
-          Zone 1.
+          Zone 1; verify post-map/unmap input-mask reset eliminates #48 startup
+          deadzones when 'Reserve Screen Space' is active.
    [  ] 14.3 Zone 2 IWindowBackend, IThumbnailProvider & PlatformCapabilities
         Translator Parity:
         - Verify window enumeration, running/active/urgent indicators,
@@ -833,6 +842,13 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           (Folders/Trash never unfold accordions).
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
+        - Verify 14 independent per-dock settings (Alignment/Offset/
+          ItemsAlignment in [Dock2]..[Dock4] + Position/Monitor/Items/
+          Accordions/ShowTray in [MultiDock]) persist across restarts and
+          'Close This Dock' -> reopen while Behaviour (100% global, dock
+          selector bar auto-hidden on Behaviour tab), Theme, IconSize & Effects
+          stay global; verify blue-dot scope indicators & legend appear on 2+
+          docks (and hide on 1 dock).
 16. FREEBSD NATIVE KERNEL HAL, libprocstat, ZFS ARC, OSS & .pkg (v0.7.4 FOCUS)
    [  ] 16.1 Native FreeBSD Build & 8-Gate HAL Purity Firewall (BuildBsd.sh):
         - Verify 'WAYPLANK_NO_PROMPT=1 ./builders/bsd/BuildBsd.sh' compiles
@@ -861,7 +877,7 @@ SESSION 1: FREEBSD — GNOME (Mutter Backend — FreeBSD 14.x / 15.x & GhostBSD)
           fallbacks, and Weather docklet fetches forecasts via /usr/bin/fetch.
    [  ] 16.6 Native FreeBSD .pkg Packaging & /usr/local Lifecycle (BuildPkg.sh):
         - Verify 'WAYPLANK_NO_PROMPT=1 ./builders/bsd/BuildPkg.sh' produces
-          'build/bsd/wayplank-0.7.5.pkg', installs cleanly via 'sudo pkg add -f',
+          'build/bsd/wayplank-0.8.0.pkg', installs cleanly via 'sudo pkg add -f',
           compiles /usr/local/share/glib-2.0/schemas, launches from
           /usr/local/share/applications/wayplank.desktop
           (Exec=/usr/local/bin/wayplank), hot-reloads on SIGWINCH, and cleanly
@@ -1062,8 +1078,8 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           F11 from unmaximized window: verify dock hides across all HideModes
           (including 'None') and 100% of 0px edge clicks reach the tester; Esc
           restores dock.
-   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop & Reboot
-        Persistence (Issues #9, #17):
+   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop, Reboot
+        Persistence & Zero Startup Deadzone (Issues #9, #17, #48):
         - Verify 'Reserve Screen Space', 'Hide Dock', and 'Icon Zoom' remain
           100% clickable (never greyed out) in Preferences -> Behaviour.
         - Toggle 'Reserve Screen Space' ON -> auto-clears 'Hide Dock' and
@@ -1073,6 +1089,11 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+        - Issue #48 (Startup Deadzone): Enable 'Reserve Screen Space' on Bottom
+          dock, reboot/re-login or restart WayPlank, maximize an app (e.g. VS
+          Code/terminal), and click/hover its bottom edge directly above the
+          dock WITHOUT changing dock position: verify zero click-swallowing
+          deadzone immediately after startup.
    [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
         - Under Intellihide / Autohide / Dodge with an overlapping window,
           open and dismiss a context menu, folder drawer, or preview cards:
@@ -1157,7 +1178,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         - Left-click: safely unmounts/ejects (if 1 device) or opens device
           selection menu (if multiple).
         - Desktop notification displayed on safe removal ("Drive safely
-          removed").
+          removed") and on busy/failed unmount ("Cannot Eject '<drive>'").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
    [  ] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
@@ -1375,11 +1396,14 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to ~/.config/wayplank/latch-state.ini and restored 100%
           across restarts even after dconf reset.
-        - Run '"FAT/Test Files/Freedesktop/Environment/Test environments.sh"' across
-          Corrupted, Partial, OutOfRange, InvalidTypesAndPaths,
-          CorruptedDockItems, ValidCustomProfile, and EmptyProfile: verify
-          subprocess fallback, per-key validation, and 'Load environment failed'
-          startup popup listing defaulted keys/items.
+        - Verify backward-compatible upgrade from pre-V0.8.0 latch-state.ini
+          without [Dock2]..[Dock4]: secondary docks silently inherit prior
+          global values (zero false popup) and flush [Dock2]..[Dock4] sections
+          to ~/.config/wayplank/latch-state.ini after startup.
+        - Run '"FAT/Test Files/Freedesktop/Environment/Test environments.sh"'
+          across all 9 profiles (including MultiDockValid & MultiDockInvalid):
+          verify subprocess fallback, per-key validation (including [Dock2..4]),
+          and 'Load environment failed' popup listing defaulted keys/items.
 8. MULTI MONITOR VALIDATION MATRIX
    [  ] 8.1 Cross-Compositor FAT Validation Matrix:
         move to all screens and all edges
@@ -1410,7 +1434,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         - Lock screen, trigger DPMS monitor sleep/wake or output reconnect,
           and unlock: verify dock restores visibility, anchoring, and
           exclusive space automatically with zero manual CLI restart.
-        - Run 'sudo pkg add -f build/bsd/wayplank-0.7.5.pkg' while WayPlank is
+        - Run 'sudo pkg add -f build/bsd/wayplank-0.8.0.pkg' while WayPlank is
           running: verify seamless SIGWINCH live binary reload with zero
           duplicate processes.
 10. FORK INTEGRATION, OVERFLOW SMOOTH SCROLLING & RPM PACKAGING (v0.6.2.1 FOCUS)
@@ -1606,19 +1630,19 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
           speed live and auto-hides when all 4 selectors are 'None'; cycle all
           9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
-          across edges, HiDPI, and all 9 languages.
+          across edges, HiDPI, and all 10 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
         (IWindowBackend.is_compositor_managed):
-        - Cold start and hot restart ('sudo pkg add -f build/bsd/wayplank-0.7.5.pkg'
+        - Cold start and hot restart ('sudo pkg add -f build/bsd/wayplank-0.8.0.pkg'
           and 'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
           or 'Top N Most Used') and collapsed ('PinnedExpanded=false'): verify
           the '›|' accordion divisor renders immediately on frame 0 without
           requiring any window open/close event, and headless background daemons
           (e.g. 'easyeffects --gapplication-service') or unmapped browser helper
           processes never inflate running state via libprocstat fallback.
-   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34 Input-Region
+   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34/#48 Input-Region
         Translator Parity:
         - Verify DockWindow anchoring (Bottom/Top/Left/Right), Panel Mode
           exclusive-zone / strut reservation, #34 AnticipateZoom input-region
@@ -1626,7 +1650,8 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           TOOLTIP (HoverWindow), FOLDER_MENU (FolderMenuWindow), PREVIEW_CARDS
           (WindowCardsWindow), and POOF_ANIMATION (PoofWindow) operate cleanly
           through Hal.Shell (IDockShell) with zero direct GtkLayerShell calls in
-          Zone 1.
+          Zone 1; verify post-map/unmap input-mask reset eliminates #48 startup
+          deadzones when 'Reserve Screen Space' is active.
    [  ] 14.3 Zone 2 IWindowBackend, IThumbnailProvider & PlatformCapabilities
         Translator Parity:
         - Verify window enumeration, running/active/urgent indicators,
@@ -1672,6 +1697,13 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           (Folders/Trash never unfold accordions).
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
+        - Verify 14 independent per-dock settings (Alignment/Offset/
+          ItemsAlignment in [Dock2]..[Dock4] + Position/Monitor/Items/
+          Accordions/ShowTray in [MultiDock]) persist across restarts and
+          'Close This Dock' -> reopen while Behaviour (100% global, dock
+          selector bar auto-hidden on Behaviour tab), Theme, IconSize & Effects
+          stay global; verify blue-dot scope indicators & legend appear on 2+
+          docks (and hide on 1 dock).
 16. FREEBSD NATIVE KERNEL HAL, libprocstat, ZFS ARC, OSS & .pkg (v0.7.4 FOCUS)
    [  ] 16.1 Native FreeBSD Build & 8-Gate HAL Purity Firewall (BuildBsd.sh):
         - Verify 'WAYPLANK_NO_PROMPT=1 ./builders/bsd/BuildBsd.sh' compiles
@@ -1700,7 +1732,7 @@ SESSION 2: FREEBSD — KDE PLASMA 6 (KWin Backend — FreeBSD 14.x / 15.x & Ghos
           fallbacks, and Weather docklet fetches forecasts via /usr/bin/fetch.
    [  ] 16.6 Native FreeBSD .pkg Packaging & /usr/local Lifecycle (BuildPkg.sh):
         - Verify 'WAYPLANK_NO_PROMPT=1 ./builders/bsd/BuildPkg.sh' produces
-          'build/bsd/wayplank-0.7.5.pkg', installs cleanly via 'sudo pkg add -f',
+          'build/bsd/wayplank-0.8.0.pkg', installs cleanly via 'sudo pkg add -f',
           compiles /usr/local/share/glib-2.0/schemas, launches from
           /usr/local/share/applications/wayplank.desktop
           (Exec=/usr/local/bin/wayplank), hot-reloads on SIGWINCH, and cleanly
@@ -1901,8 +1933,8 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           F11 from unmaximized window: verify dock hides across all HideModes
           (including 'None') and 100% of 0px edge clicks reach the tester; Esc
           restores dock.
-   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop & Reboot
-        Persistence (Issues #9, #17):
+   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop, Reboot
+        Persistence & Zero Startup Deadzone (Issues #9, #17, #48):
         - Verify 'Reserve Screen Space', 'Hide Dock', and 'Icon Zoom' remain
           100% clickable (never greyed out) in Preferences -> Behaviour.
         - Toggle 'Reserve Screen Space' ON -> auto-clears 'Hide Dock' and
@@ -1912,6 +1944,11 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+        - Issue #48 (Startup Deadzone): Enable 'Reserve Screen Space' on Bottom
+          dock, reboot/re-login or restart WayPlank, maximize an app (e.g. VS
+          Code/terminal), and click/hover its bottom edge directly above the
+          dock WITHOUT changing dock position: verify zero click-swallowing
+          deadzone immediately after startup.
    [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
         - Under Intellihide / Autohide / Dodge with an overlapping window,
           open and dismiss a context menu, folder drawer, or preview cards:
@@ -1996,7 +2033,7 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         - Left-click: safely unmounts/ejects (if 1 device) or opens device
           selection menu (if multiple).
         - Desktop notification displayed on safe removal ("Drive safely
-          removed").
+          removed") and on busy/failed unmount ("Cannot Eject '<drive>'").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
    [  ] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
@@ -2214,11 +2251,14 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to ~/.config/wayplank/latch-state.ini and restored 100%
           across restarts even after dconf reset.
-        - Run '"FAT/Test Files/Freedesktop/Environment/Test environments.sh"' across
-          Corrupted, Partial, OutOfRange, InvalidTypesAndPaths,
-          CorruptedDockItems, ValidCustomProfile, and EmptyProfile: verify
-          subprocess fallback, per-key validation, and 'Load environment failed'
-          startup popup listing defaulted keys/items.
+        - Verify backward-compatible upgrade from pre-V0.8.0 latch-state.ini
+          without [Dock2]..[Dock4]: secondary docks silently inherit prior
+          global values (zero false popup) and flush [Dock2]..[Dock4] sections
+          to ~/.config/wayplank/latch-state.ini after startup.
+        - Run '"FAT/Test Files/Freedesktop/Environment/Test environments.sh"'
+          across all 9 profiles (including MultiDockValid & MultiDockInvalid):
+          verify subprocess fallback, per-key validation (including [Dock2..4]),
+          and 'Load environment failed' popup listing defaulted keys/items.
 8. MULTI MONITOR VALIDATION MATRIX
    [  ] 8.1 Cross-Compositor FAT Validation Matrix:
         move to all screens and all edges
@@ -2249,7 +2289,7 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         - Lock screen, trigger DPMS monitor sleep/wake or output reconnect,
           and unlock: verify dock restores visibility, anchoring, and
           exclusive space automatically with zero manual CLI restart.
-        - Run 'sudo pkg add -f build/bsd/wayplank-0.7.5.pkg' while WayPlank is
+        - Run 'sudo pkg add -f build/bsd/wayplank-0.8.0.pkg' while WayPlank is
           running: verify seamless SIGWINCH live binary reload with zero
           duplicate processes.
 10. FORK INTEGRATION, OVERFLOW SMOOTH SCROLLING & RPM PACKAGING (v0.6.2.1 FOCUS)
@@ -2445,19 +2485,19 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
           speed live and auto-hides when all 4 selectors are 'None'; cycle all
           9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
-          across edges, HiDPI, and all 9 languages.
+          across edges, HiDPI, and all 10 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
         (IWindowBackend.is_compositor_managed):
-        - Cold start and hot restart ('sudo pkg add -f build/bsd/wayplank-0.7.5.pkg'
+        - Cold start and hot restart ('sudo pkg add -f build/bsd/wayplank-0.8.0.pkg'
           and 'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
           or 'Top N Most Used') and collapsed ('PinnedExpanded=false'): verify
           the '›|' accordion divisor renders immediately on frame 0 without
           requiring any window open/close event, and headless background daemons
           (e.g. 'easyeffects --gapplication-service') or unmapped browser helper
           processes never inflate running state via libprocstat fallback.
-   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34 Input-Region
+   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34/#48 Input-Region
         Translator Parity:
         - Verify DockWindow anchoring (Bottom/Top/Left/Right), Panel Mode
           exclusive-zone / strut reservation, #34 AnticipateZoom input-region
@@ -2465,7 +2505,8 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           TOOLTIP (HoverWindow), FOLDER_MENU (FolderMenuWindow), PREVIEW_CARDS
           (WindowCardsWindow), and POOF_ANIMATION (PoofWindow) operate cleanly
           through Hal.Shell (IDockShell) with zero direct GtkLayerShell calls in
-          Zone 1.
+          Zone 1; verify post-map/unmap input-mask reset eliminates #48 startup
+          deadzones when 'Reserve Screen Space' is active.
    [  ] 14.3 Zone 2 IWindowBackend, IThumbnailProvider & PlatformCapabilities
         Translator Parity:
         - Verify window enumeration, running/active/urgent indicators,
@@ -2511,6 +2552,13 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           (Folders/Trash never unfold accordions).
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
+        - Verify 14 independent per-dock settings (Alignment/Offset/
+          ItemsAlignment in [Dock2]..[Dock4] + Position/Monitor/Items/
+          Accordions/ShowTray in [MultiDock]) persist across restarts and
+          'Close This Dock' -> reopen while Behaviour (100% global, dock
+          selector bar auto-hidden on Behaviour tab), Theme, IconSize & Effects
+          stay global; verify blue-dot scope indicators & legend appear on 2+
+          docks (and hide on 1 dock).
 16. FREEBSD NATIVE KERNEL HAL, libprocstat, ZFS ARC, OSS & .pkg (v0.7.4 FOCUS)
    [  ] 16.1 Native FreeBSD Build & 8-Gate HAL Purity Firewall (BuildBsd.sh):
         - Verify 'WAYPLANK_NO_PROMPT=1 ./builders/bsd/BuildBsd.sh' compiles
@@ -2539,7 +2587,7 @@ SESSION 3: FREEBSD — LABWC (wlroots Backend — FreeBSD 14.x / 15.x & GhostBSD
           fallbacks, and Weather docklet fetches forecasts via /usr/bin/fetch.
    [  ] 16.6 Native FreeBSD .pkg Packaging & /usr/local Lifecycle (BuildPkg.sh):
         - Verify 'WAYPLANK_NO_PROMPT=1 ./builders/bsd/BuildPkg.sh' produces
-          'build/bsd/wayplank-0.7.5.pkg', installs cleanly via 'sudo pkg add -f',
+          'build/bsd/wayplank-0.8.0.pkg', installs cleanly via 'sudo pkg add -f',
           compiles /usr/local/share/glib-2.0/schemas, launches from
           /usr/local/share/applications/wayplank.desktop
           (Exec=/usr/local/bin/wayplank), hot-reloads on SIGWINCH, and cleanly
@@ -2739,8 +2787,8 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           F11 from unmaximized window: verify dock hides across all HideModes
           (including 'None') and 100% of 0px edge clicks reach the tester; Esc
           restores dock.
-   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop & Reboot
-        Persistence (Issues #9, #17):
+   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop, Reboot
+        Persistence & Zero Startup Deadzone (Issues #9, #17, #48):
         - Verify 'Reserve Screen Space', 'Hide Dock', and 'Icon Zoom' remain
           100% clickable (never greyed out) in Preferences -> Behaviour.
         - Toggle 'Reserve Screen Space' ON -> auto-clears 'Hide Dock' and
@@ -2750,6 +2798,11 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           persists across restarts/reboots in %LOCALAPPDATA%\wayplank\latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+        - Issue #48 (Startup Deadzone): Enable 'Reserve Screen Space' on Bottom
+          dock, reboot/re-login or restart WayPlank, maximize an app (e.g. VS
+          Code/terminal), and click/hover its bottom edge directly above the
+          dock WITHOUT changing dock position: verify zero click-swallowing
+          deadzone immediately after startup.
    [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
         - Under Intellihide / Autohide / Dodge with an overlapping window,
           open and dismiss a context menu, folder drawer, or preview cards:
@@ -2840,7 +2893,7 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Left-click: safely unmounts/ejects (if 1 device) or opens device
           selection menu (if multiple).
         - Desktop notification displayed on safe removal ("Drive safely
-          removed").
+          removed") and on busy/failed unmount ("Cannot Eject '<drive>'").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
    [  ] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
@@ -3064,8 +3117,12 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to %LOCALAPPDATA%\wayplank\latch-state.ini and restored 100%
           across restarts even after dconf reset.
-        - Run '"FAT/Test Files/Windows/Environment/Test-Environments.ps1"' across
-          Corrupted, Partial, OutOfRange, InvalidTypesAndPaths,
+        - Verify backward-compatible upgrade from pre-V0.8.0 latch-state.ini
+          without [Dock2]..[Dock4]: secondary docks silently inherit prior
+          global values (zero false popup) and flush [Dock2]..[Dock4] sections
+          to %LOCALAPPDATA%\wayplank\latch-state.ini after startup.
+        - Run '"FAT/Test Files/Windows/Environment/Test-Environments.ps1"'
+          across Corrupted, Partial, OutOfRange, InvalidTypesAndPaths,
           CorruptedDockItems, ValidCustomProfile, and EmptyProfile: verify
           subprocess fallback, per-key validation, and 'Load environment failed'
           startup popup listing defaulted keys/items.
@@ -3103,9 +3160,8 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Lock screen (Super + L), trigger DPMS monitor sleep/wake or output
           reconnect, and unlock: verify dock restores visibility, anchoring,
           and exclusive space automatically with zero manual CLI restart.
-        - Run 'sudo dpkg -i build/wayplank_0.7.1_amd64.deb' while WayPlank is
-          running: verify seamless SIGWINCH live binary reload with zero
-          duplicate processes.
+        - Run 'sudo dpkg -i build/linux/wayplank_<ver>_amd64.deb' while running:
+          verify seamless SIGWINCH live binary reload with zero duplicate procs.
 10. FORK INTEGRATION, OVERFLOW SMOOTH SCROLLING & RPM PACKAGING (v0.6.2.1 FOCUS)
    [  ] 10.1 Native openSUSE / Fedora RPM Packaging (BuildRpm.sh):
         - Automated spec builder creates clean RPM packages for openSUSE
@@ -3298,19 +3354,19 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
           speed live and auto-hides when all 4 selectors are 'None'; cycle all
           9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
-          across edges, HiDPI, and all 9 languages.
+          across edges, HiDPI, and all 10 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
         (IWindowBackend.is_compositor_managed):
-        - Cold start and hot restart ('sudo dpkg -i build/wayplank_0.7.2_amd64.deb'
-          and 'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
+        - Cold start & hot upgrade ('build/linux/wayplank_<ver>_amd64.deb' or
+          'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
           or 'Top N Most Used') and collapsed ('PinnedExpanded=false'): verify
           the '›|' accordion divisor renders immediately on frame 0 without
           requiring any window open/close event, and headless background daemons
           (e.g. 'easyeffects --gapplication-service') or unmapped browser helper
           processes never inflate running state via '/proc' fallback.
-   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34 Input-Region
+   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34/#48 Input-Region
         Translator Parity:
         - Verify DockWindow anchoring (Bottom/Top/Left/Right), Panel Mode
           exclusive-zone / strut reservation, #34 AnticipateZoom input-region
@@ -3318,7 +3374,8 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           TOOLTIP (HoverWindow), FOLDER_MENU (FolderMenuWindow), PREVIEW_CARDS
           (WindowCardsWindow), and POOF_ANIMATION (PoofWindow) operate cleanly
           through Hal.Shell (IDockShell) with zero direct GtkLayerShell calls in
-          Zone 1.
+          Zone 1; verify post-map/unmap input-mask reset eliminates #48 startup
+          deadzones when 'Reserve Screen Space' is active.
    [  ] 14.3 Zone 2 IWindowBackend, IThumbnailProvider & PlatformCapabilities
         Translator Parity:
         - Verify window enumeration, running/active/urgent indicators,
@@ -3364,10 +3421,17 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
           (Folders/Trash never unfold accordions).
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
+        - Verify 14 independent per-dock settings (Alignment/Offset/
+          ItemsAlignment in [Dock2]..[Dock4] + Position/Monitor/Items/
+          Accordions/ShowTray in [MultiDock]) persist across restarts and
+          'Close This Dock' -> reopen while Behaviour (100% global, dock
+          selector bar auto-hidden on Behaviour tab), Theme, IconSize & Effects
+          stay global; verify blue-dot scope indicators & legend appear on 2+
+          docks (and hide on 1 dock).
 15. WINDOWS ZERO-DLL MONOLITH, NSIS INSTALLER & CROSS-BUILD (v0.7.3 FOCUS)
    [  ] 15.1 Zero-DLL PE32+ Monolith & Evergreen OS Allowlist (BuildWin.sh):
         - Verify 'WAYPLANK_NO_PROMPT=1 ./builders/windows/BuildWin.sh' cross-compiles
-          'build/wayplank.exe' 100% on Linux with Dual-Zone HAL Firewall GREEN
+          'build/windows/wayplank.exe' 100% on Linux with HAL Firewall GREEN
           (0 leaks) and 'x86_64-w64-mingw32-objdump -p' importing ONLY stock
           Windows 7..11+ OS DLLs (0 GTK/GLib/MinGW/third-party DLLs).
    [  ] 15.2 Built-In Static lunasvg SVG Loader (63 Embedded Vector Icons):
@@ -3378,7 +3442,7 @@ SESSION 4: WINDOWS (Win32 / DWM Backend — Windows 7 <-> 11+)
         - Copy standalone 'wayplank.exe' to a clean Windows 10/11 folder and
           double-click; verify automatic extraction of 'gschemas.compiled' to
           '%LOCALAPPDATA%\WayPlank\glib-2.0\schemas\' and clean dock boot.
-   [  ] 15.4 64-Bit NSIS Installer (BuildNsis.sh -> WayPlank-0.7.5-Setup.exe):
+   [  ] 15.4 64-Bit NSIS Installer (BuildNsis.sh -> WayPlank-0.8.0-Setup.exe):
         - Verify System-Wide Admin install into 'C:\Program Files\WayPlank\'
           and Per-User install into '%LOCALAPPDATA%\Programs\WayPlank\',
           Start Menu / Desktop shortcuts, Windows Installed Apps registration,
@@ -3587,8 +3651,8 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           F11 from unmaximized window: verify dock hides across all HideModes
           (including 'None') and 100% of 0px edge clicks reach the tester; Esc
           restores dock.
-   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop & Reboot
-        Persistence (Issues #9, #17):
+   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop, Reboot
+        Persistence & Zero Startup Deadzone (Issues #9, #17, #48):
         - Verify 'Reserve Screen Space', 'Hide Dock', and 'Icon Zoom' remain
           100% clickable (never greyed out) in Preferences -> Behaviour.
         - Toggle 'Reserve Screen Space' ON -> auto-clears 'Hide Dock' and
@@ -3598,6 +3662,11 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+        - Issue #48 (Startup Deadzone): Enable 'Reserve Screen Space' on Bottom
+          dock, reboot/re-login or restart WayPlank, maximize an app (e.g. VS
+          Code/terminal), and click/hover its bottom edge directly above the
+          dock WITHOUT changing dock position: verify zero click-swallowing
+          deadzone immediately after startup.
    [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
         - Under Intellihide / Autohide / Dodge with an overlapping window,
           open and dismiss a context menu, folder drawer, or preview cards:
@@ -3688,7 +3757,7 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
         - Left-click: safely unmounts/ejects (if 1 device) or opens device
           selection menu (if multiple).
         - Desktop notification displayed on safe removal ("Drive safely
-          removed").
+          removed") and on busy/failed unmount ("Cannot Eject '<drive>'").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
    [  ] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
@@ -3907,11 +3976,14 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to ~/.config/wayplank/latch-state.ini and restored 100%
           across restarts even after dconf reset.
-        - Run '"FAT/Test Files/Freedesktop/Environment/Test environments.sh"' across
-          Corrupted, Partial, OutOfRange, InvalidTypesAndPaths,
-          CorruptedDockItems, ValidCustomProfile, and EmptyProfile: verify
-          subprocess fallback, per-key validation, and 'Load environment failed'
-          startup popup listing defaulted keys/items.
+        - Verify backward-compatible upgrade from pre-V0.8.0 latch-state.ini
+          without [Dock2]..[Dock4]: secondary docks silently inherit prior
+          global values (zero false popup) and flush [Dock2]..[Dock4] sections
+          to ~/.config/wayplank/latch-state.ini after startup.
+        - Run '"FAT/Test Files/Freedesktop/Environment/Test environments.sh"'
+          across all 9 profiles (including MultiDockValid & MultiDockInvalid):
+          verify subprocess fallback, per-key validation (including [Dock2..4]),
+          and 'Load environment failed' popup listing defaulted keys/items.
 8. MULTI MONITOR VALIDATION MATRIX
    [  ] 8.1 Cross-Compositor FAT Validation Matrix:
         move to all screens and all edges
@@ -3946,9 +4018,8 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
         - Lock screen (Super + L), trigger DPMS monitor sleep/wake or output
           reconnect, and unlock: verify dock restores visibility, anchoring,
           and exclusive space automatically with zero manual CLI restart.
-        - Run 'sudo dpkg -i build/wayplank_0.7.1_amd64.deb' while WayPlank is
-          running: verify seamless SIGWINCH live binary reload with zero
-          duplicate processes.
+        - Run 'sudo dpkg -i build/linux/wayplank_<ver>_amd64.deb' while running:
+          verify seamless SIGWINCH live binary reload with zero duplicate procs.
 10. FORK INTEGRATION, OVERFLOW SMOOTH SCROLLING & RPM PACKAGING (v0.6.2.1 FOCUS)
    [  ] 10.1 Native openSUSE / Fedora RPM Packaging (BuildRpm.sh):
         - Automated spec builder creates clean RPM packages for openSUSE
@@ -4141,19 +4212,19 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
           speed live and auto-hides when all 4 selectors are 'None'; cycle all
           9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
-          across edges, HiDPI, and all 9 languages.
+          across edges, HiDPI, and all 10 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
         (IWindowBackend.is_compositor_managed):
-        - Cold start and hot restart ('sudo dpkg -i build/wayplank_0.7.2_amd64.deb'
-          and 'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
+        - Cold start & hot upgrade ('build/linux/wayplank_<ver>_amd64.deb' or
+          'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
           or 'Top N Most Used') and collapsed ('PinnedExpanded=false'): verify
           the '›|' accordion divisor renders immediately on frame 0 without
           requiring any window open/close event, and headless background daemons
           (e.g. 'easyeffects --gapplication-service') or unmapped browser helper
           processes never inflate running state via '/proc' fallback.
-   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34 Input-Region
+   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34/#48 Input-Region
         Translator Parity:
         - Verify DockWindow anchoring (Bottom/Top/Left/Right), Panel Mode
           exclusive-zone / strut reservation, #34 AnticipateZoom input-region
@@ -4161,7 +4232,8 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           TOOLTIP (HoverWindow), FOLDER_MENU (FolderMenuWindow), PREVIEW_CARDS
           (WindowCardsWindow), and POOF_ANIMATION (PoofWindow) operate cleanly
           through Hal.Shell (IDockShell) with zero direct GtkLayerShell calls in
-          Zone 1.
+          Zone 1; verify post-map/unmap input-mask reset eliminates #48 startup
+          deadzones when 'Reserve Screen Space' is active.
    [  ] 14.3 Zone 2 IWindowBackend, IThumbnailProvider & PlatformCapabilities
         Translator Parity:
         - Verify window enumeration, running/active/urgent indicators,
@@ -4207,6 +4279,13 @@ SESSION 5: LINUX — GNOME (Mutter Backend — Linux)
           (Folders/Trash never unfold accordions).
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
+        - Verify 14 independent per-dock settings (Alignment/Offset/
+          ItemsAlignment in [Dock2]..[Dock4] + Position/Monitor/Items/
+          Accordions/ShowTray in [MultiDock]) persist across restarts and
+          'Close This Dock' -> reopen while Behaviour (100% global, dock
+          selector bar auto-hidden on Behaviour tab), Theme, IconSize & Effects
+          stay global; verify blue-dot scope indicators & legend appear on 2+
+          docks (and hide on 1 dock).
 ================================================================================
 SESSION 5 RESULT: (GNOME / Mutter Linux)
 ================================================================================
@@ -4406,8 +4485,8 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           F11 from unmaximized window: verify dock hides across all HideModes
           (including 'None') and 100% of 0px edge clicks reach the tester; Esc
           restores dock.
-   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop & Reboot
-        Persistence (Issues #9, #17):
+   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop, Reboot
+        Persistence & Zero Startup Deadzone (Issues #9, #17, #48):
         - Verify 'Reserve Screen Space', 'Hide Dock', and 'Icon Zoom' remain
           100% clickable (never greyed out) in Preferences -> Behaviour.
         - Toggle 'Reserve Screen Space' ON -> auto-clears 'Hide Dock' and
@@ -4417,6 +4496,11 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+        - Issue #48 (Startup Deadzone): Enable 'Reserve Screen Space' on Bottom
+          dock, reboot/re-login or restart WayPlank, maximize an app (e.g. VS
+          Code/terminal), and click/hover its bottom edge directly above the
+          dock WITHOUT changing dock position: verify zero click-swallowing
+          deadzone immediately after startup.
    [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
         - Under Intellihide / Autohide / Dodge with an overlapping window,
           open and dismiss a context menu, folder drawer, or preview cards:
@@ -4502,7 +4586,7 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
         - Left-click: safely unmounts/ejects (if 1 device) or opens device
           selection menu (if multiple).
         - Desktop notification displayed on safe removal ("Drive safely
-          removed").
+          removed") and on busy/failed unmount ("Cannot Eject '<drive>'").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
    [  ] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
@@ -4732,11 +4816,14 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to ~/.config/wayplank/latch-state.ini and restored 100%
           across restarts even after dconf reset.
-        - Run '"FAT/Test Files/Freedesktop/Environment/Test environments.sh"' across
-          Corrupted, Partial, OutOfRange, InvalidTypesAndPaths,
-          CorruptedDockItems, ValidCustomProfile, and EmptyProfile: verify
-          subprocess fallback, per-key validation, and 'Load environment failed'
-          startup popup listing defaulted keys/items.
+        - Verify backward-compatible upgrade from pre-V0.8.0 latch-state.ini
+          without [Dock2]..[Dock4]: secondary docks silently inherit prior
+          global values (zero false popup) and flush [Dock2]..[Dock4] sections
+          to ~/.config/wayplank/latch-state.ini after startup.
+        - Run '"FAT/Test Files/Freedesktop/Environment/Test environments.sh"'
+          across all 9 profiles (including MultiDockValid & MultiDockInvalid):
+          verify subprocess fallback, per-key validation (including [Dock2..4]),
+          and 'Load environment failed' popup listing defaulted keys/items.
 8. MULTI MONITOR VALIDATION MATRIX
    [  ] 8.1 Cross-Compositor FAT Validation Matrix:
         move to all screens and all edges
@@ -4768,9 +4855,8 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
         - Lock screen, trigger DPMS monitor sleep/wake or output reconnect,
           and unlock: verify dock restores visibility, anchoring, and
           exclusive space automatically with zero manual CLI restart.
-        - Run 'sudo dpkg -i build/wayplank_0.7.1_amd64.deb' while WayPlank is
-          running: verify seamless SIGWINCH live binary reload with zero
-          duplicate processes.
+        - Run 'sudo dpkg -i build/linux/wayplank_<ver>_amd64.deb' while running:
+          verify seamless SIGWINCH live binary reload with zero duplicate procs.
 10. FORK INTEGRATION, OVERFLOW SMOOTH SCROLLING & RPM PACKAGING (v0.6.2.1 FOCUS)
    [  ] 10.1 Native openSUSE / Fedora RPM Packaging (BuildRpm.sh):
         - Automated spec builder creates clean RPM packages for openSUSE
@@ -4973,19 +5059,19 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
           speed live and auto-hides when all 4 selectors are 'None'; cycle all
           9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
-          across edges, HiDPI, and all 9 languages.
+          across edges, HiDPI, and all 10 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
         (IWindowBackend.is_compositor_managed):
-        - Cold start and hot restart ('sudo dpkg -i build/wayplank_0.7.2_amd64.deb'
-          and 'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
+        - Cold start & hot upgrade ('build/linux/wayplank_<ver>_amd64.deb' or
+          'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
           or 'Top N Most Used') and collapsed ('PinnedExpanded=false'): verify
           the '›|' accordion divisor renders immediately on frame 0 without
           requiring any window open/close event, and headless background daemons
           (e.g. 'easyeffects --gapplication-service') or unmapped browser helper
           processes never inflate running state via '/proc' fallback.
-   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34 Input-Region
+   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34/#48 Input-Region
         Translator Parity:
         - Verify DockWindow anchoring (Bottom/Top/Left/Right), Panel Mode
           exclusive-zone / strut reservation, #34 AnticipateZoom input-region
@@ -4993,7 +5079,8 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           TOOLTIP (HoverWindow), FOLDER_MENU (FolderMenuWindow), PREVIEW_CARDS
           (WindowCardsWindow), and POOF_ANIMATION (PoofWindow) operate cleanly
           through Hal.Shell (IDockShell) with zero direct GtkLayerShell calls in
-          Zone 1.
+          Zone 1; verify post-map/unmap input-mask reset eliminates #48 startup
+          deadzones when 'Reserve Screen Space' is active.
    [  ] 14.3 Zone 2 IWindowBackend, IThumbnailProvider & PlatformCapabilities
         Translator Parity:
         - Verify window enumeration, running/active/urgent indicators,
@@ -5039,6 +5126,13 @@ SESSION 6: LINUX — KDE PLASMA (KWin Backend — Linux)
           (Folders/Trash never unfold accordions).
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
+        - Verify 14 independent per-dock settings (Alignment/Offset/
+          ItemsAlignment in [Dock2]..[Dock4] + Position/Monitor/Items/
+          Accordions/ShowTray in [MultiDock]) persist across restarts and
+          'Close This Dock' -> reopen while Behaviour (100% global, dock
+          selector bar auto-hidden on Behaviour tab), Theme, IconSize & Effects
+          stay global; verify blue-dot scope indicators & legend appear on 2+
+          docks (and hide on 1 dock).
 ================================================================================
 SESSION 6 RESULT: (KDE Plasma / KWin Linux)
 ================================================================================
@@ -5235,8 +5329,8 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           F11 from unmaximized window: verify dock hides across all HideModes
           (including 'None') and 100% of 0px edge clicks reach the tester; Esc
           restores dock.
-   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop & Reboot
-        Persistence (Issues #9, #17):
+   [  ] 3.10 Reserve Screen Space / Panel Mode, SR Flip-Flop, Reboot
+        Persistence & Zero Startup Deadzone (Issues #9, #17, #48):
         - Verify 'Reserve Screen Space', 'Hide Dock', and 'Icon Zoom' remain
           100% clickable (never greyed out) in Preferences -> Behaviour.
         - Toggle 'Reserve Screen Space' ON -> auto-clears 'Hide Dock' and
@@ -5246,6 +5340,11 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           persists across restarts/reboots in ~/.config/wayplank/latch-state.ini.
         - On multi-monitor setups, verify space is reserved strictly on the
           dock's active monitor and recovers across cable hotplug/unplug.
+        - Issue #48 (Startup Deadzone): Enable 'Reserve Screen Space' on Bottom
+          dock, reboot/re-login or restart WayPlank, maximize an app (e.g. VS
+          Code/terminal), and click/hover its bottom edge directly above the
+          dock WITHOUT changing dock position: verify zero click-swallowing
+          deadzone immediately after startup.
    [  ] 3.11 HideManager Flip-Flop & Post-Popup Hide Recovery:
         - Under Intellihide / Autohide / Dodge with an overlapping window,
           open and dismiss a context menu, folder drawer, or preview cards:
@@ -5330,7 +5429,7 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
         - Left-click: safely unmounts/ejects (if 1 device) or opens device
           selection menu (if multiple).
         - Desktop notification displayed on safe removal ("Drive safely
-          removed").
+          removed") and on busy/failed unmount ("Cannot Eject '<drive>'").
         - Right-click context menu lists all mounted removable drives with
           "Eject / Safe Remove" actions.
    [  ] 6.10a Screen Brightness - Standalone Laptop Internal Display (Fast-Path):
@@ -5548,11 +5647,14 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           LatchState keys (5 SR-latch keys + DockletsExpanded & PinnedExpanded)
           are flushed to ~/.config/wayplank/latch-state.ini and restored 100%
           across restarts even after dconf reset.
-        - Run '"FAT/Test Files/Freedesktop/Environment/Test environments.sh"' across
-          Corrupted, Partial, OutOfRange, InvalidTypesAndPaths,
-          CorruptedDockItems, ValidCustomProfile, and EmptyProfile: verify
-          subprocess fallback, per-key validation, and 'Load environment failed'
-          startup popup listing defaulted keys/items.
+        - Verify backward-compatible upgrade from pre-V0.8.0 latch-state.ini
+          without [Dock2]..[Dock4]: secondary docks silently inherit prior
+          global values (zero false popup) and flush [Dock2]..[Dock4] sections
+          to ~/.config/wayplank/latch-state.ini after startup.
+        - Run '"FAT/Test Files/Freedesktop/Environment/Test environments.sh"'
+          across all 9 profiles (including MultiDockValid & MultiDockInvalid):
+          verify subprocess fallback, per-key validation (including [Dock2..4]),
+          and 'Load environment failed' popup listing defaulted keys/items.
 8. MULTI MONITOR VALIDATION MATRIX
    [  ] 8.1 Cross-Compositor FAT Validation Matrix:
         move to all screens and all edges
@@ -5583,9 +5685,8 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
         - Lock screen, trigger DPMS monitor sleep/wake or output reconnect,
           and unlock: verify dock restores visibility, anchoring, and
           exclusive space automatically with zero manual CLI restart.
-        - Run 'sudo dpkg -i build/wayplank_0.7.1_amd64.deb' while WayPlank is
-          running: verify seamless SIGWINCH live binary reload with zero
-          duplicate processes.
+        - Run 'sudo dpkg -i build/linux/wayplank_<ver>_amd64.deb' while running:
+          verify seamless SIGWINCH live binary reload with zero duplicate procs.
 10. FORK INTEGRATION, OVERFLOW SMOOTH SCROLLING & RPM PACKAGING (v0.6.2.1 FOCUS)
    [  ] 10.1 Native openSUSE / Fedora RPM Packaging (BuildRpm.sh):
         - Automated spec builder creates clean RPM packages for openSUSE
@@ -5781,19 +5882,19 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
         - Verify 'Effect Duration' slider (300-1500 ms, default 600 ms) scales
           speed live and auto-hides when all 4 selectors are 'None'; cycle all
           9 Launch, 8 Focused App, 9 Add, and 9 Remove effects (35 styles)
-          across edges, HiDPI, and all 9 languages.
+          across edges, HiDPI, and all 10 languages.
 14. 3-ZONE DICHOTOMIC HAL & TRANSLATOR QUALIFICATION (v0.7.2 FOCUS)
    [  ] 14.1 Cold-Start & Hot-Start (.deb / --replace) Compositor State
         Isolation & Accordion Divisor Integrity
         (IWindowBackend.is_compositor_managed):
-        - Cold start and hot restart ('sudo dpkg -i build/wayplank_0.7.2_amd64.deb'
-          and 'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
+        - Cold start & hot upgrade ('build/linux/wayplank_<ver>_amd64.deb' or
+          'wayplank --replace') with Pinned Apps Accordion active ('Auto-Fit'
           or 'Top N Most Used') and collapsed ('PinnedExpanded=false'): verify
           the '›|' accordion divisor renders immediately on frame 0 without
           requiring any window open/close event, and headless background daemons
           (e.g. 'easyeffects --gapplication-service') or unmapped browser helper
           processes never inflate running state via '/proc' fallback.
-   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34 Input-Region
+   [  ] 14.2 Zone 2 IDockShell Surface, Strut, Popup & #34/#48 Input-Region
         Translator Parity:
         - Verify DockWindow anchoring (Bottom/Top/Left/Right), Panel Mode
           exclusive-zone / strut reservation, #34 AnticipateZoom input-region
@@ -5801,7 +5902,8 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           TOOLTIP (HoverWindow), FOLDER_MENU (FolderMenuWindow), PREVIEW_CARDS
           (WindowCardsWindow), and POOF_ANIMATION (PoofWindow) operate cleanly
           through Hal.Shell (IDockShell) with zero direct GtkLayerShell calls in
-          Zone 1.
+          Zone 1; verify post-map/unmap input-mask reset eliminates #48 startup
+          deadzones when 'Reserve Screen Space' is active.
    [  ] 14.3 Zone 2 IWindowBackend, IThumbnailProvider & PlatformCapabilities
         Translator Parity:
         - Verify window enumeration, running/active/urgent indicators,
@@ -5847,6 +5949,13 @@ SESSION 7: LINUX — LABWC (wlroots Backend — Linux)
           (Folders/Trash never unfold accordions).
         - Verify 'Add Folder...', bidirectional 'Pinned <-> Folder' moves, and
           right-click 'Docklets' submenu '_Apply' button & focus-loss apply.
+        - Verify 14 independent per-dock settings (Alignment/Offset/
+          ItemsAlignment in [Dock2]..[Dock4] + Position/Monitor/Items/
+          Accordions/ShowTray in [MultiDock]) persist across restarts and
+          'Close This Dock' -> reopen while Behaviour (100% global, dock
+          selector bar auto-hidden on Behaviour tab), Theme, IconSize & Effects
+          stay global; verify blue-dot scope indicators & legend appear on 2+
+          docks (and hide on 1 dock).
 ================================================================================
 SESSION 7 RESULT: (Labwc / wlroots Linux)
 ================================================================================

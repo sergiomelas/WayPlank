@@ -1,21 +1,20 @@
-# SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR Sergio Melas <sergiomelas@gmail.com>
+# Arabic translations for wayplank package.
+# Copyright (C) 2026-2027 Sergio Melas <sergiomelas@gmail.com>
 # This file is distributed under the same license as the wayplank package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+# Automatically generated, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: wayplank 0.7.5\n"
+"Project-Id-Version: wayplank 0.8.0\n"
 "Report-Msgid-Bugs-To: sergiomelas@gmail.com\n"
-"POT-Creation-Date: 2026-12-06 18:48+0100\n"
-"PO-Revision-Date: 2026-12-28 06:30+0000\n"
+"POT-Creation-Date: 2026-12-30 14:50+0100\n"
+"PO-Revision-Date: 2026-12-30 14:50+0100\n"
 "Last-Translator: ds1s1s1 <345260045+ds1s1s1@users.noreply.github.com>\n"
 "Language-Team: Arabic <ar@li.org>\n"
-"Language: ar\n"
+"Language: ar_SA\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
 
 #: hal/Freedesktop/Dbus/NetworkManagerDbusService.vala:364
 #: lib/Items/NetworkDockItem.vala:362 lib/Items/NetworkDockItem.vala:371
@@ -48,96 +47,94 @@ msgstr "صُمم WayPlank خصيصًا لجلسات Wayland."
 
 #: hal/Freedesktop/Xdg/FreedesktopScreenshotProvider.vala:88
 #: hal/Windows/Telemetry/Win32Telemetry.vala:821
-#: lib/Items/ScreenshotDockItem.vala:38 data/ui/preferences.ui:2400
+#: lib/Items/ScreenshotDockItem.vala:38 data/ui/preferences.ui:2415
 msgid "Screenshot"
 msgstr "لقطة شاشة"
 
 #: hal/Interfaces/ISystemTelemetry.vala:316
-#: hal/Windows/Telemetry/Win32Telemetry.vala:721
-#: hal/Windows/Telemetry/Win32Telemetry.vala:765
 msgid "Drive not available"
 msgstr "القرص غير متاح"
 
-#: hal/Windows/Bus/Win32TrayBus.vala:220 lib/Items/FileDockItem.vala:942
-#: lib/Widgets/FolderMenuWindow.vala:1353
-#: lib/Widgets/PreferencesWindow.vala:1065
+#: hal/Windows/Bus/Win32TrayBus.vala:220 lib/Items/FileDockItem.vala:1015
+#: lib/Widgets/FolderMenuWindow.vala:1449
+#: lib/Widgets/PreferencesWindow.vala:1198 lib/Widgets/TrayPopupWindow.vala:581
 msgid "_Open"
 msgstr "فتح"
 
-#: hal/Windows/Bus/Win32TrayBus.vala:234 lib/Items/PlankDockItem.vala:137
-#: lib/Items/PreferencesDockItem.vala:438 lib/Widgets/DockWindow.vala:1599
+#: hal/Windows/Bus/Win32TrayBus.vala:234 lib/Items/PlankDockItem.vala:144
+#: lib/Items/PreferencesDockItem.vala:445 lib/Widgets/DockWindow.vala:1670
 msgid "_Quit"
 msgstr "خروج"
 
-#: hal/Windows/WindowsHalBootstrap.vala:501
+#: hal/Windows/WindowsHalBootstrap.vala:503
 msgid ""
 "Not supported on Windows 7/8 (Virtual Desktops require Windows 10 or newer)"
 msgstr "غير مدعوم على Windows 7/8 (أسطح المكتب الافتراضية تتطلب Windows 10 أو أحدث)"
 
-#: lib/DockPreferences.vala:1145 lib/DockPreferences.vala:1156
-#: lib/Factories/AbstractMain.vala:2269
+#: lib/DockPreferences.vala:1434 lib/DockPreferences.vala:1445
+#: lib/Factories/AbstractMain.vala:2285
 msgid "All settings (corrupted latch-state.ini)"
 msgstr "كل الإعدادات (ملف latch-state.ini تالف)"
 
-#: lib/Factories/AbstractMain.vala:1162 lib/Factories/AbstractMain.vala:1477
+#: lib/Factories/AbstractMain.vala:1172 lib/Factories/AbstractMain.vala:1487
 msgid "About WayPlank"
 msgstr "حول WayPlank"
 
-#: lib/Factories/AbstractMain.vala:1191
+#: lib/Factories/AbstractMain.vala:1201
 msgid "Fully supported compositors: none"
 msgstr "المؤلفات المدعومة بالكامل: لا يوجد"
 
-#: lib/Factories/AbstractMain.vala:1192
+#: lib/Factories/AbstractMain.vala:1202
 #, c-format
 msgid "Fully supported compositors: %s"
 msgstr "المؤلفات المدعومة بالكامل: %s"
 
-#: lib/Factories/AbstractMain.vala:1197
+#: lib/Factories/AbstractMain.vala:1207
 msgid "Partially supported compositors: none"
 msgstr "المؤلفات المدعومة جزئيًا: لا يوجد"
 
-#: lib/Factories/AbstractMain.vala:1198
+#: lib/Factories/AbstractMain.vala:1208
 #, c-format
 msgid "Partially supported compositors: %s"
 msgstr "المؤلفات المدعومة جزئيًا: %s"
 
-#: lib/Factories/AbstractMain.vala:1202
+#: lib/Factories/AbstractMain.vala:1212
 #, c-format
 msgid "Supported operating systems: %s"
 msgstr "أنظمة التشغيل المدعومة: %s"
 
-#: lib/Factories/AbstractMain.vala:1257
+#: lib/Factories/AbstractMain.vala:1267
 msgid "Website"
 msgstr "الموقع الإلكتروني"
 
-#: lib/Factories/AbstractMain.vala:2260 lib/Factories/AbstractMain.vala:2270
+#: lib/Factories/AbstractMain.vala:2276 lib/Factories/AbstractMain.vala:2286
 msgid "Defaulting partially to default config for:"
 msgstr "العودة جزئيًا إلى الإعدادات الافتراضية لـ:"
 
-#: lib/Factories/AbstractMain.vala:2262 lib/Factories/AbstractMain.vala:2266
+#: lib/Factories/AbstractMain.vala:2278 lib/Factories/AbstractMain.vala:2282
 msgid "Discarded corrupted or invalid dockitem:"
 msgstr "تجاهل عنصر dockitem تالف أو غير صالح:"
 
-#: lib/Factories/AbstractMain.vala:2289 lib/Factories/AbstractMain.vala:2292
+#: lib/Factories/AbstractMain.vala:2305 lib/Factories/AbstractMain.vala:2308
 msgid "Load environment failed"
 msgstr "تعذر تحميل البيئة"
 
 #: lib/Items/ApplicationDockItem.vala:306
-#: lib/Widgets/FolderMenuWindow.vala:1296
+#: lib/Widgets/FolderMenuWindow.vala:1392
 msgid "Close _All"
 msgstr "إغلاق الكل"
 
 #: lib/Items/ApplicationDockItem.vala:315
-#: lib/Widgets/FolderMenuWindow.vala:1306
+#: lib/Widgets/FolderMenuWindow.vala:1402
 msgid "_Close"
 msgstr "إغلاق"
 
-#: lib/Items/ApplicationDockItem.vala:371 lib/Items/FileDockItem.vala:778
-#: lib/Items/FileDockItem.vala:930
+#: lib/Items/ApplicationDockItem.vala:371 lib/Items/FileDockItem.vala:832
+#: lib/Items/FileDockItem.vala:1003
 msgid "_Keep in Dock"
 msgstr "الإبقاء على الشريط"
 
-#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1450
+#: lib/Items/ApplicationDockItem.vala:377 lib/Widgets/DockWindow.vala:1521
 msgid "Keep Always _Visible"
 msgstr "إبقاؤها ظاهرة دائمًا"
 
@@ -146,17 +143,17 @@ msgid "Move to _Folder"
 msgstr "نقل إلى مجلد"
 
 #: lib/Items/ApplicationDockItem.vala:393 lib/Widgets/DockFolderDialogs.vala:65
-#: lib/Widgets/DockWindow.vala:1135
+#: lib/Widgets/DockWindow.vala:1203
 msgid "Folder"
 msgstr "مجلد"
 
-#: lib/Items/ApplicationDockItem.vala:412 lib/Items/FileDockItem.vala:796
-#: lib/Items/FileDockItem.vala:954 lib/Widgets/FolderMenuWindow.vala:1389
+#: lib/Items/ApplicationDockItem.vala:412 lib/Items/FileDockItem.vala:850
+#: lib/Items/FileDockItem.vala:1027 lib/Widgets/FolderMenuWindow.vala:1485
 msgid "Change _Icon..."
 msgstr "تغيير الأيقونة..."
 
 #: lib/Items/ApplicationDockItem.vala:419
-#: lib/Widgets/FolderMenuWindow.vala:1397
+#: lib/Widgets/FolderMenuWindow.vala:1493
 msgid "Rename _Shortcut..."
 msgstr "إعادة تسمية الاختصار..."
 
@@ -185,7 +182,7 @@ msgstr "البرمجة"
 msgid "Education"
 msgstr "التعليم"
 
-#: lib/Items/ApplicationsDockItem.vala:53 lib/Items/FileDockItem.vala:1014
+#: lib/Items/ApplicationsDockItem.vala:53 lib/Items/FileDockItem.vala:1087
 msgid "Games"
 msgstr "الألعاب"
 
@@ -193,11 +190,11 @@ msgstr "الألعاب"
 msgid "Graphics"
 msgstr "الرسوميات"
 
-#: lib/Items/ApplicationsDockItem.vala:55 lib/Items/FileDockItem.vala:1008
+#: lib/Items/ApplicationsDockItem.vala:55 lib/Items/FileDockItem.vala:1081
 msgid "Internet"
 msgstr "الإنترنت"
 
-#: lib/Items/ApplicationsDockItem.vala:56 lib/Items/FileDockItem.vala:1010
+#: lib/Items/ApplicationsDockItem.vala:56 lib/Items/FileDockItem.vala:1083
 msgid "Office"
 msgstr "المكتب"
 
@@ -220,7 +217,7 @@ msgstr "لا توجد تطبيقات متاحة"
 #: lib/Items/ApplicationsDockItem.vala:273 lib/Items/BatteryDockItem.vala:208
 #: lib/Items/BrightnessDockItem.vala:198 lib/Items/ClockDockItem.vala:256
 #: lib/Items/CpuDockItem.vala:162 lib/Items/DigitalClockDockItem.vala:241
-#: lib/Items/DoNotDisturbDockItem.vala:238 lib/Items/EjectorDockItem.vala:228
+#: lib/Items/DoNotDisturbDockItem.vala:238 lib/Items/EjectorDockItem.vala:244
 #: lib/Items/MprisDockItem.vala:499 lib/Items/NetworkDockItem.vala:619
 #: lib/Items/ScreenshotDockItem.vala:139 lib/Items/SessionDockItem.vala:121
 #: lib/Items/ShowDesktopDockItem.vala:75 lib/Items/TrashDockItem.vala:155
@@ -241,7 +238,7 @@ msgstr "قيد التفريغ"
 msgid "Not charging"
 msgstr "لا يشحن"
 
-#: lib/Items/BatteryDockItem.vala:124 lib/Items/FileDockItem.vala:1024
+#: lib/Items/BatteryDockItem.vala:124 lib/Items/FileDockItem.vala:1097
 msgid "Unknown"
 msgstr "غير معروف"
 
@@ -268,7 +265,7 @@ msgstr "البطارية: %d%% (%s)"
 msgid "_Power Settings..."
 msgstr "إعدادات الطاقة..."
 
-#: lib/Items/BrightnessDockItem.vala:85 data/ui/preferences.ui:2502
+#: lib/Items/BrightnessDockItem.vala:85 data/ui/preferences.ui:2517
 msgid "Screen Brightness"
 msgstr "سطوع الشاشة"
 
@@ -350,16 +347,18 @@ msgstr "الأدوات المخفية: %d"
 
 #: lib/Items/DefaultApplicationDockItemProvider.vala:1127
 #: lib/Items/DefaultApplicationDockItemProvider.vala:1129
-#: lib/Items/PreferencesDockItem.vala:307 data/ui/preferences.ui:2826
+#: lib/Items/PreferencesDockItem.vala:307 lib/Items/TrayDockItem.vala:389
+#: lib/Items/TrayDockItem.vala:391 lib/Items/TrayDockItem.vala:393
+#: lib/Widgets/TrayPopupWindow.vala:430 data/ui/preferences.ui:2841
 msgid "System Tray"
 msgstr "صينية النظام"
 
-#: lib/Items/DigitalClockDockItem.vala:39 data/ui/preferences.ui:2194
+#: lib/Items/DigitalClockDockItem.vala:39 data/ui/preferences.ui:2209
 msgid "Digital Clock"
 msgstr "ساعة رقمية"
 
 #: lib/Items/DoNotDisturbDockItem.vala:46
-#: lib/Items/DoNotDisturbDockItem.vala:217 data/ui/preferences.ui:2037
+#: lib/Items/DoNotDisturbDockItem.vala:217 data/ui/preferences.ui:2052
 msgid "Do Not Disturb"
 msgstr "عدم الإزعاج"
 
@@ -383,7 +382,7 @@ msgstr "كتم الإشعارات"
 msgid "_Notification Settings..."
 msgstr "إعدادات الإشعارات..."
 
-#: lib/Items/EjectorDockItem.vala:41 data/ui/preferences.ui:2553
+#: lib/Items/EjectorDockItem.vala:41 data/ui/preferences.ui:2568
 msgid "Removable Drives"
 msgstr "الأجهزة القابلة للإزالة"
 
@@ -396,64 +395,73 @@ msgstr "الأجهزة القابلة للإزالة (%u متصلة)"
 msgid "Removable Drives (None connected)"
 msgstr "الأجهزة القابلة للإزالة (لا يوجد متصل)"
 
-#: lib/Items/EjectorDockItem.vala:137
+#: lib/Items/EjectorDockItem.vala:141
 msgid "Safe to Remove"
 msgstr "آمن للإزالة"
 
-#: lib/Items/EjectorDockItem.vala:138
+#: lib/Items/EjectorDockItem.vala:142
 #, c-format
 msgid "Device '%s' has been safely unmounted."
 msgstr "أُخرج الجهاز «%s» بأمان."
 
-#: lib/Items/EjectorDockItem.vala:176 lib/Items/EjectorDockItem.vala:209
+#: lib/Items/EjectorDockItem.vala:151
+msgid "The device is busy or in use by another application."
+msgstr "الجهاز مشغول أو قيد الاستخدام بواسطة تطبيق آخر."
+
+#: lib/Items/EjectorDockItem.vala:153
+#, c-format
+msgid "Cannot Eject '%s'"
+msgstr "تعذر إخراج '%s'"
+
+#: lib/Items/EjectorDockItem.vala:192 lib/Items/EjectorDockItem.vala:225
 #, c-format
 msgid "Eject '%s'"
 msgstr "إخراج «%s»"
 
-#: lib/Items/EjectorDockItem.vala:182 lib/Items/EjectorDockItem.vala:215
+#: lib/Items/EjectorDockItem.vala:198 lib/Items/EjectorDockItem.vala:231
 msgid "Eject All Devices"
 msgstr "إخراج كل الأجهزة"
 
-#: lib/Items/EjectorDockItem.vala:196
+#: lib/Items/EjectorDockItem.vala:212
 msgid "No removable devices connected"
 msgstr "لا توجد أجهزة قابلة للإزالة متصلة"
 
-#: lib/Items/EjectorDockItem.vala:220
+#: lib/Items/EjectorDockItem.vala:236
 msgid "No Removable Devices"
 msgstr "لا توجد أجهزة قابلة للإزالة"
 
-#: lib/Items/FileDockItem.vala:623
+#: lib/Items/FileDockItem.vala:677
 #, c-format
 msgid "Drop to copy into %s"
 msgstr "أفلت للنسخ إلى %s"
 
-#: lib/Items/FileDockItem.vala:763 lib/Widgets/FolderMenuWindow.vala:803
-#: lib/Widgets/FolderMenuWindow.vala:1093
+#: lib/Items/FileDockItem.vala:817 lib/Widgets/FolderMenuWindow.vala:841
+#: lib/Widgets/FolderMenuWindow.vala:1175
 msgid "Empty Folder"
 msgstr "مجلد فارغ"
 
-#: lib/Items/FileDockItem.vala:790
+#: lib/Items/FileDockItem.vala:844
 msgid "_Open in File Browser"
 msgstr "فتح في مدير الملفات"
 
-#: lib/Items/FileDockItem.vala:862
+#: lib/Items/FileDockItem.vala:916
 msgid "Empty"
 msgstr "فارغ"
 
-#: lib/Items/FileDockItem.vala:946
+#: lib/Items/FileDockItem.vala:1019
 msgid "Open Containing _Folder"
 msgstr "فتح المجلد الحاوي"
 
-#: lib/Items/FileDockItem.vala:1012
+#: lib/Items/FileDockItem.vala:1085
 msgid "Media"
 msgstr "الوسائط"
 
-#: lib/Items/FileDockItem.vala:1016
+#: lib/Items/FileDockItem.vala:1089
 msgid "Utilities"
 msgstr "الأدوات المساعدة"
 
 #: lib/Items/MprisDockItem.vala:49 lib/Items/MprisDockItem.vala:266
-#: lib/Services/ApplicationIdentity.vala:3559 data/ui/preferences.ui:2245
+#: lib/Services/ApplicationIdentity.vala:3559 data/ui/preferences.ui:2260
 msgid "Media Player"
 msgstr "مشغّل الوسائط"
 
@@ -577,7 +585,7 @@ msgid "Report a _Bug Online..."
 msgstr "الإبلاغ عن مشكلة عبر الإنترنت..."
 
 #: lib/Items/PlankDockItem.vala:78 lib/Items/PreferencesDockItem.vala:408
-#: lib/Widgets/DockWindow.vala:1583
+#: lib/Widgets/DockWindow.vala:1654
 msgid "_Shortcuts & Gestures..."
 msgstr "الاختصارات والإيماءات..."
 
@@ -602,7 +610,7 @@ msgid "_About"
 msgstr "حول"
 
 #: lib/Items/PlankDockItem.vala:124 lib/Items/PreferencesDockItem.vala:426
-#: lib/Widgets/PreferencesWindow.vala:554
+#: lib/Widgets/PreferencesWindow.vala:642
 msgid "_Close This Dock"
 msgstr "إغلاق هذا الشريط"
 
@@ -686,7 +694,7 @@ msgstr "الساعة العالمية"
 msgid "_Apply"
 msgstr "تطبيق"
 
-#: lib/Items/PreferencesDockItem.vala:363 lib/Widgets/DockWindow.vala:1589
+#: lib/Items/PreferencesDockItem.vala:363 lib/Widgets/DockWindow.vala:1660
 msgid "_Preferences..."
 msgstr "التفضيلات..."
 
@@ -722,7 +730,7 @@ msgstr "التقاط النافذة النشطة"
 msgid "Open Screenshots Folder"
 msgstr "فتح مجلد لقطات الشاشة"
 
-#: lib/Items/SessionDockItem.vala:38 data/ui/preferences.ui:2451
+#: lib/Items/SessionDockItem.vala:38 data/ui/preferences.ui:2466
 msgid "Session / Power"
 msgstr "الجلسة / الطاقة"
 
@@ -822,7 +830,7 @@ msgstr "إيقاف التشغيل"
 msgid "Cancel"
 msgstr "إلغاء"
 
-#: lib/Items/ShowDesktopDockItem.vala:38 data/ui/preferences.ui:2142
+#: lib/Items/ShowDesktopDockItem.vala:38 data/ui/preferences.ui:2157
 msgid "Show Desktop"
 msgstr "إظهار سطح المكتب"
 
@@ -855,7 +863,7 @@ msgstr "فتح سلة المهملات"
 msgid "_Empty Trash"
 msgstr "إفراغ سلة المهملات"
 
-#: lib/Items/TrayDockItem.vala:127
+#: lib/Items/TrayDockItem.vala:128 lib/Items/TrayDockItem.vala:246
 msgid "Tray Icon"
 msgstr "أيقونة الصينية"
 
@@ -895,7 +903,7 @@ msgid "Weather"
 msgstr "الطقس"
 
 #: lib/Items/WeatherDockItem.vala:205 lib/Items/WeatherDockItem.vala:260
-#: lib/Items/WeatherDockItem.vala:665 lib/Widgets/WeatherMapWindow.vala:9426
+#: lib/Items/WeatherDockItem.vala:665 lib/Widgets/WeatherMapWindow.vala:9521
 #: lib/Widgets/WeatherWindow.vala:356
 msgid "Detecting location..."
 msgstr "جارٍ تحديد الموقع..."
@@ -906,9 +914,9 @@ msgstr "جارٍ تحديث الطقس..."
 
 #: lib/Items/WeatherDockItem.vala:260 lib/Items/WeatherDockItem.vala:458
 #: lib/Items/WeatherDockItem.vala:645 lib/Items/WeatherDockItem.vala:665
-#: lib/Widgets/WeatherMapWindow.vala:8507
-#: lib/Widgets/WeatherMapWindow.vala:8518
-#: lib/Widgets/WorldClockWindow.vala:3547
+#: lib/Widgets/WeatherMapWindow.vala:8601
+#: lib/Widgets/WeatherMapWindow.vala:8612
+#: lib/Widgets/WorldClockWindow.vala:3665
 msgid "Offline"
 msgstr "غير متصل"
 
@@ -920,7 +928,7 @@ msgstr "الموقع غير موجود"
 msgid "No internet connection"
 msgstr "لا يوجد اتصال بالإنترنت"
 
-#: lib/Items/WeatherDockItem.vala:741 lib/Widgets/WeatherMapWindow.vala:9121
+#: lib/Items/WeatherDockItem.vala:741 lib/Widgets/WeatherMapWindow.vala:9215
 #: lib/Widgets/WeatherWindow.vala:304
 msgid "Refresh Weather"
 msgstr "تحديث الطقس"
@@ -1010,7 +1018,7 @@ msgid "Thunderstorm with hail"
 msgstr "عاصفة رعدية مع بَرَد"
 
 #: lib/Items/WorldClockDockItem.vala:47 lib/Items/WorldClockDockItem.vala:130
-#: lib/Widgets/WorldClockWindow.vala:3760 data/ui/preferences.ui:2759
+#: lib/Widgets/WorldClockWindow.vala:3882 data/ui/preferences.ui:2774
 msgid "World Clock"
 msgstr "الساعة العالمية"
 
@@ -1022,11 +1030,11 @@ msgstr "اضغط لفتح خريطة العالم"
 msgid "Open World Clock & Map..."
 msgstr "فتح الساعة العالمية والخريطة..."
 
-#: lib/Items/WorldClockDockItem.vala:347 lib/Widgets/WorldClockWindow.vala:3817
+#: lib/Items/WorldClockDockItem.vala:347 lib/Widgets/WorldClockWindow.vala:3939
 msgid "24-Hour Format"
 msgstr "نظام 24 ساعة"
 
-#: lib/Items/WorldClockDockItem.vala:354 lib/Widgets/WorldClockWindow.vala:3826
+#: lib/Items/WorldClockDockItem.vala:354 lib/Widgets/WorldClockWindow.vala:3948
 msgid "Show Seconds"
 msgstr "إظهار الثواني"
 
@@ -1061,8 +1069,8 @@ msgstr "إضافة مجلد"
 #: lib/Widgets/DockFolderDialogs.vala:350
 #: lib/Widgets/DockFolderDialogs.vala:600
 #: lib/Widgets/DockFolderDialogs.vala:667
-#: lib/Widgets/PreferencesWindow.vala:1064
-#: lib/Widgets/PreferencesWindow.vala:1271
+#: lib/Widgets/PreferencesWindow.vala:1197
+#: lib/Widgets/PreferencesWindow.vala:1404
 msgid "_Cancel"
 msgstr "إلغاء"
 
@@ -1145,22 +1153,22 @@ msgid "_Position:"
 msgstr "الموضع:"
 
 #: lib/Widgets/DockFolderDialogs.vala:407
-#: lib/Widgets/PreferencesWindow.vala:310 data/ui/preferences.ui:229
+#: lib/Widgets/PreferencesWindow.vala:324 data/ui/preferences.ui:244
 msgid "Bottom"
 msgstr "أسفل"
 
 #: lib/Widgets/DockFolderDialogs.vala:408
-#: lib/Widgets/PreferencesWindow.vala:303 data/ui/preferences.ui:228
+#: lib/Widgets/PreferencesWindow.vala:317 data/ui/preferences.ui:243
 msgid "Top"
 msgstr "أعلى"
 
 #: lib/Widgets/DockFolderDialogs.vala:409
-#: lib/Widgets/PreferencesWindow.vala:305 data/ui/preferences.ui:226
+#: lib/Widgets/PreferencesWindow.vala:319 data/ui/preferences.ui:241
 msgid "Left"
 msgstr "يسار"
 
 #: lib/Widgets/DockFolderDialogs.vala:410
-#: lib/Widgets/PreferencesWindow.vala:307 data/ui/preferences.ui:227
+#: lib/Widgets/PreferencesWindow.vala:321 data/ui/preferences.ui:242
 msgid "Right"
 msgstr "يمين"
 
@@ -1225,43 +1233,43 @@ msgstr "إعادة التعيين للافتراضي"
 msgid "_Rename"
 msgstr "إعادة تسمية"
 
-#: lib/Widgets/DockWindow.vala:1137
+#: lib/Widgets/DockWindow.vala:1205
 msgid "Running"
 msgstr "قيد التشغيل"
 
-#: lib/Widgets/DockWindow.vala:1139
+#: lib/Widgets/DockWindow.vala:1207
 msgid "Docklet"
 msgstr "أداة شريط"
 
-#: lib/Widgets/DockWindow.vala:1629 lib/Widgets/DockWindow.vala:1671
+#: lib/Widgets/DockWindow.vala:1700 lib/Widgets/DockWindow.vala:1742
 msgid "Developer _Tools"
 msgstr "أدوات المطور"
 
-#: lib/Widgets/DockWindow.vala:1636
+#: lib/Widgets/DockWindow.vala:1707
 msgid "Open config folder"
 msgstr "فتح مجلد الإعدادات"
 
-#: lib/Widgets/DockWindow.vala:1645
+#: lib/Widgets/DockWindow.vala:1716
 msgid "Open current theme file"
 msgstr "فتح ملف المظهر الحالي"
 
-#: lib/Widgets/DockWindow.vala:1652
+#: lib/Widgets/DockWindow.vala:1723
 msgid "Print app usage ranking"
 msgstr "طباعة ترتيب استخدام التطبيقات"
 
-#: lib/Widgets/DockWindow.vala:1678
+#: lib/Widgets/DockWindow.vala:1749
 msgid "Print info to stdout"
 msgstr "طباعة المعلومات إلى المخرج القياسي"
 
-#: lib/Widgets/DockWindow.vala:1688
+#: lib/Widgets/DockWindow.vala:1759
 msgid "Open dockitem file"
 msgstr "فتح ملف dockitem"
 
-#: lib/Widgets/DockWindow.vala:1697
+#: lib/Widgets/DockWindow.vala:1768
 msgid "Open launcher file"
 msgstr "فتح ملف المشغّل"
 
-#: lib/Widgets/DockWindow.vala:1704
+#: lib/Widgets/DockWindow.vala:1775
 msgid "Print usage score"
 msgstr "طباعة درجة الاستخدام"
 
@@ -1338,20 +1346,20 @@ msgid ""
 "You can switch or customize any feature at any time in WayPlank Preferences."
 msgstr "يمكنك تبديل أي ميزة أو تخصيصها في أي وقت من تفضيلات WayPlank."
 
-#: lib/Widgets/FolderMenuWindow.vala:838
-msgid "Back"
-msgstr "رجوع"
-
-#: lib/Widgets/FolderMenuWindow.vala:1252
+#: lib/Widgets/FolderMenuWindow.vala:350 lib/Widgets/FolderMenuWindow.vala:1342
 #, c-format
 msgid "Application is running (%d windows)"
 msgstr "التطبيق يعمل (%d نوافذ)"
 
-#: lib/Widgets/FolderMenuWindow.vala:1346
+#: lib/Widgets/FolderMenuWindow.vala:876
+msgid "Back"
+msgstr "رجوع"
+
+#: lib/Widgets/FolderMenuWindow.vala:1442
 msgid "_New Window"
 msgstr "نافذة جديدة"
 
-#: lib/Widgets/FolderMenuWindow.vala:1374
+#: lib/Widgets/FolderMenuWindow.vala:1470
 msgid "Move to _Dock"
 msgstr "نقل إلى شريط"
 
@@ -1650,7 +1658,7 @@ msgstr "الاختصارات والأدوات"
 msgid "WayPlank Shortcuts & Gestures"
 msgstr "اختصارات وإيماءات WayPlank"
 
-#: lib/Widgets/HelpWindow.vala:175 lib/Widgets/PreferencesWindow.vala:574
+#: lib/Widgets/HelpWindow.vala:175 lib/Widgets/PreferencesWindow.vala:662
 msgid "OK"
 msgstr "موافق"
 
@@ -1700,202 +1708,212 @@ msgid "Image Files (*.png, *.svg, *.ico, *.jpg)"
 msgstr "ملفات الصور (*.png، *.svg، *.ico، *.jpg)"
 
 #: lib/Widgets/IconChooserDialog.vala:458
-#: lib/Widgets/PreferencesWindow.vala:1082
+#: lib/Widgets/PreferencesWindow.vala:1215
 msgid "All Files"
 msgstr "كل الملفات"
 
-#: lib/Widgets/PreferencesWindow.vala:330
+#: lib/Widgets/PreferencesWindow.vala:344
 #, c-format
 msgid "Screen %d"
 msgstr "الشاشة %d"
 
-#: lib/Widgets/PreferencesWindow.vala:361
-#: lib/Widgets/PreferencesWindow.vala:362
+#: lib/Widgets/PreferencesWindow.vala:426
+#, c-format
+msgid "Applies only to %s — Unmarked settings apply to all docks"
+msgstr "ينطبق فقط على %s — الإعدادات غير المعلّمة تنطبق على جميع الأشرطة"
+
+#: lib/Widgets/PreferencesWindow.vala:439
+#: lib/Widgets/PreferencesWindow.vala:440
 msgid "WayPlank Preferences"
 msgstr "تفضيلات WayPlank"
 
-#: lib/Widgets/PreferencesWindow.vala:557
+#: lib/Widgets/PreferencesWindow.vala:645
 msgid ""
 "Hide and close this dock while keeping all of its pinned items and screen "
 "settings for later"
 msgstr "إخفاء هذا الشريط وإغلاقه مع الاحتفاظ بعناصره المثبّتة وإعدادات الشاشة لاحقًا"
 
-#: lib/Widgets/PreferencesWindow.vala:564
+#: lib/Widgets/PreferencesWindow.vala:652
 msgid "_Delete This Dock..."
 msgstr "حذف هذا الشريط..."
 
-#: lib/Widgets/PreferencesWindow.vala:567
+#: lib/Widgets/PreferencesWindow.vala:655
 msgid "Permanently remove this dock and delete its pinned item configuration"
 msgstr "إزالة هذا الشريط نهائيًا وحذف إعدادات عناصره المثبّتة"
 
-#: lib/Widgets/PreferencesWindow.vala:1013
+#: lib/Widgets/PreferencesWindow.vala:1101
 #, c-format
 msgid "Delete user theme '%s'"
 msgstr "حذف مظهر المستخدم «%s»"
 
-#: lib/Widgets/PreferencesWindow.vala:1015
+#: lib/Widgets/PreferencesWindow.vala:1103
 msgid "System themes cannot be deleted"
 msgstr "لا يمكن حذف مظاهر النظام"
 
-#: lib/Widgets/PreferencesWindow.vala:1061
+#: lib/Widgets/PreferencesWindow.vala:1116
+msgid "Switch to Light Theme"
+msgstr "التبديل إلى السمة الفاتحة"
+
+#: lib/Widgets/PreferencesWindow.vala:1117 data/ui/preferences.ui:205
+msgid "Switch to Dark Theme"
+msgstr "التبديل إلى السمة الداكنة"
+
+#: lib/Widgets/PreferencesWindow.vala:1120
+msgid ""
+"Switch dock popups & tooltips to Light (this theme has no Light/Dark variant)"
+msgstr "تبديل النوافذ المنبثقة وتلميحات الشريط إلى الفاتح (لا يحتوي هذا المظهر على نسخة فاتحة/داكنة)"
+
+#: lib/Widgets/PreferencesWindow.vala:1121
+msgid ""
+"Switch dock popups & tooltips to Dark (this theme has no Light/Dark variant)"
+msgstr "تبديل النوافذ المنبثقة وتلميحات الشريط إلى الداكن (لا يحتوي هذا المظهر على نسخة فاتحة/داكنة)"
+
+#: lib/Widgets/PreferencesWindow.vala:1194
 msgid "Install WayPlank Theme"
 msgstr "تثبيت مظهر WayPlank"
 
-#: lib/Widgets/PreferencesWindow.vala:1069
+#: lib/Widgets/PreferencesWindow.vala:1202
 msgid "Theme Archives (*.zip, *.tar.gz, *.tar.xz, *.theme)"
 msgstr "أرشيفات المظاهر (*.zip، *.tar.gz، *.tar.xz، *.theme)"
 
-#: lib/Widgets/PreferencesWindow.vala:1160
+#: lib/Widgets/PreferencesWindow.vala:1293
 msgid ""
 "No valid WayPlank/Plank theme found in the selected file.\n"
 "A valid theme must contain a 'dock.theme' configuration file."
-msgstr ""
-"لم يُعثر على مظهر WayPlank/Plank صالح في الملف المختار.\n"
-"يجب أن يحتوي المظهر الصالح على ملف 'dock.theme'."
+msgstr "لم يُعثر على مظهر WayPlank/Plank صالح في الملف المختار.\nيجب أن يحتوي المظهر الصالح على ملف 'dock.theme'."
 
-#: lib/Widgets/PreferencesWindow.vala:1210
+#: lib/Widgets/PreferencesWindow.vala:1343
 #, c-format
 msgid ""
 "A theme named '%s' already exists.\n"
 "Do you want to replace it?"
-msgstr ""
-"يوجد مظهر باسم «%s» بالفعل.\n"
-"هل تريد استبداله؟"
+msgstr "يوجد مظهر باسم «%s» بالفعل.\nهل تريد استبداله؟"
 
-#: lib/Widgets/PreferencesWindow.vala:1268
+#: lib/Widgets/PreferencesWindow.vala:1401
 msgid "Install Themes"
 msgstr "تثبيت المظاهر"
 
-#: lib/Widgets/PreferencesWindow.vala:1272
+#: lib/Widgets/PreferencesWindow.vala:1405
 msgid "_Install"
 msgstr "تثبيت"
 
-#: lib/Widgets/PreferencesWindow.vala:1279
+#: lib/Widgets/PreferencesWindow.vala:1412
 msgid "The archive contains multiple themes. Select which ones to install:"
 msgstr "يحتوي الأرشيف على عدة مظاهر. اختر المظاهر المراد تثبيتها:"
 
-#: lib/Widgets/PreferencesWindow.vala:1371
+#: lib/Widgets/PreferencesWindow.vala:1504
 #, c-format
 msgid ""
 "Are you sure you want to delete the theme '%s'?\n"
 "This will remove it from ~/.local/share/wayplank/themes/."
-msgstr ""
-"هل تريد حذف المظهر «%s»؟\n"
-"سيتم حذفه من ~/.local/share/wayplank/themes/."
+msgstr "هل تريد حذف المظهر «%s»؟\nسيتم حذفه من ~/.local/share/wayplank/themes/."
 
-#: lib/Widgets/PreferencesWindow.vala:1632 data/ui/preferences.ui:1499
-#: data/ui/preferences.ui:1513
+#: lib/Widgets/PreferencesWindow.vala:1765 data/ui/preferences.ui:1514
+#: data/ui/preferences.ui:1528
 msgid "Show only windows and running indicators from the current workspace"
 msgstr "إظهار النوافذ ومؤشرات التشغيل من مساحة العمل الحالية فقط"
 
-#: lib/Widgets/PreferencesWindow.vala:1637
+#: lib/Widgets/PreferencesWindow.vala:1770
 msgid "Workspace filtering is not supported by this compositor"
 msgstr "تصفية مساحات العمل غير مدعومة من هذا المؤلف"
 
-#: lib/Widgets/PreferencesWindow.vala:1823 data/ui/preferences.ui:568
+#: lib/Widgets/PreferencesWindow.vala:1971 data/ui/preferences.ui:583
 msgid "Docklets Only"
 msgstr "أدوات الشريط فقط"
 
-#: lib/Widgets/PreferencesWindow.vala:1824 data/ui/preferences.ui:569
+#: lib/Widgets/PreferencesWindow.vala:1972 data/ui/preferences.ui:584
 msgid "Docklets Only (with fallback)"
 msgstr "أدوات الشريط فقط (مع بديل)"
 
-#: lib/Widgets/PreferencesWindow.vala:1825 data/ui/preferences.ui:570
+#: lib/Widgets/PreferencesWindow.vala:1973 data/ui/preferences.ui:585
 msgid "All Icons (integrated)"
 msgstr "كل الأيقونات (مدمجة)"
 
-#: lib/Widgets/PreferencesWindow.vala:1826 data/ui/preferences.ui:571
+#: lib/Widgets/PreferencesWindow.vala:1974 data/ui/preferences.ui:586
 msgid "Dedicated Icon (on dock)"
 msgstr "أيقونة مستقلة (على الشريط)"
 
-#: lib/Widgets/PreferencesWindow.vala:1843 data/ui/preferences.ui:1683
+#: lib/Widgets/PreferencesWindow.vala:1992 data/ui/preferences.ui:1698
 msgid "Accordion (Pinned):"
 msgstr "أكورديون (المثبّتات):"
 
-#: lib/Widgets/PreferencesWindow.vala:1843
+#: lib/Widgets/PreferencesWindow.vala:1992
 msgid "Accordion (All):"
 msgstr "أكورديون (الكل):"
 
-#: lib/Widgets/PreferencesWindow.vala:1850 data/ui/preferences.ui:1749
+#: lib/Widgets/PreferencesWindow.vala:1999 data/ui/preferences.ui:1764
 msgid "Accordion (Docklets):"
 msgstr "أكورديون (الأدوات):"
 
-#: lib/Widgets/PreferencesWindow.vala:1850
+#: lib/Widgets/PreferencesWindow.vala:1999
 msgid "Accordion (N/A):"
 msgstr "أكورديون (غير متاح):"
 
-#: lib/Widgets/PreferencesWindow.vala:2037
+#: lib/Widgets/PreferencesWindow.vala:2186
 #, c-format
 msgid "Scroll on Overflow active: %dpx preserved"
 msgstr "التمرير عند الامتلاء نشط: محفوظ %dpx"
 
-#: lib/Widgets/PreferencesWindow.vala:2040
+#: lib/Widgets/PreferencesWindow.vala:2189
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
 "'Scroll on Overflow' is enabled in Behaviour: icons will never shrink, and "
 "the dock smoothly scrolls with mouse wheel when items exceed screen space."
-msgstr ""
-"حجم الأيقونات المستهدف: %dpx.\n"
-"خيار «التمرير عند الامتلاء» مفعّل في السلوك: لن تصغر الأيقونات وسيمرّر الشريط بسلاسة بعجلة الفأرة عند تجاوز مساحة الشاشة."
+msgstr "حجم الأيقونات المستهدف: %dpx.\nخيار «التمرير عند الامتلاء» مفعّل في السلوك: لن تصغر الأيقونات وسيمرّر الشريط بسلاسة بعجلة الفأرة عند تجاوز مساحة الشاشة."
 
-#: lib/Widgets/PreferencesWindow.vala:2051
+#: lib/Widgets/PreferencesWindow.vala:2200
 #, c-format
 msgid "⚠️ Limited to %dpx by screen space (auto-shrunk)"
 msgstr "⚠️ محدود بـ %dpx بسبب مساحة الشاشة (مصغّر تلقائيًا)"
 
-#: lib/Widgets/PreferencesWindow.vala:2053
+#: lib/Widgets/PreferencesWindow.vala:2202
 #, c-format
 msgid ""
 "⚠️ Icon size set to %dpx, but clamped to %dpx by screen space.\n"
 "Icons will auto-shrink to fit on screen.\n"
 "To unlock larger sizes without shrinking, enable 'Scroll on Overflow' in "
 "Behaviour."
-msgstr ""
-"⚠️ حجم الأيقونات محدد بـ %dpx لكنه محدود بـ %dpx بسبب مساحة الشاشة.\n"
-"ستصغر الأيقونات تلقائيًا لتناسب الشاشة.\n"
-"لاستخدام أحجام أكبر دون تصغير، فعّل «التمرير عند الامتلاء» في السلوك."
+msgstr "⚠️ حجم الأيقونات محدد بـ %dpx لكنه محدود بـ %dpx بسبب مساحة الشاشة.\nستصغر الأيقونات تلقائيًا لتناسب الشاشة.\nلاستخدام أحجام أكبر دون تصغير، فعّل «التمرير عند الامتلاء» في السلوك."
 
-#: lib/Widgets/PreferencesWindow.vala:2061
+#: lib/Widgets/PreferencesWindow.vala:2210
 #, c-format
 msgid "Fits on screen without shrinking (limit: %dpx)"
 msgstr "يتسع على الشاشة دون تصغير (الحد: %dpx)"
 
-#: lib/Widgets/PreferencesWindow.vala:2063
+#: lib/Widgets/PreferencesWindow.vala:2212
 #, c-format
 msgid ""
 "Target icon size: %dpx.\n"
 "Fits comfortably on screen (screen capacity limit: %dpx before auto-"
 "shrinking activates)."
-msgstr ""
-"حجم الأيقونات المستهدف: %dpx.\n"
-"يتسع بسهولة على الشاشة (سعة الشاشة قبل التصغير التلقائي: %dpx)."
+msgstr "حجم الأيقونات المستهدف: %dpx.\nيتسع بسهولة على الشاشة (سعة الشاشة قبل التصغير التلقائي: %dpx)."
 
-#: lib/Widgets/PreferencesWindow.vala:2326
+#: lib/Widgets/PreferencesWindow.vala:2483
 #, c-format
 msgid "Screen %d (Disconnected)"
 msgstr "الشاشة %d (غير متصلة)"
 
-#: lib/Widgets/PreferencesWindow.vala:2332
+#: lib/Widgets/PreferencesWindow.vala:2489
 msgid ""
 "Automatically display the dock on the primary monitor; disable to choose a "
 "logical multi-seat screen index"
 msgstr "عرض الشريط تلقائيًا على الشاشة الرئيسية؛ أوقفه لاختيار رقم شاشة آخر"
 
-#: lib/Widgets/PreferencesWindow.vala:2333
+#: lib/Widgets/PreferencesWindow.vala:2490
 msgid "Not supported by this compositor"
 msgstr "غير مدعوم من هذا المؤلف"
 
-#: lib/Widgets/PreferencesWindow.vala:2413 data/ui/preferences.ui:863
-#: data/ui/preferences.ui:876
+#: lib/Widgets/PreferencesWindow.vala:2570 data/ui/preferences.ui:878
+#: data/ui/preferences.ui:891
 msgid ""
 "Requires touching the physical screen edge (1px) to reveal the dock, "
 "preventing accidental triggers; when disabled, reveals 10px before the edge "
 "for fluid unhiding"
 msgstr "يتطلب لمس حافة الشاشة (1px) لإظهار الشريط منعًا للفتح العرضي؛ عند تعطيله يظهر قبل الحافة بـ 10px"
 
-#: lib/Widgets/PreferencesWindow.vala:2417 data/ui/preferences.ui:890
-#: data/ui/preferences.ui:903
+#: lib/Widgets/PreferencesWindow.vala:2574 data/ui/preferences.ui:905
+#: data/ui/preferences.ui:918
 msgid ""
 "Reserve screen space matching the dock thickness (Panel Mode) so maximized "
 "windows tile without overlapping the dock; enabling this automatically turns "
@@ -1903,8 +1921,8 @@ msgid ""
 "Reserve Screen Space"
 msgstr "حجز مساحة من الشاشة تعادل سُمك الشريط (وضع اللوحة) حتى لا تتداخل النوافذ المكبّرة معه؛ تفعيله يوقف إخفاء الشريط وتكبير الأيقونات تلقائيًا، وتفعيل أحدهما يوقفه"
 
-#: lib/Widgets/PreferencesWindow.vala:2420 data/ui/preferences.ui:1022
-#: data/ui/preferences.ui:1036
+#: lib/Widgets/PreferencesWindow.vala:2577 data/ui/preferences.ui:1037
+#: data/ui/preferences.ui:1051
 msgid ""
 "Begins icon magnification as the cursor approaches the dock for a fluid, "
 "magnetic feel; disable to strictly pass mouse clicks through to windows "
@@ -2035,6 +2053,10 @@ msgid ""
 "lost."
 msgstr "هل تريد إيقاف تشغيل الحاسوب؟ ستُفقد التغييرات غير المحفوظة."
 
+#: lib/Widgets/TrayPopupWindow.vala:440
+msgid "No active tray icons"
+msgstr "لا توجد أيقونات نشطة في صينية النظام"
+
 #: lib/Widgets/WeatherCityDialog.vala:82
 msgid "Weather Location Settings"
 msgstr "إعدادات موقع الطقس"
@@ -2048,7 +2070,7 @@ msgid "e.g. Rome, London, New York..."
 msgstr "مثل الرياض، القاهرة، دبي..."
 
 #: lib/Widgets/WeatherCityDialog.vala:115
-#: lib/Widgets/WeatherMapWindow.vala:9152
+#: lib/Widgets/WeatherMapWindow.vala:9246
 msgid "Clear location (re-detect via IP)"
 msgstr "مسح الموقع (إعادة الكشف عبر IP)"
 
@@ -2077,164 +2099,164 @@ msgstr "حفظ وتطبيق"
 msgid "Location not found. Please choose from suggestions or leave blank."
 msgstr "الموقع غير موجود. اختر من الاقتراحات أو اتركه فارغًا."
 
-#: lib/Widgets/WeatherMapWindow.vala:8505
+#: lib/Widgets/WeatherMapWindow.vala:8599
 msgid "Loading radar..."
 msgstr "جارٍ تحميل الرادار..."
 
-#: lib/Widgets/WeatherMapWindow.vala:8509
-#: lib/Widgets/WorldClockWindow.vala:3536
+#: lib/Widgets/WeatherMapWindow.vala:8603
+#: lib/Widgets/WorldClockWindow.vala:3654
 msgid "Loading HD..."
 msgstr "جارٍ تحميل الدقة العالية..."
 
-#: lib/Widgets/WeatherMapWindow.vala:8512
-#: lib/Widgets/WorldClockWindow.vala:3539
+#: lib/Widgets/WeatherMapWindow.vala:8606
+#: lib/Widgets/WorldClockWindow.vala:3657
 msgid "Loading Cities..."
 msgstr "جارٍ تحميل المدن..."
 
-#: lib/Widgets/WeatherMapWindow.vala:8573
+#: lib/Widgets/WeatherMapWindow.vala:8667
 msgid "Temperature"
 msgstr "درجة الحرارة"
 
-#: lib/Widgets/WeatherMapWindow.vala:8575
+#: lib/Widgets/WeatherMapWindow.vala:8669
 msgid "Rain Intensity"
 msgstr "شدة المطر"
 
-#: lib/Widgets/WeatherMapWindow.vala:8577
+#: lib/Widgets/WeatherMapWindow.vala:8671
 msgid "Elevation"
 msgstr "الارتفاع"
 
-#: lib/Widgets/WeatherMapWindow.vala:8583
-#: lib/Widgets/WeatherMapWindow.vala:9087
+#: lib/Widgets/WeatherMapWindow.vala:8677
+#: lib/Widgets/WeatherMapWindow.vala:9181
 msgid "Wind"
 msgstr "الرياح"
 
-#: lib/Widgets/WeatherMapWindow.vala:8592
+#: lib/Widgets/WeatherMapWindow.vala:8686
 msgid "High"
 msgstr "مرتفع"
 
-#: lib/Widgets/WeatherMapWindow.vala:8593
+#: lib/Widgets/WeatherMapWindow.vala:8687
 msgid "Low"
 msgstr "منخفض"
 
-#: lib/Widgets/WeatherMapWindow.vala:9022
+#: lib/Widgets/WeatherMapWindow.vala:9116
 msgid "Weather Map"
 msgstr "خريطة الطقس"
 
-#: lib/Widgets/WeatherMapWindow.vala:9047
+#: lib/Widgets/WeatherMapWindow.vala:9141
 msgid "Radar"
 msgstr "الرادار"
 
-#: lib/Widgets/WeatherMapWindow.vala:9048
+#: lib/Widgets/WeatherMapWindow.vala:9142
 msgid "Temp"
 msgstr "الحرارة"
 
-#: lib/Widgets/WeatherMapWindow.vala:9049 data/ui/preferences.ui:1165
-#: data/ui/preferences.ui:1201 data/ui/preferences.ui:1238
-#: data/ui/preferences.ui:1275
+#: lib/Widgets/WeatherMapWindow.vala:9143 data/ui/preferences.ui:1180
+#: data/ui/preferences.ui:1216 data/ui/preferences.ui:1253
+#: data/ui/preferences.ui:1290
 msgid "None"
 msgstr "بلا"
 
-#: lib/Widgets/WeatherMapWindow.vala:9051
+#: lib/Widgets/WeatherMapWindow.vala:9145
 msgid "Precipitation Radar & Clouds"
 msgstr "رادار الهطول والسحب"
 
-#: lib/Widgets/WeatherMapWindow.vala:9060
-#: lib/Widgets/WorldClockWindow.vala:3783
+#: lib/Widgets/WeatherMapWindow.vala:9154
+#: lib/Widgets/WorldClockWindow.vala:3905
 msgid "Relief"
 msgstr "التضاريس"
 
-#: lib/Widgets/WeatherMapWindow.vala:9061
-#: lib/Widgets/WorldClockWindow.vala:3784
+#: lib/Widgets/WeatherMapWindow.vala:9155
+#: lib/Widgets/WorldClockWindow.vala:3906
 msgid "Physical Elevation & 3D Hillshade"
 msgstr "الارتفاعات الطبيعية والتظليل ثلاثي الأبعاد"
 
-#: lib/Widgets/WeatherMapWindow.vala:9070
-#: lib/Widgets/WorldClockWindow.vala:3793
+#: lib/Widgets/WeatherMapWindow.vala:9164
+#: lib/Widgets/WorldClockWindow.vala:3915
 msgid "Highways & Major Roads"
 msgstr "الطرق السريعة والرئيسية"
 
-#: lib/Widgets/WeatherMapWindow.vala:9079
+#: lib/Widgets/WeatherMapWindow.vala:9173
 msgid "Isobars & Pressure (H/L)"
 msgstr "خطوط الضغط المتساوي (H/L)"
 
-#: lib/Widgets/WeatherMapWindow.vala:9088
+#: lib/Widgets/WeatherMapWindow.vala:9182
 msgid "Wind Vectors"
 msgstr "أسهم الرياح"
 
-#: lib/Widgets/WeatherMapWindow.vala:9097
+#: lib/Widgets/WeatherMapWindow.vala:9191
 msgid "Timezones & Day/Night"
 msgstr "المناطق الزمنية والليل والنهار"
 
-#: lib/Widgets/WeatherMapWindow.vala:9106
-#: lib/Widgets/WorldClockWindow.vala:3802
+#: lib/Widgets/WeatherMapWindow.vala:9200
+#: lib/Widgets/WorldClockWindow.vala:3924
 msgid "Zoom Out"
 msgstr "تصغير"
 
-#: lib/Widgets/WeatherMapWindow.vala:9111
-#: lib/Widgets/WorldClockWindow.vala:3807
+#: lib/Widgets/WeatherMapWindow.vala:9205
+#: lib/Widgets/WorldClockWindow.vala:3929
 msgid "Zoom In"
 msgstr "تكبير"
 
-#: lib/Widgets/WeatherMapWindow.vala:9116
-#: lib/Widgets/WorldClockWindow.vala:3812
+#: lib/Widgets/WeatherMapWindow.vala:9210
+#: lib/Widgets/WorldClockWindow.vala:3934
 msgid "Center on Home"
 msgstr "التركيز على الموقع الرئيسي"
 
-#: lib/Widgets/WeatherMapWindow.vala:9137
+#: lib/Widgets/WeatherMapWindow.vala:9231
 msgid "Switch Temperature Units (°C / °F)"
 msgstr "تبديل وحدات الحرارة (°C / °F)"
 
-#: lib/Widgets/WeatherMapWindow.vala:9151
+#: lib/Widgets/WeatherMapWindow.vala:9245
 msgid "Auto"
 msgstr "تلقائي"
 
-#: lib/Widgets/WeatherMapWindow.vala:9165
+#: lib/Widgets/WeatherMapWindow.vala:9259
 msgid "Search any city or town worldwide online..."
 msgstr "ابحث عن أي مدينة أو بلدة حول العالم..."
 
-#: lib/Widgets/WeatherMapWindow.vala:9173
-#: lib/Widgets/WorldClockWindow.vala:3867
+#: lib/Widgets/WeatherMapWindow.vala:9267
+#: lib/Widgets/WorldClockWindow.vala:3993
 msgid "Search Online"
 msgstr "بحث عبر الإنترنت"
 
-#: lib/Widgets/WeatherMapWindow.vala:9180
+#: lib/Widgets/WeatherMapWindow.vala:9274
 msgid "📍 Pick on Map"
 msgstr "📍 اختيار من الخريطة"
 
-#: lib/Widgets/WeatherMapWindow.vala:9181
+#: lib/Widgets/WeatherMapWindow.vala:9275
 msgid "Click the map to choose your weather city"
 msgstr "اضغط على الخريطة لاختيار مدينة الطقس"
 
-#: lib/Widgets/WeatherMapWindow.vala:9223
+#: lib/Widgets/WeatherMapWindow.vala:9317
 msgid "Play / Pause 12-hour weather timeline (-6h Satellite to +6h Forecast)"
 msgstr "تشغيل / إيقاف الخط الزمني للطقس (12 ساعة: -6 أقمار صناعية إلى +6 توقعات)"
 
-#: lib/Widgets/WeatherMapWindow.vala:9232
-#: lib/Widgets/WeatherMapWindow.vala:9243
-#: lib/Widgets/WeatherMapWindow.vala:9328
+#: lib/Widgets/WeatherMapWindow.vala:9326
+#: lib/Widgets/WeatherMapWindow.vala:9337
+#: lib/Widgets/WeatherMapWindow.vala:9422
 msgid "Live"
 msgstr "مباشر"
 
-#: lib/Widgets/WeatherMapWindow.vala:9244
+#: lib/Widgets/WeatherMapWindow.vala:9338
 msgid "Jump back to Live weather"
 msgstr "العودة إلى الطقس المباشر"
 
-#: lib/Widgets/WeatherMapWindow.vala:9258
+#: lib/Widgets/WeatherMapWindow.vala:9352
 msgid ""
 "Drag to pan • Scroll/Pinch to zoom • Click 📍 Pick on Map or search to "
 "change city"
 msgstr "اسحب للتحريك • مرّر أو قرّب للتكبير • اضغط 📍 اختيار من الخريطة أو ابحث لتغيير المدينة"
 
-#: lib/Widgets/WeatherMapWindow.vala:9335
+#: lib/Widgets/WeatherMapWindow.vala:9429
 msgid "Satellite"
 msgstr "الأقمار الصناعية"
 
-#: lib/Widgets/WeatherMapWindow.vala:9352
-#: lib/Widgets/WeatherMapWindow.vala:9359
+#: lib/Widgets/WeatherMapWindow.vala:9446
+#: lib/Widgets/WeatherMapWindow.vala:9453
 msgid "Forecast"
 msgstr "التوقعات"
 
-#: lib/Widgets/WeatherWindow.vala:176 data/ui/preferences.ui:2604
+#: lib/Widgets/WeatherWindow.vala:176 data/ui/preferences.ui:2619
 msgid "Weather Forecast"
 msgstr "توقعات الطقس"
 
@@ -2266,7 +2288,7 @@ msgstr "إغلاق"
 msgid "Please verify internet connection or location in Settings."
 msgstr "يُرجى التحقق من اتصال الإنترنت أو الموقع في الإعدادات."
 
-#: lib/Widgets/WeatherWindow.vala:379 lib/Widgets/WorldClockWindow.vala:1683
+#: lib/Widgets/WeatherWindow.vala:379 lib/Widgets/WorldClockWindow.vala:1760
 msgid "Today"
 msgstr "اليوم"
 
@@ -2287,69 +2309,78 @@ msgstr "تطبيق"
 msgid "Minimized"
 msgstr "مصغّرة"
 
-#: lib/Widgets/WorldClockWindow.vala:1685
+#: lib/Widgets/WorldClockWindow.vala:1762
 msgid "Tomorrow"
 msgstr "غدًا"
 
-#: lib/Widgets/WorldClockWindow.vala:1687
+#: lib/Widgets/WorldClockWindow.vala:1764
 msgid "Yesterday"
 msgstr "أمس"
 
-#: lib/Widgets/WorldClockWindow.vala:1690
-#: lib/Widgets/WorldClockWindow.vala:4103
+#: lib/Widgets/WorldClockWindow.vala:1767
+#: lib/Widgets/WorldClockWindow.vala:4289
 msgid "Local"
 msgstr "محلي"
 
-#: lib/Widgets/WorldClockWindow.vala:3816
+#: lib/Widgets/WorldClockWindow.vala:3938
 msgid "24h"
 msgstr "24 س"
 
-#: lib/Widgets/WorldClockWindow.vala:3825
+#: lib/Widgets/WorldClockWindow.vala:3947
 msgid "Sec"
 msgstr "ثوانٍ"
 
-#: lib/Widgets/WorldClockWindow.vala:3834
+#: lib/Widgets/WorldClockWindow.vala:3956
 msgid "Reset"
 msgstr "إعادة تعيين"
 
-#: lib/Widgets/WorldClockWindow.vala:3835
+#: lib/Widgets/WorldClockWindow.vala:3957
 msgid "Reset Defaults"
 msgstr "استعادة الافتراضيات"
 
-#: lib/Widgets/WorldClockWindow.vala:3850
-msgid "Click any city on the map to add or remove it, or search below:"
-msgstr "اضغط على أي مدينة في الخريطة لإضافتها أو إزالتها، أو ابحث أدناه:"
+#: lib/Widgets/WorldClockWindow.vala:3976
+msgid ""
+"Drag to pan • Scroll/Pinch to zoom • Click 📍 Pin on Map or search below:"
+msgstr "اسحب للتحريك • مرّر أو قرّب للتكبير • اضغط 📍 تثبيت على الخريطة أو ابحث أدناه:"
 
-#: lib/Widgets/WorldClockWindow.vala:3858
+#: lib/Widgets/WorldClockWindow.vala:3984
 msgid "Search city, country, or timezone (e.g. Tokyo, UTC+9, New York)..."
 msgstr "ابحث عن مدينة أو دولة أو منطقة زمنية (مثل طوكيو، UTC+3، الرياض)..."
 
-#: lib/Widgets/WorldClockWindow.vala:3868
+#: lib/Widgets/WorldClockWindow.vala:3994
 msgid "Search any city or town worldwide online"
 msgstr "البحث عن أي مدينة أو بلدة حول العالم عبر الإنترنت"
 
-#: lib/Widgets/WorldClockWindow.vala:4007
+#: lib/Widgets/WorldClockWindow.vala:4002
+msgid "📍 Pin on Map"
+msgstr "📍 تثبيت على الخريطة"
+
+#: lib/Widgets/WorldClockWindow.vala:4003
+msgid "Click a city on the map to pin or unpin it"
+msgstr "اضغط على مدينة على الخريطة لتثبيتها أو إزالتها"
+
+#: lib/Widgets/WorldClockWindow.vala:4192
 msgid "No world clocks selected. Click any city on the map above to add one."
 msgstr "لا توجد ساعات عالمية مختارة. اضغط على أي مدينة في الخريطة أعلاه لإضافتها."
 
-#: lib/Widgets/WorldClockWindow.vala:4066
+#: lib/Widgets/WorldClockWindow.vala:4251
 msgid "Copy Time"
 msgstr "نسخ الوقت"
 
-#: lib/Widgets/WorldClockWindow.vala:4075
-#: lib/Widgets/WorldClockWindow.vala:4217
+#: lib/Widgets/WorldClockWindow.vala:4260
+#: lib/Widgets/WorldClockWindow.vala:4408
 msgid "Remove"
 msgstr "إزالة"
 
-#: lib/Widgets/WorldClockWindow.vala:4217
+#: lib/Widgets/WorldClockWindow.vala:4408
 msgid "Add"
 msgstr "إضافة"
 
-#: lib/Widgets/WorldClockWindow.vala:4290
+#: lib/Widgets/WorldClockWindow.vala:4481
 msgid "Searching online..."
 msgstr "جارٍ البحث عبر الإنترنت..."
 
-#: lib/Widgets/WorldClockWindow.vala:4295
+#: lib/Widgets/WorldClockWindow.vala:4486
 msgid "No matching city found."
 msgstr "لم يُعثر على مدينة مطابقة."
 
@@ -2373,598 +2404,615 @@ msgstr "تثبيت مظهر من أرشيف (.zip، .tar.gz، .theme)..."
 msgid "Delete Selected User Theme"
 msgstr "حذف مظهر المستخدم المختار"
 
-#: data/ui/preferences.ui:211
+#: data/ui/preferences.ui:226
 msgid "Position:"
 msgstr "الموضع:"
 
-#: data/ui/preferences.ui:244
+#: data/ui/preferences.ui:259
 msgid "On Primary Display:"
 msgstr "على الشاشة الرئيسية:"
 
-#: data/ui/preferences.ui:246 data/ui/preferences.ui:259
+#: data/ui/preferences.ui:261 data/ui/preferences.ui:274
 msgid ""
 "Automatically display the dock on the primary monitor; disable to choose a "
 "specific display"
 msgstr "عرض الشريط تلقائيًا على الشاشة الرئيسية؛ أوقفه لاختيار شاشة محددة"
 
-#: data/ui/preferences.ui:284
+#: data/ui/preferences.ui:299
 msgid "Alignment:"
 msgstr "المحاذاة:"
 
-#: data/ui/preferences.ui:306
+#: data/ui/preferences.ui:321
 msgid "Fill"
 msgstr "ملء"
 
-#: data/ui/preferences.ui:307 data/ui/preferences.ui:382
+#: data/ui/preferences.ui:322 data/ui/preferences.ui:397
 msgid "Start"
 msgstr "البداية"
 
-#: data/ui/preferences.ui:308 data/ui/preferences.ui:383
+#: data/ui/preferences.ui:323 data/ui/preferences.ui:398
 msgid "End"
 msgstr "النهاية"
 
-#: data/ui/preferences.ui:309 data/ui/preferences.ui:384
+#: data/ui/preferences.ui:324 data/ui/preferences.ui:399
 msgid "Center"
 msgstr "الوسط"
 
-#: data/ui/preferences.ui:329 data/ui/preferences.ui:343
+#: data/ui/preferences.ui:344 data/ui/preferences.ui:358
 msgid "Offset in percent from the center of the screen-edge"
 msgstr "الإزاحة بالنسبة المئوية من منتصف حافة الشاشة"
 
-#: data/ui/preferences.ui:368
+#: data/ui/preferences.ui:383
 msgid "Icon Alignment:"
 msgstr "محاذاة الأيقونات:"
 
-#: data/ui/preferences.ui:401
+#: data/ui/preferences.ui:416
 msgid "Icon Size:"
 msgstr "حجم الأيقونات:"
 
-#: data/ui/preferences.ui:403
+#: data/ui/preferences.ui:418
 msgid ""
 "Preferred dock item size in pixels (24px to 128px); when screen space is "
 "full, items auto-shrink unless Scroll on Overflow is enabled"
 msgstr "حجم العناصر المفضّل بالبكسل (24 إلى 128px)؛ عند امتلاء الشاشة تصغر تلقائيًا ما لم يُفعّل التمرير عند الامتلاء"
 
-#: data/ui/preferences.ui:434
+#: data/ui/preferences.ui:449
 msgid "Adjust dock item size in pixels (24px to 128px)"
 msgstr "ضبط حجم عناصر الشريط بالبكسل (24 إلى 128px)"
 
-#: data/ui/preferences.ui:452
+#: data/ui/preferences.ui:467
 msgid ""
 "Adjust dock item size in pixels; turning red indicates the screen capacity "
 "is exceeded and icons are auto-shrunk"
 msgstr "ضبط حجم عناصر الشريط بالبكسل؛ اللون الأحمر يعني تجاوز سعة الشاشة وتصغير الأيقونات تلقائيًا"
 
-#: data/ui/preferences.ui:474
+#: data/ui/preferences.ui:489
 msgid "Dynamic indicator of screen space capacity and auto-shrink status"
 msgstr "مؤشر ديناميكي لسعة الشاشة وحالة التصغير التلقائي"
 
-#: data/ui/preferences.ui:495
+#: data/ui/preferences.ui:510
 msgid "Scroll on Overflow:"
 msgstr "التمرير عند الامتلاء:"
 
-#: data/ui/preferences.ui:497 data/ui/preferences.ui:510
+#: data/ui/preferences.ui:512 data/ui/preferences.ui:525
 msgid ""
 "Smoothly scroll items with mouse wheel when dock exceeds screen space, "
 "preserving full icon size instead of auto-shrinking icons"
 msgstr "تمرير العناصر بسلاسة بعجلة الفأرة عند تجاوز سعة الشاشة مع الحفاظ على الحجم الكامل للأيقونات"
 
-#: data/ui/preferences.ui:524
+#: data/ui/preferences.ui:539
 msgid "Icon Tooltips:"
 msgstr "تلميحات الأيقونات:"
 
-#: data/ui/preferences.ui:526 data/ui/preferences.ui:539
+#: data/ui/preferences.ui:541 data/ui/preferences.ui:554
 msgid "Show a name tooltip when hovering dock icons"
 msgstr "إظهار تلميح بالاسم عند تمرير المؤشر فوق أيقونات الشريط"
 
-#: data/ui/preferences.ui:552
+#: data/ui/preferences.ui:567
 msgid "Preferences & System Menu:"
 msgstr "التفضيلات وقائمة النظام:"
 
-#: data/ui/preferences.ui:554 data/ui/preferences.ui:566
+#: data/ui/preferences.ui:569 data/ui/preferences.ui:581
 msgid ""
 "Controls where the Preferences icon and system control menu appear on the "
 "dock"
 msgstr "يتحكم في موضع أيقونة التفضيلات وقائمة التحكم بالنظام على الشريط"
 
-#: data/ui/preferences.ui:586
+#: data/ui/preferences.ui:601
 msgid "WayPlank Always Left:"
-msgstr "إبقاء WayPlank على اليسار:"
+msgstr "إبقاء WayPlank على اليمين:"
 
-#: data/ui/preferences.ui:588 data/ui/preferences.ui:601
+#: data/ui/preferences.ui:603 data/ui/preferences.ui:616
 msgid ""
 "Always anchor the WayPlank icon at the far left of the dock with its own "
 "vertical separator"
-msgstr "تثبيت أيقونة WayPlank دائمًا في أقصى يسار الشريط مع فاصل عمودي خاص بها"
+msgstr "تثبيت أيقونة WayPlank دائمًا في أقصى يمين الشريط مع فاصل عمودي خاص بها"
 
-#: data/ui/preferences.ui:615
+#: data/ui/preferences.ui:630
 msgid "Show Trash:"
 msgstr "إظهار سلة المهملات:"
 
-#: data/ui/preferences.ui:617 data/ui/preferences.ui:630
+#: data/ui/preferences.ui:632 data/ui/preferences.ui:645
 msgid "Show the Trash Bin icon on the dock"
 msgstr "إظهار أيقونة سلة المهملات على الشريط"
 
-#: data/ui/preferences.ui:640
+#: data/ui/preferences.ui:655
 msgid "Appearance"
 msgstr "المظهر"
 
-#: data/ui/preferences.ui:661
+#: data/ui/preferences.ui:676
 msgid "Hide Dock"
 msgstr "إخفاء الشريط"
 
-#: data/ui/preferences.ui:677
+#: data/ui/preferences.ui:692
 msgid "Hide Dock:"
 msgstr "إخفاء الشريط:"
 
-#: data/ui/preferences.ui:678 data/ui/preferences.ui:691
+#: data/ui/preferences.ui:693 data/ui/preferences.ui:706
 msgid ""
 "Enable automatic dock hiding according to the selected Hide Mode; when "
 "disabled, the dock remains permanently visible"
 msgstr "تفعيل الإخفاء التلقائي للشريط حسب الوضع المختار؛ عند تعطيله يبقى الشريط ظاهرًا دائمًا"
 
-#: data/ui/preferences.ui:704
+#: data/ui/preferences.ui:719
 msgid "Hide Mode:"
 msgstr "وضع الإخفاء:"
 
-#: data/ui/preferences.ui:717
+#: data/ui/preferences.ui:732
 msgid "Intellihide"
 msgstr "إخفاء ذكي"
 
-#: data/ui/preferences.ui:718
+#: data/ui/preferences.ui:733
 msgid "Autohide"
 msgstr "إخفاء تلقائي"
 
-#: data/ui/preferences.ui:719
+#: data/ui/preferences.ui:734
 msgid "Dodge maximized window"
 msgstr "تجنب النافذة المكبّرة"
 
-#: data/ui/preferences.ui:720
+#: data/ui/preferences.ui:735
 msgid "Window Dodge"
 msgstr "تجنب النوافذ"
 
-#: data/ui/preferences.ui:721
+#: data/ui/preferences.ui:736
 msgid "Dodge active window"
 msgstr "تجنب النافذة النشطة"
 
-#: data/ui/preferences.ui:734
+#: data/ui/preferences.ui:749
 msgid "Hide Delay (ms):"
 msgstr "تأخير الإخفاء (ms):"
 
-#: data/ui/preferences.ui:735 data/ui/preferences.ui:753
-#: data/ui/preferences.ui:778
+#: data/ui/preferences.ui:750 data/ui/preferences.ui:768
+#: data/ui/preferences.ui:793
 msgid "Delay in ms before hiding the dock"
 msgstr "التأخير بالملي ثانية قبل إخفاء الشريط"
 
-#: data/ui/preferences.ui:798
+#: data/ui/preferences.ui:813
 msgid "Unhide Delay (ms):"
 msgstr "تأخير الإظهار (ms):"
 
-#: data/ui/preferences.ui:799 data/ui/preferences.ui:817
-#: data/ui/preferences.ui:842
+#: data/ui/preferences.ui:814 data/ui/preferences.ui:832
+#: data/ui/preferences.ui:857
 msgid "Delay in ms before showing the dock"
 msgstr "التأخير بالملي ثانية قبل إظهار الشريط"
 
-#: data/ui/preferences.ui:862
+#: data/ui/preferences.ui:877
 msgid "Pressure Reveal:"
 msgstr "الإظهار بالضغط على الحافة:"
 
-#: data/ui/preferences.ui:889
+#: data/ui/preferences.ui:904
 msgid "Reserve Screen Space:"
 msgstr "حجز مساحة من الشاشة:"
 
-#: data/ui/preferences.ui:918
+#: data/ui/preferences.ui:933
 msgid "Item Management"
 msgstr "إدارة العناصر"
 
-#: data/ui/preferences.ui:934
+#: data/ui/preferences.ui:949
 msgid "Icon Zoom:"
 msgstr "تكبير الأيقونات:"
 
-#: data/ui/preferences.ui:936 data/ui/preferences.ui:956
-#: data/ui/preferences.ui:975 data/ui/preferences.ui:993
+#: data/ui/preferences.ui:951 data/ui/preferences.ui:971
+#: data/ui/preferences.ui:990 data/ui/preferences.ui:1008
 msgid "Smoothly magnify icons under the mouse cursor"
 msgstr "تكبير الأيقونات بسلاسة تحت مؤشر الفأرة"
 
-#: data/ui/preferences.ui:1021
+#: data/ui/preferences.ui:1036
 msgid "Anticipate Icon Zoom:"
 msgstr "استباق تكبير الأيقونات:"
 
-#: data/ui/preferences.ui:1050
+#: data/ui/preferences.ui:1065
 msgid "Lock Icons:"
 msgstr "قفل الأيقونات:"
 
-#: data/ui/preferences.ui:1051 data/ui/preferences.ui:1065
+#: data/ui/preferences.ui:1066 data/ui/preferences.ui:1080
 msgid ""
 "Lock dock icons in place to prevent accidental dragging, reordering, or "
 "removal"
 msgstr "قفل أيقونات الشريط في أماكنها لمنع السحب أو إعادة الترتيب أو الإزالة العرضية"
 
-#: data/ui/preferences.ui:1079
+#: data/ui/preferences.ui:1094
 msgid "Start on Login:"
 msgstr "التشغيل عند تسجيل الدخول:"
 
-#: data/ui/preferences.ui:1080 data/ui/preferences.ui:1093
+#: data/ui/preferences.ui:1095 data/ui/preferences.ui:1108
 msgid "Automatically launch WayPlank when logging into your desktop session"
 msgstr "تشغيل WayPlank تلقائيًا عند تسجيل الدخول إلى سطح المكتب"
 
-#: data/ui/preferences.ui:1115
+#: data/ui/preferences.ui:1130
 msgid "Icons Visual Effects"
 msgstr "المؤثرات البصرية للأيقونات"
 
-#: data/ui/preferences.ui:1146
+#: data/ui/preferences.ui:1161
 msgid "Launch Effect:"
 msgstr "تأثير التشغيل:"
 
-#: data/ui/preferences.ui:1147 data/ui/preferences.ui:1155
+#: data/ui/preferences.ui:1162 data/ui/preferences.ui:1170
 msgid "Animation played when launching or clicking an application icon"
 msgstr "الحركة المعروضة عند تشغيل أيقونة تطبيق أو النقر عليها"
 
-#: data/ui/preferences.ui:1157
+#: data/ui/preferences.ui:1172
 msgid "Bounce"
 msgstr "ارتداد"
 
-#: data/ui/preferences.ui:1158
+#: data/ui/preferences.ui:1173
 msgid "Elastic"
 msgstr "مرن"
 
-#: data/ui/preferences.ui:1159
+#: data/ui/preferences.ui:1174
 msgid "Pulse"
 msgstr "نبض"
 
-#: data/ui/preferences.ui:1160
+#: data/ui/preferences.ui:1175
 msgid "Spring"
 msgstr "زنبركي"
 
-#: data/ui/preferences.ui:1161
+#: data/ui/preferences.ui:1176
 msgid "Ripple"
 msgstr "موجة"
 
-#: data/ui/preferences.ui:1162
+#: data/ui/preferences.ui:1177
 msgid "Flip"
 msgstr "قلب"
 
-#: data/ui/preferences.ui:1163
+#: data/ui/preferences.ui:1178
 msgid "Swing"
 msgstr "تأرجح"
 
-#: data/ui/preferences.ui:1164
+#: data/ui/preferences.ui:1179
 msgid "Flash"
 msgstr "وميض"
 
-#: data/ui/preferences.ui:1183
+#: data/ui/preferences.ui:1198
 msgid "Focused App:"
 msgstr "التطبيق النشط:"
 
-#: data/ui/preferences.ui:1184 data/ui/preferences.ui:1192
+#: data/ui/preferences.ui:1199 data/ui/preferences.ui:1207
 msgid "Highlight style for the currently focused application on the dock"
 msgstr "نمط إبراز التطبيق النشط حاليًا على الشريط"
 
-#: data/ui/preferences.ui:1194
+#: data/ui/preferences.ui:1209
 msgid "Classic Box"
 msgstr "إطار كلاسيكي"
 
-#: data/ui/preferences.ui:1195
+#: data/ui/preferences.ui:1210
 msgid "Icon Glow"
 msgstr "توهج الأيقونة"
 
-#: data/ui/preferences.ui:1196
+#: data/ui/preferences.ui:1211
 msgid "Spotlight"
 msgstr "إضاءة موضعية"
 
-#: data/ui/preferences.ui:1197
+#: data/ui/preferences.ui:1212
 msgid "Rounded Card"
 msgstr "بطاقة مستديرة"
 
-#: data/ui/preferences.ui:1198
+#: data/ui/preferences.ui:1213
 msgid "Accent Bar"
 msgstr "شريط تمييز"
 
-#: data/ui/preferences.ui:1199
+#: data/ui/preferences.ui:1214
 msgid "Rim Halo"
 msgstr "هالة محيطية"
 
-#: data/ui/preferences.ui:1200
+#: data/ui/preferences.ui:1215
 msgid "Floor Reflection"
 msgstr "انعكاس سفلي"
 
-#: data/ui/preferences.ui:1219
+#: data/ui/preferences.ui:1234
 msgid "Add Effect:"
 msgstr "تأثير الإضافة:"
 
-#: data/ui/preferences.ui:1220 data/ui/preferences.ui:1228
+#: data/ui/preferences.ui:1235 data/ui/preferences.ui:1243
 msgid "Animation played when pinning or dropping an icon onto the dock"
 msgstr "الحركة المعروضة عند تثبيت أيقونة أو إفلاتها على الشريط"
 
-#: data/ui/preferences.ui:1230
+#: data/ui/preferences.ui:1245
 msgid "Poof Appear"
 msgstr "ظهور فوري"
 
-#: data/ui/preferences.ui:1231
+#: data/ui/preferences.ui:1246
 msgid "Grow & Fade"
 msgstr "تكبير وتلاشٍ"
 
-#: data/ui/preferences.ui:1232
+#: data/ui/preferences.ui:1247
 msgid "Unwind Spin"
 msgstr "فك دوران"
 
-#: data/ui/preferences.ui:1233
+#: data/ui/preferences.ui:1248
 msgid "Shard Assemble"
 msgstr "تجمّع الشظايا"
 
-#: data/ui/preferences.ui:1234
+#: data/ui/preferences.ui:1249
 msgid "Materialize"
 msgstr "تجسّد"
 
-#: data/ui/preferences.ui:1235
+#: data/ui/preferences.ui:1250
 msgid "3D Flip In"
 msgstr "دخول ثلاثي الأبعاد"
 
-#: data/ui/preferences.ui:1236
+#: data/ui/preferences.ui:1251
 msgid "Pulse Converge"
 msgstr "تقارب نبضي"
 
-#: data/ui/preferences.ui:1237
+#: data/ui/preferences.ui:1252
 msgid "Pixel Assemble"
 msgstr "تجمّع البكسلات"
 
-#: data/ui/preferences.ui:1256
+#: data/ui/preferences.ui:1271
 msgid "Remove Effect:"
 msgstr "تأثير الإزالة:"
 
-#: data/ui/preferences.ui:1257 data/ui/preferences.ui:1265
+#: data/ui/preferences.ui:1272 data/ui/preferences.ui:1280
 msgid "Animation played when removing or unpinning an icon from the dock"
 msgstr "الحركة المعروضة عند إزالة أيقونة من الشريط"
 
-#: data/ui/preferences.ui:1267
+#: data/ui/preferences.ui:1282
 msgid "Poof Cloud"
 msgstr "سحابة اختفاء"
 
-#: data/ui/preferences.ui:1268
+#: data/ui/preferences.ui:1283
 msgid "Shrink & Fade"
 msgstr "تصغير وتلاشٍ"
 
-#: data/ui/preferences.ui:1269
+#: data/ui/preferences.ui:1284
 msgid "Implode Spin"
 msgstr "التفاف للداخل"
 
-#: data/ui/preferences.ui:1270
+#: data/ui/preferences.ui:1285
 msgid "Shatter Burst"
 msgstr "تبعثر"
 
-#: data/ui/preferences.ui:1271
+#: data/ui/preferences.ui:1286
 msgid "Vaporize"
 msgstr "تبخّر"
 
-#: data/ui/preferences.ui:1272
+#: data/ui/preferences.ui:1287
 msgid "3D Tumble"
 msgstr "انقلاب ثلاثي الأبعاد"
 
-#: data/ui/preferences.ui:1273
+#: data/ui/preferences.ui:1288
 msgid "Shockwave"
 msgstr "موجة صادمة"
 
-#: data/ui/preferences.ui:1274
+#: data/ui/preferences.ui:1289
 msgid "Pixel Dissolve"
 msgstr "ذوبان البكسلات"
 
-#: data/ui/preferences.ui:1294
+#: data/ui/preferences.ui:1309
 msgid "Effect Duration:"
 msgstr "مدة التأثير:"
 
-#: data/ui/preferences.ui:1295 data/ui/preferences.ui:1320
-#: data/ui/preferences.ui:1338
+#: data/ui/preferences.ui:1310 data/ui/preferences.ui:1335
+#: data/ui/preferences.ui:1353
 msgid "Duration in milliseconds (300 ms to 1500 ms) for icon visual animations"
 msgstr "المدة بالملي ثانية (300 إلى 1500ms) لحركات الأيقونات"
 
-#: data/ui/preferences.ui:1356
+#: data/ui/preferences.ui:1371
 msgid "Behaviour"
 msgstr "السلوك"
 
-#: data/ui/preferences.ui:1377
+#: data/ui/preferences.ui:1392
 msgid "Window Management"
 msgstr "إدارة النوافذ"
 
-#: data/ui/preferences.ui:1390
+#: data/ui/preferences.ui:1405
 msgid "Click Behavior:"
 msgstr "سلوك النقر:"
 
-#: data/ui/preferences.ui:1391 data/ui/preferences.ui:1403
+#: data/ui/preferences.ui:1406 data/ui/preferences.ui:1418
 msgid "How clicking a running application icon interacts with its windows"
 msgstr "كيفية تفاعل النقر على أيقونة تطبيق قيد التشغيل مع نوافذه"
 
-#: data/ui/preferences.ui:1405
+#: data/ui/preferences.ui:1420
 msgid "Smart: Focus, toggle or cycle windows"
 msgstr "ذكي: تركيز أو تبديل أو تنقل بين النوافذ"
 
-#: data/ui/preferences.ui:1406
+#: data/ui/preferences.ui:1421
 msgid "Focus: Raise active window to front"
 msgstr "تركيز: رفع النافذة النشطة للمقدمة"
 
-#: data/ui/preferences.ui:1407
+#: data/ui/preferences.ui:1422
 msgid "Cycle: Step through open windows"
 msgstr "تنقل: المرور على النوافذ المفتوحة"
 
-#: data/ui/preferences.ui:1420
+#: data/ui/preferences.ui:1435
 msgid "Window Preview Cards:"
 msgstr "بطاقات معاينة النوافذ:"
 
-#: data/ui/preferences.ui:1421 data/ui/preferences.ui:1433
+#: data/ui/preferences.ui:1436 data/ui/preferences.ui:1448
 msgid ""
 "Display floating visual preview cards when interacting with applications "
 "that have multiple open windows"
 msgstr "عرض بطاقات معاينة مرئية عائمة للتطبيقات التي لديها عدة نوافذ مفتوحة"
 
-#: data/ui/preferences.ui:1445
+#: data/ui/preferences.ui:1460
 msgid "Restore Minimized:"
 msgstr "استعادة المصغّرة:"
 
-#: data/ui/preferences.ui:1446 data/ui/preferences.ui:1458
+#: data/ui/preferences.ui:1461 data/ui/preferences.ui:1473
 msgid "Restore and unminimize windows when clicking their dock icon"
 msgstr "استعادة النوافذ المصغّرة عند الضغط على أيقونتها في الشريط"
 
-#: data/ui/preferences.ui:1470
+#: data/ui/preferences.ui:1485
 msgid "Show Unpinned:"
 msgstr "إظهار غير المثبّتة:"
 
-#: data/ui/preferences.ui:1471 data/ui/preferences.ui:1484
+#: data/ui/preferences.ui:1486 data/ui/preferences.ui:1499
 msgid "Display running applications on the dock even if they are not pinned"
 msgstr "عرض التطبيقات قيد التشغيل على الشريط حتى لو لم تكن مثبّتة"
 
-#: data/ui/preferences.ui:1497
+#: data/ui/preferences.ui:1512
 msgid "Workspace Only:"
 msgstr "مساحة العمل الحالية فقط:"
 
-#: data/ui/preferences.ui:1527
+#: data/ui/preferences.ui:1542
 msgid "Indicators"
 msgstr "المؤشرات"
 
-#: data/ui/preferences.ui:1540
+#: data/ui/preferences.ui:1555
 msgid "Show Running:"
 msgstr "إظهار قيد التشغيل:"
 
-#: data/ui/preferences.ui:1541 data/ui/preferences.ui:1553
+#: data/ui/preferences.ui:1556 data/ui/preferences.ui:1568
 msgid "Display indicator dots beneath icons for actively running applications"
 msgstr "عرض نقاط مؤشر أسفل أيقونات التطبيقات قيد التشغيل"
 
-#: data/ui/preferences.ui:1565
+#: data/ui/preferences.ui:1580
 msgid "Show Attention:"
 msgstr "إظهار طلب الانتباه:"
 
-#: data/ui/preferences.ui:1566 data/ui/preferences.ui:1578
+#: data/ui/preferences.ui:1581 data/ui/preferences.ui:1593
 msgid ""
 "Highlight or animate indicator dots when an application requests user "
 "attention"
 msgstr "إبراز أو تحريك نقاط المؤشر عندما يطلب التطبيق انتباه المستخدم"
 
-#: data/ui/preferences.ui:1593
+#: data/ui/preferences.ui:1608
 msgid "Categories & Layout"
 msgstr "الفئات والتخطيط"
 
-#: data/ui/preferences.ui:1607
+#: data/ui/preferences.ui:1622
 msgid "Categorize Items:"
 msgstr "تصنيف العناصر:"
 
-#: data/ui/preferences.ui:1609 data/ui/preferences.ui:1628
+#: data/ui/preferences.ui:1624 data/ui/preferences.ui:1643
 msgid ""
 "Group dock items into Folders, Pinned Apps, Docklets, and Running Apps with "
 "dynamic separators"
 msgstr "تجميع عناصر الشريط في مجلدات وتطبيقات مثبّتة وأدوات وتطبيقات قيد التشغيل بفواصل ديناميكية"
 
-#: data/ui/preferences.ui:1641
+#: data/ui/preferences.ui:1656
 msgid ""
 "One-shot reorder: arrange dock items by Folders, Docklets, and Applications "
 "without enabling rigid categories or extra separators"
 msgstr "ترتيب فوري للعناصر حسب المجلدات والأدوات والتطبيقات دون تفعيل فئات ثابتة أو فواصل إضافية"
 
-#: data/ui/preferences.ui:1659
+#: data/ui/preferences.ui:1674
 msgid "Align by Type"
 msgstr "الترتيب حسب النوع"
 
-#: data/ui/preferences.ui:1685 data/ui/preferences.ui:1704
+#: data/ui/preferences.ui:1700 data/ui/preferences.ui:1719
 msgid ""
 "Hide the least used items behind an expander. Auto-Fit keeps as many as fit "
 "on screen, Top Most Used keeps the N most used. Running apps, folders with "
 "running apps, urgent apps and items marked Keep Always Visible always stay"
 msgstr "إخفاء العناصر الأقل استخدامًا خلف زر التوسيع. تبقي الملاءمة التلقائية ما يتسع على الشاشة، ويبقي الأكثر استخدامًا أول N عناصر. تبقى التطبيقات قيد التشغيل والمجلدات التي تضمها والتطبيقات العاجلة والعناصر المثبتة ظاهرة دائمًا"
 
-#: data/ui/preferences.ui:1706 data/ui/preferences.ui:1772
+#: data/ui/preferences.ui:1721 data/ui/preferences.ui:1787
+#: data/ui/preferences.ui:2860
 msgid "Off"
 msgstr "إيقاف"
 
-#: data/ui/preferences.ui:1707 data/ui/preferences.ui:1773
+#: data/ui/preferences.ui:1722 data/ui/preferences.ui:1788
 msgid "Auto-Fit Capacity"
 msgstr "ملاءمة السعة تلقائيًا"
 
-#: data/ui/preferences.ui:1708 data/ui/preferences.ui:1774
+#: data/ui/preferences.ui:1723 data/ui/preferences.ui:1789
 msgid "Top Most Used"
 msgstr "الأكثر استخدامًا"
 
-#: data/ui/preferences.ui:1729
+#: data/ui/preferences.ui:1744
 msgid "Number of most used items kept visible"
 msgstr "عدد العناصر الأكثر استخدامًا التي تبقى ظاهرة"
 
-#: data/ui/preferences.ui:1751 data/ui/preferences.ui:1770
+#: data/ui/preferences.ui:1766 data/ui/preferences.ui:1785
 msgid ""
 "Hide the least used docklets behind an expander in Categorized mode. Auto-"
 "Fit keeps as many as fit on screen, Top Most Used keeps the N most used. "
 "Docklets marked Keep Always Visible always stay"
 msgstr "إخفاء الأدوات الأقل استخدامًا خلف زر التوسيع في الوضع المصنّف. تبقي الملاءمة التلقائية ما يتسع على الشاشة، ويبقي الأكثر استخدامًا أول N أدوات. تبقى الأدوات المحددة ظاهرة دائمًا"
 
-#: data/ui/preferences.ui:1795
+#: data/ui/preferences.ui:1810
 msgid "Number of most used docklets kept visible"
 msgstr "عدد الأدوات الأكثر استخدامًا التي تبقى ظاهرة"
 
-#: data/ui/preferences.ui:1815
+#: data/ui/preferences.ui:1830
 msgid "Collapse Delay:"
 msgstr "تأخير الطي:"
 
-#: data/ui/preferences.ui:1842 data/ui/preferences.ui:1860
+#: data/ui/preferences.ui:1857 data/ui/preferences.ui:1875
 msgid "Delay before collapsing accordions"
 msgstr "التأخير قبل طي الأكورديون"
 
-#: data/ui/preferences.ui:1880
+#: data/ui/preferences.ui:1895
 msgid "Click to Expand/Compress:"
 msgstr "الضغط للتوسيع/الطي:"
 
-#: data/ui/preferences.ui:1881 data/ui/preferences.ui:1894
+#: data/ui/preferences.ui:1896 data/ui/preferences.ui:1909
 msgid "Expand accordions only when clicking the expander instead of on hover"
 msgstr "توسيع الأكورديون عند الضغط على الزر فقط بدلًا من التمرير"
 
-#: data/ui/preferences.ui:1907
+#: data/ui/preferences.ui:1922
 msgid "Docklets on Right:"
-msgstr "الأدوات على اليمين:"
+msgstr "الأدوات على اليسار:"
 
-#: data/ui/preferences.ui:1908 data/ui/preferences.ui:1921
+#: data/ui/preferences.ui:1923 data/ui/preferences.ui:1936
 msgid ""
 "Place the Docklets group on the right near the Trash (System Tray style) "
 "instead of on the left before applications"
-msgstr "وضع مجموعة الأدوات على اليمين قرب سلة المهملات بدلًا من اليسار قبل التطبيقات"
+msgstr "وضع مجموعة الأدوات على اليسار قرب سلة المهملات بدلًا من اليمين قبل التطبيقات"
 
-#: data/ui/preferences.ui:1931
+#: data/ui/preferences.ui:1946
 msgid "Apps & Layout"
 msgstr "التطبيقات والتخطيط"
 
-#: data/ui/preferences.ui:1952
+#: data/ui/preferences.ui:1967
 msgid "Built-in Docklets"
 msgstr "الأدوات المدمجة"
 
-#: data/ui/preferences.ui:1986
+#: data/ui/preferences.ui:2001
 msgid "CPU & RAM Monitor"
 msgstr "مراقب المعالج والذاكرة"
 
-#: data/ui/preferences.ui:2038 data/ui/preferences.ui:2052
+#: data/ui/preferences.ui:2053 data/ui/preferences.ui:2067
 msgid "Toggle desktop notifications and Do Not Disturb mode"
 msgstr "تبديل إشعارات سطح المكتب ووضع عدم الإزعاج"
 
-#: data/ui/preferences.ui:2091
+#: data/ui/preferences.ui:2106
 msgid "Analog Clock"
 msgstr "ساعة بعقارب"
 
-#: data/ui/preferences.ui:2297
+#: data/ui/preferences.ui:2312
 msgid "Battery Monitor"
 msgstr "مراقب البطارية"
 
-#: data/ui/preferences.ui:2348
+#: data/ui/preferences.ui:2363
 msgid "Volume Control"
 msgstr "التحكم في الصوت"
 
-#: data/ui/preferences.ui:2655
+#: data/ui/preferences.ui:2670
 msgid "Network / Wi-Fi"
 msgstr "الشبكة / Wi-Fi"
 
-#: data/ui/preferences.ui:2707
+#: data/ui/preferences.ui:2722
 msgid "Applications Menu"
 msgstr "قائمة التطبيقات"
 
-#: data/ui/preferences.ui:2827
-msgid "Show tray icons of applications (StatusNotifierItem) as docklets"
-msgstr "إظهار أيقونات صينية النظام (StatusNotifierItem) كأدوات شريط"
+#: data/ui/preferences.ui:2842
+msgid ""
+"Show application tray icons (StatusNotifierItem) either inline on the dock "
+"or inside a compact 2×2 mosaic popup"
+msgstr "عرض أيقونات صينية النظام (StatusNotifierItem) مباشرةً على الشريط أو داخل نافذة منبثقة مدمجة 2×2"
 
-#: data/ui/preferences.ui:2860
-msgid "Tray Icon Size (%):"
-msgstr "حجم أيقونات الصينية (%):"
+#: data/ui/preferences.ui:2858
+msgid ""
+"Choose how System Tray icons appear on this dock: Off, Inline icons on the "
+"dock, or a single 2×2 live mosaic tile that opens a vertical popup"
+msgstr "اختر طريقة عرض أيقونات صينية النظام على هذا الشريط: إيقاف، أو مضمّنة على الشريط، أو أيقونة فسيفساء 2×2 تفتح قائمة عمودية"
 
-#: data/ui/preferences.ui:2918
+#: data/ui/preferences.ui:2861
+msgid "Inline"
+msgstr "مضمّن"
+
+#: data/ui/preferences.ui:2862
+msgid "Popup 2×2"
+msgstr "منبثقة 2×2"
+
+#: data/ui/preferences.ui:2884
+msgid "Size (%):"
+msgstr "الحجم (%):"
+
+#: data/ui/preferences.ui:2942
 msgid "Docklets"
 msgstr "أدوات الشريط"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-#  Copyright (C) 2026 Sergio Melas <sergiomelas@gmail.com>
+#  Copyright (C) 2026-2027 Sergio Melas <sergiomelas@gmail.com>
 #
 #  This file is part of WayPlank.
 #
@@ -33,7 +33,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." 2>/dev/null && pwd || echo "${SCRIPT_DIR}")"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../../../.." 2>/dev/null && pwd || echo "${SCRIPT_DIR}")"
 
 detect_compositor() {
     local desk="${XDG_CURRENT_DESKTOP:-}${XDG_SESSION_DESKTOP:-}${DESKTOP_SESSION:-}"
@@ -53,7 +53,7 @@ for po in "${REPO_ROOT}"/po/*.po; do
     [ -f "$po" ] && AVAILABLE_LANGS+=("$(basename "$po" .po)")
 done
 if [ "${#AVAILABLE_LANGS[@]}" -eq 0 ]; then
-    AVAILABLE_LANGS=("ca" "de" "es" "fr" "it" "ru" "uk" "zh_CN")
+    AVAILABLE_LANGS=("ar" "ca" "de" "es" "fr" "it" "ru" "uk" "zh_CN")
 fi
 AVAILABLE_LANGS+=("en")
 
@@ -88,6 +88,7 @@ fi
 
 case "$LANG_CODE" in
     en) FULL_LOCALE="en_US.UTF-8" ;;
+    ar) FULL_LOCALE="ar_SA.UTF-8" ;;
     uk) FULL_LOCALE="uk_UA.UTF-8" ;;
     ca) FULL_LOCALE="ca_ES.UTF-8" ;;
     ja) FULL_LOCALE="ja_JP.UTF-8" ;;
@@ -104,6 +105,10 @@ if [ -x "${SCRIPT_DIR}/wayplank" ]; then
     WAYPLANK_BIN="${SCRIPT_DIR}/wayplank"
 elif command -v wayplank >/dev/null 2>&1; then
     WAYPLANK_BIN="$(command -v wayplank)"
+elif [ -x "${REPO_ROOT}/build/linux/wayplank" ]; then
+    WAYPLANK_BIN="${REPO_ROOT}/build/linux/wayplank"
+elif [ -x "${REPO_ROOT}/build/bsd/wayplank" ]; then
+    WAYPLANK_BIN="${REPO_ROOT}/build/bsd/wayplank"
 elif [ -x "${REPO_ROOT}/build/wayplank" ]; then
     WAYPLANK_BIN="${REPO_ROOT}/build/wayplank"
 else

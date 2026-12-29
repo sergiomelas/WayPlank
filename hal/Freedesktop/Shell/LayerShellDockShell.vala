@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -162,7 +162,43 @@ namespace Plank
 		static bool[] mutter_dock_slot_used = new bool[16];
 		static int next_mutter_dock_slot = 15;
 		static int next_layer_dock_id = 0;
+		static Gee.ArrayList<DockAnchorCache> active_dock_caches = new Gee.ArrayList<DockAnchorCache> ();
 		bool monitor_signal_connected = false;
+
+		static DockAnchorCache ensure_anchor_cache (Gtk.Window window)
+		{
+			var cache = window.get_data<DockAnchorCache> ("wayplank-anchor-cache");
+			if (cache == null) {
+				cache = new DockAnchorCache (window);
+				window.set_data<DockAnchorCache> ("wayplank-anchor-cache", cache);
+				active_dock_caches.add (cache);
+			}
+			return cache;
+		}
+
+		static int get_own_exclusive_zone_for (Gdk.Monitor? monitor, Gtk.PositionType edge)
+		{
+			if (monitor == null)
+				return 0;
+
+			var geom = monitor.get_geometry ();
+			int total = 0;
+			for (int i = active_dock_caches.size - 1; i >= 0; i--) {
+				var c = active_dock_caches.get (i);
+				var win = c.win_ref.get () as Gtk.Window;
+				if (win == null) {
+					active_dock_caches.remove_at (i);
+					continue;
+				}
+				if (c.excl_enabled && !c.pending_post_map_excl && c.excl_thickness > 0
+					&& c.excl_pos == edge
+					&& c.excl_mon_geom.x == geom.x && c.excl_mon_geom.y == geom.y
+					&& c.excl_mon_geom.width == geom.width && c.excl_mon_geom.height == geom.height) {
+					total += c.excl_thickness;
+				}
+			}
+			return total;
+		}
 
 		static void on_layer_dock_destroyed (Gtk.Widget widget)
 		{
@@ -367,11 +403,7 @@ namespace Plank
 			if (!GtkLayerShell.is_supported ())
 				return false;
 
-			var cache = window.get_data<DockAnchorCache> ("wayplank-anchor-cache");
-			if (cache == null) {
-				cache = new DockAnchorCache (window);
-				window.set_data<DockAnchorCache> ("wayplank-anchor-cache", cache);
-			}
+			var cache = ensure_anchor_cache (window);
 
 			// Subtract WayPlank's own exclusive zone on this edge to prevent positive workarea <-> margin feedback loop.
 			int own_reserve = (cache.excl_enabled && !cache.pending_post_map_excl && cache.excl_thickness > 0 && cache.excl_pos == pos) ? cache.excl_thickness : 0;
@@ -444,11 +476,7 @@ namespace Plank
 		public void update_exclusive_zone (Gtk.Window window, bool enabled, int thickness, Gtk.PositionType position)
 		{
 			if (GtkLayerShell.is_supported ()) {
-				var cache = window.get_data<DockAnchorCache> ("wayplank-anchor-cache");
-				if (cache == null) {
-					cache = new DockAnchorCache (window);
-					window.set_data<DockAnchorCache> ("wayplank-anchor-cache", cache);
-				}
+				var cache = ensure_anchor_cache (window);
 				if (!cache.map_hooked) {
 					cache.map_hooked = true;
 					window.map_event.connect (cache.on_mapped);
@@ -611,7 +639,11 @@ namespace Plank
 				return;
 			}
 
-			int edge_margin = visual_thickness + gap;
+			// Layer-shell popups have exclusive_zone = 0 so compositors (KWin / Labwc)
+			// automatically shift them past native panels AND past WayPlank's own active
+			// exclusive zone on this edge; subtract WayPlank's own reserve to avoid doubling.
+			int own_excl = get_own_exclusive_zone_for (monitor, dock_edge);
+			int edge_margin = int.max (gap, visual_thickness + gap - own_excl);
 			int clamped_x = int.max (gap, int.min (mon_w - width - gap, center_x - width / 2));
 			int clamped_y = int.max (gap, int.min (mon_h - height - gap, center_y - height / 2));
 
@@ -631,7 +663,7 @@ namespace Plank
 				int bottom_panel_offset = 0;
 				if (monitor != null) {
 					var work = monitor.get_workarea ();
-					int bottom_panel = int.max (0, (geo.y + geo.height) - (work.y + work.height));
+					int bottom_panel = int.max (0, ((geo.y + geo.height) - (work.y + work.height)) - own_excl);
 					if (bottom_panel > 0)
 						bottom_panel_offset = bottom_panel + 2;
 				}
@@ -648,7 +680,7 @@ namespace Plank
 				int top_panel_offset = 0;
 				if (monitor != null) {
 					var work = monitor.get_workarea ();
-					int top_panel = int.max (0, work.y - geo.y);
+					int top_panel = int.max (0, (work.y - geo.y) - own_excl);
 					if (top_panel > 0)
 						top_panel_offset = top_panel + 2;
 				}
@@ -666,7 +698,7 @@ namespace Plank
 				int left_panel_offset = 0;
 				if (monitor != null) {
 					var work = monitor.get_workarea ();
-					int left_panel = int.max (0, work.x - geo.x);
+					int left_panel = int.max (0, (work.x - geo.x) - own_excl);
 					if (left_panel > 0)
 						left_panel_offset = left_panel + 2;
 				}
@@ -683,7 +715,7 @@ namespace Plank
 				int right_panel_offset = 0;
 				if (monitor != null) {
 					var work = monitor.get_workarea ();
-					int right_panel = int.max (0, (geo.x + geo.width) - (work.x + work.width));
+					int right_panel = int.max (0, ((geo.x + geo.width) - (work.x + work.width)) - own_excl);
 					if (right_panel > 0)
 						right_panel_offset = right_panel + 2;
 				}

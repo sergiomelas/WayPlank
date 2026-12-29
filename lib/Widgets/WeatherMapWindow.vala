@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -422,6 +422,17 @@ namespace Plank
 			if (instance == null)
 				instance = new GlobalDemAtlas ();
 			return instance;
+		}
+
+		public static void release_cached ()
+		{
+			if (instance != null) {
+				instance.relief_light = null;
+				instance.relief_dark = null;
+				instance.dem_raw = new uint8[0];
+				instance.loaded = false;
+				instance = null;
+			}
 		}
 
 		public int width = 0;
@@ -4338,6 +4349,8 @@ namespace Plank
 		uint town_debounce_id = 0;
 		uint meteo_debounce_id = 0;
 		uint global_poll_id = 0;
+		uint global_retry_id = 0;
+		bool torn_down = false;
 		uint dem_debounce_id = 0;
 		int global_fetch_gen = 0;
 		int regional_fetch_gen = 0;
@@ -4574,6 +4587,7 @@ namespace Plank
 
 		public void cleanup_signals ()
 		{
+			torn_down = true;
 			global_fetch_gen++;
 			regional_fetch_gen++;
 			dem_fetch_gen++;
@@ -4611,6 +4625,10 @@ namespace Plank
 				Source.remove (global_poll_id);
 				global_poll_id = 0;
 			}
+			if (global_retry_id != 0) {
+				Source.remove (global_retry_id);
+				global_retry_id = 0;
+			}
 			if (dem_debounce_id != 0) {
 				Source.remove (dem_debounce_id);
 				dem_debounce_id = 0;
@@ -4619,6 +4637,11 @@ namespace Plank
 				hd_signal_connected = false;
 				WorldMapData.get_default ().hd_updated.disconnect (on_hd_updated);
 			}
+			local_dem = null;
+			dem_cache.clear ();
+			global_grid = null;
+			regional_grid = null;
+			regional_cache.clear ();
 			base_cache = null;
 		}
 
@@ -4804,7 +4827,13 @@ namespace Plank
 					temp_slices[h * SynopticTimeline.LSIZE + i] = sl[i];
 			}
 			emit_timeline_state ();
-			var self_ref = GLib.WeakRef (this);
+			spawn_sat_history_worker (this, my_gen, base_utc, lkg, (owned) temp_slices);
+		}
+
+		private static void spawn_sat_history_worker (WeatherSynopticMapArea target, int my_gen,
+			int64 base_utc, SatelliteCalibrationProfile? lkg, owned double[] temp_slices)
+		{
+			var self_ref = GLib.WeakRef (target);
 
 			new Thread<void> ("wayplank-sat-history", () => {
 				SatelliteAgencyFrame.prune_old_history_cache (GLib.get_real_time () / 1000000);
@@ -4907,16 +4936,16 @@ namespace Plank
 			queue_draw ();
 		}
 
-		public void recenter_pin ()
+		public void recenter_pin (bool reset_zoom = false)
 		{
 			if (has_pin) {
-				center_on (pin_lat, pin_lon, 5.2);
+				center_on (pin_lat, pin_lon, reset_zoom ? 5.2 : zoom);
 			} else {
-				var hc = WorldClockConfig.get_default ().home_city;
+				var hc = WorldClockConfig.get_default ().get_effective_home_city ();
 				if (hc != null)
-					center_on (hc.lat, hc.lon, 4.8);
+					center_on (hc.lat, hc.lon, reset_zoom ? 4.8 : zoom);
 				else
-					center_on (42.0, 12.5, 4.8);
+					center_on (42.0, 12.5, reset_zoom ? 4.8 : zoom);
 			}
 		}
 
@@ -5112,6 +5141,10 @@ namespace Plank
 			synoptic_timeline = null;
 			reset_cloud_lattice ();
 			global_fail_count = 0;
+			if (global_retry_id != 0) {
+				Source.remove (global_retry_id);
+				global_retry_id = 0;
+			}
 			emit_timeline_state ();
 			ensure_global_synoptic_async (true);
 			ensure_satellite_ensemble_async (true);
@@ -5130,7 +5163,13 @@ namespace Plank
 
 			int my_gen = ++sat_fetch_gen;
 			sat_loading = true;
-			var self_ref = GLib.WeakRef (this);
+			spawn_satellite_ensemble_worker (this, my_gen, force_refresh);
+		}
+
+		private static void spawn_satellite_ensemble_worker (WeatherSynopticMapArea target,
+			int my_gen, bool force_refresh)
+		{
+			var self_ref = GLib.WeakRef (target);
 
 			new Thread<void> ("wayplank-sat-ensemble", () => {
 				int64 t_start = GLib.get_real_time () / 1000000;
@@ -5211,23 +5250,35 @@ namespace Plank
 		 */
 		void ensure_global_synoptic_async (bool force_refresh)
 		{
-			if (global_loading)
+			if (torn_down)
+				return;
+			if (global_loading && !force_refresh)
 				return;
 			if (!force_refresh && synoptic_timeline != null && synoptic_timeline.is_fresh ())
 				return;
 
+			if (global_retry_id != 0) {
+				Source.remove (global_retry_id);
+				global_retry_id = 0;
+			}
 			int my_gen = ++global_fetch_gen;
 			int q_snap = quality_tier;
 			global_loading = true;
 			queue_draw ();
 
-			var self_ref = GLib.WeakRef (this);
+			spawn_global_synoptic_worker (this, my_gen, q_snap, force_refresh);
+		}
+
+		private static void spawn_global_synoptic_worker (WeatherSynopticMapArea target,
+			int my_gen, int q_snap, bool force_refresh)
+		{
+			var self_ref = GLib.WeakRef (target);
 			new Thread<void> ("wayplank-meteo-global", () => {
 				var tl = SynopticTimeline.fetch_sync (q_snap, force_refresh);
 
 				Idle.add (() => {
 					var self = (WeatherSynopticMapArea?) self_ref.get ();
-					if (self == null)
+					if (self == null || self.torn_down)
 						return false;
 					if (my_gen == self.global_fetch_gen) {
 						self.global_loading = false;
@@ -5250,10 +5301,17 @@ namespace Plank
 							// Calm exponential retry (15s, 45s) — never hammers a limited API!
 							if (self.global_fail_count <= 2) {
 								uint retry_s = (self.global_fail_count == 1) ? 15 : 45;
+								if (self.global_retry_id != 0) {
+									Source.remove (self.global_retry_id);
+									self.global_retry_id = 0;
+								}
 								var retry_ref = GLib.WeakRef (self);
-								Timeout.add_seconds (retry_s, () => {
+								self.global_retry_id = Timeout.add_seconds (retry_s, () => {
 									var s2 = (WeatherSynopticMapArea?) retry_ref.get ();
-									if (s2 != null && s2.global_grid == null)
+									if (s2 == null || s2.torn_down)
+										return false;
+									s2.global_retry_id = 0;
+									if (s2.global_grid == null)
 										s2.ensure_global_synoptic_async (false);
 									return false;
 								});
@@ -5316,7 +5374,13 @@ namespace Plank
 			int my_gen = ++regional_fetch_gen;
 			int q_snap = quality_tier;
 			regional_loading = true;
-			var self_ref = GLib.WeakRef (this);
+			spawn_regional_meteo_worker (this, my_gen, q_snap, rkey, min_lat, max_lat, min_lon, max_lon);
+		}
+
+		private static void spawn_regional_meteo_worker (WeatherSynopticMapArea target,
+			int my_gen, int q_snap, string rkey, double min_lat, double max_lat, double min_lon, double max_lon)
+		{
+			var self_ref = GLib.WeakRef (target);
 
 			new Thread<void> ("wayplank-meteo-regional", () => {
 				// 1. Check 45-min disk cache first (ZERO network calls!)
@@ -5394,7 +5458,13 @@ namespace Plank
 			int my_gen = ++dem_fetch_gen;
 			int q_snap = quality_tier;
 			dem_loading = true;
-			var self_ref = GLib.WeakRef (this);
+			spawn_local_dem_worker (this, my_gen, q_snap, min_lat, max_lat, min_lon, max_lon);
+		}
+
+		private static void spawn_local_dem_worker (WeatherSynopticMapArea target,
+			int my_gen, int q_snap, double min_lat, double max_lat, double min_lon, double max_lon)
+		{
+			var self_ref = GLib.WeakRef (target);
 
 			new Thread<void> ("wayplank-local-dem", () => {
 				var eg = LocalDemGrid.fetch_sync (min_lat, max_lat, min_lon, max_lon, q_snap);
@@ -6265,7 +6335,15 @@ namespace Plank
 
 			var job = new LiveRadarJob (sat_snap, l_cl, l_pr, l_wu, l_wv,
 				lon, cur_my, ppd, dw, dh, bw, bh, dark, high_q, token);
-			var self_ref = GLib.WeakRef (this);
+			spawn_live_radar_worker (this, job, my_gen, cw, ch, bw, bh, lon, cur_my, ppd,
+				dark, my_sat_rev, my_lat_rev, my_q);
+		}
+
+		private static void spawn_live_radar_worker (WeatherSynopticMapArea target, LiveRadarJob job,
+			int my_gen, int cw, int ch, int bw, int bh, double lon, double cur_my, double ppd,
+			bool dark, int my_sat_rev, int my_lat_rev, int my_q)
+		{
+			var self_ref = GLib.WeakRef (target);
 
 			new Thread<void> ("wayplank-radar-coord", () => {
 				int64 t0 = GLib.get_monotonic_time ();
@@ -6357,13 +6435,13 @@ namespace Plank
 						self.live_radar_running = false;
 						self.cache_dirty = true;
 
-						// Gentle Dynamic Quality Governor measured on the parallel off-thread render
+						// Unidirectional per-session quality governor: downgrade smoothly on slow hosts
+						// without bouncing back up or re-triggering an immediate idle re-render.
 						if (elapsed_ms > 480.0 && self.quality_tier < 2) {
 							self.quality_tier++;
+							self.live_radar_q_tier = self.quality_tier;
 							if (self.global_grid != null) self.global_grid.rebuild_isobars (self.quality_tier);
 							if (self.regional_grid != null) self.regional_grid.rebuild_isobars (self.quality_tier);
-						} else if (elapsed_ms < 140.0 && self.quality_tier > 0) {
-							self.quality_tier--;
 						}
 						self.queue_draw ();
 					}
@@ -8088,7 +8166,23 @@ namespace Plank
 				}
 			}
 			bool is_temp = show_temp;
-			var self_ref = GLib.WeakRef (this);
+			spawn_timeline_baker_worker (this, my_gen, iw, ih, bw, bh, dw, dh,
+				c_lon, c_my, ppd, dark, is_temp, has_lat, bake_token,
+				tl_snap, live_snap, (owned) hist_snap,
+				(owned) l_cl_snap, (owned) l_pr_snap, (owned) l_wu_snap, (owned) l_wv_snap,
+				(owned) todo);
+		}
+
+		private static void spawn_timeline_baker_worker (WeatherSynopticMapArea target,
+			int my_gen, int iw, int ih, int bw, int bh, double dw, double dh,
+			double c_lon, double c_my, double ppd, bool dark, bool is_temp, bool has_lat,
+			BakeCancelToken bake_token, SynopticTimeline tl_snap, SatelliteEnsemble? live_snap,
+			owned SatelliteEnsemble?[] hist_snap,
+			owned double[] l_cl_snap, owned double[] l_pr_snap,
+			owned double[] l_wu_snap, owned double[] l_wv_snap,
+			owned int[] todo)
+		{
+			var self_ref = GLib.WeakRef (target);
 
 			new Thread<void> ("wayplank-timeline-baker", () => {
 				for (int i = 0; i < todo.length; i++) {
@@ -9396,6 +9490,7 @@ namespace Plank
 				torn_down = true;
 				if (active_instance == this)
 					active_instance = null;
+				WorldMapData.schedule_idle_reclaim ();
 				bool should_reopen = reopen_forecast_on_close;
 				reopen_forecast_on_close = false;
 				var item = get_weather_item ();
@@ -9437,7 +9532,7 @@ namespace Plank
 			if (item.has_coords) {
 				map_area.set_active_pin (item.city_name, item.current_lat, item.current_lon, recenter);
 			} else if (recenter) {
-				map_area.recenter_pin ();
+				map_area.recenter_pin (true);
 			}
 		}
 
@@ -9462,7 +9557,12 @@ namespace Plank
 		void run_online_search (string query)
 		{
 			int my_gen = ++search_gen;
-			var self_ref = GLib.WeakRef (this);
+			spawn_online_search_worker (this, my_gen, query);
+		}
+
+		private static void spawn_online_search_worker (WeatherMapWindow target, int my_gen, string query)
+		{
+			var self_ref = GLib.WeakRef (target);
 
 			new Thread<void> ("wayplank-wmap-geo", () => {
 				var found = WorldMapData.geocode_search_sync (query, false);
@@ -9487,16 +9587,16 @@ namespace Plank
 							Markup.escape_text (c.name), Markup.escape_text (c.country)
 						));
 						btn.add (lbl);
-						var target = c;
+						var target_city = c;
 						btn.clicked.connect (() => {
 							self.search_entry.text = "";
 							self.search_scroll.hide ();
-							self.map_area.set_active_pin (target.name, target.lat, target.lon, false);
+							self.map_area.set_active_pin (target_city.name, target_city.lat, target_city.lon, false);
 							// Give WeatherDockItem 3-day faceplate forecast priority over map grid fetch
-							self.map_area.center_on (target.lat, target.lon, 10.0, 1400);
+							self.map_area.center_on (target_city.lat, target_city.lon, 10.0, 1400);
 							var item = self.get_weather_item ();
 							if (item != null)
-								item.set_location_by_coords (target.name, target.country, target.lat, target.lon);
+								item.set_location_by_coords (target_city.name, target_city.country, target_city.lat, target_city.lon);
 						});
 						self.search_results_box.add (btn);
 					}

@@ -1,5 +1,5 @@
 //
-//  Copyright (C) 2026 Sergio Melas
+//  Copyright (C) 2026-2027 Sergio Melas
 //
 //  This file is part of WayPlank.
 //
@@ -94,13 +94,15 @@ namespace Plank
 			if (url.length == 0 || dest_path.length == 0)
 				return false;
 			int effective_timeout = timeout_sec > 0 ? timeout_sec : 10;
-			string tmp_path = dest_path + ".tmp";
-			string cmd = "curl -sS -f --max-time %d -o %s %s".printf (
+			string tmp_path = "%s.tmp.%d.%lld".printf (dest_path, (int) Posix.getpid (), GLib.get_monotonic_time ());
+			string cmd = "curl -sS -L -f --max-time %d -o %s %s".printf (
 				effective_timeout, Shell.quote (tmp_path), Shell.quote (url));
 			int exit_status = -1;
 			try {
 				if (Process.spawn_command_line_sync (cmd, null, null, out exit_status) && exit_status == 0) {
-					if (FileUtils.rename (tmp_path, dest_path) == 0)
+					Posix.Stat st;
+					if (Posix.stat (tmp_path, out st) == 0 && st.st_size > 0
+						&& FileUtils.rename (tmp_path, dest_path) == 0)
 						return true;
 				}
 			} catch (GLib.Error e) {

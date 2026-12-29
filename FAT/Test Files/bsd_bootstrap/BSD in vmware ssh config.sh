@@ -3,7 +3,7 @@
 # WayPlank — Automated FreeBSD / GhostBSD VMware Multi-Compositor & Dual-Monitor
 #            Provisioning Script (Over SSH or Locally Inside the Guest)
 #
-# Copyright (C) 2026 Sergio Melas <sergiomelas@gmail.com>
+# Copyright (C) 2026-2027 Sergio Melas <sergiomelas@gmail.com>
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

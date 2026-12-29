@@ -2,7 +2,7 @@
 <!-- Generated with glade 3.19.0 
 
 Copyright (C) 2016 Rico Tzschichholz
-Copyright (C) 2026 Sergio Melas
+Copyright (C) 2026-2027 Sergio Melas
 
 This file is part of Plank.
 
@@ -193,6 +193,21 @@ along with plank.  If not, see <http://www.gnu.org/licenses/>.
                     <property name="expand">False</property>
                     <property name="fill">True</property>
                     <property name="position">2</property>
+                  </packing>
+                </child>
+                <child>
+                  <object class="GtkButton" id="btn_toggle_dark_light">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="receives_default">False</property>
+                    <property name="valign">center</property>
+                    <property name="label">🌙</property>
+                    <property name="tooltip_text" translatable="yes">Switch to Dark Theme</property>
+                  </object>
+                  <packing>
+                    <property name="expand">False</property>
+                    <property name="fill">True</property>
+                    <property name="position">3</property>
                   </packing>
                 </child>
               </object>
@@ -2824,7 +2839,7 @@ along with plank.  If not, see <http://www.gnu.org/licenses/>.
                     <property name="visible">True</property>
                     <property name="halign">start</property>
                     <property name="label" translatable="yes">System Tray</property>
-                    <property name="tooltip_text" translatable="yes">Show tray icons of applications (StatusNotifierItem) as docklets</property>
+                    <property name="tooltip_text" translatable="yes">Show application tray icons (StatusNotifierItem) either inline on the dock or inside a compact 2×2 mosaic popup</property>
                   </object>
                   <packing>
                     <property name="expand">False</property>
@@ -2833,11 +2848,19 @@ along with plank.  If not, see <http://www.gnu.org/licenses/>.
                   </packing>
                 </child>
                 <child>
-                  <object class="GtkSwitch" id="sw_show_tray">
+                  <object class="GtkComboBoxText" id="cb_tray_mode">
                     <property name="visible">True</property>
+                    <property name="can_focus">False</property>
                     <property name="halign">start</property>
                     <property name="valign">center</property>
                     <property name="margin_left">4</property>
+                    <property name="width_request">132</property>
+                    <property name="tooltip_text" translatable="yes">Choose how System Tray icons appear on this dock: Off, Inline icons on the dock, or a single 2×2 live mosaic tile that opens a vertical popup</property>
+                    <items>
+                      <item id="0" translatable="yes">Off</item>
+                      <item id="1" translatable="yes">Inline</item>
+                      <item id="2" translatable="yes">Popup 2×2</item>
+                    </items>
                   </object>
                   <packing>
                     <property name="expand">False</property>
@@ -2847,17 +2870,18 @@ along with plank.  If not, see <http://www.gnu.org/licenses/>.
                 </child>
                 <child>
                   <object class="GtkBox" id="box_tray_scale">
-                    <property name="visible">True</property>
+                    <property name="visible">False</property>
+                    <property name="no_show_all">True</property>
                     <property name="can_focus">False</property>
                     <property name="orientation">horizontal</property>
                     <property name="spacing">6</property>
-                    <property name="margin_left">16</property>
+                    <property name="margin_left">12</property>
                     <property name="hexpand">True</property>
                     <child>
                       <object class="GtkLabel" id="l_tray_scale">
                         <property name="visible">True</property>
                         <property name="halign">start</property>
-                        <property name="label" translatable="yes">Tray Icon Size (%):</property>
+                        <property name="label" translatable="yes">Size (%):</property>
                       </object>
                       <packing>
                         <property name="expand">False</property>
@@ -2886,7 +2910,7 @@ along with plank.  If not, see <http://www.gnu.org/licenses/>.
                         <property name="visible">True</property>
                         <property name="can_focus">True</property>
                         <property name="hexpand">True</property>
-                        <property name="width_request">140</property>
+                        <property name="width_request">105</property>
                         <property name="valign">center</property>
                         <property name="adjustment">adj_tray_scale</property>
                         <property name="digits">0</property>

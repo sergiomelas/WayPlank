@@ -33,7 +33,8 @@ translations = {
         "ca": "(Màxim)",
         "de": "(Maximum)",
         "uk": "(Максимум)",
-        "ru": "(Максимум)"
+        "ru": "(Максимум)",
+        "ar": "(الحد الأقصى)"
     },
     "(Minimum)": {
         "zh_CN": "(最小)",
@@ -43,7 +44,8 @@ translations = {
         "ca": "(Mínim)",
         "de": "(Minimum)",
         "uk": "(Мінімум)",
-        "ru": "(Минимум)"
+        "ru": "(Минимум)",
+        "ar": "(الحد الأدنى)"
     },
     "3-Day Forecast": {
         "zh_CN": "未来3天天气预报",
@@ -53,7 +55,8 @@ translations = {
         "ca": "Previsió a 3 dies",
         "de": "3-Tage-Vorhersage",
         "uk": "Прогноз на 3 дні",
-        "ru": "Прогноз на 3 дня"
+        "ru": "Прогноз на 3 дня",
+        "ar": "توقعات 3 أيام"
     },
     "A theme named '%s' already exists.\\nDo you want to replace it?": {
         "zh_CN": "已存在名为 '%s' 的主题。\\n是否替换？",
@@ -63,7 +66,8 @@ translations = {
         "ca": "Ja existeix un tema anomenat '%s'.\\nVoleu substituir-lo?",
         "de": "Ein Theme mit dem Namen '%s' existiert bereits.\\nMöchten Sie es ersetzen?",
         "uk": "Тема з назвою '%s' вже існує.\\nЗамінити її?",
-        "ru": "Тема с именем «%s» уже существует.\nЗаменить её?"
+        "ru": "Тема с именем «%s» уже существует.\nЗаменить её?",
+        "ar": "يوجد مظهر باسم «%s» بالفعل.\\nهل تريد استبداله؟"
     },
     "A_pplications...": {
         "zh_CN": "窗口与应用(_P)...",
@@ -73,7 +77,8 @@ translations = {
         "ca": "A_plicacions...",
         "de": "_Anwendungen...",
         "uk": "_Програми...",
-        "ru": "_Приложения..."
+        "ru": "_Приложения...",
+        "ar": "التطبيقات..."
     },
     "About WayPlank": {
         "zh_CN": "关于 WayPlank",
@@ -83,7 +88,8 @@ translations = {
         "ca": "Quant a WayPlank",
         "de": "Über WayPlank",
         "uk": "Про WayPlank",
-        "ru": "О WayPlank"
+        "ru": "О WayPlank",
+        "ar": "حول WayPlank"
     },
     "Accordion Auto-Retention": {
         "zh_CN": "折叠抽屉自动保持",
@@ -93,7 +99,8 @@ translations = {
         "ca": "Autoretenció en acordió",
         "de": "Automatisches Offenhalten des Akkordeons",
         "uk": "Автоутримання акордеона",
-        "ru": "Автоудержание выдвижной панели"
+        "ru": "Автоудержание выдвижной панели",
+        "ar": "الإبقاء التلقائي لدرج الأكورديون"
     },
     "Adjust display brightness with multi-monitor hardware sync": {
         "zh_CN": "调节屏幕亮度并支持多显示器硬件同步",
@@ -103,7 +110,8 @@ translations = {
         "ca": "Ajusta la brillantor de la pantalla amb sincronització multimonitor",
         "de": "Bildschirmhelligkeit mit Hardware-Synchronisierung für mehrere Monitore anpassen",
         "uk": "Регулювання яскравості дисплея з апаратною синхронізацією кількох моніторів",
-        "ru": "Регулировка яркости дисплея с аппаратной синхронизацией нескольких мониторов"
+        "ru": "Регулировка яркости дисплея с аппаратной синхронизацией нескольких мониторов",
+        "ar": "ضبط سطوع الشاشة مع مزامنة العتاد لعدة شاشات"
     },
     "Adjust master audio volume up or down": {
         "zh_CN": "调节系统主音量大小",
@@ -113,7 +121,8 @@ translations = {
         "ca": "Ajusta el volum d'àudio principal",
         "de": "Hauptlautstärke erhöhen oder verringern",
         "uk": "Збільшити або зменшити загальну гучність звуку",
-        "ru": "Увеличение или уменьшение общей громкости звука"
+        "ru": "Увеличение или уменьшение общей громкости звука",
+        "ar": "رفع مستوى الصوت الرئيسي أو خفضه"
     },
     "Align by Type (Preferences)": {
         "zh_CN": "按类型对齐 (首选项)",
@@ -123,7 +132,8 @@ translations = {
         "ca": "Alinea per tipus (Preferències)",
         "de": "Nach Typ ausrichten (Einstellungen)",
         "uk": "Вирівнювання за типом (Параметри)",
-        "ru": "Выровнять по типу (Параметры)"
+        "ru": "Выровнять по типу (Параметры)",
+        "ar": "الترتيب حسب النوع (التفضيلات)"
     },
     "All Files": {
         "zh_CN": "所有文件",
@@ -133,7 +143,8 @@ translations = {
         "ca": "Tots els fitxers",
         "de": "Alle Dateien",
         "uk": "Усі файли",
-        "ru": "Все файлы"
+        "ru": "Все файлы",
+        "ar": "كل الملفات"
     },
     "All Icons (integrated)": {
         "zh_CN": "所有图标 (全局集成)",
@@ -143,7 +154,8 @@ translations = {
         "ca": "Totes les Icones (integrat)",
         "de": "Alle Symbole (integriert)",
         "uk": "Усі піктограми (вбудовано)",
-        "ru": "Все значки (встроенно)"
+        "ru": "Все значки (встроенно)",
+        "ar": "كل الأيقونات (مدمجة)"
     },
     "Anticipate Icon Zoom:": {
         "zh_CN": "提前响应图标缩放:",
@@ -153,7 +165,8 @@ translations = {
         "ca": "Anticipa el zoom de les icones:",
         "de": "Symbol-Vergrößerung vorwegnehmen:",
         "uk": "Передбачати збільшення значків:",
-        "ru": "Упреждающее увеличение:"
+        "ru": "Упреждающее увеличение:",
+        "ar": "استباق تكبير الأيقونات:"
     },
     "Icon Tooltips:": {
         "zh_CN": "图标提示:",
@@ -163,7 +176,8 @@ translations = {
         "ca": "Descripcions de les icones:",
         "de": "Symbol-Kurzinfos:",
         "uk": "Підказки піктограм:",
-        "ru": "Подсказки значков:"
+        "ru": "Подсказки значков:",
+        "ar": "تلميحات الأيقونات:"
     },
     "Show a name tooltip when hovering dock icons": {
         "zh_CN": "悬停在程序坞图标上时显示名称提示",
@@ -173,7 +187,8 @@ translations = {
         "ca": "Mostra el nom de la icona en passar el ratolí per sobre de les icones del dock",
         "de": "Beim Überfahren der Dock-Symbole einen Namenshinweis anzeigen",
         "uk": "Показувати назву піктограми при наведенні вказівника на піктограми панелі",
-        "ru": "Показывать подсказку с названием при наведении на значки дока"
+        "ru": "Показывать подсказку с названием при наведении на значки дока",
+        "ar": "إظهار تلميح بالاسم عند تمرير المؤشر فوق أيقونات الشريط"
     },
     "Pinned Accordion:": {
         "zh_CN": "固定应用折叠:",
@@ -182,7 +197,8 @@ translations = {
         "fr": "Accordéon des apps épinglées :",
         "ca": "Acordió d'apps fixades:",
         "de": "Angeheftete Apps einklappen:",
-        "uk": "Згортання закріплених програм:"
+        "uk": "Згортання закріплених програм:",
+        "ar": "أكورديون المثبّتات:"
     },
     "Off": {
         "zh_CN": "关闭",
@@ -192,7 +208,8 @@ translations = {
         "ca": "Desactivat",
         "de": "Aus",
         "uk": "Вимкнено",
-        "ru": "Выкл."
+        "ru": "Выкл.",
+        "ar": "إيقاف"
     },
     "Auto-Fit Capacity": {
         "zh_CN": "自动适应容量",
@@ -202,7 +219,8 @@ translations = {
         "ca": "Ajusta a la capacitat",
         "de": "Automatisch an Kapazität anpassen",
         "uk": "Автопідбір за місткістю",
-        "ru": "Автоподбор по месту"
+        "ru": "Автоподбор по месту",
+        "ar": "ملاءمة السعة تلقائيًا"
     },
     "Top Most Used": {
         "zh_CN": "最常用的前 N 个",
@@ -212,7 +230,8 @@ translations = {
         "ca": "Més usades (Top N)",
         "de": "Meistgenutzte (Top N)",
         "uk": "Найуживаніші (Top N)",
-        "ru": "Самые используемые"
+        "ru": "Самые используемые",
+        "ar": "الأكثر استخدامًا"
     },
     "Hide the least used pinned apps behind an expander. Auto-Fit keeps as many as fit on screen, Top Most Used keeps the N most used. Running apps, apps needing attention and apps marked Keep Always Visible always stay. Requires Categorize Items": {
         "zh_CN": "将最少使用的固定应用收起到展开按钮后面。自动适应会保留屏幕能容纳的数量,最常用模式保留最常用的 N 个。正在运行、需要关注或标记为“始终保持可见”的应用始终显示。需要启用“分类项目”",
@@ -221,7 +240,8 @@ translations = {
         "fr": "Masque les apps épinglées les moins utilisées derrière un extenseur. Adapter à la capacité en garde autant que l'écran en contient, Les plus utilisées garde les N plus utilisées. Les apps en cours d'exécution, demandant l'attention ou marquées « Toujours visible » restent toujours. Nécessite Catégoriser les éléments",
         "ca": "Amaga darrere d'un expansor les apps fixades menys usades. Ajusta a la capacitat en conserva tantes com càpiguen a la pantalla, Més usades conserva les N més usades. Les apps en execució, que requereixen atenció o marcades com a «Mantén sempre visible» sempre hi són. Requereix Categoritza elements",
         "de": "Blendet die am wenigsten genutzten angehefteten Apps hinter einem Erweiterungssymbol aus. Automatisch behält so viele, wie auf den Bildschirm passen, Meistgenutzte behält die N meistgenutzten. Laufende Apps, Apps mit Aufmerksamkeitsanforderung und als „Immer sichtbar halten“ markierte Apps bleiben immer sichtbar. Erfordert „Elemente kategorisieren“",
-        "uk": "Приховує найрідше використовувані закріплені програми за кнопкою розгортання. Автопідбір залишає стільки, скільки вміщується на екрані, Найуживаніші залишає N найуживаніших. Запущені програми, програми, що потребують уваги, та позначені «Завжди видима» завжди залишаються. Потрібне «Категоризувати елементи»"
+        "uk": "Приховує найрідше використовувані закріплені програми за кнопкою розгортання. Автопідбір залишає стільки, скільки вміщується на екрані, Найуживаніші залишає N найуживаніших. Запущені програми, програми, що потребують уваги, та позначені «Завжди видима» завжди залишаються. Потрібне «Категоризувати елементи»",
+        "ar": "إخفاء التطبيقات المثبّتة الأقل استخدامًا خلف زر التوسيع. تبقي الملاءمة التلقائية ما يتسع على الشاشة، ويبقي خيار الأكثر استخدامًا أول N تطبيقًا. تبقى التطبيقات قيد التشغيل وتلك التي تطلب الانتباه والمحددة بإبقائها ظاهرة دائمًا. يتطلب تصنيف العناصر"
     },
     "Number of most used pinned apps kept visible": {
         "zh_CN": "保持可见的最常用固定应用数量",
@@ -230,7 +250,8 @@ translations = {
         "fr": "Nombre d'apps épinglées les plus utilisées gardées visibles",
         "ca": "Nombre d'apps fixades més usades que es mantenen visibles",
         "de": "Anzahl der meistgenutzten angehefteten Apps, die sichtbar bleiben",
-        "uk": "Кількість найуживаніших закріплених програм, що залишаються видимими"
+        "uk": "Кількість найуживаніших закріплених програм, що залишаються видимими",
+        "ar": "عدد التطبيقات المثبّتة الأكثر استخدامًا التي تبقى ظاهرة"
     },
     "Keep Always _Visible": {
         "zh_CN": "始终保持可见(_V)",
@@ -240,7 +261,8 @@ translations = {
         "ca": "Mantén sempre _visible",
         "de": "Immer _sichtbar halten",
         "uk": "Завжди _видима",
-        "ru": "Всегда _видимый"
+        "ru": "Всегда _видимый",
+        "ar": "إبقاؤها ظاهرة دائمًا"
     },
     "Collapse pinned apps": {
         "zh_CN": "收起固定应用",
@@ -250,7 +272,8 @@ translations = {
         "ca": "Redueix les apps fixades",
         "de": "Angeheftete Apps einklappen",
         "uk": "Згорнути закріплені програми",
-        "ru": "Свернуть закреплённые приложения"
+        "ru": "Свернуть закреплённые приложения",
+        "ar": "طي التطبيقات المثبّتة"
     },
     "Hidden pinned apps: %d": {
         "zh_CN": "已隐藏的固定应用: %d",
@@ -260,7 +283,8 @@ translations = {
         "ca": "Apps fixades amagades: %d",
         "de": "Ausgeblendete angeheftete Apps: %d",
         "uk": "Приховані закріплені програми: %d",
-        "ru": "Скрытые закреплённые приложения: %d"
+        "ru": "Скрытые закреплённые приложения: %d",
+        "ar": "التطبيقات المثبّتة المخفية: %d"
     },
     "Print app usage ranking": {
         "zh_CN": "打印应用使用排名",
@@ -270,7 +294,8 @@ translations = {
         "ca": "Imprimeix la classificació d'ús d'apps",
         "de": "App-Nutzungsranking ausgeben",
         "uk": "Вивести рейтинг використання програм",
-        "ru": "Вывести рейтинг использования приложений"
+        "ru": "Вывести рейтинг использования приложений",
+        "ar": "طباعة ترتيب استخدام التطبيقات"
     },
     "Print usage score": {
         "zh_CN": "打印使用得分",
@@ -280,7 +305,8 @@ translations = {
         "ca": "Imprimeix la puntuació d'ús",
         "de": "Nutzungswert ausgeben",
         "uk": "Вивести оцінку використання",
-        "ru": "Вывести оценку использования"
+        "ru": "Вывести оценку использования",
+        "ar": "طباعة درجة الاستخدام"
     },
     "Application": {
         "zh_CN": "应用程序",
@@ -290,7 +316,8 @@ translations = {
         "ca": "Aplicació",
         "de": "Anwendung",
         "uk": "Програма",
-        "ru": "Приложение"
+        "ru": "Приложение",
+        "ar": "تطبيق"
     },
     "Application is running (%d windows)": {
         "zh_CN": "应用程序正在运行 (%d 个窗口)",
@@ -300,7 +327,8 @@ translations = {
         "ca": "L'aplicació s'està executant (%d finestres)",
         "de": "Anwendung läuft (%d Fenster)",
         "uk": "Програма запущена (вікон: %d)",
-        "ru": "Приложение запущено (окон: %d)"
+        "ru": "Приложение запущено (окон: %d)",
+        "ar": "التطبيق يعمل (%d نوافذ)"
     },
     "Apply": {
         "zh_CN": "应用",
@@ -310,7 +338,8 @@ translations = {
         "ca": "Aplica",
         "de": "Anwenden",
         "uk": "Застосувати",
-        "ru": "Применить"
+        "ru": "Применить",
+        "ar": "تطبيق"
     },
     "Are you sure you want to delete the theme '%s'?\\nThis will remove it from ~/.local/share/wayplank/themes/.": {
         "zh_CN": "确定要删除主题 '%s' 吗？\\n此操作将从 ~/.local/share/wayplank/themes/ 中移除该主题。",
@@ -320,7 +349,8 @@ translations = {
         "ca": "Segur que voleu suprimir el tema '%s'?\\nS'eliminarà de ~/.local/share/wayplank/themes/.",
         "de": "Möchten Sie das Theme '%s' wirklich löschen?\\nEs wird aus ~/.local/share/wayplank/themes/ entfernt.",
         "uk": "Справді видалити тему '%s'?\\nЇї буде вилучено з ~/.local/share/wayplank/themes/.",
-        "ru": "Удалить тему «%s»?\nОна будет удалена из ~/.local/share/wayplank/themes/."
+        "ru": "Удалить тему «%s»?\nОна будет удалена из ~/.local/share/wayplank/themes/.",
+        "ar": "هل تريد حذف المظهر «%s»؟\\nسيتم حذفه من ~/.local/share/wayplank/themes/."
     },
     "Are you sure you want to log out of this session?": {
         "zh_CN": "确定要退出此会话吗？",
@@ -330,7 +360,8 @@ translations = {
         "ca": "Segur que voleu tancar aquesta sessió?",
         "de": "Möchten Sie sich wirklich von dieser Sitzung abmelden?",
         "uk": "Справді вийти з цього сеансу?",
-        "ru": "Выйти из этого сеанса?"
+        "ru": "Выйти из этого сеанса?",
+        "ar": "هل تريد تسجيل الخروج من هذه الجلسة؟"
     },
     "Are you sure you want to log out of your current session?": {
         "zh_CN": "确定要注销当前会话吗？",
@@ -340,7 +371,8 @@ translations = {
         "ca": "Segur que voleu tancar la sessió actual?",
         "de": "Möchten Sie sich wirklich von Ihrer aktuellen Sitzung abmelden?",
         "uk": "Справді вийти з поточного сеансу?",
-        "ru": "Выйти из текущего сеанса?"
+        "ru": "Выйти из текущего сеанса?",
+        "ar": "هل تريد تسجيل الخروج من جلستك الحالية؟"
     },
     "Are you sure you want to restart your computer?": {
         "zh_CN": "确定要重启计算机吗？",
@@ -350,7 +382,8 @@ translations = {
         "ca": "Segur que voleu reiniciar l'ordinador?",
         "de": "Möchten Sie Ihren Computer wirklich neu starten?",
         "uk": "Справді перезавантажити комп'ютер?",
-        "ru": "Перезагрузить компьютер?"
+        "ru": "Перезагрузить компьютер?",
+        "ar": "هل تريد إعادة تشغيل الحاسوب؟"
     },
     "Are you sure you want to restart your computer? Unsaved changes will be lost.": {
         "zh_CN": "确定要重启计算机吗？未保存的更改将会丢失。",
@@ -360,7 +393,8 @@ translations = {
         "ca": "Segur que voleu reiniciar l'ordinador? Es perdran els canvis no desats.",
         "de": "Möchten Sie Ihren Computer wirklich neu starten? Nicht gespeicherte Änderungen gehen verloren.",
         "uk": "Справді перезавантажити комп'ютер? Незбережені зміни буде втрачено.",
-        "ru": "Перезагрузить компьютер? Несохранённые изменения будут потеряны."
+        "ru": "Перезагрузить компьютер? Несохранённые изменения будут потеряны.",
+        "ar": "هل تريد إعادة تشغيل الحاسوب؟ ستُفقد التغييرات غير المحفوظة."
     },
     "Are you sure you want to shut down your computer?": {
         "zh_CN": "确定要关闭计算机吗？",
@@ -370,7 +404,8 @@ translations = {
         "ca": "Segur que voleu apagar l'ordinador?",
         "de": "Möchten Sie Ihren Computer wirklich herunterfahren?",
         "uk": "Справді вимкнути комп'ютер?",
-        "ru": "Выключить компьютер?"
+        "ru": "Выключить компьютер?",
+        "ar": "هل تريد إيقاف تشغيل الحاسوب؟"
     },
     "Are you sure you want to turn off your computer? Unsaved changes will be lost.": {
         "zh_CN": "确定要关闭计算机吗？未保存的更改将会丢失。",
@@ -380,7 +415,8 @@ translations = {
         "ca": "Segur que voleu apagar l'ordinador? Es perdran els canvis no desats.",
         "de": "Möchten Sie Ihren Computer wirklich ausschalten? Nicht gespeicherte Änderungen gehen verloren.",
         "uk": "Справді вимкнути комп'ютер? Незбережені зміни буде втрачено.",
-        "ru": "Выключить компьютер? Несохранённые изменения будут потеряны."
+        "ru": "Выключить компьютер? Несохранённые изменения будут потеряны.",
+        "ar": "هل تريد إيقاف تشغيل الحاسوب؟ ستُفقد التغييرات غير المحفوظة."
     },
     "Begins icon magnification as the cursor approaches the dock for a fluid, magnetic feel; disable to strictly pass mouse clicks through to windows positioned immediately behind or above the dock": {
         "zh_CN": "当光标靠近停靠栏时提前开始图标放大，带来流畅磁吸手感；禁用后可严格穿透鼠标点击至紧随停靠栏后方或上方的窗口",
@@ -390,7 +426,8 @@ translations = {
         "ca": "Comença l'ampliació de les icones a mesura que el cursor s'acosta al dock per a una sensació fluida i magnètica; inhabiliteu-lo per transmetre estrictament els clics del ratolí a les finestres situades immediatament darrere o a sobre del dock",
         "de": "Beginnt mit der Symbolvergrößerung, sobald sich der Mauszeiger dem Dock nähert, für ein flüssiges, magnetisches Gefühl; deaktivieren, um Mausklicks strikt an Fenster direkt hinter oder über dem Dock weiterzuleiten",
         "uk": "Починає збільшувати значки, коли курсор наближається до панелі, створюючи плавне магнітне відчуття; вимкніть, щоб точно передавати клацання миші вікнам, розташованим безпосередньо позаду або над панеллю",
-        "ru": "Начинает увеличение значков при приближении курсора к доку для плавного «магнитного» эффекта; отключите, чтобы щелчки мыши строго проходили к окнам, расположенным сразу за доком или над ним"
+        "ru": "Начинает увеличение значков при приближении курсора к доку для плавного «магнитного» эффекта; отключите, чтобы щелчки мыши строго проходили к окнам, расположенным сразу за доком или над ним",
+        "ar": "يبدأ تكبير الأيقونات عند اقتراب المؤشر من الشريط لحركة سلسة؛ أوقفه لتمرير نقرات الفأرة مباشرة إلى النوافذ الواقعة خلف الشريط أو فوقه"
     },
     "Back": {
         "zh_CN": "返回",
@@ -400,7 +437,8 @@ translations = {
         "ca": "Enrere",
         "de": "Zurück",
         "uk": "Назад",
-        "ru": "Назад"
+        "ru": "Назад",
+        "ar": "رجوع"
     },
     "Battery": {
         "zh_CN": "电池",
@@ -410,7 +448,8 @@ translations = {
         "ca": "Bateria",
         "de": "Akku",
         "uk": "Акумулятор",
-        "ru": "Батарея"
+        "ru": "Батарея",
+        "ar": "البطارية"
     },
     "Battery: %d%% (%s)": {
         "zh_CN": "电池: %d%% (%s)",
@@ -420,7 +459,8 @@ translations = {
         "ca": "Bateria: %d%% (%s)",
         "de": "Akku: %d%% (%s)",
         "uk": "Акумулятор: %d%% (%s)",
-        "ru": "Батарея: %d%% (%s)"
+        "ru": "Батарея: %d%% (%s)",
+        "ar": "البطارية: %d%% (%s)"
     },
     "Battery: %d%% (Charging)": {
         "zh_CN": "电池: %d%% (充电中)",
@@ -430,7 +470,8 @@ translations = {
         "ca": "Bateria: %d%% (Carregant)",
         "de": "Akku: %d%% (Lädt)",
         "uk": "Акумулятор: %d%% (заряджається)",
-        "ru": "Батарея: %d%% (заряжается)"
+        "ru": "Батарея: %d%% (заряжается)",
+        "ar": "البطارية: %d%% (قيد الشحن)"
     },
     "Battery: %d%% (Full)": {
         "zh_CN": "电池: %d%% (充满)",
@@ -440,7 +481,8 @@ translations = {
         "ca": "Bateria: %d%% (Plena)",
         "de": "Akku: %d%% (Voll)",
         "uk": "Акумулятор: %d%% (повний)",
-        "ru": "Батарея: %d%% (полностью заряжена)"
+        "ru": "Батарея: %d%% (полностью заряжена)",
+        "ar": "البطارية: %d%% (مكتملة)"
     },
     "Brightness: %d%%": {
         "zh_CN": "屏幕亮度: %d%%",
@@ -450,7 +492,8 @@ translations = {
         "ca": "Brillantor: %d%%",
         "de": "Helligkeit: %d%%",
         "uk": "Яскравість: %d%%",
-        "ru": "Яркость: %d%%"
+        "ru": "Яркость: %d%%",
+        "ar": "السطوع: %d%%"
     },
     "Calendar": {
         "zh_CN": "日历",
@@ -460,7 +503,8 @@ translations = {
         "ca": "Calendari",
         "de": "Kalender",
         "uk": "Календар",
-        "ru": "Календарь"
+        "ru": "Календарь",
+        "ar": "التقويم"
     },
     "Cancel": {
         "zh_CN": "取消",
@@ -470,7 +514,8 @@ translations = {
         "ca": "Cancel·la",
         "de": "Abbrechen",
         "uk": "Скасувати",
-        "ru": "Отмена"
+        "ru": "Отмена",
+        "ar": "إلغاء"
     },
     "Capture Active Window": {
         "zh_CN": "截取活动窗口",
@@ -480,7 +525,8 @@ translations = {
         "ca": "Captura la finestra activa",
         "de": "Aktives Fenster aufnehmen",
         "uk": "Захопити активне вікно",
-        "ru": "Снимок активного окна"
+        "ru": "Снимок активного окна",
+        "ar": "التقاط النافذة النشطة"
     },
     "Capture Area / Rectangular...": {
         "zh_CN": "截取选定区域...",
@@ -490,7 +536,8 @@ translations = {
         "ca": "Captura una àrea / rectangular...",
         "de": "Bereich/Rechteck aufnehmen...",
         "uk": "Захопити область / прямокутник...",
-        "ru": "Снимок области / прямоугольника..."
+        "ru": "Снимок области / прямоугольника...",
+        "ar": "التقاط منطقة محددة..."
     },
     "Capture Entire Screen": {
         "zh_CN": "截取全屏",
@@ -500,7 +547,8 @@ translations = {
         "ca": "Captura tota la pantalla",
         "de": "Gesamten Bildschirm aufnehmen",
         "uk": "Захопити весь екран",
-        "ru": "Снимок всего экрана"
+        "ru": "Снимок всего экрана",
+        "ar": "التقاط الشاشة بالكامل"
     },
     "Change Icon - %s": {
         "zh_CN": "更改图标 - %s",
@@ -510,7 +558,8 @@ translations = {
         "ca": "Canvia la icona - %s",
         "de": "Symbol ändern - %s",
         "uk": "Змінити піктограму — %s",
-        "ru": "Сменить значок - %s"
+        "ru": "Сменить значок - %s",
+        "ar": "تغيير الأيقونة - %s"
     },
     "Change _Icon...": {
         "zh_CN": "更改图标(_I)...",
@@ -520,7 +569,8 @@ translations = {
         "ca": "Canvia la _icona...",
         "de": "_Symbol ändern...",
         "uk": "Змінити _піктограму...",
-        "ru": "Сменить _значок..."
+        "ru": "Сменить _значок...",
+        "ar": "تغيير الأيقونة..."
     },
     "Rename _Shortcut...": {
         "zh_CN": "重命名快捷方式(_S)...",
@@ -530,7 +580,8 @@ translations = {
         "ca": "Canvia el nom de l'_accés directe...",
         "de": "_Verknüpfung umbenennen...",
         "uk": "Перейменувати _ярлик...",
-        "ru": "Переименовать _ярлык..."
+        "ru": "Переименовать _ярлык...",
+        "ar": "إعادة تسمية الاختصار..."
     },
     "Rename Shortcut": {
         "zh_CN": "重命名快捷方式",
@@ -540,7 +591,8 @@ translations = {
         "ca": "Canvia el nom de l'accés directe",
         "de": "Verknüpfung umbenennen",
         "uk": "Перейменувати ярлик",
-        "ru": "Переименовать ярлык"
+        "ru": "Переименовать ярлык",
+        "ar": "إعادة تسمية الاختصار"
     },
     "Custom display name:": {
         "zh_CN": "自定义显示名称：",
@@ -550,7 +602,8 @@ translations = {
         "ca": "Nom mostrat personalitzat:",
         "de": "Benutzerdefinierter Anzeigename:",
         "uk": "Власна назва для відображення:",
-        "ru": "Отображаемое имя:"
+        "ru": "Отображаемое имя:",
+        "ar": "اسم عرض مخصص:"
     },
     "Default: %s": {
         "zh_CN": "默认：%s",
@@ -560,7 +613,8 @@ translations = {
         "ca": "Per defecte: %s",
         "de": "Standard: %s",
         "uk": "Типово: %s",
-        "ru": "По умолчанию: %s"
+        "ru": "По умолчанию: %s",
+        "ar": "الافتراضي: %s"
     },
     "Reset _Default": {
         "zh_CN": "恢复默认(_D)",
@@ -570,7 +624,8 @@ translations = {
         "ca": "Restableix per _defecte",
         "de": "_Standard wiederherstellen",
         "uk": "Скинути до _типового",
-        "ru": "Сбросить по _умолчанию"
+        "ru": "Сбросить по _умолчанию",
+        "ar": "إعادة التعيين للافتراضي"
     },
     "_Rename": {
         "zh_CN": "重命名(_R)",
@@ -580,7 +635,8 @@ translations = {
         "ca": "_Canvia el nom",
         "de": "_Umbenennen",
         "uk": "_Перейменувати",
-        "ru": "_Переименовать"
+        "ru": "_Переименовать",
+        "ar": "إعادة تسمية"
     },
     "Checking weather...": {
         "zh_CN": "正在获取天气...",
@@ -590,7 +646,8 @@ translations = {
         "ca": "S'està comprovant el temps...",
         "de": "Wetter wird geprüft...",
         "uk": "Перевірка погоди...",
-        "ru": "Проверка погоды..."
+        "ru": "Проверка погоды...",
+        "ar": "جارٍ التحقق من الطقس..."
     },
     "Choose a custom image file (PNG, SVG, ICO) from disk": {
         "zh_CN": "从磁盘选择自定义图像文件 (PNG, SVG, ICO)",
@@ -600,7 +657,8 @@ translations = {
         "ca": "Trieu una imatge personalitzada (PNG, SVG, ICO) del disc",
         "de": "Benutzerdefinierte Bilddatei (PNG, SVG, ICO) vom Datenträger auswählen",
         "uk": "Виберіть власний файл зображення (PNG, SVG, ICO) на диску",
-        "ru": "Выбор собственного файла изображения (PNG, SVG, ICO) на диске"
+        "ru": "Выбор собственного файла изображения (PNG, SVG, ICO) на диске",
+        "ar": "اختيار ملف صورة مخصص (PNG، SVG، ICO) من القرص"
     },
     "Choose system icon or custom image for any launcher or folder drawer": {
         "zh_CN": "为启动器或文件夹抽屉选择系统图标或自定义图像",
@@ -610,7 +668,8 @@ translations = {
         "ca": "Trieu una icona de sistema o imatge per a llançadors o carpetes",
         "de": "Systemsymbol oder benutzerdefiniertes Bild für jeden Starter oder Ordner auswählen",
         "uk": "Виберіть системну піктограму або власне зображення для будь-якого запускача чи шухляди-теки",
-        "ru": "Выбор системного значка или собственного изображения для любого значка запуска или выдвижной папки"
+        "ru": "Выбор системного значка или собственного изображения для любого значка запуска или выдвижной папки",
+        "ar": "اختيار أيقونة نظام أو صورة مخصصة لأي مشغّل أو درج مجلد"
     },
     "City / Location:": {
         "zh_CN": "城市 / 位置:",
@@ -620,7 +679,8 @@ translations = {
         "ca": "Ciutat / Ubicació:",
         "de": "Stadt / Standort:",
         "uk": "Місто / місцезнаходження:",
-        "ru": "Город / местоположение:"
+        "ru": "Город / местоположение:",
+        "ar": "المدينة / الموقع:"
     },
     "Clear location (re-detect via IP)": {
         "zh_CN": "清除位置 (重新通过 IP 检测)",
@@ -630,7 +690,8 @@ translations = {
         "ca": "Neteja la ubicació (redetecta per IP)",
         "de": "Standort löschen (erneut über IP ermitteln)",
         "uk": "Очистити місцезнаходження (визначити повторно за IP)",
-        "ru": "Очистить местоположение (определить заново по IP)"
+        "ru": "Очистить местоположение (определить заново по IP)",
+        "ar": "مسح الموقع (إعادة الكشف عبر IP)"
     },
     "Clear sky": {
         "zh_CN": "晴朗",
@@ -640,7 +701,8 @@ translations = {
         "ca": "Cel serè",
         "de": "Klarer Himmel",
         "uk": "Ясно",
-        "ru": "Ясно"
+        "ru": "Ясно",
+        "ar": "سماء صافية"
     },
     "Click to expand": {
         "zh_CN": "点击展开",
@@ -650,7 +712,8 @@ translations = {
         "ca": "Feu clic per expandir",
         "de": "Klicken zum Erweitern",
         "uk": "Натисніть, щоб розгорнути",
-        "ru": "Нажмите, чтобы развернуть"
+        "ru": "Нажмите, чтобы развернуть",
+        "ar": "اضغط للتوسيع"
     },
     "Clock": {
         "zh_CN": "时钟",
@@ -660,7 +723,8 @@ translations = {
         "ca": "Rellotge",
         "de": "Uhr",
         "uk": "Годинник",
-        "ru": "Часы"
+        "ru": "Часы",
+        "ar": "الساعة"
     },
     "Close": {
         "zh_CN": "关闭",
@@ -670,7 +734,8 @@ translations = {
         "ca": "Tanca",
         "de": "Schließen",
         "uk": "Закрити",
-        "ru": "Закрыть"
+        "ru": "Закрыть",
+        "ar": "إغلاق"
     },
     "Close _All": {
         "zh_CN": "全部关闭(_A)",
@@ -680,7 +745,8 @@ translations = {
         "ca": "Tanca-ho _tot",
         "de": "_Alle schließen",
         "uk": "Закрити _всі",
-        "ru": "Закрыть _все"
+        "ru": "Закрыть _все",
+        "ar": "إغلاق الكل"
     },
     "Confirm Session Action": {
         "zh_CN": "确认会话操作",
@@ -690,7 +756,8 @@ translations = {
         "ca": "Confirma l'acció de la sessió",
         "de": "Sitzungsaktion bestätigen",
         "uk": "Підтвердьте дію із сеансом",
-        "ru": "Подтверждение действия сеанса"
+        "ru": "Подтверждение действия сеанса",
+        "ar": "تأكيد إجراء الجلسة"
     },
     "Connected": {
         "zh_CN": "已连接",
@@ -700,7 +767,8 @@ translations = {
         "ca": "Connectat",
         "de": "Verbunden",
         "uk": "Підключено",
-        "ru": "Подключено"
+        "ru": "Подключено",
+        "ar": "متصل"
     },
     "Controls where the Preferences icon and system control menu appear on the dock": {
         "zh_CN": "控制偏好设置图标及系统控制菜单在停靠栏上的显示位置",
@@ -710,7 +778,8 @@ translations = {
         "ca": "Controla on apareixen la icona de Preferències i el menú de control del sistema al dock",
         "de": "Steuert, wo das Einstellungssymbol und das Systemsteuerungsmenü im Dock angezeigt werden",
         "uk": "Визначає, де на доці показуються піктограма параметрів та системне меню керування",
-        "ru": "Определяет, где в доке располагаются значок параметров и системное меню"
+        "ru": "Определяет, где в доке располагаются значок параметров и системное меню",
+        "ar": "يتحكم في موضع أيقونة التفضيلات وقائمة التحكم بالنظام على الشريط"
     },
     "Copy _IP Address": {
         "zh_CN": "复制 IP 地址(_I)",
@@ -720,7 +789,8 @@ translations = {
         "ca": "Copia l'adreça _IP",
         "de": "_IP-Adresse kopieren",
         "uk": "Копіювати _IP-адресу",
-        "ru": "Копировать _IP-адрес"
+        "ru": "Копировать _IP-адрес",
+        "ar": "نسخ عنوان IP"
     },
     "Ctrl + Alt + Shift + Right Click": {
         "zh_CN": "Ctrl + Alt + Shift + 右键单击",
@@ -730,7 +800,8 @@ translations = {
         "ca": "Ctrl + Alt + Maj + Clic dret",
         "de": "Strg + Alt + Umschalt + Rechtsklick",
         "uk": "Ctrl + Alt + Shift + клацання правою кнопкою",
-        "ru": "Ctrl + Alt + Shift + правый щелчок"
+        "ru": "Ctrl + Alt + Shift + правый щелчок",
+        "ar": "Ctrl + Alt + Shift + نقرة يمنى"
     },
     "Ctrl + Mouse Scroll Down": {
         "zh_CN": "Ctrl + 滚轮向下",
@@ -740,7 +811,8 @@ translations = {
         "ca": "Ctrl + Roda avall",
         "de": "Strg + Mausrad nach unten",
         "uk": "Ctrl + прокручування колеса вниз",
-        "ru": "Ctrl + прокрутка вниз"
+        "ru": "Ctrl + прокрутка вниз",
+        "ar": "Ctrl + تمرير الفأرة لأسفل"
     },
     "Ctrl + Mouse Scroll Up": {
         "zh_CN": "Ctrl + 滚轮向上",
@@ -750,7 +822,8 @@ translations = {
         "ca": "Ctrl + Roda amunt",
         "de": "Strg + Mausrad nach oben",
         "uk": "Ctrl + прокручування колеса вгору",
-        "ru": "Ctrl + прокрутка вверх"
+        "ru": "Ctrl + прокрутка вверх",
+        "ar": "Ctrl + تمرير الفأرة لأعلى"
     },
     "Ctrl + Right Click": {
         "zh_CN": "Ctrl + 右键单击",
@@ -760,7 +833,8 @@ translations = {
         "ca": "Ctrl + Clic dret",
         "de": "Strg + Rechtsklick",
         "uk": "Ctrl + клацання правою кнопкою",
-        "ru": "Ctrl + правый щелчок"
+        "ru": "Ctrl + правый щелчок",
+        "ar": "Ctrl + نقرة يمنى"
     },
     "Cycle between all open windows of this application": {
         "zh_CN": "在当前应用程序的所有打开窗口之间循环切换",
@@ -770,7 +844,8 @@ translations = {
         "ca": "Alterna entre totes les finestres obertes d'aquesta aplicació",
         "de": "Zwischen allen geöffneten Fenstern dieser Anwendung wechseln",
         "uk": "Перемикатися між усіма відкритими вікнами цієї програми",
-        "ru": "Переключение между всеми открытыми окнами этого приложения"
+        "ru": "Переключение между всеми открытыми окнами этого приложения",
+        "ar": "التنقل بين جميع النوافذ المفتوحة لهذا التطبيق"
     },
     "Decrease dock icon size dynamically in real-time": {
         "zh_CN": "实时动态缩小 Dock 图标大小",
@@ -780,7 +855,8 @@ translations = {
         "ca": "Redueix dinàmicament la mida de les icones en temps real",
         "de": "Dock-Symbolgröße dynamisch in Echtzeit verringern",
         "uk": "Динамічно зменшувати розмір піктограм дока в реальному часі",
-        "ru": "Уменьшение размера значков дока в реальном времени"
+        "ru": "Уменьшение размера значков дока в реальном времени",
+        "ar": "تصغير حجم أيقونات الشريط فورًا"
     },
     "Dedicated Icon (on dock)": {
         "zh_CN": "专属图标 (停靠栏常驻)",
@@ -790,7 +866,8 @@ translations = {
         "ca": "Icona Dedicada (al dock)",
         "de": "Eigenes Symbol (im Dock)",
         "uk": "Окрема піктограма (на доці)",
-        "ru": "Отдельный значок (в доке)"
+        "ru": "Отдельный значок (в доке)",
+        "ar": "أيقونة مستقلة (على الشريط)"
     },
     "Delete user theme '%s'": {
         "zh_CN": "删除用户主题 '%s'",
@@ -800,7 +877,8 @@ translations = {
         "ca": "Suprimeix el tema d'usuari '%s'",
         "de": "Benutzer-Theme '%s' löschen",
         "uk": "Видалити користувацьку тему '%s'",
-        "ru": "Удалить пользовательскую тему «%s»"
+        "ru": "Удалить пользовательскую тему «%s»",
+        "ar": "حذف مظهر المستخدم «%s»"
     },
     "Detecting location...": {
         "zh_CN": "正在定位...",
@@ -810,7 +888,8 @@ translations = {
         "ca": "S'està detectant la ubicació...",
         "de": "Standort wird ermittelt...",
         "uk": "Визначення місцезнаходження...",
-        "ru": "Определение местоположения..."
+        "ru": "Определение местоположения...",
+        "ar": "جارٍ تحديد الموقع..."
     },
     "Developer _Tools": {
         "zh_CN": "开发者工具(_T)",
@@ -820,7 +899,8 @@ translations = {
         "ca": "Eines de _desenvolupament",
         "de": "Entwickler_werkzeuge",
         "uk": "_Засоби розробника",
-        "ru": "Инструменты _разработчика"
+        "ru": "Инструменты _разработчика",
+        "ar": "أدوات المطور"
     },
     "Device '%s' has been safely unmounted.": {
         "zh_CN": "设备 '%s' 已成功安全卸载。",
@@ -830,7 +910,8 @@ translations = {
         "ca": "El dispositiu '%s' s'ha desmuntat de manera segura.",
         "de": "Gerät '%s' wurde sicher ausgehängt.",
         "uk": "Пристрій '%s' безпечно відключено.",
-        "ru": "Устройство «%s» безопасно отключено."
+        "ru": "Устройство «%s» безопасно отключено.",
+        "ar": "أُخرج الجهاز «%s» بأمان."
     },
     "Digital Clock": {
         "zh_CN": "数字时钟",
@@ -840,7 +921,8 @@ translations = {
         "ca": "Rellotge digital",
         "de": "Digitale Uhr",
         "uk": "Цифровий годинник",
-        "ru": "Цифровые часы"
+        "ru": "Цифровые часы",
+        "ar": "ساعة رقمية"
     },
     "Display floating Cairo preview cards with live window thumbnails": {
         "zh_CN": "展开悬浮 Cairo 多窗口平铺卡片与实时缩略图",
@@ -850,7 +932,8 @@ translations = {
         "ca": "Mostra targetes de previsualització Cairo flotants amb miniatures en viu",
         "de": "Schwebende Cairo-Vorschaukarten mit Live-Fensterminiaturen anzeigen",
         "uk": "Показувати плаваючі картки попереднього перегляду Cairo з живими мініатюрами вікон",
-        "ru": "Показ всплывающих карточек Cairo с живыми миниатюрами окон"
+        "ru": "Показ всплывающих карточек Cairo с живыми миниатюрами окон",
+        "ar": "عرض بطاقات معاينة عائمة بمعاينات حية للنوافذ"
     },
     "Do Not Disturb": {
         "zh_CN": "请勿打扰",
@@ -860,7 +943,8 @@ translations = {
         "ca": "No molesteu",
         "de": "Nicht stören",
         "uk": "Не турбувати",
-        "ru": "Не беспокоить"
+        "ru": "Не беспокоить",
+        "ar": "عدم الإزعاج"
     },
     "Docklet": {
         "zh_CN": "Docklet 插件",
@@ -870,7 +954,8 @@ translations = {
         "ca": "Docklet",
         "de": "Docklet",
         "uk": "Докліт",
-        "ru": "Доклет"
+        "ru": "Доклет",
+        "ar": "أداة شريط"
     },
     "Docklets": {
         "zh_CN": "插件 / Docklets",
@@ -880,7 +965,8 @@ translations = {
         "ca": "Docklets",
         "de": "Docklets",
         "uk": "Докліти",
-        "ru": "Доклеты"
+        "ru": "Доклеты",
+        "ar": "أدوات الشريط"
     },
     "Docklets Only": {
         "zh_CN": "仅小部件",
@@ -890,7 +976,8 @@ translations = {
         "ca": "Només Docklets",
         "de": "Nur Docklets",
         "uk": "Лише докліти",
-        "ru": "Только доклеты"
+        "ru": "Только доклеты",
+        "ar": "أدوات الشريط فقط"
     },
     "Docklets Only (with fallback)": {
         "zh_CN": "仅小部件 (带回退)",
@@ -900,7 +987,8 @@ translations = {
         "ca": "Només Docklets (amb reserva)",
         "de": "Nur Docklets (mit Ausweichoption)",
         "uk": "Лише докліти (з запасним варіантом)",
-        "ru": "Только доклеты (с запасным вариантом)"
+        "ru": "Только доклеты (с запасным вариантом)",
+        "ar": "أدوات الشريط فقط (مع بديل)"
     },
     "Drag & Drop": {
         "zh_CN": "拖拽交互 (Drag & Drop)",
@@ -910,7 +998,8 @@ translations = {
         "ca": "Arrossega i deixa anar",
         "de": "Drag & Drop",
         "uk": "Перетягування",
-        "ru": "Перетаскивание"
+        "ru": "Перетаскивание",
+        "ar": "السحب والإفلات"
     },
     "Drag icon along dock (Categorized)": {
         "zh_CN": "沿停靠栏拖动图标 (分类排序模式)",
@@ -920,7 +1009,8 @@ translations = {
         "ca": "Arrossega la icona pel dock (Categoritzat)",
         "de": "Symbol entlang des Docks ziehen (Kategorisiert)",
         "uk": "Перетягування піктограми вздовж дока (за категоріями)",
-        "ru": "Перетаскивание значка вдоль дока (по категориям)"
+        "ru": "Перетаскивание значка вдоль дока (по категориям)",
+        "ar": "سحب الأيقونة على الشريط (مصنّف)"
     },
     "Drag icon along dock (Free Mode)": {
         "zh_CN": "沿停靠栏拖动图标 (自由排序模式)",
@@ -930,7 +1020,8 @@ translations = {
         "ca": "Arrossega la icona pel dock (Mode lliure)",
         "de": "Symbol entlang des Docks ziehen (Freier Modus)",
         "uk": "Перетягування піктограми вздовж дока (вільний режим)",
-        "ru": "Перетаскивание значка вдоль дока (свободный режим)"
+        "ru": "Перетаскивание значка вдоль дока (свободный режим)",
+        "ar": "سحب الأيقونة على الشريط (حر)"
     },
     "Drag icon off dock": {
         "zh_CN": "将图标拖出停靠栏",
@@ -940,7 +1031,8 @@ translations = {
         "ca": "Arrossega la icona fora del dock",
         "de": "Symbol aus dem Dock ziehen",
         "uk": "Перетягнути піктограму за межі дока",
-        "ru": "Перетаскивание значка за пределы дока"
+        "ru": "Перетаскивание значка за пределы дока",
+        "ar": "سحب الأيقونة خارج الشريط"
     },
     "Drawer stays open during menus & dialogs; full countdown (0.5s–20s) restarts on close": {
         "zh_CN": "菜单与弹窗激活期间抽屉保持常开；弹窗关闭后完整倒计时 (0.5s–20s) 自动重启",
@@ -950,7 +1042,8 @@ translations = {
         "ca": "El calaix es manté obert durant menús i diàlegs; el compte enrere complet (0,5s–20s) es reinicia en tancar",
         "de": "Die Schublade bleibt während Menüs und Dialogen geöffnet; der vollständige Countdown (0,5 s–20 s) startet nach dem Schließen neu",
         "uk": "Шухляда залишається відкритою під час меню та діалогів; повний відлік (0,5–20 с) починається знову після закриття",
-        "ru": "Панель остаётся открытой во время меню и диалогов; полный отсчёт (0,5–20 с) перезапускается после закрытия"
+        "ru": "Панель остаётся открытой во время меню и диалогов; полный отсчёт (0,5–20 с) перезапускается после закрытия",
+        "ar": "يبقى الدرج مفتوحًا أثناء القوائم ومربعات الحوار؛ ويعاد العد التنازلي (0.5–20 ثانية) عند الإغلاق"
     },
     "Drizzle": {
         "zh_CN": "毛毛雨",
@@ -960,7 +1053,8 @@ translations = {
         "ca": "Plugim",
         "de": "Nieselregen",
         "uk": "Мряка",
-        "ru": "Морось"
+        "ru": "Морось",
+        "ar": "رذاذ"
     },
     "Drop .desktop or folder": {
         "zh_CN": "拖放 .desktop 启动器或文件夹",
@@ -970,7 +1064,8 @@ translations = {
         "ca": "Deixa anar .desktop o carpeta",
         "de": ".desktop-Datei oder Ordner ablegen",
         "uk": "Перетягніть .desktop або теку",
-        "ru": "Бросить .desktop или папку"
+        "ru": "Бросить .desktop или папку",
+        "ar": "أفلت ملف .desktop أو مجلدًا"
     },
     "Drop applications or files here": {
         "zh_CN": "拖放应用或文件至此",
@@ -980,7 +1075,8 @@ translations = {
         "ca": "Deixeu anar aplicacions o fitxers aquí",
         "de": "Anwendungen oder Dateien hier ablegen",
         "uk": "Перетягніть сюди програми чи файли",
-        "ru": "Перетащите сюда приложения или файлы"
+        "ru": "Перетащите сюда приложения или файлы",
+        "ar": "أفلت التطبيقات أو الملفات هنا"
     },
     "Drop file on app icon": {
         "zh_CN": "拖放文件至应用图标",
@@ -990,7 +1086,8 @@ translations = {
         "ca": "Deixa anar fitxer sobre la icona",
         "de": "Datei auf Anwendungssymbol ablegen",
         "uk": "Перетягніть файл на піктограму програми",
-        "ru": "Бросить файл на значок приложения"
+        "ru": "Бросить файл на значок приложения",
+        "ar": "إفلات ملف على أيقونة التطبيق"
     },
     "Drop http:// or https:// URL onto browser icon to open in new tab": {
         "zh_CN": "将 http:// 或 https:// 网址拖放至浏览器图标直接在新标签页中打开",
@@ -1000,7 +1097,8 @@ translations = {
         "ca": "Deixa anar un URL http:// o https:// a la icona del navegador per obrir-lo en una pestanya nova",
         "de": "Eine http://- oder https://-Adresse auf das Browsersymbol ziehen, um sie in einem neuen Tab zu öffnen",
         "uk": "Перетягніть URL http:// або https:// на піктограму браузера, щоб відкрити в новій вкладці",
-        "ru": "Бросьте адрес http:// или https:// на значок браузера, чтобы открыть его в новой вкладке"
+        "ru": "Бросьте адрес http:// или https:// на значок браузера, чтобы открыть его в новой вкладке",
+        "ar": "أفلت رابط http:// أو https:// على أيقونة المتصفح لفتحه في تبويب جديد"
     },
     "Drop to add to dock": {
         "zh_CN": "松手固定至 Dock",
@@ -1010,7 +1108,8 @@ translations = {
         "ca": "Deixa anar per afegir al dock",
         "de": "Ablegen, um zum Dock hinzuzufügen",
         "uk": "Відпустіть, щоб додати до дока",
-        "ru": "Перетащите, чтобы добавить в док"
+        "ru": "Перетащите, чтобы добавить в док",
+        "ar": "أفلت للإضافة إلى الشريط"
     },
     "Drop to copy into %s": {
         "zh_CN": "松手复制到 %s",
@@ -1020,7 +1119,8 @@ translations = {
         "ca": "Deixa anar per copiar a %s",
         "de": "Ablegen, um nach %s zu kopieren",
         "uk": "Відпустіть, щоб скопіювати до %s",
-        "ru": "Перетащите, чтобы скопировать в %s"
+        "ru": "Перетащите, чтобы скопировать в %s",
+        "ar": "أفلت للنسخ إلى %s"
     },
     "Drop to open with %s": {
         "zh_CN": "松手使用 %s 打开",
@@ -1030,7 +1130,8 @@ translations = {
         "ca": "Deixa anar per obrir amb %s",
         "de": "Ablegen, um mit %s zu öffnen",
         "uk": "Відпустіть, щоб відкрити в %s",
-        "ru": "Перетащите, чтобы открыть в %s"
+        "ru": "Перетащите, чтобы открыть в %s",
+        "ar": "أفلت للفتح باستخدام %s"
     },
     "Drop web URL on browser": {
         "zh_CN": "拖放网页 URL 至浏览器",
@@ -1040,7 +1141,8 @@ translations = {
         "ca": "Deixa anar URL web al navegador",
         "de": "Web-URL auf Browser ablegen",
         "uk": "Перетягніть веб-адресу на браузер",
-        "ru": "Бросить веб-адрес на браузер"
+        "ru": "Бросить веб-адрес на браузер",
+        "ar": "إفلات رابط ويب على المتصفح"
     },
     "Dynamic Counterpart Swapping": {
         "zh_CN": "动态明暗对偶主题切换",
@@ -1050,7 +1152,8 @@ translations = {
         "ca": "Canvi dinàmic clar/fosc",
         "de": "Dynamischer Wechsel zwischen Hell- und Dunkelmodus",
         "uk": "Динамічне перемикання світлої/темної теми",
-        "ru": "Динамическая замена парной темы"
+        "ru": "Динамическая замена парной темы",
+        "ar": "تبديل تلقائي للمكافئ"
     },
     "Dynamic zoom, overflow scrolling, theme management and developer tools": {
         "zh_CN": "动态悬浮缩放、超限平滑翻页、实时主题管理器与开发者调试工具",
@@ -1060,7 +1163,8 @@ translations = {
         "ca": "Zoom dinàmic, desplaçament per desbordament, gestió de temes i eines de desenvolupador",
         "de": "Dynamischer Zoom, Überlauf-Scrollen, Theme-Verwaltung und Entwicklerwerkzeuge",
         "uk": "Динамічне масштабування, прокручування при переповненні, керування темами та засоби розробника",
-        "ru": "Динамическое масштабирование, прокрутка при переполнении, управление темами и инструменты разработчика"
+        "ru": "Динамическое масштабирование, прокрутка при переполнении, управление темами и инструменты разработчика",
+        "ar": "تكبير ديناميكي، تمرير عند الامتلاء، إدارة المظاهر وأدوات المطور"
     },
     "Eject '%s'": {
         "zh_CN": "弹出 '%s'",
@@ -1070,7 +1174,8 @@ translations = {
         "ca": "Expulsa '%s'",
         "de": "'%s' auswerfen",
         "uk": "Витягти '%s'",
-        "ru": "Извлечь «%s»"
+        "ru": "Извлечь «%s»",
+        "ar": "إخراج «%s»"
     },
     "Eject All Devices": {
         "zh_CN": "弹出所有设备",
@@ -1080,7 +1185,8 @@ translations = {
         "ca": "Expulsa tots els dispositius",
         "de": "Alle Geräte auswerfen",
         "uk": "Витягти всі пристрої",
-        "ru": "Извлечь все устройства"
+        "ru": "Извлечь все устройства",
+        "ar": "إخراج كل الأجهزة"
     },
     "Empty": {
         "zh_CN": "空",
@@ -1090,7 +1196,8 @@ translations = {
         "ca": "Buit",
         "de": "Leer",
         "uk": "Порожньо",
-        "ru": "Пусто"
+        "ru": "Пусто",
+        "ar": "فارغ"
     },
     "Empty Folder": {
         "zh_CN": "空文件夹",
@@ -1100,7 +1207,8 @@ translations = {
         "ca": "Carpeta buida",
         "de": "Leerer Ordner",
         "uk": "Порожня тека",
-        "ru": "Пустая папка"
+        "ru": "Пустая папка",
+        "ar": "مجلد فارغ"
     },
     "Ethernet: %s": {
         "zh_CN": "有线网络: %s",
@@ -1110,7 +1218,8 @@ translations = {
         "ca": "Ethernet: %s",
         "de": "Ethernet: %s",
         "uk": "Ethernet: %s",
-        "ru": "Ethernet: %s"
+        "ru": "Ethernet: %s",
+        "ar": "إيثرنت: %s"
     },
     "Ethernet: %s - %s": {
         "zh_CN": "有线网络: %s - %s",
@@ -1120,7 +1229,8 @@ translations = {
         "ca": "Ethernet: %s - %s",
         "de": "Ethernet: %s - %s",
         "uk": "Ethernet: %s - %s",
-        "ru": "Ethernet: %s - %s"
+        "ru": "Ethernet: %s - %s",
+        "ar": "إيثرنت: %s - %s"
     },
     "Virtual: %s": {
         "zh_CN": "虚拟网络: %s",
@@ -1130,7 +1240,8 @@ translations = {
         "ca": "Virtual: %s",
         "de": "Virtuell: %s",
         "uk": "Віртуальна: %s",
-        "ru": "Виртуальная: %s"
+        "ru": "Виртуальная: %s",
+        "ar": "افتراضي: %s"
     },
     "Virtual: %s - %s": {
         "zh_CN": "虚拟网络: %s - %s",
@@ -1140,7 +1251,8 @@ translations = {
         "ca": "Virtual: %s - %s",
         "de": "Virtuell: %s - %s",
         "uk": "Віртуальна: %s - %s",
-        "ru": "Виртуальная: %s - %s"
+        "ru": "Виртуальная: %s - %s",
+        "ar": "افتراضي: %s - %s"
     },
     "Gateway": {
         "zh_CN": "网关",
@@ -1150,7 +1262,8 @@ translations = {
         "ca": "Passarel·la",
         "de": "Gateway",
         "uk": "Шлюз",
-        "ru": "Шлюз"
+        "ru": "Шлюз",
+        "ar": "البوابة"
     },
     "Click to copy IP address": {
         "zh_CN": "点击复制 IP 地址",
@@ -1160,7 +1273,8 @@ translations = {
         "ca": "Fes clic per copiar l'adreça IP",
         "de": "Klicken, um die IP-Adresse zu kopieren",
         "uk": "Натисніть, щоб скопіювати IP-адресу",
-        "ru": "Нажмите, чтобы скопировать IP-адрес"
+        "ru": "Нажмите, чтобы скопировать IP-адрес",
+        "ar": "اضغط لنسخ عنوان IP"
     },
     "Feels like %d%s": {
         "zh_CN": "体感温度 %d%s",
@@ -1170,7 +1284,8 @@ translations = {
         "ca": "Sensació de %d%s",
         "de": "Gefühlt %d%s",
         "uk": "Відчувається як %d%s",
-        "ru": "Ощущается как %d%s"
+        "ru": "Ощущается как %d%s",
+        "ar": "الإحساس الفعلي %d%s"
     },
     "Fits on screen without shrinking (limit: %dpx)": {
         "zh_CN": "在不缩小的情况下完全适应屏幕 (容纳上限: %dpx)",
@@ -1180,7 +1295,8 @@ translations = {
         "ca": "Cap a la pantalla sense reducció (límit: %dpx)",
         "de": "Passt ohne Verkleinerung auf den Bildschirm (Grenze: %d Pixel)",
         "uk": "Вміщується на екрані без зменшення (ліміт: %d пікс.)",
-        "ru": "Помещается на экране без уменьшения (предел: %d пикс.)"
+        "ru": "Помещается на экране без уменьшения (предел: %d пикс.)",
+        "ar": "يتسع على الشاشة دون تصغير (الحد: %dpx)"
     },
     "Focus the next open window of this application": {
         "zh_CN": "顺次聚焦该应用的下一个打开窗口",
@@ -1190,7 +1306,8 @@ translations = {
         "ca": "Enfoca la finestra següent d'aquesta aplicació",
         "de": "Zum nächsten geöffneten Fenster dieser Anwendung wechseln",
         "uk": "Перейти до наступного відкритого вікна цієї програми",
-        "ru": "Фокус на следующем открытом окне этого приложения"
+        "ru": "Фокус на следующем открытом окне этого приложения",
+        "ar": "التركيز على النافذة التالية المفتوحة لهذا التطبيق"
     },
     "Foggy": {
         "zh_CN": "有雾",
@@ -1200,7 +1317,8 @@ translations = {
         "ca": "Boira",
         "de": "Nebelig",
         "uk": "Туман",
-        "ru": "Туман"
+        "ru": "Туман",
+        "ar": "ضبابي"
     },
     "Folder": {
         "zh_CN": "文件夹",
@@ -1210,7 +1328,8 @@ translations = {
         "ca": "Carpeta",
         "de": "Ordner",
         "uk": "Тека",
-        "ru": "Папка"
+        "ru": "Папка",
+        "ar": "مجلد"
     },
     "Force launch a NEW instance of the application": {
         "zh_CN": "强制启动该应用程序的新实例",
@@ -1220,7 +1339,8 @@ translations = {
         "ca": "Força l'inici d'una NOVA instància",
         "de": "Neue Instanz der Anwendung erzwingen",
         "uk": "Примусово запустити НОВИЙ екземпляр програми",
-        "ru": "Принудительный запуск НОВОГО экземпляра приложения"
+        "ru": "Принудительный запуск НОВОГО экземпляра приложения",
+        "ar": "تشغيل نسخة جديدة من التطبيق"
     },
     "Freely reorder launchers, docklets, and folders anywhere on the dock": {
         "zh_CN": "在停靠栏任意位置自由拖拽重排启动器、插件和文件夹",
@@ -1230,7 +1350,8 @@ translations = {
         "ca": "Reordena lliurement llançadors, docklets i carpetes a qualsevol lloc del dock",
         "de": "Starter, Docklets und Ordner beliebig im Dock neu anordnen",
         "uk": "Вільно впорядковуйте запускачі, докліти та теки в будь-якому місці дока",
-        "ru": "Свободное перемещение значков запуска, доклетов и папок в любое место дока"
+        "ru": "Свободное перемещение значков запуска, доклетов и папок в любое место дока",
+        "ar": "إعادة ترتيب المشغّلات وأدوات الشريط والمجلدات بحرية على الشريط"
     },
     "Freezing drizzle": {
         "zh_CN": "冻毛毛雨",
@@ -1240,7 +1361,8 @@ translations = {
         "ca": "Plugim gebrador",
         "de": "Gefrierender Nieselregen",
         "uk": "Крижана мряка",
-        "ru": "Ледяная морось"
+        "ru": "Ледяная морось",
+        "ar": "رذاذ متجمّد"
     },
     "Freezing rain": {
         "zh_CN": "冻雨",
@@ -1250,7 +1372,8 @@ translations = {
         "ca": "Pluja gebradora",
         "de": "Gefrierender Regen",
         "uk": "Крижаний дощ",
-        "ru": "Ледяной дождь"
+        "ru": "Ледяной дождь",
+        "ar": "مطر متجمّد"
     },
     "Fully supported compositors: %s": {
         "zh_CN": "完全支持的混成器: %s",
@@ -1260,7 +1383,8 @@ translations = {
         "ca": "Compositors plenament compatibles: %s",
         "de": "Vollständig unterstützte Compositoren: %s",
         "uk": "Повністю підтримувані композитори: %s",
-        "ru": "Полностью поддерживаемые композиторы: %s"
+        "ru": "Полностью поддерживаемые композиторы: %s",
+        "ar": "المؤلفات المدعومة بالكامل: %s"
     },
     "Fully supported compositors: none": {
         "zh_CN": "完全支持的混成器: 无",
@@ -1270,7 +1394,8 @@ translations = {
         "ca": "Compositors plenament compatibles: cap",
         "de": "Vollständig unterstützte Compositoren: keine",
         "uk": "Повністю підтримувані композитори: немає",
-        "ru": "Полностью поддерживаемые композиторы: нет"
+        "ru": "Полностью поддерживаемые композиторы: нет",
+        "ar": "المؤلفات المدعومة بالكامل: لا يوجد"
     },
     "Gateway: %s": {
         "zh_CN": "网关: %s",
@@ -1280,7 +1405,8 @@ translations = {
         "ca": "Passarel·la: %s",
         "de": "Gateway: %s",
         "uk": "Шлюз: %s",
-        "ru": "Шлюз: %s"
+        "ru": "Шлюз: %s",
+        "ar": "البوابة: %s"
     },
     "Heavy rain": {
         "zh_CN": "大雨",
@@ -1290,7 +1416,8 @@ translations = {
         "ca": "Pluja forta",
         "de": "Starker Regen",
         "uk": "Сильний дощ",
-        "ru": "Сильный дождь"
+        "ru": "Сильный дождь",
+        "ar": "مطر غزير"
     },
     "Heavy snow": {
         "zh_CN": "大雪",
@@ -1300,7 +1427,8 @@ translations = {
         "ca": "Neu forta",
         "de": "Starker Schneefall",
         "uk": "Сильний снігопад",
-        "ru": "Сильный снег"
+        "ru": "Сильный снег",
+        "ar": "ثلج كثيف"
     },
     "Help": {
         "zh_CN": "帮助",
@@ -1309,7 +1437,8 @@ translations = {
         "fr": "Aide",
         "ca": "Ajuda",
         "de": "Hilfe",
-        "uk": "Довідка"
+        "uk": "Довідка",
+        "ar": "مساعدة"
     },
     "Hide Dock": {
         "zh_CN": "停靠栏隐藏与避让",
@@ -1319,7 +1448,8 @@ translations = {
         "ca": "Amaga el dock",
         "de": "Dock ausblenden",
         "uk": "Сховати док",
-        "ru": "Скрывать док"
+        "ru": "Скрывать док",
+        "ar": "إخفاء الشريط"
     },
     "Hover or click to toggle docklet drawer; directional indicators (▸ / ◂ / ▾ / ▴) show state": {
         "zh_CN": "悬停或点击展开/折叠插件抽屉；方向指示箭头 (▸ / ◂ / ▾ / ▴) 实时展示抽屉状态",
@@ -1329,7 +1459,8 @@ translations = {
         "ca": "Passa el cursor o fes clic per alternar el calaix del docklet; els indicadors direccionals (▸ / ◂ / ▾ / ▴) mostren l'estat",
         "de": "Mit der Maus darüberfahren oder anklicken, um die Docklet-Schublade umzuschalten; Richtungsanzeigen (▸ / ◂ / ▾ / ▴) zeigen den Status an",
         "uk": "Наведіть курсор або клацніть, щоб перемкнути шухляду доклітів; стрілки (▸ / ◂ / ▾ / ▴) показують стан",
-        "ru": "Наведите или щёлкните, чтобы открыть или закрыть панель доклетов; индикаторы направления (▸ / ◂ / ▾ / ▴) показывают состояние"
+        "ru": "Наведите или щёлкните, чтобы открыть или закрыть панель доклетов; индикаторы направления (▸ / ◂ / ▾ / ▴) показывают состояние",
+        "ar": "مرّر المؤشر أو اضغط لتبديل درج الأدوات؛ توضح المؤشرات (▸ / ◂ / ▾ / ▴) الحالة"
     },
     "Hover over icon during DND": {
         "zh_CN": "拖拽过程中在图标上悬停",
@@ -1339,7 +1470,8 @@ translations = {
         "ca": "Passa el cursor sobre la icona durant l'arrossegament",
         "de": "Während Drag-and-Drop über das Symbol fahren",
         "uk": "Наведення курсора на піктограму під час перетягування",
-        "ru": "Наведение на значок при перетаскивании"
+        "ru": "Наведение на значок при перетаскивании",
+        "ar": "تمرير المؤشر فوق الأيقونة أثناء عدم الإزعاج"
     },
     "IP: %s": {
         "zh_CN": "IP 地址: %s",
@@ -1349,7 +1481,8 @@ translations = {
         "ca": "IP: %s",
         "de": "IP: %s",
         "uk": "IP: %s",
-        "ru": "IP: %s"
+        "ru": "IP: %s",
+        "ar": "IP: %s"
     },
     "Image Files (*.png, *.svg, *.ico, *.jpg)": {
         "zh_CN": "图像文件 (*.png, *.svg, *.ico, *.jpg)",
@@ -1359,7 +1492,8 @@ translations = {
         "ca": "Fitxers d'imatge (*.png, *.svg, *.ico, *.jpg)",
         "de": "Bilddateien (*.png, *.svg, *.ico, *.jpg)",
         "uk": "Файли зображень (*.png, *.svg, *.ico, *.jpg)",
-        "ru": "Изображения (*.png, *.svg, *.ico, *.jpg)"
+        "ru": "Изображения (*.png, *.svg, *.ico, *.jpg)",
+        "ar": "ملفات الصور (*.png، *.svg، *.ico، *.jpg)"
     },
     "Increase dock icon size dynamically in real-time": {
         "zh_CN": "实时动态放大 Dock 图标大小",
@@ -1369,7 +1503,8 @@ translations = {
         "ca": "Augmenta la mida de les icones dinàmicament",
         "de": "Dock-Symbolgröße dynamisch in Echtzeit erhöhen",
         "uk": "Динамічно збільшувати розмір піктограм дока в реальному часі",
-        "ru": "Увеличение размера значков дока в реальном времени"
+        "ru": "Увеличение размера значков дока в реальном времени",
+        "ar": "تكبير حجم أيقونات الشريط فورًا"
     },
     "Install Themes": {
         "zh_CN": "安装主题",
@@ -1379,7 +1514,8 @@ translations = {
         "ca": "Instal·la temes",
         "de": "Themes installieren",
         "uk": "Встановити теми",
-        "ru": "Установка тем"
+        "ru": "Установка тем",
+        "ar": "تثبيت المظاهر"
     },
     "Install WayPlank Theme": {
         "zh_CN": "安装 WayPlank 主题",
@@ -1389,7 +1525,8 @@ translations = {
         "ca": "Instal·la tema de WayPlank",
         "de": "WayPlank-Theme installieren",
         "uk": "Встановлення теми WayPlank",
-        "ru": "Установка темы WayPlank"
+        "ru": "Установка темы WayPlank",
+        "ar": "تثبيت مظهر WayPlank"
     },
     "Install theme archives (.zip, .tar.gz) and manage custom dock themes": {
         "zh_CN": "安装主题压缩包 (.zip, .tar.gz) 并管理自定义停靠栏主题",
@@ -1399,7 +1536,8 @@ translations = {
         "ca": "Instal·la arxius de temes (.zip, .tar.gz) i gestiona temes personalitzats",
         "de": "Theme-Archive (.zip, .tar.gz) installieren und benutzerdefinierte Dock-Themes verwalten",
         "uk": "Встановлюйте архіви тем (.zip, .tar.gz) та керуйте власними темами дока",
-        "ru": "Установка архивов тем (.zip, .tar.gz) и управление собственными темами дока"
+        "ru": "Установка архивов тем (.zip, .tar.gz) и управление собственными темами дока",
+        "ar": "تثبيت أرشيفات المظاهر (.zip، .tar.gz) وإدارة المظاهر المخصصة"
     },
     "Interactions and gestures on application icons, drawers and docklets": {
         "zh_CN": "应用程序图标、抽屉及 Docklet 插件的交互与手势指南",
@@ -1409,7 +1547,8 @@ translations = {
         "ca": "Interaccions i gestos en icones d'aplicacions, calaixos i docklets",
         "de": "Interaktionen und Gesten für Anwendungssymbole, Schubladen und Docklets",
         "uk": "Взаємодії та жести на піктограмах програм, шухлядах і доклітах",
-        "ru": "Действия и жесты для значков приложений, выдвижных панелей и доклетов"
+        "ru": "Действия и жесты для значков приложений, выдвижных панелей и доклетов",
+        "ar": "التفاعلات والإيماءات على أيقونات التطبيقات والأدراج والأدوات"
     },
     "Launch app; if running, raises or opens Multi-Window Cards": {
         "zh_CN": "启动应用；若已运行，则置顶激活或展开多窗口平铺卡片",
@@ -1419,7 +1558,8 @@ translations = {
         "ca": "Inicia l'aplicació; si s'executa, passa a primer pla o obre les targetes multifinestra",
         "de": "Anwendung starten; falls sie bereits läuft, wird sie in den Vordergrund gebracht oder die Mehrfensterkarten werden geöffnet",
         "uk": "Запустити програму; якщо вона працює — показати її або відкрити картки кількох вікон",
-        "ru": "Запуск приложения; если оно уже запущено — поднимает окно или открывает карточки окон"
+        "ru": "Запуск приложения; если оно уже запущено — поднимает окно или открывает карточки окон",
+        "ar": "تشغيل التطبيق؛ وإذا كان يعمل يرفعه أو يعرض بطاقات النوافذ المتعددة"
     },
     "Left Click": {
         "zh_CN": "左键单击",
@@ -1429,7 +1569,8 @@ translations = {
         "ca": "Clic esquerre",
         "de": "Linksklick",
         "uk": "Клацання лівою кнопкою",
-        "ru": "Левый щелчок"
+        "ru": "Левый щелчок",
+        "ar": "نقرة يسرى"
     },
     "Left Click (2+ windows)": {
         "zh_CN": "左键单击 (2个及以上窗口)",
@@ -1439,7 +1580,8 @@ translations = {
         "ca": "Clic esquerre (2 o més finestres)",
         "de": "Linksklick (2+ Fenster)",
         "uk": "Клацання лівою кнопкою (2+ вікон)",
-        "ru": "Левый щелчок (2+ окна)"
+        "ru": "Левый щелчок (2+ окна)",
+        "ar": "نقرة يسرى (نافذتان أو أكثر)"
     },
     "Left Click on Folder Drawer": {
         "zh_CN": "左键单击文件夹抽屉",
@@ -1449,7 +1591,8 @@ translations = {
         "ca": "Clic esquerre al calaix de carpetes",
         "de": "Linksklick auf die Ordnerschublade",
         "uk": "Клацання лівою кнопкою на шухляді-теці",
-        "ru": "Левый щелчок по выдвижной папке"
+        "ru": "Левый щелчок по выдвижной папке",
+        "ar": "نقرة يسرى على درج المجلد"
     },
     "Loading weather...": {
         "zh_CN": "正在加载天气...",
@@ -1459,7 +1602,8 @@ translations = {
         "ca": "S'està carregant el temps...",
         "de": "Wetter wird geladen...",
         "uk": "Завантаження погоди...",
-        "ru": "Загрузка погоды..."
+        "ru": "Загрузка погоды...",
+        "ar": "جارٍ تحميل الطقس..."
     },
     "Location not found": {
         "zh_CN": "未找到位置",
@@ -1469,7 +1613,8 @@ translations = {
         "ca": "No s'ha trobat la ubicació",
         "de": "Standort nicht gefunden",
         "uk": "Місцезнаходження не знайдено",
-        "ru": "Местоположение не найдено"
+        "ru": "Местоположение не найдено",
+        "ar": "الموقع غير موجود"
     },
     "Location not found. Please choose from suggestions or leave blank.": {
         "zh_CN": "未找到指定位置。请从候选建议中挑选或留空自动检测。",
@@ -1479,7 +1624,8 @@ translations = {
         "ca": "No s'ha trobat la ubicació. Trieu de les suggerències o deixeu-ho en blanc.",
         "de": "Standort nicht gefunden. Bitte wählen Sie einen Vorschlag aus oder lassen Sie das Feld leer.",
         "uk": "Місцезнаходження не знайдено. Виберіть із запропонованих або залиште поле порожнім.",
-        "ru": "Местоположение не найдено. Выберите из подсказок или оставьте пустым."
+        "ru": "Местоположение не найдено. Выберите из подсказок или оставьте пустым.",
+        "ar": "الموقع غير موجود. اختر من الاقتراحات أو اتركه فارغًا."
     },
     "Lock Screen": {
         "zh_CN": "锁定屏幕",
@@ -1489,7 +1635,8 @@ translations = {
         "ca": "Bloca la pantalla",
         "de": "Bildschirm sperren",
         "uk": "Заблокувати екран",
-        "ru": "Заблокировать экран"
+        "ru": "Заблокировать экран",
+        "ar": "قفل الشاشة"
     },
     "Lock the current session": {
         "zh_CN": "锁定当前桌面会话",
@@ -1499,7 +1646,8 @@ translations = {
         "ca": "Bloca la sessió actual",
         "de": "Aktuelle Sitzung sperren",
         "uk": "Заблокувати поточний сеанс",
-        "ru": "Заблокировать текущий сеанс"
+        "ru": "Заблокировать текущий сеанс",
+        "ar": "قفل الجلسة الحالية"
     },
     "Log Out": {
         "zh_CN": "注销",
@@ -1509,7 +1657,8 @@ translations = {
         "ca": "Tanca la sessió",
         "de": "Abmelden",
         "uk": "Вийти",
-        "ru": "Выйти из сеанса"
+        "ru": "Выйти из сеанса",
+        "ar": "تسجيل الخروج"
     },
     "Log Out of Session?": {
         "zh_CN": "注销当前用户会话？",
@@ -1519,7 +1668,8 @@ translations = {
         "ca": "Voleu tancar la sessió?",
         "de": "Von der Sitzung abmelden?",
         "uk": "Вийти із сеансу?",
-        "ru": "Выйти из сеанса?"
+        "ru": "Выйти из сеанса?",
+        "ar": "هل تريد تسجيل الخروج من الجلسة؟"
     },
     "Log _Out...": {
         "zh_CN": "注销(_O)...",
@@ -1529,7 +1679,8 @@ translations = {
         "ca": "_Tanca la sessió...",
         "de": "_Abmelden...",
         "uk": "_Вийти...",
-        "ru": "_Выйти из сеанса..."
+        "ru": "_Выйти из сеанса...",
+        "ar": "تسجيل الخروج..."
     },
     "Log out of the current session": {
         "zh_CN": "退出并注销当前用户会话",
@@ -1539,7 +1690,8 @@ translations = {
         "ca": "Tanca la sessió actual",
         "de": "Von der aktuellen Sitzung abmelden",
         "uk": "Вийти з поточного сеансу",
-        "ru": "Выйти из текущего сеанса"
+        "ru": "Выйти из текущего сеанса",
+        "ar": "تسجيل الخروج من الجلسة الحالية"
     },
     "Logged in as": {
         "zh_CN": "当前登录用户",
@@ -1549,7 +1701,8 @@ translations = {
         "ca": "Connectat com a",
         "de": "Angemeldet als",
         "uk": "Ви увійшли як",
-        "ru": "Вход выполнен как"
+        "ru": "Вход выполнен как",
+        "ar": "مسجّل الدخول باسم"
     },
     "Mainly clear": {
         "zh_CN": "晴间多云",
@@ -1559,7 +1712,8 @@ translations = {
         "ca": "Principalment clar",
         "de": "Überwiegend klar",
         "uk": "Переважно ясно",
-        "ru": "Преимущественно ясно"
+        "ru": "Преимущественно ясно",
+        "ar": "صافٍ غالبًا"
     },
     "Media Player": {
         "zh_CN": "媒体播放器",
@@ -1569,7 +1723,8 @@ translations = {
         "ca": "Reproductor multimèdia",
         "de": "Medienplayer",
         "uk": "Медіапрогравач",
-        "ru": "Медиаплеер"
+        "ru": "Медиаплеер",
+        "ar": "مشغّل الوسائط"
     },
     "Media Player (%s)": {
         "zh_CN": "媒体播放器 (%s)",
@@ -1579,7 +1734,8 @@ translations = {
         "ca": "Reproductor multimèdia (%s)",
         "de": "Medienplayer (%s)",
         "uk": "Медіапрогравач (%s)",
-        "ru": "Медиаплеер (%s)"
+        "ru": "Медиаплеер (%s)",
+        "ar": "مشغّل الوسائط (%s)"
     },
     "Media Player (Inactive)": {
         "zh_CN": "媒体播放器 (未激活)",
@@ -1589,7 +1745,8 @@ translations = {
         "ca": "Reproductor multimèdia (inactiu)",
         "de": "Medienplayer (Inaktiv)",
         "uk": "Медіапрогравач (неактивний)",
-        "ru": "Медиаплеер (неактивен)"
+        "ru": "Медиаплеер (неактивен)",
+        "ar": "مشغّل الوسائط (غير نشط)"
     },
     "Middle Click (or Ctrl + Left)": {
         "zh_CN": "中键单击 (或 Ctrl + 左键)",
@@ -1599,7 +1756,8 @@ translations = {
         "ca": "Clic del mig (o Ctrl + Esquerre)",
         "de": "Mittelklick (oder Strg + Links)",
         "uk": "Клацання середньою кнопкою (або Ctrl + ліва)",
-        "ru": "Средний щелчок (или Ctrl + левый)"
+        "ru": "Средний щелчок (или Ctrl + левый)",
+        "ar": "نقرة وسطى (أو Ctrl + يسرى)"
     },
     "Middle Click on MPRIS": {
         "zh_CN": "中键单击媒体播放器",
@@ -1609,7 +1767,8 @@ translations = {
         "ca": "Clic del mig a MPRIS",
         "de": "Mittelklick auf MPRIS",
         "uk": "Клацання середньою кнопкою на MPRIS",
-        "ru": "Средний щелчок по MPRIS"
+        "ru": "Средний щелчок по MPRIS",
+        "ar": "نقرة وسطى على MPRIS"
     },
     "Minimized": {
         "zh_CN": "已最小化",
@@ -1619,7 +1778,8 @@ translations = {
         "ca": "Minimitzada",
         "de": "Minimiert",
         "uk": "Згорнуто",
-        "ru": "Свёрнуто"
+        "ru": "Свёрнуто",
+        "ar": "مصغّرة"
     },
     "Mouse Actions": {
         "zh_CN": "鼠标与手势操作",
@@ -1629,7 +1789,8 @@ translations = {
         "ca": "Accions del ratolí",
         "de": "Mausaktionen",
         "uk": "Дії миші",
-        "ru": "Действия мыши"
+        "ru": "Действия мыши",
+        "ar": "إجراءات الفأرة"
     },
     "Mouse Scroll on App": {
         "zh_CN": "在应用图标上滚动鼠标滚轮",
@@ -1639,7 +1800,8 @@ translations = {
         "ca": "Roda del ratolí sobre l'aplicació",
         "de": "Mausrad auf Anwendung",
         "uk": "Прокручування колеса на програмі",
-        "ru": "Прокрутка колёсиком над приложением"
+        "ru": "Прокрутка колёсиком над приложением",
+        "ar": "تمرير الفأرة فوق التطبيق"
     },
     "Mouse Scroll on Brightness": {
         "zh_CN": "在亮度图标上滚动滚轮",
@@ -1649,7 +1811,8 @@ translations = {
         "ca": "Roda del ratolí sobre la brillantor",
         "de": "Mausrad auf Helligkeit",
         "uk": "Прокручування колеса на яскравості",
-        "ru": "Прокрутка колёсиком над яркостью"
+        "ru": "Прокрутка колёсиком над яркостью",
+        "ar": "تمرير الفأرة فوق السطوع"
     },
     "Mouse Scroll on Dock Body": {
         "zh_CN": "在停靠栏空白底板上滚动滚轮",
@@ -1659,7 +1822,8 @@ translations = {
         "ca": "Roda del ratolí sobre el cos del dock",
         "de": "Mausrad über dem Dock",
         "uk": "Прокручування колеса на тілі дока",
-        "ru": "Прокрутка колёсиком над доком"
+        "ru": "Прокрутка колёсиком над доком",
+        "ar": "تمرير الفأرة فوق جسم الشريط"
     },
     "Mouse Scroll on MPRIS": {
         "zh_CN": "在媒体播放器上滚动滚轮",
@@ -1669,7 +1833,8 @@ translations = {
         "ca": "Roda del ratolí a MPRIS",
         "de": "Mausrad auf MPRIS",
         "uk": "Прокручування колеса на MPRIS",
-        "ru": "Прокрутка колёсиком над MPRIS"
+        "ru": "Прокрутка колёсиком над MPRIS",
+        "ar": "تمرير الفأرة فوق MPRIS"
     },
     "Mouse Scroll on Volume": {
         "zh_CN": "在音量图标上滚动滚轮",
@@ -1679,7 +1844,8 @@ translations = {
         "ca": "Roda del ratolí sobre el volum",
         "de": "Mausrad auf Lautstärke",
         "uk": "Прокручування колеса на гучності",
-        "ru": "Прокрутка колёсиком над громкостью"
+        "ru": "Прокрутка колёсиком над громкостью",
+        "ar": "تمرير الفأرة فوق الصوت"
     },
     "Network": {
         "zh_CN": "网络",
@@ -1689,7 +1855,8 @@ translations = {
         "ca": "Xarxa",
         "de": "Netzwerk",
         "uk": "Мережа",
-        "ru": "Сеть"
+        "ru": "Сеть",
+        "ar": "الشبكة"
     },
     "Network: Disconnected": {
         "zh_CN": "网络: 已断开",
@@ -1699,7 +1866,8 @@ translations = {
         "ca": "Xarxa: Desconnectada",
         "de": "Netzwerk: Getrennt",
         "uk": "Мережа: відключено",
-        "ru": "Сеть: отключено"
+        "ru": "Сеть: отключено",
+        "ar": "الشبكة: غير متصلة"
     },
     "No Removable Devices": {
         "zh_CN": "无移动存储设备",
@@ -1709,7 +1877,8 @@ translations = {
         "ca": "Cap dispositiu extraïble",
         "de": "Keine Wechseldatenträger",
         "uk": "Немає знімних пристроїв",
-        "ru": "Нет съёмных устройств"
+        "ru": "Нет съёмных устройств",
+        "ar": "لا توجد أجهزة قابلة للإزالة"
     },
     "No forecast data available": {
         "zh_CN": "暂无天气预报数据",
@@ -1719,7 +1888,8 @@ translations = {
         "ca": "No hi ha dades de previsió disponibles",
         "de": "Keine Vorhersagedaten verfügbar",
         "uk": "Немає даних прогнозу",
-        "ru": "Нет данных прогноза"
+        "ru": "Нет данных прогноза",
+        "ar": "لا تتوفر بيانات توقعات"
     },
     "No internet connection": {
         "zh_CN": "无网络连接",
@@ -1729,7 +1899,8 @@ translations = {
         "ca": "Sense connexió a Internet",
         "de": "Keine Internetverbindung",
         "uk": "Немає з'єднання з інтернетом",
-        "ru": "Нет подключения к интернету"
+        "ru": "Нет подключения к интернету",
+        "ar": "لا يوجد اتصال بالإنترنت"
     },
     "No removable devices connected": {
         "zh_CN": "没有连接的可移动设备",
@@ -1739,7 +1910,8 @@ translations = {
         "ca": "No hi ha cap dispositiu extraïble connectat",
         "de": "Keine Wechseldatenträger verbunden",
         "uk": "Знімні пристрої не підключено",
-        "ru": "Съёмные устройства не подключены"
+        "ru": "Съёмные устройства не подключены",
+        "ar": "لا توجد أجهزة قابلة للإزالة متصلة"
     },
     "No valid WayPlank/Plank theme found in the selected file.\\nA valid theme must contain a 'dock.theme' configuration file.": {
         "zh_CN": "选定的文件中未找到有效的 WayPlank/Plank 主题。\\n有效主题必须包含 'dock.theme' 配置文件。",
@@ -1749,7 +1921,8 @@ translations = {
         "ca": "No s'ha trobat cap tema de WayPlank/Plank vàlid al fitxer seleccionat.\\nUn tema vàlid ha de contenir un fitxer de configuració 'dock.theme'.",
         "de": "Kein gültiges WayPlank-/Plank-Theme in der ausgewählten Datei gefunden.\\nEin gültiges Theme muss eine Konfigurationsdatei 'dock.theme' enthalten.",
         "uk": "У вибраному файлі не знайдено дійсної теми WayPlank/Plank.\\nДійсна тема має містити файл конфігурації 'dock.theme'.",
-        "ru": "В выбранном файле не найдено подходящей темы WayPlank/Plank.\nТема должна содержать файл конфигурации «dock.theme»."
+        "ru": "В выбранном файле не найдено подходящей темы WayPlank/Plank.\nТема должна содержать файл конфигурации «dock.theme».",
+        "ar": "لم يُعثر على مظهر WayPlank/Plank صالح في الملف المختار.\\nيجب أن يحتوي المظهر الصالح على ملف 'dock.theme'."
     },
     "Notifications: Active": {
         "zh_CN": "通知: 正常接收",
@@ -1759,7 +1932,8 @@ translations = {
         "ca": "Notificacions: Actives",
         "de": "Benachrichtigungen: Aktiv",
         "uk": "Сповіщення: активні",
-        "ru": "Уведомления: включены"
+        "ru": "Уведомления: включены",
+        "ar": "الإشعارات: نشطة"
     },
     "Notifications: Silenced (Do Not Disturb)": {
         "zh_CN": "通知: 已静音 (请勿打扰模式)",
@@ -1769,7 +1943,8 @@ translations = {
         "ca": "Notificacions: Silenciades (No molesteu)",
         "de": "Benachrichtigungen: Stummgeschaltet (Nicht stören)",
         "uk": "Сповіщення: вимкнено («Не турбувати»)",
-        "ru": "Уведомления: отключены (не беспокоить)"
+        "ru": "Уведомления: отключены (не беспокоить)",
+        "ar": "الإشعارات: صامتة (عدم الإزعاج)"
     },
     "OK": {
         "zh_CN": "确定",
@@ -1779,7 +1954,8 @@ translations = {
         "ca": "D'acord",
         "de": "OK",
         "uk": "OK",
-        "ru": "ОК"
+        "ru": "ОК",
+        "ar": "موافق"
     },
     "Offline": {
         "zh_CN": "离线",
@@ -1789,7 +1965,8 @@ translations = {
         "ca": "Fora de línia",
         "de": "Offline",
         "uk": "Не в мережі",
-        "ru": "Нет сети"
+        "ru": "Нет сети",
+        "ar": "غير متصل"
     },
     "One-shot sort in Free mode: [Plank] -> [Folders] -> [Docklets] -> [Apps] -> [Trash]": {
         "zh_CN": "自由模式下一键自动排序: [Plank] -> [文件夹] -> [插件] -> [应用] -> [回收站]",
@@ -1799,7 +1976,8 @@ translations = {
         "ca": "Ordenació d'un sol clic en mode lliure: [Plank] -> [Carpetes] -> [Docklets] -> [Aplicacions] -> [Paperera]",
         "de": "Einmaliges Sortieren im freien Modus: [Plank] -> [Ordner] -> [Docklets] -> [Apps] -> [Papierkorb]",
         "uk": "Одноразове сортування у вільному режимі: [Plank] -> [Теки] -> [Докліти] -> [Програми] -> [Смітник]",
-        "ru": "Однократная сортировка в свободном режиме: [Plank] -> [Папки] -> [Доклеты] -> [Приложения] -> [Корзина]"
+        "ru": "Однократная сортировка в свободном режиме: [Plank] -> [Папки] -> [Доклеты] -> [Приложения] -> [Корзина]",
+        "ar": "ترتيب فوري في الوضع الحر: [Plank] ← [المجلدات] ← [الأدوات] ← [التطبيقات] ← [سلة المهملات]"
     },
     "Open": {
         "zh_CN": "打开",
@@ -1808,7 +1986,8 @@ translations = {
         "fr": "Ouvrir",
         "ca": "Obre",
         "de": "Öffnen",
-        "uk": "Відкрити"
+        "uk": "Відкрити",
+        "ar": "فتح"
     },
     "Open Containing _Folder": {
         "zh_CN": "打开所在文件夹(_F)",
@@ -1818,7 +1997,8 @@ translations = {
         "ca": "Obre la carpeta c_ontenidora",
         "de": "Beinhaltenden _Ordner öffnen",
         "uk": "Відкрити _теку з файлом",
-        "ru": "Открыть содержащую _папку"
+        "ru": "Открыть содержащую _папку",
+        "ar": "فتح المجلد الحاوي"
     },
     "Open Developer Tools submenu (inspect launcher, config, theme)": {
         "zh_CN": "打开开发者工具子菜单 (检查启动器属性、配置目录及主题源码)",
@@ -1828,7 +2008,8 @@ translations = {
         "ca": "Obre el submenú d'eines de desenvolupament (inspecciona llançador, configuració, tema)",
         "de": "Untermenü „Entwicklerwerkzeuge“ öffnen (Starter, Konfiguration und Theme untersuchen)",
         "uk": "Відкрити підменю засобів розробника (перевірка запускача, конфігурації, теми)",
-        "ru": "Открытие подменю «Инструменты разработчика» (значок запуска, конфигурация, тема)"
+        "ru": "Открытие подменю «Инструменты разработчика» (значок запуска, конфигурация, тема)",
+        "ar": "فتح قائمة أدوات المطور (فحص المشغّل والإعدادات والمظهر)"
     },
     "Open Screenshots Folder": {
         "zh_CN": "打开截屏保存目录",
@@ -1838,7 +2019,8 @@ translations = {
         "ca": "Obre la carpeta de captures",
         "de": "Ordner für Bildschirmfotos öffnen",
         "uk": "Відкрити теку знімків екрана",
-        "ru": "Открыть папку снимков экрана"
+        "ru": "Открыть папку снимков экрана",
+        "ar": "فتح مجلد لقطات الشاشة"
     },
     "Open config folder": {
         "zh_CN": "打开配置目录",
@@ -1848,7 +2030,8 @@ translations = {
         "ca": "Obre la carpeta de configuració",
         "de": "Konfigurationsordner öffnen",
         "uk": "Відкрити теку конфігурації",
-        "ru": "Открыть папку конфигурации"
+        "ru": "Открыть папку конфигурации",
+        "ar": "فتح مجلد الإعدادات"
     },
     "Open context menu (Recent Documents, Quicklists, Keep in Dock, Change Icon, Shortcuts & Gestures, Preferences)": {
         "zh_CN": "打开右键菜单 (最近打开文档、快捷操作列表、固定至 Dock、更改图标、快捷键与手势、首选项)",
@@ -1858,7 +2041,8 @@ translations = {
         "ca": "Obre el menú contextual (Documents recents, Llistes ràpides, Mantén al dock, Canvia la icona, Dreceres i gestos, Preferències)",
         "de": "Kontextmenü öffnen (Zuletzt verwendete Dokumente, Schnelllisten, Im Dock behalten, Symbol ändern, Tastenkürzel &amp; Gesten, Einstellungen)",
         "uk": "Відкрити контекстне меню (Нещодавні документи, Швидкі списки, Залишити в доку, Змінити піктограму, Скорочення та жести, Параметри)",
-        "ru": "Открытие контекстного меню (недавние документы, быстрые списки, «Оставить в доке», «Сменить значок», «Сочетания клавиш и жесты», «Параметры»)"
+        "ru": "Открытие контекстного меню (недавние документы, быстрые списки, «Оставить в доке», «Сменить значок», «Сочетания клавиш и жесты», «Параметры»)",
+        "ar": "فتح قائمة السياق (المستندات الحديثة، القوائم السريعة، الإبقاء على الشريط، تغيير الأيقونة، الاختصارات والإيماءات، التفضيلات)"
     },
     "Open current theme file": {
         "zh_CN": "打开当前主题文件",
@@ -1868,7 +2052,8 @@ translations = {
         "ca": "Obre el fitxer del tema actual",
         "de": "Aktuelle Theme-Datei öffnen",
         "uk": "Відкрити файл поточної теми",
-        "ru": "Открыть файл текущей темы"
+        "ru": "Открыть файл текущей темы",
+        "ar": "فتح ملف المظهر الحالي"
     },
     "Open dark-themed categorized smart application menu": {
         "zh_CN": "打开深色高质感分类智能应用抽屉",
@@ -1878,7 +2063,8 @@ translations = {
         "ca": "Obre el menú d'aplicacions categoritzat amb tema fosc",
         "de": "Kategorisiertes Anwendungsmenü im Dunkelmodus öffnen",
         "uk": "Відкрити темне розумне меню програм із категоріями",
-        "ru": "Открытие тёмного умного меню приложений по категориям"
+        "ru": "Открытие тёмного умного меню приложений по категориям",
+        "ar": "فتح قائمة التطبيقات المصنّفة الذكية بالسمة الداكنة"
     },
     "Open dock preferences menu directly, even over an icon": {
         "zh_CN": "直接呼出停靠栏首选项菜单 (即使鼠标位于图标上方)",
@@ -1888,7 +2074,8 @@ translations = {
         "ca": "Obre directament el menú de preferències del dock, fins i tot sobre una icona",
         "de": "Dock-Einstellungsmenü direkt öffnen, auch über einem Symbol",
         "uk": "Відкрити меню параметрів дока безпосередньо, навіть над піктограмою",
-        "ru": "Открытие меню параметров дока напрямую, даже над значком"
+        "ru": "Открытие меню параметров дока напрямую, даже над значком",
+        "ar": "فتح قائمة تفضيلات الشريط مباشرة حتى فوق الأيقونات"
     },
     "Open dock preferences menu from any empty dock area or separator": {
         "zh_CN": "从停靠栏任意空白区域或分隔线上打开首选项设置",
@@ -1898,7 +2085,8 @@ translations = {
         "ca": "Obre el menú de preferències del dock des de qualsevol àrea buida o separador",
         "de": "Dock-Einstellungsmenü von einem freien Bereich oder Trenner aus öffnen",
         "uk": "Відкрити меню параметрів дока з будь-якої порожньої ділянки дока або роздільника",
-        "ru": "Открытие меню параметров дока из любой пустой области или разделителя"
+        "ru": "Открытие меню параметров дока из любой пустой области или разделителя",
+        "ar": "فتح قائمة تفضيلات الشريط من أي مساحة فارغة أو فاصل"
     },
     "Open dockitem file": {
         "zh_CN": "打开 dockitem 文件",
@@ -1908,7 +2096,8 @@ translations = {
         "ca": "Obre el fitxer dockitem",
         "de": "Dockitem-Datei öffnen",
         "uk": "Відкрити файл dockitem",
-        "ru": "Открыть файл dockitem"
+        "ru": "Открыть файл dockitem",
+        "ar": "فتح ملف dockitem"
     },
     "Open launcher file": {
         "zh_CN": "打开启动器 .desktop 文件",
@@ -1918,7 +2107,8 @@ translations = {
         "ca": "Obre el fitxer del llançador",
         "de": "Starterdatei öffnen",
         "uk": "Відкрити файл запускача",
-        "ru": "Открыть файл значка запуска"
+        "ru": "Открыть файл значка запуска",
+        "ar": "فتح ملف المشغّل"
     },
     "Open the dropped file directly with that application": {
         "zh_CN": "直接使用该应用程序打开拖放的文件",
@@ -1928,7 +2118,8 @@ translations = {
         "ca": "Obre el fitxer arrossegat directament amb aquesta aplicació",
         "de": "Die abgelegte Datei direkt mit dieser Anwendung öffnen",
         "uk": "Відкрити скинутий файл безпосередньо в цій програмі",
-        "ru": "Открытие брошенного файла прямо в этом приложении"
+        "ru": "Открытие брошенного файла прямо в этом приложении",
+        "ar": "فتح الملف المسقط مباشرة بذلك التطبيق"
     },
     "Open this interactive guide directly from any item context menu": {
         "zh_CN": "从任意图标右键菜单中快速打开此交互式指南",
@@ -1938,7 +2129,8 @@ translations = {
         "ca": "Obre aquesta guia interactiva directament des de qualsevol menú contextual",
         "de": "Diesen interaktiven Leitfaden direkt aus dem Kontextmenü öffnen",
         "uk": "Відкрити цей інтерактивний посібник із контекстного меню будь-якого елемента",
-        "ru": "Открытие этого интерактивного руководства прямо из контекстного меню любого элемента"
+        "ru": "Открытие этого интерактивного руководства прямо из контекстного меню любого элемента",
+        "ar": "فتح هذا الدليل التفاعلي من قائمة سياق أي عنصر"
     },
     "Organizing, pinning, reordering and interacting with dock items": {
         "zh_CN": "停靠栏图标的整理、固定、重排及深度交互",
@@ -1948,7 +2140,8 @@ translations = {
         "ca": "Organització, ancoratge, reordenació i interacció amb els elements del dock",
         "de": "Organisieren, Anheften, Neuordnen und Interagieren mit Dock-Elementen",
         "uk": "Упорядкування, закріплення, переміщення елементів дока та взаємодія з ними",
-        "ru": "Упорядочивание, закрепление, перемещение элементов дока и работа с ними"
+        "ru": "Упорядочивание, закрепление, перемещение элементов дока и работа с ними",
+        "ar": "تنظيم عناصر الشريط وتثبيتها وإعادة ترتيبها والتفاعل معها"
     },
     "Overcast": {
         "zh_CN": "阴天",
@@ -1958,7 +2151,8 @@ translations = {
         "ca": "Encobert",
         "de": "Bedeckt",
         "uk": "Похмуро",
-        "ru": "Пасмурно"
+        "ru": "Пасмурно",
+        "ar": "غائم كليًا"
     },
     "P_revious Track": {
         "zh_CN": "上一曲(_R)",
@@ -1968,7 +2162,8 @@ translations = {
         "ca": "Pista a_nterior",
         "de": "_Vorheriger Titel",
         "uk": "_Попередня доріжка",
-        "ru": "_Предыдущий трек"
+        "ru": "_Предыдущий трек",
+        "ar": "المقطع السابق"
     },
     "Partially supported compositors: %s": {
         "zh_CN": "部分支持的混成器: %s",
@@ -1978,7 +2173,8 @@ translations = {
         "ca": "Compositors parcialment compatibles: %s",
         "de": "Teilweise unterstützte Compositoren: %s",
         "uk": "Частково підтримувані композитори: %s",
-        "ru": "Частично поддерживаемые композиторы: %s"
+        "ru": "Частично поддерживаемые композиторы: %s",
+        "ar": "المؤلفات المدعومة جزئيًا: %s"
     },
     "Partially supported compositors: none": {
         "zh_CN": "部分支持的混成器: 无",
@@ -1988,7 +2184,8 @@ translations = {
         "ca": "Compositors parcialment compatibles: cap",
         "de": "Teilweise unterstützte Compositoren: keine",
         "uk": "Частково підтримувані композитори: немає",
-        "ru": "Частично поддерживаемые композиторы: нет"
+        "ru": "Частично поддерживаемые композиторы: нет",
+        "ar": "المؤلفات المدعومة جزئيًا: لا يوجد"
     },
     "Partly cloudy": {
         "zh_CN": "多云",
@@ -1998,7 +2195,8 @@ translations = {
         "ca": "Parcialment ennuvolat",
         "de": "Teilweise bewölkt",
         "uk": "Мінлива хмарність",
-        "ru": "Переменная облачность"
+        "ru": "Переменная облачность",
+        "ar": "غائم جزئيًا"
     },
     "Pin a new application or folder drawer to the dock": {
         "zh_CN": "固定新的应用程序或文件夹抽屉至停靠栏",
@@ -2008,7 +2206,8 @@ translations = {
         "ca": "Ancora una aplicació o calaix de carpetes al dock",
         "de": "Eine neue Anwendung oder einen Ordner am Dock anheften",
         "uk": "Закріпити в доку нову програму або шухляду-теку",
-        "ru": "Закрепление в доке нового приложения или выдвижной папки"
+        "ru": "Закрепление в доке нового приложения или выдвижной папки",
+        "ar": "تثبيت تطبيق جديد أو درج مجلد على الشريط"
     },
     "Play / _Pause": {
         "zh_CN": "播放 / 暂停(_P)",
@@ -2018,7 +2217,8 @@ translations = {
         "ca": "Reprodueix / _Pausa",
         "de": "Wiedergabe / _Pause",
         "uk": "Відтворити / _Пауза",
-        "ru": "Воспроизведение / _пауза"
+        "ru": "Воспроизведение / _пауза",
+        "ar": "تشغيل / إيقاف مؤقت"
     },
     "Play or pause media playback": {
         "zh_CN": "播放或暂停多媒体播放",
@@ -2028,7 +2228,8 @@ translations = {
         "ca": "Reprodueix o posa en pausa la reproducció",
         "de": "Medienwiedergabe starten oder pausieren",
         "uk": "Відтворити або призупинити відтворення медіа",
-        "ru": "Воспроизведение или пауза"
+        "ru": "Воспроизведение или пауза",
+        "ar": "تشغيل الوسائط أو إيقافها مؤقتًا"
     },
     "Please verify internet connection or location in Settings.": {
         "zh_CN": "请在设置中检查网络连接或城市位置是否正确。",
@@ -2038,7 +2239,8 @@ translations = {
         "ca": "Comproveu la connexió a Internet o la ubicació a la configuració.",
         "de": "Bitte überprüfen Sie die Internetverbindung oder den Standort in den Einstellungen.",
         "uk": "Перевірте з'єднання з інтернетом або місцезнаходження в параметрах.",
-        "ru": "Проверьте подключение к интернету или местоположение в параметрах."
+        "ru": "Проверьте подключение к интернету или местоположение в параметрах.",
+        "ar": "يُرجى التحقق من اتصال الإنترنت أو الموقع في الإعدادات."
     },
     "Power off the computer": {
         "zh_CN": "彻底关闭计算机电源",
@@ -2048,7 +2250,8 @@ translations = {
         "ca": "Apaga l'ordinador",
         "de": "Computer ausschalten",
         "uk": "Вимкнути живлення комп'ютера",
-        "ru": "Выключить компьютер"
+        "ru": "Выключить компьютер",
+        "ar": "إيقاف تشغيل الحاسوب"
     },
     "Preferences": {
         "zh_CN": "首选项",
@@ -2058,7 +2261,8 @@ translations = {
         "ca": "Preferències",
         "de": "Einstellungen",
         "uk": "Параметри",
-        "ru": "Параметры"
+        "ru": "Параметры",
+        "ar": "التفضيلات"
     },
     "Preferences & System Menu:": {
         "zh_CN": "偏好设置与系统菜单：",
@@ -2068,7 +2272,8 @@ translations = {
         "ca": "Preferències i Menú del Sistema:",
         "de": "Einstellungen und Systemmenü:",
         "uk": "Параметри та системне меню:",
-        "ru": "Параметры и системное меню:"
+        "ru": "Параметры и системное меню:",
+        "ar": "التفضيلات وقائمة النظام:"
     },
     "Preferences -> Theme Manager": {
         "zh_CN": "首选项 -> 主题管理器",
@@ -2078,7 +2283,8 @@ translations = {
         "ca": "Preferències -> Gestor de temes",
         "de": "Einstellungen -> Theme-Manager",
         "uk": "Параметри -> Менеджер тем",
-        "ru": "Параметры -> Менеджер тем"
+        "ru": "Параметры -> Менеджер тем",
+        "ar": "التفضيلات ← مدير المظاهر"
     },
     "Preferences Icon (Accordion)": {
         "zh_CN": "首选项图标 (折叠风琴)",
@@ -2088,7 +2294,8 @@ translations = {
         "ca": "Icona de preferències (Acordió)",
         "de": "Einstellungssymbol (Akkordeon)",
         "uk": "Піктограма параметрів (акордеон)",
-        "ru": "Значок параметров (выдвижная панель)"
+        "ru": "Значок параметров (выдвижная панель)",
+        "ar": "أيقونة التفضيلات (أكورديون)"
     },
     "Preferences...": {
         "zh_CN": "首选项...",
@@ -2097,7 +2304,8 @@ translations = {
         "fr": "Préférences...",
         "ca": "Preferències...",
         "de": "Einstellungen...",
-        "uk": "Параметри..."
+        "uk": "Параметри...",
+        "ar": "التفضيلات..."
     },
     "Print info to stdout": {
         "zh_CN": "打印信息至控制台",
@@ -2107,7 +2315,8 @@ translations = {
         "ca": "Imprimeix informació a stdout",
         "de": "Informationen auf stdout ausgeben",
         "uk": "Вивести інформацію в stdout",
-        "ru": "Вывести сведения в stdout"
+        "ru": "Вывести сведения в stdout",
+        "ar": "طباعة المعلومات إلى المخرج القياسي"
     },
     "Put computer into low-power sleep mode": {
         "zh_CN": "将计算机置于低功耗睡眠待机状态",
@@ -2117,7 +2326,8 @@ translations = {
         "ca": "Posa l'ordinador en mode de baix consum",
         "de": "Computer in den Energiesparmodus versetzen",
         "uk": "Перевести комп'ютер у режим сну з низьким енергоспоживанням",
-        "ru": "Перевести компьютер в энергосберегающий режим сна"
+        "ru": "Перевести компьютер в энергосберегающий режим сна",
+        "ar": "وضع الحاسوب في وضع السكون"
     },
     "Quit": {
         "zh_CN": "退出",
@@ -2126,7 +2336,8 @@ translations = {
         "fr": "Quitter",
         "ca": "Surt",
         "de": "Beenden",
-        "uk": "Завершити"
+        "uk": "Завершити",
+        "ar": "خروج"
     },
     "Quit WayPlank": {
         "zh_CN": "退出 WayPlank",
@@ -2135,7 +2346,8 @@ translations = {
         "fr": "Quitter WayPlank",
         "ca": "Surt de WayPlank",
         "de": "WayPlank beenden",
-        "uk": "Завершити WayPlank"
+        "uk": "Завершити WayPlank",
+        "ar": "إنهاء WayPlank"
     },
     "Rain": {
         "zh_CN": "降雨",
@@ -2145,7 +2357,8 @@ translations = {
         "ca": "Pluja",
         "de": "Regen",
         "uk": "Дощ",
-        "ru": "Дождь"
+        "ru": "Дождь",
+        "ar": "مطر"
     },
     "Rain showers": {
         "zh_CN": "阵雨",
@@ -2155,7 +2368,8 @@ translations = {
         "ca": "Ruixats",
         "de": "Regenschauer",
         "uk": "Короткочасні дощі",
-        "ru": "Ливень"
+        "ru": "Ливень",
+        "ar": "زخات مطر"
     },
     "Real-time automatic Light/Dark mode switching on KDE and GNOME": {
         "zh_CN": "深度联动 KDE Plasma 与 GNOME 实时自动跟随系统明暗深浅模式",
@@ -2165,7 +2379,8 @@ translations = {
         "ca": "Canvi automàtic en temps real de mode clar/fosc a KDE i GNOME",
         "de": "Automatischer Echtzeit-Wechsel zwischen Hell- und Dunkelmodus unter KDE und GNOME",
         "uk": "Автоматичне перемикання світлого/темного режиму в реальному часі в KDE та GNOME",
-        "ru": "Автоматическое переключение светлого/тёмного режима в реальном времени в KDE и GNOME"
+        "ru": "Автоматическое переключение светлого/тёмного режима в реальном времени в KDE и GNOME",
+        "ar": "تبديل تلقائي فوري بين الوضع الفاتح والداكن على KDE وGNOME"
     },
     "Reboot the operating system": {
         "zh_CN": "重启操作系统",
@@ -2175,7 +2390,8 @@ translations = {
         "ca": "Reinicia el sistema operatiu",
         "de": "Betriebssystem neu starten",
         "uk": "Перезавантажити операційну систему",
-        "ru": "Перезагрузить операционную систему"
+        "ru": "Перезагрузить операционную систему",
+        "ar": "إعادة تشغيل نظام التشغيل"
     },
     "Recent Files": {
         "zh_CN": "最近打开的文件",
@@ -2185,7 +2401,8 @@ translations = {
         "ca": "Fitxers recents",
         "de": "Zuletzt verwendete Dateien",
         "uk": "Нещодавні файли",
-        "ru": "Недавние файлы"
+        "ru": "Недавние файлы",
+        "ar": "الملفات الحديثة"
     },
     "Reserve Screen Space:": {
         "zh_CN": "保留屏幕空间:",
@@ -2195,7 +2412,8 @@ translations = {
         "ca": "Reserva espai a la pantalla:",
         "de": "Bildschirmplatz reservieren:",
         "uk": "Зарезервувати екранний простір:",
-        "ru": "Резервировать место на экране:"
+        "ru": "Резервировать место на экране:",
+        "ar": "حجز مساحة من الشاشة:"
     },
     "Reserve screen space matching the dock thickness (Panel Mode) so maximized windows tile without overlapping the dock; requires Hide Dock and Icon Zoom to be disabled (automatically turns off if either is enabled)": {
         "zh_CN": "根据 Dock 厚度保留屏幕空间(面板模式)，使最大化窗口贴边平铺而不覆盖 Dock；需要同时禁用“隐藏 Dock”与“图标缩放”(若启用其中之一将自动关闭)",
@@ -2204,7 +2422,8 @@ translations = {
         "fr": "Réserve l'espace à l'écran selon l'épaisseur du dock (Mode Panneau) afin que les fenêtres maximisées ne le chevauchent pas ; nécessite de désactiver 'Masquer le dock' et 'Zoom des icônes' (se désactive automatiquement si l'un est activé)",
         "ca": "Reserva espai a la pantalla segons el gruix del dock (Mode Tauler) perquè les finestres maximitzades no el superposin; requereix desactivar 'Amaga el dock' i 'Zoom de les icones' (es desactiva automàticament si s'activa algun)",
         "de": "Reserviert Bildschirmplatz entsprechend der Dock-Dicke (Panel-Modus), sodass maximierte Fenster das Dock nicht überlappen; erfordert deaktiviertes 'Dock ausblenden' und 'Symbol-Vergrößerung' (wird automatisch deaktiviert, wenn eines davon aktiviert wird)",
-        "uk": "Резервує екранний простір відповідно до товщини дока (режим панелі), щоб максимізовані вікна не перекривали його; вимагає вимкнення 'Приховувати док' та 'Збільшення значків' (автоматично вимикається, якщо будь-яке з них увімкнено)"
+        "uk": "Резервує екранний простір відповідно до товщини дока (режим панелі), щоб максимізовані вікна не перекривали його; вимагає вимкнення 'Приховувати док' та 'Збільшення значків' (автоматично вимикається, якщо будь-яке з них увімкнено)",
+        "ar": "حجز مساحة من الشاشة تعادل سُمك الشريط (وضع اللوحة) حتى لا تتداخل النوافذ المكبّرة معه؛ يتطلب تعطيل إخفاء الشريط وتكبير الأيقونات"
     },
     "Refresh Weather": {
         "zh_CN": "刷新天气",
@@ -2214,7 +2433,8 @@ translations = {
         "ca": "Actualitza el temps",
         "de": "Wetter aktualisieren",
         "uk": "Оновити погоду",
-        "ru": "Обновить погоду"
+        "ru": "Обновить погоду",
+        "ar": "تحديث الطقس"
     },
     "Removable Drives": {
         "zh_CN": "可移动驱动器",
@@ -2224,7 +2444,8 @@ translations = {
         "ca": "Unitats extraïbles",
         "de": "Wechseldatenträger",
         "uk": "Знімні диски",
-        "ru": "Съёмные накопители"
+        "ru": "Съёмные накопители",
+        "ar": "الأجهزة القابلة للإزالة"
     },
     "Removable Drives (%u mounted)": {
         "zh_CN": "可移动驱动器 (%u 个已挂载)",
@@ -2234,7 +2455,8 @@ translations = {
         "ca": "Unitats extraïbles (%u muntades)",
         "de": "Wechseldatenträger (%u eingehängt)",
         "uk": "Знімні диски (змонтовано: %u)",
-        "ru": "Съёмные накопители (смонтировано: %u)"
+        "ru": "Съёмные накопители (смонтировано: %u)",
+        "ar": "الأجهزة القابلة للإزالة (%u متصلة)"
     },
     "Removable Drives (None connected)": {
         "zh_CN": "可移动驱动器 (未连接)",
@@ -2244,7 +2466,8 @@ translations = {
         "ca": "Unitats extraïbles (cap connectada)",
         "de": "Wechseldatenträger (Keine angeschlossen)",
         "uk": "Знімні диски (жодного не підключено)",
-        "ru": "Съёмные накопители (не подключены)"
+        "ru": "Съёмные накопители (не подключены)",
+        "ar": "الأجهزة القابلة للإزالة (لا يوجد متصل)"
     },
     "Reorder strictly within category bounds; Preferences anchor stays locked": {
         "zh_CN": "严格在所属分类界限内重排；首选项锚点始终保持锁定",
@@ -2254,7 +2477,8 @@ translations = {
         "ca": "Reordena estrictament dins dels límits de cada categoria; l'ancoratge de preferències roman bloquejat",
         "de": "Nur innerhalb der Kategoriegrenzen neu anordnen; Einstellungen bleiben fixiert",
         "uk": "Переупорядковувати лише в межах категорії; якір параметрів залишається заблокованим",
-        "ru": "Перемещение строго в пределах категории; значок параметров остаётся закреплённым"
+        "ru": "Перемещение строго в пределах категории; значок параметров остаётся закреплённым",
+        "ar": "إعادة الترتيب داخل حدود الفئة فقط مع بقاء أيقونة التفضيلات ثابتة"
     },
     "Report a _Bug Online...": {
         "zh_CN": "在线报告问题(_B)...",
@@ -2264,7 +2488,8 @@ translations = {
         "ca": "Informa d'un _error en línia...",
         "de": "_Fehler online melden...",
         "uk": "Повідомити про _помилку в мережі...",
-        "ru": "Сообщить об _ошибке..."
+        "ru": "Сообщить об _ошибке...",
+        "ar": "الإبلاغ عن مشكلة عبر الإنترنت..."
     },
     "Requires touching the physical screen edge (1px) to reveal the dock, preventing accidental triggers; when disabled, reveals 10px before the edge for fluid unhiding": {
         "zh_CN": "需触及屏幕物理最边缘 (1px) 方可呼出停靠栏以防误触；关闭后则在边缘 10px 范围内平滑灵敏呼出",
@@ -2274,7 +2499,8 @@ translations = {
         "ca": "Requereix tocar la vora física de la pantalla (1px) per mostrar el dock, evitant activacions accidentals; quan està desactivat, es mostra 10px abans de la vora per a una aparició fluida",
         "de": "Erfordert das Berühren des Bildschirmrands (1 px), um das Dock anzuzeigen und versehentliche Auslöser zu vermeiden; deaktiviert erscheint das Dock bereits 10 px vor dem Rand",
         "uk": "Вимагає торкання фізичного краю екрана (1 пікс.) для показу дока, що запобігає випадковому спрацюванню; якщо вимкнено, док з'являється за 10 пікс. до краю для плавного показу",
-        "ru": "Для появления дока нужно коснуться физического края экрана (1 пикс.), что предотвращает случайные срабатывания; если отключено, док появляется за 10 пикс. до края для плавного показа"
+        "ru": "Для появления дока нужно коснуться физического края экрана (1 пикс.), что предотвращает случайные срабатывания; если отключено, док появляется за 10 пикс. до края для плавного показа",
+        "ar": "يتطلب لمس حافة الشاشة (1px) لإظهار الشريط منعًا للفتح العرضي؛ عند تعطيله يظهر قبل الحافة بـ 10px"
     },
     "Restart": {
         "zh_CN": "重启",
@@ -2284,7 +2510,8 @@ translations = {
         "ca": "Reinicia",
         "de": "Neustart",
         "uk": "Перезавантажити",
-        "ru": "Перезагрузить"
+        "ru": "Перезагрузить",
+        "ar": "إعادة التشغيل"
     },
     "Restart System": {
         "zh_CN": "重启系统",
@@ -2294,7 +2521,8 @@ translations = {
         "ca": "Reinicia el sistema",
         "de": "System neu starten",
         "uk": "Перезавантажити систему",
-        "ru": "Перезагрузка системы"
+        "ru": "Перезагрузка системы",
+        "ar": "إعادة تشغيل النظام"
     },
     "Restart System?": {
         "zh_CN": "重启计算机系统？",
@@ -2304,7 +2532,8 @@ translations = {
         "ca": "Voleu reiniciar el sistema?",
         "de": "System neu starten?",
         "uk": "Перезавантажити систему?",
-        "ru": "Перезагрузить систему?"
+        "ru": "Перезагрузить систему?",
+        "ar": "هل تريد إعادة تشغيل النظام؟"
     },
     "Restore Default": {
         "zh_CN": "恢复默认",
@@ -2314,7 +2543,8 @@ translations = {
         "ca": "Restaura per defecte",
         "de": "Standard wiederherstellen",
         "uk": "Відновити типове",
-        "ru": "Восстановить по умолчанию"
+        "ru": "Восстановить по умолчанию",
+        "ar": "استعادة الافتراضي"
     },
     "Resume Notifications": {
         "zh_CN": "恢复接收通知",
@@ -2324,7 +2554,8 @@ translations = {
         "ca": "Reprn les notificacions",
         "de": "Benachrichtigungen fortsetzen",
         "uk": "Увімкнути сповіщення",
-        "ru": "Возобновить уведомления"
+        "ru": "Возобновить уведомления",
+        "ar": "استئناف الإشعارات"
     },
     "Revert to the original default icon": {
         "zh_CN": "恢复原始默认图标",
@@ -2334,7 +2565,8 @@ translations = {
         "ca": "Restaura la icona predeterminada original",
         "de": "Zum ursprünglichen Standardsymbol zurückkehren",
         "uk": "Повернутися до початкової піктограми за замовчуванням",
-        "ru": "Вернуть исходный значок по умолчанию"
+        "ru": "Вернуть исходный значок по умолчанию",
+        "ar": "العودة إلى الأيقونة الافتراضية الأصلية"
     },
     "Right Click -> Change Icon...": {
         "zh_CN": "右键单击 -> 更改图标...",
@@ -2344,7 +2576,8 @@ translations = {
         "ca": "Clic dret -> Canvia la icona...",
         "de": "Rechtsklick -> Symbol ändern...",
         "uk": "Клацання правою кнопкою -> Змінити піктограму...",
-        "ru": "Правый щелчок -> Сменить значок..."
+        "ru": "Правый щелчок -> Сменить значок...",
+        "ar": "نقرة يمنى ← تغيير الأيقونة..."
     },
     "Right Click -> Shortcuts & Gestures": {
         "zh_CN": "右键单击 -> 快捷键与手势",
@@ -2354,7 +2587,8 @@ translations = {
         "ca": "Clic dret -> Dreceres i gestos",
         "de": "Rechtsklick -> Tastenkürzel & Gesten",
         "uk": "Клацання правою кнопкою -> Скорочення та жести",
-        "ru": "Правый щелчок -> Сочетания клавиш и жесты"
+        "ru": "Правый щелчок -> Сочетания клавиш и жесты",
+        "ar": "نقرة يمنى ← الاختصارات والإيماءات"
     },
     "Right Click on Any Item": {
         "zh_CN": "在任何项目上右键单击",
@@ -2364,7 +2598,8 @@ translations = {
         "ca": "Clic dret sobre qualsevol element",
         "de": "Rechtsklick auf ein beliebiges Element",
         "uk": "Клацання правою кнопкою на будь-якому елементі",
-        "ru": "Правый щелчок по любому элементу"
+        "ru": "Правый щелчок по любому элементу",
+        "ar": "نقرة يمنى على أي عنصر"
     },
     "Right Click on space / separator": {
         "zh_CN": "在底板空白处或分隔线上右键单击",
@@ -2374,7 +2609,8 @@ translations = {
         "ca": "Clic dret a l'espai buit o separador",
         "de": "Rechtsklick auf freien Bereich / Trenner",
         "uk": "Клацання правою кнопкою на проміжку / роздільнику",
-        "ru": "Правый щелчок по пустому месту / разделителю"
+        "ru": "Правый щелчок по пустому месту / разделителю",
+        "ar": "نقرة يمنى على مساحة فارغة / فاصل"
     },
     "Running": {
         "zh_CN": "运行中",
@@ -2384,7 +2620,8 @@ translations = {
         "ca": "En execució",
         "de": "Aktiv",
         "uk": "Запущено",
-        "ru": "Запущено"
+        "ru": "Запущено",
+        "ar": "قيد التشغيل"
     },
     "Safe to Remove": {
         "zh_CN": "可安全移除",
@@ -2394,7 +2631,8 @@ translations = {
         "ca": "Segur d'extreure",
         "de": "Sicher zu entfernen",
         "uk": "Можна безпечно відключити",
-        "ru": "Можно извлечь"
+        "ru": "Можно извлечь",
+        "ar": "آمن للإزالة"
     },
     "Save & Apply": {
         "zh_CN": "保存并应用",
@@ -2404,7 +2642,8 @@ translations = {
         "ca": "Desa i aplica",
         "de": "Speichern & Anwenden",
         "uk": "Зберегти й застосувати",
-        "ru": "Сохранить и применить"
+        "ru": "Сохранить и применить",
+        "ar": "حفظ وتطبيق"
     },
     "Screen Brightness": {
         "zh_CN": "屏幕亮度",
@@ -2414,7 +2653,8 @@ translations = {
         "ca": "Brillantor de la pantalla",
         "de": "Bildschirmhelligkeit",
         "uk": "Яскравість екрана",
-        "ru": "Яркость экрана"
+        "ru": "Яркость экрана",
+        "ar": "سطوع الشاشة"
     },
     "Screen Brightness: %d%%": {
         "zh_CN": "屏幕亮度: %d%%",
@@ -2424,7 +2664,8 @@ translations = {
         "ca": "Brillantor de la pantalla: %d%%",
         "de": "Bildschirmhelligkeit: %d%%",
         "uk": "Яскравість екрана: %d%%",
-        "ru": "Яркость экрана: %d%%"
+        "ru": "Яркость экрана: %d%%",
+        "ar": "سطوع الشاشة: %d%%"
     },
     "Screenshot": {
         "zh_CN": "截屏",
@@ -2434,7 +2675,8 @@ translations = {
         "ca": "Captura de pantalla",
         "de": "Bildschirmfoto",
         "uk": "Знімок екрана",
-        "ru": "Снимок экрана"
+        "ru": "Снимок экрана",
+        "ar": "لقطة شاشة"
     },
     "Scroll on Overflow active: %dpx preserved": {
         "zh_CN": "超限平滑翻页已激活: 保留图标大小 %dpx",
@@ -2444,7 +2686,8 @@ translations = {
         "ca": "Desplaçament per desbordament actiu: %dpx conservats",
         "de": "Überlauf-Scrollen aktiv: %dpx beibehalten",
         "uk": "Прокручування при переповненні активне: збережено %d пікс.",
-        "ru": "Прокрутка при переполнении включена: сохраняется %d пикс."
+        "ru": "Прокрутка при переполнении включена: сохраняется %d пикс.",
+        "ar": "التمرير عند الامتلاء نشط: محفوظ %dpx"
     },
     "Search theme icons (e.g. browser, folder, games, edit)...": {
         "zh_CN": "搜索主题图标库 (例如: browser, folder, games, edit)...",
@@ -2454,7 +2697,8 @@ translations = {
         "ca": "Cerca icones del tema (p. ex. navegador, carpeta, jocs, edició)...",
         "de": "Theme-Symbole suchen (z. B. Browser, Ordner, Spiele, Bearbeiten)...",
         "uk": "Пошук піктограм теми (напр. браузер, тека, ігри, редагування)...",
-        "ru": "Поиск значков темы (например: browser, folder, games, edit)..."
+        "ru": "Поиск значков темы (например: browser, folder, games, edit)...",
+        "ar": "البحث في أيقونات السمة (مثل متصفح، مجلد، ألعاب، تحرير)..."
     },
     "Select": {
         "zh_CN": "选择",
@@ -2464,7 +2708,8 @@ translations = {
         "ca": "Selecciona",
         "de": "Auswählen",
         "uk": "Вибрати",
-        "ru": "Выбрать"
+        "ru": "Выбрать",
+        "ar": "اختيار"
     },
     "Select Icon File": {
         "zh_CN": "选择图标文件",
@@ -2474,7 +2719,8 @@ translations = {
         "ca": "Selecciona el fitxer d'icona",
         "de": "Symboldatei auswählen",
         "uk": "Виберіть файл піктограми",
-        "ru": "Выбор файла значка"
+        "ru": "Выбор файла значка",
+        "ar": "اختيار ملف أيقونة"
     },
     "Select icon for: ": {
         "zh_CN": "选择图标: ",
@@ -2484,7 +2730,8 @@ translations = {
         "ca": "Selecciona la icona per a: ",
         "de": "Symbol auswählen für: ",
         "uk": "Виберіть піктограму для: ",
-        "ru": "Выберите значок для: "
+        "ru": "Выберите значок для: ",
+        "ar": "اختيار أيقونة لـ: "
     },
     "Session": {
         "zh_CN": "电源与会话",
@@ -2493,7 +2740,8 @@ translations = {
         "fr": "Session",
         "ca": "Sessió",
         "de": "Sitzung",
-        "uk": "Сеанс"
+        "uk": "Сеанс",
+        "ar": "الجلسة"
     },
     "Session & Power": {
         "zh_CN": "电源与会话",
@@ -2503,7 +2751,8 @@ translations = {
         "ca": "Sessió i energia",
         "de": "Sitzung & Energie",
         "uk": "Сеанс і живлення",
-        "ru": "Сеанс и питание"
+        "ru": "Сеанс и питание",
+        "ar": "الجلسة والطاقة"
     },
     "Session &amp; Power": {
         "zh_CN": "电源与会话",
@@ -2513,7 +2762,8 @@ translations = {
         "ca": "Sessió i energia",
         "de": "Sitzung &amp; Energie",
         "uk": "Сеанс і живлення",
-        "ru": "Сеанс и питание"
+        "ru": "Сеанс и питание",
+        "ar": "الجلسة والطاقة"
     },
     "Session / Power": {
         "zh_CN": "电源与会话",
@@ -2523,7 +2773,8 @@ translations = {
         "ca": "Sessió / Energia",
         "de": "Sitzung / Energie",
         "uk": "Сеанс / Живлення",
-        "ru": "Сеанс / питание"
+        "ru": "Сеанс / питание",
+        "ar": "الجلسة / الطاقة"
     },
     "Session _Dialog...": {
         "zh_CN": "会话管理窗口(_D)...",
@@ -2533,7 +2784,8 @@ translations = {
         "ca": "_Diàleg de sessió...",
         "de": "_Sitzungsdialog...",
         "uk": "_Діалог сеансу...",
-        "ru": "_Диалог сеанса..."
+        "ru": "_Диалог сеанса...",
+        "ar": "مربع حوار الجلسة..."
     },
     "Set Location...": {
         "zh_CN": "设置城市位置...",
@@ -2543,7 +2795,8 @@ translations = {
         "ca": "Defineix la ubicació...",
         "de": "Standort festlegen...",
         "uk": "Указати місцезнаходження...",
-        "ru": "Указать местоположение..."
+        "ru": "Указать местоположение...",
+        "ar": "تحديد الموقع..."
     },
     "Shift + Left Click": {
         "zh_CN": "Shift + 左键单击",
@@ -2553,7 +2806,8 @@ translations = {
         "ca": "Maj + Clic esquerre",
         "de": "Umschalt + Linksklick",
         "uk": "Shift + клацання лівою кнопкою",
-        "ru": "Shift + левый щелчок"
+        "ru": "Shift + левый щелчок",
+        "ar": "Shift + نقرة يسرى"
     },
     "Shortcuts & Tools": {
         "zh_CN": "快捷键与实用工具",
@@ -2563,7 +2817,8 @@ translations = {
         "ca": "Dreceres i eines",
         "de": "Tastenkürzel & Werkzeuge",
         "uk": "Скорочення та інструменти",
-        "ru": "Сочетания и инструменты"
+        "ru": "Сочетания и инструменты",
+        "ar": "الاختصارات والأدوات"
     },
     "Show Desktop": {
         "zh_CN": "显示桌面",
@@ -2573,7 +2828,8 @@ translations = {
         "ca": "Mostra l'escriptori",
         "de": "Desktop anzeigen",
         "uk": "Показати стільницю",
-        "ru": "Показать рабочий стол"
+        "ru": "Показать рабочий стол",
+        "ar": "إظهار سطح المكتب"
     },
     "Show Trash:": {
         "zh_CN": "显示回收站:",
@@ -2583,7 +2839,8 @@ translations = {
         "ca": "Mostra la Paperera:",
         "de": "Papierkorb anzeigen:",
         "uk": "Показувати смітник:",
-        "ru": "Показывать корзину:"
+        "ru": "Показывать корзину:",
+        "ar": "إظهار سلة المهملات:"
     },
     "Show the Trash Bin icon on the dock": {
         "zh_CN": "在停靠栏上显示回收站图标",
@@ -2593,7 +2850,8 @@ translations = {
         "ca": "Mostra la icona de la Paperera al dock",
         "de": "Papierkorbsymbol im Dock anzeigen",
         "uk": "Показувати піктограму смітника на доці",
-        "ru": "Показывать значок корзины в доке"
+        "ru": "Показывать значок корзины в доке",
+        "ar": "إظهار أيقونة سلة المهملات على الشريط"
     },
     "Shut Down": {
         "zh_CN": "关机",
@@ -2603,7 +2861,8 @@ translations = {
         "ca": "Atura",
         "de": "Herunterfahren",
         "uk": "Вимкнути",
-        "ru": "Выключить"
+        "ru": "Выключить",
+        "ar": "إيقاف التشغيل"
     },
     "Shut Down Computer?": {
         "zh_CN": "关闭计算机？",
@@ -2613,7 +2872,8 @@ translations = {
         "ca": "Voleu apagar l'ordinador?",
         "de": "Computer herunterfahren?",
         "uk": "Вимкнути комп'ютер?",
-        "ru": "Выключить компьютер?"
+        "ru": "Выключить компьютер?",
+        "ar": "هل تريد إيقاف تشغيل الحاسوب؟"
     },
     "Shut Down System": {
         "zh_CN": "关闭计算机",
@@ -2623,7 +2883,8 @@ translations = {
         "ca": "Atura el sistema",
         "de": "System herunterfahren",
         "uk": "Вимкнути систему",
-        "ru": "Выключение системы"
+        "ru": "Выключение системы",
+        "ar": "إيقاف تشغيل النظام"
     },
     "Silence Notifications": {
         "zh_CN": "静音桌面通知",
@@ -2633,7 +2894,8 @@ translations = {
         "ca": "Silencia les notificacions",
         "de": "Benachrichtigungen stummschalten",
         "uk": "Вимкнути звук сповіщень",
-        "ru": "Отключить уведомления"
+        "ru": "Отключить уведомления",
+        "ar": "كتم الإشعارات"
     },
     "Skip to next or previous media track": {
         "zh_CN": "切歌至下一曲或上一曲",
@@ -2643,7 +2905,8 @@ translations = {
         "ca": "Salta a la pista següent o anterior",
         "de": "Zum nächsten oder vorherigen Titel wechseln",
         "uk": "Перейти до наступної або попередньої медіадоріжки",
-        "ru": "Переход к следующему или предыдущему треку"
+        "ru": "Переход к следующему или предыдущему треку",
+        "ar": "الانتقال إلى المقطع التالي أو السابق"
     },
     "Smoothly scroll overflowing dock items when capacity is reached": {
         "zh_CN": "图标超出屏幕容纳上限时开启平滑滚轮横向/纵向翻页",
@@ -2653,7 +2916,8 @@ translations = {
         "ca": "Desplaça suaument els elements del dock quan s'arriba a la capacitat màxima",
         "de": "Überzählige Dock-Elemente sanft scrollen, wenn die Kapazität erreicht ist",
         "uk": "Плавно прокручувати елементи дока, що не вміщуються, коли досягнуто межі місткості",
-        "ru": "Плавная прокрутка элементов дока, когда они не помещаются"
+        "ru": "Плавная прокрутка элементов дока, когда они не помещаются",
+        "ar": "تمرير العناصر الزائدة بسلاسة عند امتلاء سعة الشريط"
     },
     "Snow": {
         "zh_CN": "降雪",
@@ -2663,7 +2927,8 @@ translations = {
         "ca": "Neu",
         "de": "Schnee",
         "uk": "Сніг",
-        "ru": "Снег"
+        "ru": "Снег",
+        "ar": "ثلج"
     },
     "Snow grains": {
         "zh_CN": "雪粒",
@@ -2673,7 +2938,8 @@ translations = {
         "ca": "Neu granulada",
         "de": "Schneekörner",
         "uk": "Снігова крупа",
-        "ru": "Снежная крупа"
+        "ru": "Снежная крупа",
+        "ar": "حبيبات ثلج"
     },
     "Snow showers": {
         "zh_CN": "阵雪",
@@ -2683,7 +2949,8 @@ translations = {
         "ca": "Ruixats de neu",
         "de": "Schneeschauer",
         "uk": "Короткочасний сніг",
-        "ru": "Снегопад"
+        "ru": "Снегопад",
+        "ar": "زخات ثلج"
     },
     "Spring-loaded hover (500ms) brings target window to foreground": {
         "zh_CN": "悬停 500 毫秒自动置顶唤醒目标窗口 (悬停弹窗)",
@@ -2693,7 +2960,8 @@ translations = {
         "ca": "L'espera emergent (500 ms) porta la finestra objectiu a primer pla",
         "de": "Schwebefokus (500 ms) bringt das Zielfenster in den Vordergrund",
         "uk": "Наведення курсора (500 мс) виводить цільове вікно на передній план",
-        "ru": "Задержка наведения (500 мс) выводит целевое окно на передний план"
+        "ru": "Задержка наведения (500 мс) выводит целевое окно на передний план",
+        "ar": "تمرير مؤقت (500ms) يرفع النافذة المستهدفة إلى المقدمة"
     },
     "Not supported by Labwc/wlroots (the zwlr_foreign_toplevel_management_v1 protocol does not expose virtual workspaces)": {
         "zh_CN": "Labwc/wlroots 不支持 (zwlr_foreign_toplevel_management_v1 协议未暴露虚拟工作区)",
@@ -2703,7 +2971,8 @@ translations = {
         "ca": "No compatible amb Labwc/wlroots (el protocol zwlr_foreign_toplevel_management_v1 no exposa els espais de treball virtuals)",
         "de": "Nicht unterstützt unter Labwc/wlroots (das Protokoll zwlr_foreign_toplevel_management_v1 stellt keine virtuellen Arbeitsflächen bereit)",
         "uk": "Не підтримується в Labwc/wlroots (протокол zwlr_foreign_toplevel_management_v1 не передає віртуальні робочі простори)",
-        "ru": "Не поддерживается в Labwc/wlroots (протокол zwlr_foreign_toplevel_management_v1 не передаёт виртуальные рабочие столы)"
+        "ru": "Не поддерживается в Labwc/wlroots (протокол zwlr_foreign_toplevel_management_v1 не передаёт виртуальные рабочие столы)",
+        "ar": "غير مدعوم على Labwc/wlroots (بروتوكول zwlr_foreign_toplevel_management_v1 لا يوفّر مساحات العمل الافتراضية)"
     },
     "Not supported by this compositor (virtual workspace membership is not exposed)": {
         "zh_CN": "此混成器不支持 (未暴露虚拟工作区归属信息)",
@@ -2713,7 +2982,8 @@ translations = {
         "ca": "No compatible amb aquest compositor (no exposa la pertinença als espais de treball virtuals)",
         "de": "Von diesem Compositor nicht unterstützt (Zugehörigkeit zu virtuellen Arbeitsflächen wird nicht bereitgestellt)",
         "uk": "Не підтримується цим композитором (належність до віртуальних робочих просторів не передається)",
-        "ru": "Не поддерживается этим композитором (принадлежность к виртуальным рабочим столам не передаётся)"
+        "ru": "Не поддерживается этим композитором (принадлежность к виртуальным рабочим столам не передаётся)",
+        "ar": "غير مدعوم من هذا المؤلف (لا يوفّر انتماء النوافذ لمساحات العمل الافتراضية)"
     },
     "Not supported on Windows 7/8 (Virtual Desktops require Windows 10 or newer)": {
         "zh_CN": "Windows 7/8 不支持 (虚拟桌面需要 Windows 10 或更高版本)",
@@ -2723,7 +2993,8 @@ translations = {
         "ca": "No compatible amb Windows 7/8 (els escriptoris virtuals requereixen Windows 10 o posterior)",
         "de": "Unter Windows 7/8 nicht unterstützt (Virtuelle Desktops erfordern Windows 10 oder neuer)",
         "uk": "Не підтримується у Windows 7/8 (віртуальні робочі столи потребують Windows 10 або новішої версії)",
-        "ru": "Не поддерживается в Windows 7/8 (виртуальные рабочие столы требуют Windows 10 или новее)"
+        "ru": "Не поддерживается в Windows 7/8 (виртуальные рабочие столы требуют Windows 10 или новее)",
+        "ar": "غير مدعوم على Windows 7/8 (أسطح المكتب الافتراضية تتطلب Windows 10 أو أحدث)"
     },
     "Show only windows and running indicators from the current workspace": {
         "zh_CN": "仅显示当前工作区的窗口和运行指示点",
@@ -2733,7 +3004,8 @@ translations = {
         "ca": "Mostra només les finestres i els indicadors d'execució de l'espai de treball actual",
         "de": "Nur Fenster und Ausführungsindikatoren der aktuellen Arbeitsfläche anzeigen",
         "uk": "Показувати лише вікна та індикатори запуску поточного робочого простору",
-        "ru": "Показывать только окна и индикаторы запуска текущего рабочего стола"
+        "ru": "Показывать только окна и индикаторы запуска текущего рабочего стола",
+        "ar": "إظهار النوافذ ومؤشرات التشغيل من مساحة العمل الحالية فقط"
     },
     "Workspace filtering is not supported by this compositor": {
         "zh_CN": "此混成器不支持工作区过滤",
@@ -2743,7 +3015,8 @@ translations = {
         "ca": "El filtratge per espai de treball no és compatible amb aquest compositor",
         "de": "Arbeitsflächen-Filterung wird von diesem Compositor nicht unterstützt",
         "uk": "Фільтрація за робочим простором не підтримується цим композитором",
-        "ru": "Фильтрация по рабочим столам не поддерживается этим композитором"
+        "ru": "Фильтрация по рабочим столам не поддерживается этим композитором",
+        "ar": "تصفية مساحات العمل غير مدعومة من هذا المؤلف"
     },
     "Supported operating systems: %s": {
         "zh_CN": "支持的操作系统: %s",
@@ -2753,7 +3026,8 @@ translations = {
         "ca": "Sistemes operatius compatibles: %s",
         "de": "Unterstützte Betriebssysteme: %s",
         "uk": "Підтримувані операційні системи: %s",
-        "ru": "Поддерживаемые операционные системы: %s"
+        "ru": "Поддерживаемые операционные системы: %s",
+        "ar": "أنظمة التشغيل المدعومة: %s"
     },
     "Suspend": {
         "zh_CN": "待机/睡眠",
@@ -2763,7 +3037,8 @@ translations = {
         "ca": "Suspèn",
         "de": "Energie sparen",
         "uk": "Призупинити",
-        "ru": "Ждущий режим"
+        "ru": "Ждущий режим",
+        "ar": "تعليق"
     },
     "Switch User": {
         "zh_CN": "切换用户",
@@ -2773,7 +3048,8 @@ translations = {
         "ca": "Canvia d'usuari",
         "de": "Benutzer wechseln",
         "uk": "Змінити користувача",
-        "ru": "Сменить пользователя"
+        "ru": "Сменить пользователя",
+        "ar": "تبديل المستخدم"
     },
     "Switch to Celsius (°C)": {
         "zh_CN": "切换到摄氏度 (°C)",
@@ -2783,7 +3059,8 @@ translations = {
         "ca": "Canvia a Celsius (°C)",
         "de": "Zu Celsius (°C) wechseln",
         "uk": "Перемкнути на градуси Цельсія (°C)",
-        "ru": "Переключить на Цельсий (°C)"
+        "ru": "Переключить на Цельсий (°C)",
+        "ar": "التبديل إلى مئوية (°C)"
     },
     "Switch to Fahrenheit (°F)": {
         "zh_CN": "切换到华氏度 (°F)",
@@ -2793,7 +3070,8 @@ translations = {
         "ca": "Canvia a Fahrenheit (°F)",
         "de": "Zu Fahrenheit (°F) wechseln",
         "uk": "Перемкнути на градуси Фаренгейта (°F)",
-        "ru": "Переключить на Фаренгейт (°F)"
+        "ru": "Переключить на Фаренгейт (°F)",
+        "ar": "التبديل إلى فهرنهايت (°F)"
     },
     "Switch to another user or login screen": {
         "zh_CN": "切换到其他系统用户或锁屏登录界面",
@@ -2803,7 +3081,8 @@ translations = {
         "ca": "Canvia a un altre usuari o a la pantalla d'inici de sessió",
         "de": "Zu einem anderen Benutzer oder zum Anmeldebildschirm wechseln",
         "uk": "Перейти до іншого користувача або екрана входу",
-        "ru": "Переключиться на другого пользователя или экран входа"
+        "ru": "Переключиться на другого пользователя или экран входа",
+        "ar": "التبديل إلى مستخدم آخر أو شاشة تسجيل الدخول"
     },
     "System Monitor": {
         "zh_CN": "系统监控",
@@ -2813,7 +3092,8 @@ translations = {
         "ca": "Monitor del sistema",
         "de": "Systemmonitor",
         "uk": "Системний монітор",
-        "ru": "Системный монитор"
+        "ru": "Системный монитор",
+        "ar": "مراقب النظام"
     },
     "System themes cannot be deleted": {
         "zh_CN": "系统预置核心主题无法删除",
@@ -2823,7 +3103,8 @@ translations = {
         "ca": "Els temes del sistema no es poden suprimir",
         "de": "System-Themes können nicht gelöscht werden",
         "uk": "Системні теми не можна видалити",
-        "ru": "Системные темы удалить нельзя"
+        "ru": "Системные темы удалить нельзя",
+        "ar": "لا يمكن حذف مظاهر النظام"
     },
     "System: %d%% | CPU: %d%% | RAM: %d%% (%.1f / %.1f GB) | Disk: %d%%": {
         "zh_CN": "系统: %d%% | CPU: %d%% | 内存: %d%% (%.1f / %.1f GB) | 磁盘: %d%%",
@@ -2833,7 +3114,8 @@ translations = {
         "ca": "Sistema: %d%% | CPU: %d%% | RAM: %d%% (%.1f / %.1f GB) | Disc: %d%%",
         "de": "System: %d%% | CPU: %d%% | RAM: %d%% (%.1f / %.1f GB) | Datenträger: %d%%",
         "uk": "Система: %d%% | ЦП: %d%% | ОЗП: %d%% (%.1f / %.1f ГБ) | Диск: %d%%",
-        "ru": "Система: %d%% | ЦП: %d%% | ОЗУ: %d%% (%.1f / %.1f ГБ) | Диск: %d%%"
+        "ru": "Система: %d%% | ЦП: %d%% | ОЗУ: %d%% (%.1f / %.1f ГБ) | Диск: %d%%",
+        "ar": "النظام: %d%% | المعالج: %d%% | الذاكرة: %d%% (%.1f / %.1f GB) | القرص: %d%%"
     },
     "Target icon size: %dpx.\\n'Scroll on Overflow' is enabled in Behaviour: icons will never shrink, and the dock smoothly scrolls with mouse wheel when items exceed screen space.": {
         "zh_CN": "目标图标大小: %dpx。\\n行为设置中已启用 '超限平滑翻页'：图标绝不会被动缩小，当项目超出屏幕空间时可通过滚轮平滑浏览。",
@@ -2843,7 +3125,8 @@ translations = {
         "ca": "Mida d'icona objectiu: %dpx.\\nEl 'Desplaçament per desbordament' està activat a Comportament: les icones mai no s'encongiran i el dock es desplaçarà suaument amb la roda del ratolí quan els elements superin l'espai de pantalla.",
         "de": "Zielgröße der Symbole: %d Pixel.\n'Überlauf-Scrollen' ist unter Verhalten aktiviert: Symbole werden niemals verkleinert und das Dock scrollt flüssig mit dem Mausrad, wenn die Bildschirmfläche nicht ausreicht.",
         "uk": "Цільовий розмір піктограм: %d пікс.\\nУвімкнено «Прокручування при переповненні» в розділі «Поведінка»: піктограми ніколи не зменшуватимуться, а док плавно прокручується колесом миші, коли елементи не вміщуються на екрані.",
-        "ru": "Целевой размер значков: %d пикс.\nВ разделе «Поведение» включена «Прокрутка при переполнении»: значки никогда не уменьшаются, а док плавно прокручивается колёсиком мыши, если элементы не помещаются на экране."
+        "ru": "Целевой размер значков: %d пикс.\nВ разделе «Поведение» включена «Прокрутка при переполнении»: значки никогда не уменьшаются, а док плавно прокручивается колёсиком мыши, если элементы не помещаются на экране.",
+        "ar": "حجم الأيقونات المستهدف: %dpx.\\nخيار «التمرير عند الامتلاء» مفعّل في السلوك: لن تصغر الأيقونات وسيمرّر الشريط بسلاسة بعجلة الفأرة عند تجاوز مساحة الشاشة."
     },
     "Target icon size: %dpx.\\nFits comfortably on screen (screen capacity limit: %dpx before auto-shrinking activates).": {
         "zh_CN": "目标图标大小: %dpx。\\n完全舒适适应屏幕 (触发自动缩小的临界上限为 %dpx)。",
@@ -2853,7 +3136,8 @@ translations = {
         "ca": "Mida d'icona objectiu: %dpx.\\nCap còmodament a la pantalla (límit de capacitat de la pantalla: %dpx abans que s'activi la reducció automàtica).",
         "de": "Zielgröße der Symbole: %d Pixel.\nPasst problemlos auf den Bildschirm (Kapazitätsgrenze: %d Pixel, bevor die automatische Verkleinerung aktiviert wird).",
         "uk": "Цільовий розмір піктограм: %d пікс.\\nКомфортно вміщується на екрані (ліміт екрана: %d пікс. до початку автозменшення).",
-        "ru": "Целевой размер значков: %d пикс.\nСвободно помещается на экране (предел экрана до включения автоуменьшения: %d пикс.)."
+        "ru": "Целевой размер значков: %d пикс.\nСвободно помещается на экране (предел экрана до включения автоуменьшения: %d пикс.).",
+        "ar": "حجم الأيقونات المستهدف: %dpx.\\nيتسع بسهولة على الشاشة (سعة الشاشة قبل التصغير التلقائي: %dpx)."
     },
     "The archive contains multiple themes. Select which ones to install:": {
         "zh_CN": "该压缩包包含多个主题。请选择要安装的主题:",
@@ -2863,7 +3147,8 @@ translations = {
         "ca": "L'arxiu conté diversos temes. Seleccioneu quins voleu instal·lar:",
         "de": "Das Archiv enthält mehrere Themes. Wählen Sie aus, welche installiert werden sollen:",
         "uk": "Архів містить кілька тем. Виберіть, які встановити:",
-        "ru": "Архив содержит несколько тем. Выберите, какие установить:"
+        "ru": "Архив содержит несколько тем. Выберите, какие установить:",
+        "ar": "يحتوي الأرشيف على عدة مظاهر. اختر المظاهر المراد تثبيتها:"
     },
     "Theme Archives (*.zip, *.tar.gz, *.tar.xz, *.theme)": {
         "zh_CN": "主题压缩包 (*.zip, *.tar.gz, *.tar.xz, *.theme)",
@@ -2873,7 +3158,8 @@ translations = {
         "ca": "Arxius de temes (*.zip, *.tar.gz, *.tar.xz, *.theme)",
         "de": "Theme-Archive (*.zip, *.tar.gz, *.tar.xz, *.theme)",
         "uk": "Архіви тем (*.zip, *.tar.gz, *.tar.xz, *.theme)",
-        "ru": "Архивы тем (*.zip, *.tar.gz, *.tar.xz, *.theme)"
+        "ru": "Архивы тем (*.zip, *.tar.gz, *.tar.xz, *.theme)",
+        "ar": "أرشيفات المظاهر (*.zip، *.tar.gz، *.tar.xz، *.theme)"
     },
     "Thunderstorm": {
         "zh_CN": "雷阵雨",
@@ -2883,7 +3169,8 @@ translations = {
         "ca": "Tempesta",
         "de": "Gewitter",
         "uk": "Гроза",
-        "ru": "Гроза"
+        "ru": "Гроза",
+        "ar": "عاصفة رعدية"
     },
     "Thunderstorm with hail": {
         "zh_CN": "雷阵雨伴有冰雹",
@@ -2893,7 +3180,8 @@ translations = {
         "ca": "Tempesta amb pedra",
         "de": "Gewitter mit Hagel",
         "uk": "Гроза з градом",
-        "ru": "Гроза с градом"
+        "ru": "Гроза с градом",
+        "ar": "عاصفة رعدية مع بَرَد"
     },
     "Today": {
         "zh_CN": "今天",
@@ -2903,7 +3191,8 @@ translations = {
         "ca": "Avui",
         "de": "Heute",
         "uk": "Сьогодні",
-        "ru": "Сегодня"
+        "ru": "Сегодня",
+        "ar": "اليوم"
     },
     "Toggle desktop notifications and Do Not Disturb mode": {
         "zh_CN": "快速切换桌面通知提醒与请勿打扰免打扰模式",
@@ -2913,7 +3202,8 @@ translations = {
         "ca": "Commuta les notificacions d'escriptori i el mode No molesteu",
         "de": "Desktop-Benachrichtigungen und Nicht-stören-Modus umschalten",
         "uk": "Перемикання сповіщень стільниці та режиму «Не турбувати»",
-        "ru": "Включение и выключение уведомлений рабочего стола и режима «Не беспокоить»"
+        "ru": "Включение и выключение уведомлений рабочего стола и режима «Не беспокоить»",
+        "ar": "تبديل إشعارات سطح المكتب ووضع عدم الإزعاج"
     },
     "Trash": {
         "zh_CN": "回收站",
@@ -2923,7 +3213,8 @@ translations = {
         "ca": "Paperera",
         "de": "Papierkorb",
         "uk": "Смітник",
-        "ru": "Корзина"
+        "ru": "Корзина",
+        "ar": "سلة المهملات"
     },
     "Trash (%u items)": {
         "zh_CN": "回收站 (%u 项)",
@@ -2933,7 +3224,8 @@ translations = {
         "ca": "Paperera (%u elements)",
         "de": "Papierkorb (%u Elemente)",
         "uk": "Смітник (елементів: %u)",
-        "ru": "Корзина (объектов: %u)"
+        "ru": "Корзина (объектов: %u)",
+        "ar": "سلة المهملات (%u عناصر)"
     },
     "Trash (1 item)": {
         "zh_CN": "回收站 (1 项)",
@@ -2943,7 +3235,8 @@ translations = {
         "ca": "Paperera (1 element)",
         "de": "Papierkorb (1 Element)",
         "uk": "Смітник (1 елемент)",
-        "ru": "Корзина (1 объект)"
+        "ru": "Корзина (1 объект)",
+        "ar": "سلة المهملات (عنصر واحد)"
     },
     "Trash (Empty)": {
         "zh_CN": "回收站 (空)",
@@ -2953,7 +3246,8 @@ translations = {
         "ca": "Paperera (Buida)",
         "de": "Papierkorb (Leer)",
         "uk": "Смітник (порожній)",
-        "ru": "Корзина (пусто)"
+        "ru": "Корзина (пусто)",
+        "ar": "سلة المهملات (فارغة)"
     },
     "Un_mute": {
         "zh_CN": "取消静音(_M)",
@@ -2963,7 +3257,8 @@ translations = {
         "ca": "Desactiva el silenci(_M)",
         "de": "Ton _einschalten",
         "uk": "Увімкнути з_вук",
-        "ru": "_Включить звук"
+        "ru": "_Включить звук",
+        "ar": "إلغاء الكتم"
     },
     "Units:": {
         "zh_CN": "温度单位:",
@@ -2973,7 +3268,8 @@ translations = {
         "ca": "Unitats:",
         "de": "Einheiten:",
         "uk": "Одиниці:",
-        "ru": "Единицы:"
+        "ru": "Единицы:",
+        "ar": "الوحدات:"
     },
     "Unpin / remove launcher from dock (with poof animation)": {
         "zh_CN": "取消固定 / 将启动器拖出停靠栏删除 (带有青烟消散动画)",
@@ -2983,7 +3279,8 @@ translations = {
         "ca": "Desancora / elimina el llançador del dock (amb animació d'esvaïment)",
         "de": "Starter aus dem Dock lösen / entfernen (mit Verschwinde-Animation)",
         "uk": "Відкріпити / вилучити запускач із дока (з анімацією «пуф»)",
-        "ru": "Открепление / удаление значка запуска из дока (с анимацией исчезновения)"
+        "ru": "Открепление / удаление значка запуска из дока (с анимацией исчезновения)",
+        "ar": "إزالة المشغّل من الشريط (مع حركة اختفاء)"
     },
     "Updating weather...": {
         "zh_CN": "正在更新天气...",
@@ -2993,7 +3290,8 @@ translations = {
         "ca": "S'està actualitzant el temps...",
         "de": "Wetter wird aktualisiert...",
         "uk": "Оновлення погоди...",
-        "ru": "Обновление погоды..."
+        "ru": "Обновление погоды...",
+        "ar": "جارٍ تحديث الطقس..."
     },
     "User Guide...": {
         "zh_CN": "用户指南...",
@@ -3003,7 +3301,8 @@ translations = {
         "ca": "Guia d'usuari...",
         "de": "Benutzerhandbuch...",
         "uk": "Посібник користувача...",
-        "ru": "Руководство пользователя..."
+        "ru": "Руководство пользователя...",
+        "ar": "دليل المستخدم..."
     },
     "Violent rain showers": {
         "zh_CN": "狂暴阵雨",
@@ -3013,7 +3312,8 @@ translations = {
         "ca": "Ruixats violents",
         "de": "Heftige Regenschauer",
         "uk": "Сильні зливи",
-        "ru": "Сильный ливень"
+        "ru": "Сильный ливень",
+        "ar": "زخات مطر عنيفة"
     },
     "Volume": {
         "zh_CN": "音量",
@@ -3023,7 +3323,8 @@ translations = {
         "ca": "Volum",
         "de": "Lautstärke",
         "uk": "Гучність",
-        "ru": "Громкость"
+        "ru": "Громкость",
+        "ar": "الصوت"
     },
     "Volume: %d%%": {
         "zh_CN": "音量: %d%%",
@@ -3033,7 +3334,8 @@ translations = {
         "ca": "Volum: %d%%",
         "de": "Lautstärke: %d%%",
         "uk": "Гучність: %d%%",
-        "ru": "Громкость: %d%%"
+        "ru": "Громкость: %d%%",
+        "ar": "الصوت: %d%%"
     },
     "Volume: %d%% (Muted)": {
         "zh_CN": "音量: %d%% (静音)",
@@ -3043,7 +3345,8 @@ translations = {
         "ca": "Volum: %d%% (Silenciat)",
         "de": "Lautstärke: %d%% (Stumm)",
         "uk": "Гучність: %d%% (вимкнено)",
-        "ru": "Громкость: %d%% (звук выключен)"
+        "ru": "Громкость: %d%% (звук выключен)",
+        "ar": "الصوت: %d%% (مكتوم)"
     },
     "WayPlank Preferences": {
         "zh_CN": "WayPlank 首选项",
@@ -3053,7 +3356,8 @@ translations = {
         "ca": "Preferències de WayPlank",
         "de": "WayPlank-Einstellungen",
         "uk": "Параметри WayPlank",
-        "ru": "Параметры WayPlank"
+        "ru": "Параметры WayPlank",
+        "ar": "تفضيلات WayPlank"
     },
     "WayPlank Shortcuts & Gestures": {
         "zh_CN": "WayPlank 快捷键与手势指南",
@@ -3063,7 +3367,8 @@ translations = {
         "ca": "Dreceres i gestos de WayPlank",
         "de": "WayPlank Tastenkürzel &amp; Gesten",
         "uk": "Скорочення та жести WayPlank",
-        "ru": "Сочетания клавиш и жесты WayPlank"
+        "ru": "Сочетания клавиш и жесты WayPlank",
+        "ar": "اختصارات وإيماءات WayPlank"
     },
     "Weather": {
         "zh_CN": "天气",
@@ -3073,7 +3378,8 @@ translations = {
         "ca": "Temps",
         "de": "Wetter",
         "uk": "Погода",
-        "ru": "Погода"
+        "ru": "Погода",
+        "ar": "الطقس"
     },
     "Weather Forecast": {
         "zh_CN": "天气预报",
@@ -3083,7 +3389,8 @@ translations = {
         "ca": "Previsió del temps",
         "de": "Wettervorhersage",
         "uk": "Прогноз погоди",
-        "ru": "Прогноз погоды"
+        "ru": "Прогноз погоды",
+        "ar": "توقعات الطقس"
     },
     "Weather Location Settings": {
         "zh_CN": "天气城市与位置设置",
@@ -3093,7 +3400,8 @@ translations = {
         "ca": "Configuració de la ubicació del temps",
         "de": "Wetter-Standorteinstellungen",
         "uk": "Параметри місцезнаходження для погоди",
-        "ru": "Местоположение для погоды"
+        "ru": "Местоположение для погоды",
+        "ar": "إعدادات موقع الطقس"
     },
     "Wi-Fi: %s (%d%%)": {
         "zh_CN": "Wi-Fi: %s (%d%%)",
@@ -3103,7 +3411,8 @@ translations = {
         "ca": "Wi-Fi: %s (%d%%)",
         "de": "Wi-Fi: %s (%d%%)",
         "uk": "Wi-Fi: %s (%d%%)",
-        "ru": "Wi-Fi: %s (%d%%)"
+        "ru": "Wi-Fi: %s (%d%%)",
+        "ar": "Wi-Fi: %s (%d%%)"
     },
     "Wi-Fi: %s (%d%%) - %s": {
         "zh_CN": "Wi-Fi: %s (%d%%) - %s",
@@ -3113,7 +3422,8 @@ translations = {
         "ca": "Wi-Fi: %s (%d%%) - %s",
         "de": "Wi-Fi: %s (%d%%) - %s",
         "uk": "Wi-Fi: %s (%d%%) - %s",
-        "ru": "Wi-Fi: %s (%d%%) - %s"
+        "ru": "Wi-Fi: %s (%d%%) - %s",
+        "ar": "Wi-Fi: %s (%d%%) - %s"
     },
     "Wired Connection": {
         "zh_CN": "有线网络连接",
@@ -3123,7 +3433,8 @@ translations = {
         "ca": "Connexió per cable",
         "de": "LAN-Verbindung",
         "uk": "Дротове з'єднання",
-        "ru": "Проводное подключение"
+        "ru": "Проводное подключение",
+        "ar": "اتصال سلكي"
     },
     "Workspace filtering is not yet supported under Wayland": {
         "zh_CN": "工作区独立过滤功能在当前 Wayland 规范下暂未开放",
@@ -3132,7 +3443,8 @@ translations = {
         "fr": "Le filtrage par espace de travail n'est pas encore pris en charge sous Wayland",
         "ca": "El filtratge per àrea de treball encara no és compatible amb Wayland",
         "de": "Arbeitsbereichsfilterung wird unter Wayland noch nicht unterstützt",
-        "uk": "Фільтрація за робочими просторами ще не підтримується у Wayland"
+        "uk": "Фільтрація за робочими просторами ще не підтримується у Wayland",
+        "ar": "تصفية مساحات العمل غير مدعومة بعد على Wayland"
     },
     "_About": {
         "zh_CN": "关于(_A)",
@@ -3142,7 +3454,8 @@ translations = {
         "ca": "_Quant a",
         "de": "_Über",
         "uk": "_Про програму",
-        "ru": "_О программе"
+        "ru": "_О программе",
+        "ar": "حول"
     },
     "_Analog Clock": {
         "zh_CN": "模拟时钟(_A)",
@@ -3152,7 +3465,8 @@ translations = {
         "ca": "Rellotge _analògic",
         "de": "_Analoge Uhr",
         "uk": "_Аналоговий годинник",
-        "ru": "_Аналоговые часы"
+        "ru": "_Аналоговые часы",
+        "ar": "ساعة بعقارب"
     },
     "_Appearance...": {
         "zh_CN": "外观(_A)...",
@@ -3162,7 +3476,8 @@ translations = {
         "ca": "_Aparença...",
         "de": "_Darstellung...",
         "uk": "_Вигляд...",
-        "ru": "_Внешний вид..."
+        "ru": "_Внешний вид...",
+        "ar": "المظهر..."
     },
     "_Audio Settings...": {
         "zh_CN": "声音设置(_A)...",
@@ -3172,7 +3487,8 @@ translations = {
         "ca": "Configuració d'_àudio...",
         "de": "_Audioeinstellungen...",
         "uk": "_Параметри звуку...",
-        "ru": "Параметры _звука..."
+        "ru": "Параметры _звука...",
+        "ar": "إعدادات الصوت..."
     },
     "_Battery": {
         "zh_CN": "电池(_B)",
@@ -3182,7 +3498,8 @@ translations = {
         "ca": "_Bateria",
         "de": "_Akku",
         "uk": "_Акумулятор",
-        "ru": "_Батарея"
+        "ru": "_Батарея",
+        "ar": "البطارية"
     },
     "_Behaviour...": {
         "zh_CN": "行为(_B)...",
@@ -3192,7 +3509,8 @@ translations = {
         "ca": "Com_portament...",
         "de": "_Verhalten...",
         "uk": "_Поведінка...",
-        "ru": "_Поведение..."
+        "ru": "_Поведение...",
+        "ar": "السلوك..."
     },
     "_Browse File...": {
         "zh_CN": "浏览文件(_B)...",
@@ -3202,7 +3520,8 @@ translations = {
         "ca": "_Navega pel fitxer...",
         "de": "_Datei auswählen...",
         "uk": "_Вибрати файл...",
-        "ru": "_Выбрать файл..."
+        "ru": "_Выбрать файл...",
+        "ar": "استعراض ملف..."
     },
     "_CPU / RAM Monitor": {
         "zh_CN": "CPU / 内存监控(_C)",
@@ -3212,7 +3531,8 @@ translations = {
         "ca": "Monitor _CPU / RAM",
         "de": "_CPU-/RAM-Monitor",
         "uk": "Монітор _ЦП / ОЗП",
-        "ru": "Монитор _ЦП / ОЗУ"
+        "ru": "Монитор _ЦП / ОЗУ",
+        "ar": "مراقب المعالج والذاكرة"
     },
     "_Cancel": {
         "zh_CN": "取消(_C)",
@@ -3222,7 +3542,8 @@ translations = {
         "ca": "_Cancel·la",
         "de": "_Abbrechen",
         "uk": "_Скасувати",
-        "ru": "_Отмена"
+        "ru": "_Отмена",
+        "ar": "إلغاء"
     },
     "_Close": {
         "zh_CN": "关闭(_C)",
@@ -3232,7 +3553,8 @@ translations = {
         "ca": "_Tanca",
         "de": "_Schließen",
         "uk": "_Закрити",
-        "ru": "_Закрыть"
+        "ru": "_Закрыть",
+        "ar": "إغلاق"
     },
     "_Copy Time": {
         "zh_CN": "复制时间(_C)",
@@ -3242,7 +3564,8 @@ translations = {
         "ca": "_Copia l'hora",
         "de": "_Zeit kopieren",
         "uk": "_Копіювати час",
-        "ru": "_Копировать время"
+        "ru": "_Копировать время",
+        "ar": "نسخ الوقت"
     },
     "_Digital Clock": {
         "zh_CN": "数字时钟(_D)",
@@ -3252,7 +3575,8 @@ translations = {
         "ca": "Rellotge _digital",
         "de": "_Digitale Uhr",
         "uk": "_Цифровий годинник",
-        "ru": "_Цифровые часы"
+        "ru": "_Цифровые часы",
+        "ar": "ساعة رقمية"
     },
     "_Display Settings...": {
         "zh_CN": "显示设置(_D)...",
@@ -3262,7 +3586,8 @@ translations = {
         "ca": "Configuració de la _pantalla...",
         "de": "_Anzeigeeinstellungen...",
         "uk": "Параметри _дисплея...",
-        "ru": "Параметры _дисплея..."
+        "ru": "Параметры _дисплея...",
+        "ar": "إعدادات الشاشة..."
     },
     "_Do Not Disturb": {
         "zh_CN": "请勿打扰(_D)",
@@ -3272,7 +3597,8 @@ translations = {
         "ca": "No _molesteu",
         "de": "_Nicht stören",
         "uk": "_Не турбувати",
-        "ru": "_Не беспокоить"
+        "ru": "_Не беспокоить",
+        "ar": "عدم الإزعاج"
     },
     "_Docklets": {
         "zh_CN": "插件(_D)",
@@ -3282,7 +3608,8 @@ translations = {
         "ca": "_Docklets",
         "de": "_Docklets",
         "uk": "_Докліти",
-        "ru": "_Доклеты"
+        "ru": "_Доклеты",
+        "ar": "أدوات الشريط"
     },
     "_Docklets...": {
         "zh_CN": "插件(_D)...",
@@ -3292,7 +3619,8 @@ translations = {
         "ca": "_Docklets...",
         "de": "_Docklets...",
         "uk": "_Докліти...",
-        "ru": "_Доклеты..."
+        "ru": "_Доклеты...",
+        "ar": "أدوات الشريط..."
     },
     "_Empty Trash": {
         "zh_CN": "清空回收站(_E)",
@@ -3302,7 +3630,8 @@ translations = {
         "ca": "_Buida la paperera",
         "de": "_Papierkorb leeren",
         "uk": "_Очистити смітник",
-        "ru": "_Очистить корзину"
+        "ru": "_Очистить корзину",
+        "ar": "إفراغ سلة المهملات"
     },
     "_Install": {
         "zh_CN": "安装(_I)",
@@ -3312,7 +3641,8 @@ translations = {
         "ca": "_Instal·la",
         "de": "_Installieren",
         "uk": "_Встановити",
-        "ru": "_Установить"
+        "ru": "_Установить",
+        "ar": "تثبيت"
     },
     "_Keep in Dock": {
         "zh_CN": "固定到 Dock(_K)",
@@ -3322,7 +3652,8 @@ translations = {
         "ca": "_Mantén al dock",
         "de": "Im Dock _behalten",
         "uk": "_Залишити в доку",
-        "ru": "_Оставить в доке"
+        "ru": "_Оставить в доке",
+        "ar": "الإبقاء على الشريط"
     },
     "_Lock Screen": {
         "zh_CN": "锁定屏幕(_L)",
@@ -3332,7 +3663,8 @@ translations = {
         "ca": "B_loca la pantalla",
         "de": "Bildschirm _sperren",
         "uk": "_Заблокувати екран",
-        "ru": "_Заблокировать экран"
+        "ru": "_Заблокировать экран",
+        "ar": "قفل الشاشة"
     },
     "_Media Player": {
         "zh_CN": "媒体播放器(_M)",
@@ -3342,7 +3674,8 @@ translations = {
         "ca": "Reproductor _multimèdia",
         "de": "_Medienplayer",
         "uk": "_Медіапрогравач",
-        "ru": "_Медиаплеер"
+        "ru": "_Медиаплеер",
+        "ar": "مشغّل الوسائط"
     },
     "_Mute": {
         "zh_CN": "静音(_M)",
@@ -3352,7 +3685,8 @@ translations = {
         "ca": "_Silencia",
         "de": "_Stumm schalten",
         "uk": "Вимкнути з_вук",
-        "ru": "_Выключить звук"
+        "ru": "_Выключить звук",
+        "ar": "كتم"
     },
     "_Network / Wi-Fi": {
         "zh_CN": "网络 / Wi-Fi(_N)",
@@ -3362,7 +3696,8 @@ translations = {
         "ca": "_Xarxa / Wi-Fi",
         "de": "_Netzwerk / WLAN",
         "uk": "_Мережа / Wi-Fi",
-        "ru": "_Сеть / Wi-Fi"
+        "ru": "_Сеть / Wi-Fi",
+        "ar": "الشبكة / Wi-Fi"
     },
     "_Network Settings...": {
         "zh_CN": "网络设置(_N)...",
@@ -3372,7 +3707,8 @@ translations = {
         "ca": "Configuració de _xarxa...",
         "de": "_Netzwerkeinstellungen...",
         "uk": "Параметри _мережі...",
-        "ru": "Параметры _сети..."
+        "ru": "Параметры _сети...",
+        "ar": "إعدادات الشبكة..."
     },
     "_New Window": {
         "zh_CN": "新建窗口(_N)",
@@ -3382,7 +3718,8 @@ translations = {
         "ca": "_Nova finestra",
         "de": "_Neues Fenster",
         "uk": "_Нове вікно",
-        "ru": "_Новое окно"
+        "ru": "_Новое окно",
+        "ar": "نافذة جديدة"
     },
     "_Next Track": {
         "zh_CN": "下一曲(_N)",
@@ -3392,7 +3729,8 @@ translations = {
         "ca": "Pista s_egüent",
         "de": "_Nächster Titel",
         "uk": "_Наступна доріжка",
-        "ru": "_Следующий трек"
+        "ru": "_Следующий трек",
+        "ar": "المقطع التالي"
     },
     "_Notification Settings...": {
         "zh_CN": "通知设置(_N)...",
@@ -3402,7 +3740,8 @@ translations = {
         "ca": "Configuració de _notificacions...",
         "de": "_Benachrichtigungseinstellungen...",
         "uk": "_Параметри сповіщень...",
-        "ru": "Параметры _уведомлений..."
+        "ru": "Параметры _уведомлений...",
+        "ar": "إعدادات الإشعارات..."
     },
     "_Open": {
         "zh_CN": "打开(_O)",
@@ -3412,7 +3751,8 @@ translations = {
         "ca": "_Obre",
         "de": "_Öffnen",
         "uk": "_Відкрити",
-        "ru": "_Открыть"
+        "ru": "_Открыть",
+        "ar": "فتح"
     },
     "_Open Trash": {
         "zh_CN": "打开回收站(_O)",
@@ -3422,7 +3762,8 @@ translations = {
         "ca": "_Obre la paperera",
         "de": "_Papierkorb öffnen",
         "uk": "_Відкрити смітник",
-        "ru": "_Открыть корзину"
+        "ru": "_Открыть корзину",
+        "ar": "فتح سلة المهملات"
     },
     "_Open in File Browser": {
         "zh_CN": "在文件管理器中打开(_O)",
@@ -3432,7 +3773,8 @@ translations = {
         "ca": "_Obre al gestor de fitxers",
         "de": "Im Dateimanager _öffnen",
         "uk": "_Відкрити у файловому менеджері",
-        "ru": "_Открыть в файловом менеджере"
+        "ru": "_Открыть в файловом менеджере",
+        "ar": "فتح في مدير الملفات"
     },
     "_Power Settings...": {
         "zh_CN": "电源设置(_P)...",
@@ -3442,7 +3784,8 @@ translations = {
         "ca": "Configuració d'_energia...",
         "de": "_Energieeinstellungen...",
         "uk": "Параметри _живлення...",
-        "ru": "Параметры _питания..."
+        "ru": "Параметры _питания...",
+        "ar": "إعدادات الطاقة..."
     },
     "_Preferences": {
         "zh_CN": "首选项(_P)",
@@ -3452,7 +3795,8 @@ translations = {
         "ca": "_Preferències",
         "de": "_Einstellungen",
         "uk": "_Параметри",
-        "ru": "_Параметры"
+        "ru": "_Параметры",
+        "ar": "التفضيلات"
     },
     "_Preferences...": {
         "zh_CN": "首选项(_P)...",
@@ -3462,7 +3806,8 @@ translations = {
         "ca": "_Preferències...",
         "de": "_Einstellungen...",
         "uk": "_Параметри...",
-        "ru": "_Параметры..."
+        "ru": "_Параметры...",
+        "ar": "التفضيلات..."
     },
     "_Quit": {
         "zh_CN": "退出(_Q)",
@@ -3472,7 +3817,8 @@ translations = {
         "ca": "_Surt",
         "de": "_Beenden",
         "uk": "_Завершити",
-        "ru": "_Выход"
+        "ru": "_Выход",
+        "ar": "خروج"
     },
     "_Removable Drives": {
         "zh_CN": "可移动驱动器(_R)",
@@ -3482,7 +3828,8 @@ translations = {
         "ca": "Unitats _extraïbles",
         "de": "_Wechseldatenträger",
         "uk": "_Знімні диски",
-        "ru": "Съёмные _накопители"
+        "ru": "Съёмные _накопители",
+        "ar": "الأجهزة القابلة للإزالة"
     },
     "_Remove from Dock": {
         "zh_CN": "从 Dock 移除(_R)",
@@ -3492,7 +3839,8 @@ translations = {
         "ca": "_Elimina del dock",
         "de": "Aus dem Dock _entfernen",
         "uk": "_Вилучити з дока",
-        "ru": "_Удалить из дока"
+        "ru": "_Удалить из дока",
+        "ar": "إزالة من الشريط"
     },
     "_Restart...": {
         "zh_CN": "重启(_R)...",
@@ -3502,7 +3850,8 @@ translations = {
         "ca": "_Reinicia...",
         "de": "_Neu starten...",
         "uk": "_Перезавантажити...",
-        "ru": "_Перезагрузить..."
+        "ru": "_Перезагрузить...",
+        "ar": "إعادة التشغيل..."
     },
     "_Screen Brightness": {
         "zh_CN": "屏幕亮度(_S)",
@@ -3512,7 +3861,8 @@ translations = {
         "ca": "Brillantor de la _pantalla",
         "de": "_Bildschirmhelligkeit",
         "uk": "_Яскравість екрана",
-        "ru": "_Яркость экрана"
+        "ru": "_Яркость экрана",
+        "ar": "سطوع الشاشة"
     },
     "_Screenshot": {
         "zh_CN": "截屏(_S)",
@@ -3522,7 +3872,8 @@ translations = {
         "ca": "_Captura de pantalla",
         "de": "_Bildschirmfoto",
         "uk": "_Знімок екрана",
-        "ru": "_Снимок экрана"
+        "ru": "_Снимок экрана",
+        "ar": "لقطة شاشة"
     },
     "_Session / Power": {
         "zh_CN": "电源与会话(_S)",
@@ -3532,7 +3883,8 @@ translations = {
         "ca": "_Sessió / Energia",
         "de": "_Sitzung / Energie",
         "uk": "_Сеанс / Живлення",
-        "ru": "_Сеанс / питание"
+        "ru": "_Сеанс / питание",
+        "ar": "الجلسة / الطاقة"
     },
     "_Shortcuts & Gestures...": {
         "zh_CN": "快捷键与手势(_S)...",
@@ -3542,7 +3894,8 @@ translations = {
         "ca": "_Dreceres i gestos...",
         "de": "_Tastenkürzel & Gesten...",
         "uk": "_Скорочення та жести...",
-        "ru": "_Сочетания клавиш и жесты..."
+        "ru": "_Сочетания клавиш и жесты...",
+        "ar": "الاختصارات والإيماءات..."
     },
     "_Show / Hide Desktop": {
         "zh_CN": "显示 / 隐藏桌面(_S)",
@@ -3552,7 +3905,8 @@ translations = {
         "ca": "_Mostra / Amaga l'escriptori",
         "de": "_Desktop anzeigen / ausblenden",
         "uk": "_Показати / сховати стільницю",
-        "ru": "_Показать / скрыть рабочий стол"
+        "ru": "_Показать / скрыть рабочий стол",
+        "ar": "إظهار / إخفاء سطح المكتب"
     },
     "_Show Desktop": {
         "zh_CN": "显示桌面(_S)",
@@ -3562,7 +3916,8 @@ translations = {
         "ca": "_Mostra l'escriptori",
         "de": "_Desktop anzeigen",
         "uk": "_Показати стільницю",
-        "ru": "_Показать рабочий стол"
+        "ru": "_Показать рабочий стол",
+        "ar": "إظهار سطح المكتب"
     },
     "_Shut Down...": {
         "zh_CN": "关机(_S)...",
@@ -3572,7 +3927,8 @@ translations = {
         "ca": "_Atura...",
         "de": "_Herunterfahren...",
         "uk": "_Вимкнути...",
-        "ru": "_Выключить..."
+        "ru": "_Выключить...",
+        "ar": "إيقاف التشغيل..."
     },
     "_Suspend": {
         "zh_CN": "待机/睡眠(_S)",
@@ -3582,7 +3938,8 @@ translations = {
         "ca": "_Suspèn",
         "de": "_Energie sparen",
         "uk": "_Призупинити",
-        "ru": "_Ждущий режим"
+        "ru": "_Ждущий режим",
+        "ar": "تعليق"
     },
     "_Switch User...": {
         "zh_CN": "切换用户(_S)...",
@@ -3592,7 +3949,8 @@ translations = {
         "ca": "_Canvia d'usuari...",
         "de": "_Benutzer wechseln...",
         "uk": "_Змінити користувача...",
-        "ru": "_Сменить пользователя..."
+        "ru": "_Сменить пользователя...",
+        "ar": "تبديل المستخدم..."
     },
     "_System Monitor...": {
         "zh_CN": "系统监控(_S)...",
@@ -3602,7 +3960,8 @@ translations = {
         "ca": "_Monitor del sistema...",
         "de": "_Systemmonitor...",
         "uk": "_Системний монітор...",
-        "ru": "_Системный монитор..."
+        "ru": "_Системный монитор...",
+        "ar": "مراقب النظام..."
     },
     "_Trash": {
         "zh_CN": "回收站(_T)",
@@ -3612,7 +3971,8 @@ translations = {
         "ca": "_Paperera",
         "de": "_Papierkorb",
         "uk": "_Смітник",
-        "ru": "_Корзина"
+        "ru": "_Корзина",
+        "ar": "سلة المهملات"
     },
     "_Volume Control": {
         "zh_CN": "音量控制(_V)",
@@ -3622,7 +3982,8 @@ translations = {
         "ca": "Control de _volum",
         "de": "_Lautstärkeregelung",
         "uk": "Керування _гучністю",
-        "ru": "_Регулятор громкости"
+        "ru": "_Регулятор громкости",
+        "ar": "التحكم في الصوت"
     },
     "_Weather Forecast": {
         "zh_CN": "天气预报(_W)",
@@ -3632,7 +3993,8 @@ translations = {
         "ca": "Previsió del _temps",
         "de": "_Wettervorhersage",
         "uk": "_Прогноз погоди",
-        "ru": "_Прогноз погоды"
+        "ru": "_Прогноз погоды",
+        "ar": "توقعات الطقس"
     },
     "e.g. Rome, London, New York...": {
         "zh_CN": "例如: 北京, 上海, 广州, 深圳, 罗马...",
@@ -3642,7 +4004,8 @@ translations = {
         "ca": "p. ex. Barcelona, Roma, Londres...",
         "de": "z. B. Berlin, München, Wien...",
         "uk": "напр. Київ, Львів, Одеса...",
-        "ru": "например: Москва, Лондон, Нью-Йорк..."
+        "ru": "например: Москва, Лондон, Нью-Йорк...",
+        "ar": "مثل الرياض، القاهرة، دبي..."
     },
     "translator-credits": {
         "zh_CN": "史有虎 (IFtiger-hu) <2212363803@qq.com>",
@@ -3652,7 +4015,8 @@ translations = {
         "ca": "Sergio Melas <sergiomelas@gmail.com>",
         "de": "Renate Schwiedernoch <renate.schwiedernoch@gmail.com>",
         "uk": "Michailo Buchko <mixabuchko@gmail.com>",
-        "ru": "sfs <sfslinux@gmail.com>"
+        "ru": "sfs <sfslinux@gmail.com>",
+        "ar": "ds1s1s1 <345260045+ds1s1s1@users.noreply.github.com>"
     },
     "ℹ️ Leave blank (or click ✖ to clear) to re-detect your location using IP.": {
         "zh_CN": "ℹ️ 留空 (或点击 ✖ 清空) 可通过公网 IP 自动重新检测所在城市。",
@@ -3662,7 +4026,8 @@ translations = {
         "ca": "ℹ️ Deixeu-ho en blanc (o feu clic a ✖ per netejar) per redetectar la vostra ubicació mitjançant IP.",
         "de": "ℹ️ Leer lassen (oder auf ✖ klicken), um den Standort über die IP-Adresse erneut zu erkennen.",
         "uk": "ℹ️ Залиште поле порожнім (або натисніть ✖), щоб повторно визначити місцезнаходження за IP.",
-        "ru": "ℹ️ Оставьте пустым (или нажмите ✖ для очистки), чтобы определить местоположение по IP."
+        "ru": "ℹ️ Оставьте пустым (или нажмите ✖ для очистки), чтобы определить местоположение по IP.",
+        "ar": "ℹ️ اتركه فارغًا (أو اضغط ✖ للمسح) لإعادة تحديد موقعك عبر IP."
     },
     "⚙️ Location...": {
         "zh_CN": "⚙️ 设置城市...",
@@ -3672,7 +4037,8 @@ translations = {
         "ca": "⚙️ Ubicació...",
         "de": "⚙️ Standort...",
         "uk": "⚙️ Місцезнаходження...",
-        "ru": "⚙️ Местоположение..."
+        "ru": "⚙️ Местоположение...",
+        "ar": "⚙️ الموقع..."
     },
     "⚠️ Icon size set to %dpx, but clamped to %dpx by screen space.\\nIcons will auto-shrink to fit on screen.\\nTo unlock larger sizes without shrinking, enable 'Scroll on Overflow' in Behaviour.": {
         "zh_CN": "⚠️ 图标大小设定为 %dpx，但因屏幕空间不足被强制约束在 %dpx。\\n图标会自动缩小以容纳在屏幕内。\\n若要无视屏幕限制解锁更大图标尺寸，请在 '行为' 中启用 '超限平滑翻页'。",
@@ -3682,7 +4048,8 @@ translations = {
         "ca": "⚠️ Mida d'icona establerta a %dpx, però limitada a %dpx per l'espai de pantalla.\\nLes icones es reduiran automàticament per cabre a la pantalla.\\nPer desbloquejar mides més grans sense reducció, activeu 'Desplaçament per desbordament' a Comportament.",
         "de": "⚠️ Symbolgröße auf %dpx eingestellt, aber durch den verfügbaren Bildschirmplatz auf %dpx begrenzt.\\nDie Symbole werden automatisch verkleinert, damit sie auf den Bildschirm passen.\\nUm größere Größen ohne Verkleinerung zu verwenden, aktivieren Sie 'Überlauf-Scrollen' im Bereich Verhalten.",
         "uk": "⚠️ Розмір піктограм установлено %d пікс., але обмежено до %d пікс. через місце на екрані.\\nПіктограми автоматично зменшуватимуться, щоб вміститися.\\nЩоб розблокувати більші розміри без зменшення, увімкніть «Прокручування при переповненні» в розділі «Поведінка».",
-        "ru": "⚠️ Размер значков задан %d пикс., но ограничен до %d пикс. размером экрана.\nЗначки будут автоматически уменьшаться, чтобы поместиться на экране.\nЧтобы использовать большие размеры без уменьшения, включите «Прокрутку при переполнении» в разделе «Поведение»."
+        "ru": "⚠️ Размер значков задан %d пикс., но ограничен до %d пикс. размером экрана.\nЗначки будут автоматически уменьшаться, чтобы поместиться на экране.\nЧтобы использовать большие размеры без уменьшения, включите «Прокрутку при переполнении» в разделе «Поведение».",
+        "ar": "⚠️ حجم الأيقونات محدد بـ %dpx لكنه محدود بـ %dpx بسبب مساحة الشاشة.\\nستصغر الأيقونات تلقائيًا لتناسب الشاشة.\\nلاستخدام أحجام أكبر دون تصغير، فعّل «التمرير عند الامتلاء» في السلوك."
     },
     "⚠️ Limited to %dpx by screen space (auto-shrunk)": {
         "zh_CN": "⚠️ 受限于屏幕物理空间强制限制为 %dpx (自动缩小)",
@@ -3692,7 +4059,8 @@ translations = {
         "ca": "⚠️ Limitat a %dpx per l'espai de pantalla (reducció automàtica)",
         "de": "⚠️ Durch Bildschirmgröße auf %dpx begrenzt (automatisch verkleinert)",
         "uk": "⚠️ Обмежено до %d пікс. через місце на екрані (автозменшення)",
-        "ru": "⚠️ Ограничено до %d пикс. размером экрана (автоуменьшение)"
+        "ru": "⚠️ Ограничено до %d пикс. размером экрана (автоуменьшение)",
+        "ar": "⚠️ محدود بـ %dpx بسبب مساحة الشاشة (مصغّر تلقائيًا)"
     },
     "🔄 Refresh": {
         "zh_CN": "🔄 刷新",
@@ -3702,7 +4070,8 @@ translations = {
         "ca": "🔄 Actualitza",
         "de": "🔄 Aktualisieren",
         "uk": "🔄 Оновити",
-        "ru": "🔄 Обновить"
+        "ru": "🔄 Обновить",
+        "ar": "🔄 تحديث"
     },
     "Website": {
         "zh_CN": "官方网站",
@@ -3712,7 +4081,8 @@ translations = {
         "ca": "Lloc web",
         "de": "Webseite",
         "uk": "Вебсайт",
-        "ru": "Веб-сайт"
+        "ru": "Веб-сайт",
+        "ar": "الموقع الإلكتروني"
     },
     "Discharging": {
         "zh_CN": "放电中",
@@ -3722,7 +4092,8 @@ translations = {
         "ca": "Descarregant",
         "de": "Wird entladen",
         "uk": "Розряджається",
-        "ru": "Разряжается"
+        "ru": "Разряжается",
+        "ar": "قيد التفريغ"
     },
     "Not charging": {
         "zh_CN": "未充电",
@@ -3732,7 +4103,8 @@ translations = {
         "ca": "No s'està carregant",
         "de": "Lädt nicht",
         "uk": "Не заряджається",
-        "ru": "Не заряжается"
+        "ru": "Не заряжается",
+        "ar": "لا يشحن"
     },
     "Unknown": {
         "zh_CN": "未知",
@@ -3742,7 +4114,8 @@ translations = {
         "ca": "Desconegut",
         "de": "Unbekannt",
         "uk": "Невідомо",
-        "ru": "Неизвестно"
+        "ru": "Неизвестно",
+        "ar": "غير معروف"
     },
     "AC Power": {
         "zh_CN": "交流电源",
@@ -3752,7 +4125,8 @@ translations = {
         "ca": "Corrent altern",
         "de": "Netzbetrieb",
         "uk": "Живлення від мережі",
-        "ru": "Питание от сети"
+        "ru": "Питание от сети",
+        "ar": "طاقة التيار الكهربائي"
     },
     "Internet": {
         "zh_CN": "互联网",
@@ -3762,7 +4136,8 @@ translations = {
         "ca": "Internet",
         "de": "Internet",
         "uk": "Інтернет",
-        "ru": "Интернет"
+        "ru": "Интернет",
+        "ar": "الإنترنت"
     },
     "Office": {
         "zh_CN": "办公与效率",
@@ -3772,7 +4147,8 @@ translations = {
         "ca": "Oficina",
         "de": "Büro",
         "uk": "Офіс",
-        "ru": "Офис"
+        "ru": "Офис",
+        "ar": "المكتب"
     },
     "Media": {
         "zh_CN": "影音与创意",
@@ -3782,7 +4158,8 @@ translations = {
         "ca": "Multimèdia",
         "de": "Medien",
         "uk": "Мультимедіа",
-        "ru": "Мультимедиа"
+        "ru": "Мультимедиа",
+        "ar": "الوسائط"
     },
     "Games": {
         "zh_CN": "游戏",
@@ -3792,7 +4169,8 @@ translations = {
         "ca": "Jocs",
         "de": "Spiele",
         "uk": "Ігри",
-        "ru": "Игры"
+        "ru": "Игры",
+        "ar": "الألعاب"
     },
     "Utilities": {
         "zh_CN": "实用工具",
@@ -3802,7 +4180,8 @@ translations = {
         "ca": "Utilitats",
         "de": "Dienstprogramme",
         "uk": "Утиліти",
-        "ru": "Утилиты"
+        "ru": "Утилиты",
+        "ar": "الأدوات المساعدة"
     },
     "Playing": {
         "zh_CN": "播放中",
@@ -3812,7 +4191,8 @@ translations = {
         "ca": "Reproduint",
         "de": "Wiedergabe",
         "uk": "Відтворюється",
-        "ru": "Воспроизведение"
+        "ru": "Воспроизведение",
+        "ar": "قيد التشغيل"
     },
     "Paused": {
         "zh_CN": "已暂停",
@@ -3822,7 +4202,8 @@ translations = {
         "ca": "En pausa",
         "de": "Pausiert",
         "uk": "Призупинено",
-        "ru": "Пауза"
+        "ru": "Пауза",
+        "ar": "متوقف مؤقتًا"
     },
     "Stopped": {
         "zh_CN": "已停止",
@@ -3832,7 +4213,8 @@ translations = {
         "ca": "Aturat",
         "de": "Gestoppt",
         "uk": "Зупинено",
-        "ru": "Остановлено"
+        "ru": "Остановлено",
+        "ar": "متوقف"
     },
     " (Requires KWin)": {
         "zh_CN": " (需要 KWin)",
@@ -3842,7 +4224,8 @@ translations = {
         "ca": " (Requereix KWin)",
         "de": " (Erfordert KWin)",
         "uk": " (Потребує KWin)",
-        "ru": " (требуется KWin)"
+        "ru": " (требуется KWin)",
+        "ar": " (يتطلب KWin)"
     },
     "°C (Celsius)": {
         "zh_CN": "°C (摄氏度)",
@@ -3852,7 +4235,8 @@ translations = {
         "ca": "°C (Celsius)",
         "de": "°C (Celsius)",
         "uk": "°C (Цельсій)",
-        "ru": "°C (Цельсий)"
+        "ru": "°C (Цельсий)",
+        "ar": "°C (مئوية)"
     },
     "°F (Fahrenheit)": {
         "zh_CN": "°F (华氏度)",
@@ -3862,7 +4246,8 @@ translations = {
         "ca": "°F (Fahrenheit)",
         "de": "°F (Fahrenheit)",
         "uk": "°F (Фаренгейт)",
-        "ru": "°F (Фаренгейт)"
+        "ru": "°F (Фаренгейт)",
+        "ar": "°F (فهرنهايت)"
     },
     "WayPlank is designed exclusively for Wayland sessions.": {
         "zh_CN": "WayPlank 专为 Wayland 桌面会话设计。",
@@ -3872,7 +4257,8 @@ translations = {
         "ca": "El WayPlank està dissenyat exclusivament per a sessions Wayland.",
         "de": "WayPlank wurde ausschließlich für Wayland-Sitzungen entwickelt.",
         "uk": "WayPlank розроблено виключно для сеансів Wayland.",
-        "ru": "WayPlank предназначен исключительно для сеансов Wayland."
+        "ru": "WayPlank предназначен исключительно для сеансов Wayland.",
+        "ar": "صُمم WayPlank خصيصًا لجلسات Wayland."
     },
     "WayPlank - Unsupported Session": {
         "zh_CN": "WayPlank - 不支持的会话",
@@ -3882,7 +4268,8 @@ translations = {
         "ca": "WayPlank - Sessió no compatible",
         "de": "WayPlank - Nicht unterstützte Sitzung",
         "uk": "WayPlank - Непідтримуваний сеанс",
-        "ru": "WayPlank - неподдерживаемый сеанс"
+        "ru": "WayPlank - неподдерживаемый сеанс",
+        "ar": "WayPlank - جلسة غير مدعومة"
     },
     "Theme:": {
         "zh_CN": "主题:",
@@ -3892,7 +4279,8 @@ translations = {
         "ca": "Tema:",
         "de": "Theme:",
         "uk": "Тема:",
-        "ru": "Тема:"
+        "ru": "Тема:",
+        "ar": "المظهر:"
     },
     "Install Theme from Archive (.zip, .tar.gz, .theme)...": {
         "zh_CN": "从压缩包安装主题 (.zip, .tar.gz, .theme)...",
@@ -3902,7 +4290,8 @@ translations = {
         "ca": "Instal·la un tema des d'un arxiu (.zip, .tar.gz, .theme)...",
         "de": "Theme aus Archiv installieren (.zip, .tar.gz, .theme)...",
         "uk": "Встановити тему з архіву (.zip, .tar.gz, .theme)...",
-        "ru": "Установить тему из архива (.zip, .tar.gz, .theme)..."
+        "ru": "Установить тему из архива (.zip, .tar.gz, .theme)...",
+        "ar": "تثبيت مظهر من أرشيف (.zip، .tar.gz، .theme)..."
     },
     "Delete Selected User Theme": {
         "zh_CN": "删除所选的用户主题",
@@ -3912,7 +4301,8 @@ translations = {
         "ca": "Suprimeix el tema d'usuari seleccionat",
         "de": "Ausgewähltes Benutzer-Theme löschen",
         "uk": "Видалити вибрану тему користувача",
-        "ru": "Удалить выбранную пользовательскую тему"
+        "ru": "Удалить выбранную пользовательскую тему",
+        "ar": "حذف مظهر المستخدم المختار"
     },
     "Position:": {
         "zh_CN": "屏幕位置:",
@@ -3922,7 +4312,8 @@ translations = {
         "ca": "Posició:",
         "de": "Position:",
         "uk": "Розташування:",
-        "ru": "Положение:"
+        "ru": "Положение:",
+        "ar": "الموضع:"
     },
     "Left": {
         "zh_CN": "左侧",
@@ -3932,7 +4323,8 @@ translations = {
         "ca": "Esquerra",
         "de": "Links",
         "uk": "Ліворуч",
-        "ru": "Слева"
+        "ru": "Слева",
+        "ar": "يسار"
     },
     "Right": {
         "zh_CN": "右侧",
@@ -3942,7 +4334,8 @@ translations = {
         "ca": "Dreta",
         "de": "Rechts",
         "uk": "Праворуч",
-        "ru": "Справа"
+        "ru": "Справа",
+        "ar": "يمين"
     },
     "Top": {
         "zh_CN": "顶部",
@@ -3952,7 +4345,8 @@ translations = {
         "ca": "A dalt",
         "de": "Oben",
         "uk": "Зверху",
-        "ru": "Сверху"
+        "ru": "Сверху",
+        "ar": "أعلى"
     },
     "Bottom": {
         "zh_CN": "底部",
@@ -3962,7 +4356,8 @@ translations = {
         "ca": "A baix",
         "de": "Unten",
         "uk": "Знизу",
-        "ru": "Снизу"
+        "ru": "Снизу",
+        "ar": "أسفل"
     },
     "On Primary Display:": {
         "zh_CN": "在主显示器上显示:",
@@ -3972,7 +4367,8 @@ translations = {
         "ca": "A la pantalla principal:",
         "de": "Auf Hauptbildschirm:",
         "uk": "На основному дисплеї:",
-        "ru": "На основном дисплее:"
+        "ru": "На основном дисплее:",
+        "ar": "على الشاشة الرئيسية:"
     },
     "Automatically display the dock on the primary monitor; disable to choose a specific display": {
         "zh_CN": "自动在主显示器上显示停靠栏；关闭后可手动指定目标显示器",
@@ -3982,7 +4378,8 @@ translations = {
         "ca": "Mostra automàticament el dock al monitor principal; desactiveu-ho per triar una pantalla específica",
         "de": "Dock automatisch auf dem Hauptbildschirm anzeigen; deaktivieren, um einen bestimmten Bildschirm auszuwählen",
         "uk": "Автоматично показувати док на основному моніторі; вимкніть, щоб вибрати певний дисплей",
-        "ru": "Автоматически показывать док на основном мониторе; отключите, чтобы выбрать конкретный дисплей"
+        "ru": "Автоматически показывать док на основном мониторе; отключите, чтобы выбрать конкретный дисплей",
+        "ar": "عرض الشريط تلقائيًا على الشاشة الرئيسية؛ أوقفه لاختيار شاشة محددة"
     },
     "Alignment:": {
         "zh_CN": "停靠对齐:",
@@ -3992,7 +4389,8 @@ translations = {
         "ca": "Alineació:",
         "de": "Ausrichtung:",
         "uk": "Вирівнювання:",
-        "ru": "Выравнивание:"
+        "ru": "Выравнивание:",
+        "ar": "المحاذاة:"
     },
     "Fill": {
         "zh_CN": "填充 (面板模式)",
@@ -4002,7 +4400,8 @@ translations = {
         "ca": "Omple",
         "de": "Ausfüllen",
         "uk": "Заповнити",
-        "ru": "Заполнение"
+        "ru": "Заполнение",
+        "ar": "ملء"
     },
     "Start": {
         "zh_CN": "起始端",
@@ -4012,7 +4411,8 @@ translations = {
         "ca": "Inici",
         "de": "Anfang",
         "uk": "На початку",
-        "ru": "Начало"
+        "ru": "Начало",
+        "ar": "البداية"
     },
     "End": {
         "zh_CN": "末端",
@@ -4022,7 +4422,8 @@ translations = {
         "ca": "Final",
         "de": "Ende",
         "uk": "У кінці",
-        "ru": "Конец"
+        "ru": "Конец",
+        "ar": "النهاية"
     },
     "Center": {
         "zh_CN": "居中",
@@ -4032,7 +4433,8 @@ translations = {
         "ca": "Centre",
         "de": "Zentriert",
         "uk": "По центру",
-        "ru": "Центр"
+        "ru": "Центр",
+        "ar": "الوسط"
     },
     "Offset in percent from the center of the screen-edge": {
         "zh_CN": "相对于屏幕边缘中心位置的偏移百分比",
@@ -4042,7 +4444,8 @@ translations = {
         "ca": "Desplaçament en percentatge des del centre de la vora de la pantalla",
         "de": "Versatz in Prozent von der Mitte des Bildschirmrands",
         "uk": "Зміщення у відсотках від центру краю екрана",
-        "ru": "Смещение в процентах от центра края экрана"
+        "ru": "Смещение в процентах от центра края экрана",
+        "ar": "الإزاحة بالنسبة المئوية من منتصف حافة الشاشة"
     },
     "Icon Alignment:": {
         "zh_CN": "图标对齐:",
@@ -4052,7 +4455,8 @@ translations = {
         "ca": "Alineació de les icones:",
         "de": "Symbolausrichtung:",
         "uk": "Вирівнювання піктограм:",
-        "ru": "Выравнивание значков:"
+        "ru": "Выравнивание значков:",
+        "ar": "محاذاة الأيقونات:"
     },
     "Icon Size:": {
         "zh_CN": "图标大小:",
@@ -4062,7 +4466,8 @@ translations = {
         "ca": "Mida de les icones:",
         "de": "Symbolgröße:",
         "uk": "Розмір піктограм:",
-        "ru": "Размер значков:"
+        "ru": "Размер значков:",
+        "ar": "حجم الأيقونات:"
     },
     "Preferred dock item size in pixels (24px to 128px); when screen space is full, items auto-shrink unless Scroll on Overflow is enabled": {
         "zh_CN": "首选停靠栏图标像素尺寸 (24px 至 128px)；当屏幕空间满载时，除非启用了“超限平滑翻页”，否则图标将自动缩小",
@@ -4072,7 +4477,8 @@ translations = {
         "ca": "Mida preferida de les icones en píxels (24px a 128px); quan l'espai s'omple, les icones s'encongeixen automàticament tret que s'activi el desplaçament per desbordament",
         "de": "Bevorzugte Symbolgröße in Pixeln (24px bis 128px); bei Platzmangel werden Symbole automatisch verkleinert, sofern 'Überlauf-Scrollen' nicht aktiviert ist",
         "uk": "Бажаний розмір піктограм у пікселях (від 24 до 128 пікс.); при заповненні екрана елементи автозменшуються, якщо не ввімкнено «Прокручування при переповненні»",
-        "ru": "Желаемый размер элементов дока в пикселях (от 24 до 128 пикс.); если место на экране закончилось, элементы автоматически уменьшаются, если не включена «Прокрутка при переполнении»"
+        "ru": "Желаемый размер элементов дока в пикселях (от 24 до 128 пикс.); если место на экране закончилось, элементы автоматически уменьшаются, если не включена «Прокрутка при переполнении»",
+        "ar": "حجم العناصر المفضّل بالبكسل (24 إلى 128px)؛ عند امتلاء الشاشة تصغر تلقائيًا ما لم يُفعّل التمرير عند الامتلاء"
     },
     "Adjust dock item size in pixels (24px to 128px)": {
         "zh_CN": "以像素为单位调节停靠栏图标大小 (24px 至 128px)",
@@ -4082,7 +4488,8 @@ translations = {
         "ca": "Ajusta la mida de les icones del dock en píxels (24px a 128px)",
         "de": "Größe der Dock-Symbole in Pixeln anpassen (24px bis 128px)",
         "uk": "Налаштувати розмір піктограм дока в пікселях (від 24 до 128 пікс.)",
-        "ru": "Размер элементов дока в пикселях (от 24 до 128 пикс.)"
+        "ru": "Размер элементов дока в пикселях (от 24 до 128 пикс.)",
+        "ar": "ضبط حجم عناصر الشريط بالبكسل (24 إلى 128px)"
     },
     "Adjust dock item size in pixels; turning red indicates the screen capacity is exceeded and icons are auto-shrunk": {
         "zh_CN": "调节图标像素尺寸；滑块变红表示已超出当前屏幕物理容纳上限，图标正在自动缩小",
@@ -4092,7 +4499,8 @@ translations = {
         "ca": "Ajusta la mida de les icones en píxels; el color vermell indica que s'ha superat la capacitat de la pantalla i les icones s'han reduït automàticament",
         "de": "Symbolgröße in Pixeln anpassen; eine rote Färbung zeigt an, dass die Bildschirmkapazität überschritten ist und Symbole automatisch verkleinert werden",
         "uk": "Налаштувати розмір піктограм у пікселях; червоний колір означає перевищення місткості екрана й автоматичне зменшення піктограм",
-        "ru": "Размер элементов дока в пикселях; красный цвет означает, что место на экране превышено и значки автоматически уменьшены"
+        "ru": "Размер элементов дока в пикселях; красный цвет означает, что место на экране превышено и значки автоматически уменьшены",
+        "ar": "ضبط حجم عناصر الشريط بالبكسل؛ اللون الأحمر يعني تجاوز سعة الشاشة وتصغير الأيقونات تلقائيًا"
     },
     "Dynamic indicator of screen space capacity and auto-shrink status": {
         "zh_CN": "屏幕空间容纳上限与自动缩放状态的实时动态指示器",
@@ -4102,7 +4510,8 @@ translations = {
         "ca": "Indicador dinàmic de la capacitat d'espai de pantalla i de l'estat de reducció automàtica",
         "de": "Dynamische Anzeige der Bildschirmkapazität und des Status der automatischen Verkleinerung",
         "uk": "Динамічний індикатор місткості екранного простору та стану автозменшення",
-        "ru": "Динамический индикатор заполнения экрана и состояния автоуменьшения"
+        "ru": "Динамический индикатор заполнения экрана и состояния автоуменьшения",
+        "ar": "مؤشر ديناميكي لسعة الشاشة وحالة التصغير التلقائي"
     },
     "Icon Zoom:": {
         "zh_CN": "图标缩放:",
@@ -4112,7 +4521,8 @@ translations = {
         "ca": "Zoom de les icones:",
         "de": "Symbol-Vergrößerung:",
         "uk": "Збільшення піктограм:",
-        "ru": "Увеличение значков:"
+        "ru": "Увеличение значков:",
+        "ar": "تكبير الأيقونات:"
     },
     "Smoothly magnify icons under the mouse cursor": {
         "zh_CN": "平滑放大鼠标指针悬停处的停靠栏图标",
@@ -4122,7 +4532,8 @@ translations = {
         "ca": "Amplia suaument les icones sota el cursor del ratolí",
         "de": "Symbole unter dem Mauszeiger sanft vergrößern",
         "uk": "Плавно збільшувати піктограми під курсором миші",
-        "ru": "Плавно увеличивать значки под курсором мыши"
+        "ru": "Плавно увеличивать значки под курсором мыши",
+        "ar": "تكبير الأيقونات بسلاسة تحت مؤشر الفأرة"
     },
     "Appearance": {
         "zh_CN": "外观",
@@ -4132,7 +4543,8 @@ translations = {
         "ca": "Aparença",
         "de": "Darstellung",
         "uk": "Вигляд",
-        "ru": "Внешний вид"
+        "ru": "Внешний вид",
+        "ar": "المظهر"
     },
     "Hide Dock:": {
         "zh_CN": "隐藏停靠栏:",
@@ -4142,7 +4554,8 @@ translations = {
         "ca": "Amaga el dock:",
         "de": "Dock ausblenden:",
         "uk": "Приховувати док:",
-        "ru": "Скрывать док:"
+        "ru": "Скрывать док:",
+        "ar": "إخفاء الشريط:"
     },
     "Enable automatic dock hiding according to the selected Hide Mode; when disabled, the dock remains permanently visible": {
         "zh_CN": "根据所选隐藏模式开启停靠栏自动隐藏；关闭后停靠栏将始终保持常驻可见",
@@ -4152,7 +4565,8 @@ translations = {
         "ca": "Activa l'ocultació automàtica del dock segons el mode seleccionat; si es desactiva, el dock roman sempre visible",
         "de": "Automatisches Ausblenden des Docks gemäß dem gewählten Modus aktivieren; wenn deaktiviert, bleibt das Dock dauerhaft sichtbar",
         "uk": "Увімкнути автоматичне приховування дока відповідно до вибраного режиму; якщо вимкнено, док залишається постійно видимим",
-        "ru": "Включить автоматическое скрытие дока согласно выбранному режиму скрытия; если отключено, док всегда виден"
+        "ru": "Включить автоматическое скрытие дока согласно выбранному режиму скрытия; если отключено, док всегда виден",
+        "ar": "تفعيل الإخفاء التلقائي للشريط حسب الوضع المختار؛ عند تعطيله يبقى الشريط ظاهرًا دائمًا"
     },
     "Hide Mode:": {
         "zh_CN": "隐藏模式:",
@@ -4162,7 +4576,8 @@ translations = {
         "ca": "Mode d'ocultació:",
         "de": "Ausblendmodus:",
         "uk": "Режим приховування:",
-        "ru": "Режим скрытия:"
+        "ru": "Режим скрытия:",
+        "ar": "وضع الإخفاء:"
     },
     "Intellihide": {
         "zh_CN": "智能隐藏 (避让当前应用)",
@@ -4172,7 +4587,8 @@ translations = {
         "ca": "Ocultació intel·ligent (Intellihide)",
         "de": "Intelligentes Ausblenden (Intellihide)",
         "uk": "Розумне приховування (Intellihide)",
-        "ru": "Умное скрытие"
+        "ru": "Умное скрытие",
+        "ar": "إخفاء ذكي"
     },
     "Autohide": {
         "zh_CN": "自动隐藏 (总是隐藏)",
@@ -4182,7 +4598,8 @@ translations = {
         "ca": "Ocultació automàtica (Autohide)",
         "de": "Automatisch ausblenden (Autohide)",
         "uk": "Автоматичне приховування (Autohide)",
-        "ru": "Автоскрытие"
+        "ru": "Автоскрытие",
+        "ar": "إخفاء تلقائي"
     },
     "Dodge maximized window": {
         "zh_CN": "避让最大化窗口",
@@ -4192,7 +4609,8 @@ translations = {
         "ca": "Esquiva la finestra maximitzada",
         "de": "Maximiertem Fenster ausweichen",
         "uk": "Уникати максимізованого вікна",
-        "ru": "Уклоняться от развёрнутого окна"
+        "ru": "Уклоняться от развёрнутого окна",
+        "ar": "تجنب النافذة المكبّرة"
     },
     "Window Dodge": {
         "zh_CN": "避让任何重叠窗口",
@@ -4202,7 +4620,8 @@ translations = {
         "ca": "Esquiva les finestres",
         "de": "Fenstern ausweichen",
         "uk": "Уникати вікон",
-        "ru": "Уклонение от окон"
+        "ru": "Уклонение от окон",
+        "ar": "تجنب النوافذ"
     },
     "Dodge active window": {
         "zh_CN": "避让活动焦点窗口",
@@ -4212,7 +4631,8 @@ translations = {
         "ca": "Esquiva la finestra activa",
         "de": "Aktivem Fenster ausweichen",
         "uk": "Уникати активного вікна",
-        "ru": "Уклоняться от активного окна"
+        "ru": "Уклоняться от активного окна",
+        "ar": "تجنب النافذة النشطة"
     },
     "Hide Delay (ms):": {
         "zh_CN": "隐藏延迟 (毫秒):",
@@ -4222,7 +4642,8 @@ translations = {
         "ca": "Retard d'ocultació (ms):",
         "de": "Ausblendverzögerung (ms):",
         "uk": "Затримка приховування (мс):",
-        "ru": "Задержка скрытия (мс):"
+        "ru": "Задержка скрытия (мс):",
+        "ar": "تأخير الإخفاء (ms):"
     },
     "Delay in ms before hiding the dock": {
         "zh_CN": "停靠栏隐藏前的等待延迟时间 (毫秒)",
@@ -4232,7 +4653,8 @@ translations = {
         "ca": "Retard en mil·lisegons abans d'amagar el dock",
         "de": "Verzögerung in ms vor dem Ausblenden des Docks",
         "uk": "Затримка в мс перед приховуванням дока",
-        "ru": "Задержка в мс перед скрытием дока"
+        "ru": "Задержка в мс перед скрытием дока",
+        "ar": "التأخير بالملي ثانية قبل إخفاء الشريط"
     },
     "Unhide Delay (ms):": {
         "zh_CN": "唤出延迟 (毫秒):",
@@ -4242,7 +4664,8 @@ translations = {
         "ca": "Retard d'aparició (ms):",
         "de": "Einblendverzögerung (ms):",
         "uk": "Затримка показу (мс):",
-        "ru": "Задержка показа (мс):"
+        "ru": "Задержка показа (мс):",
+        "ar": "تأخير الإظهار (ms):"
     },
     "Delay in ms before showing the dock": {
         "zh_CN": "停靠栏重新显示前的等待延迟时间 (毫秒)",
@@ -4252,7 +4675,8 @@ translations = {
         "ca": "Retard en mil·lisegons abans de mostrar el dock",
         "de": "Verzögerung in ms vor dem Einblenden des Docks",
         "uk": "Затримка в мс перед показом дока",
-        "ru": "Задержка в мс перед показом дока"
+        "ru": "Задержка в мс перед показом дока",
+        "ar": "التأخير بالملي ثانية قبل إظهار الشريط"
     },
     "Pressure Reveal:": {
         "zh_CN": "边缘触压唤出:",
@@ -4262,7 +4686,8 @@ translations = {
         "ca": "Revelació per pressió:",
         "de": "Bei Randberührung einblenden:",
         "uk": "Показ при натисканні краю:",
-        "ru": "Показ по нажиму:"
+        "ru": "Показ по нажиму:",
+        "ar": "الإظهار بالضغط على الحافة:"
     },
     "Item Management": {
         "zh_CN": "图标与项目管理",
@@ -4272,7 +4697,8 @@ translations = {
         "ca": "Gestió d'elements",
         "de": "Elementverwaltung",
         "uk": "Керування елементами",
-        "ru": "Управление элементами"
+        "ru": "Управление элементами",
+        "ar": "إدارة العناصر"
     },
     "Show Unpinned:": {
         "zh_CN": "显示未固定应用:",
@@ -4282,7 +4708,8 @@ translations = {
         "ca": "Mostra les no ancorades:",
         "de": "Nicht angeheftete anzeigen:",
         "uk": "Показувати незакріплені:",
-        "ru": "Показывать незакреплённые:"
+        "ru": "Показывать незакреплённые:",
+        "ar": "إظهار غير المثبّتة:"
     },
     "Display running applications on the dock even if they are not pinned": {
         "zh_CN": "在停靠栏上显示正在运行的未固定应用程序",
@@ -4292,7 +4719,8 @@ translations = {
         "ca": "Mostra les aplicacions en execució al dock encara que no estiguin ancorades",
         "de": "Laufende Anwendungen im Dock anzeigen, auch wenn sie nicht angeheftet sind",
         "uk": "Показувати запущені програми на доці, навіть якщо вони не закріплені",
-        "ru": "Показывать в доке запущенные приложения, даже если они не закреплены"
+        "ru": "Показывать в доке запущенные приложения, даже если они не закреплены",
+        "ar": "عرض التطبيقات قيد التشغيل على الشريط حتى لو لم تكن مثبّتة"
     },
     "Lock Icons:": {
         "zh_CN": "锁定图标:",
@@ -4302,7 +4730,8 @@ translations = {
         "ca": "Bloca les icones:",
         "de": "Symbole sperren:",
         "uk": "Заблокувати піктограми:",
-        "ru": "Заблокировать значки:"
+        "ru": "Заблокировать значки:",
+        "ar": "قفل الأيقونات:"
     },
     "Lock dock icons in place to prevent accidental dragging, reordering, or removal": {
         "zh_CN": "将停靠栏图标锁定在当前位置，防止误拖拽、重排或移除",
@@ -4312,7 +4741,8 @@ translations = {
         "ca": "Bloca les icones del dock per evitar arrossegaments, reordenacions o eliminacions accidentals",
         "de": "Dock-Symbole fixieren, um versehentliches Ziehen, Neuordnen oder Entfernen zu verhindern",
         "uk": "Зафіксувати піктограми дока, щоб запобігти випадковому перетягуванню, переміщенню чи вилученню",
-        "ru": "Закрепить значки дока на месте, чтобы избежать случайного перетаскивания, перемещения или удаления"
+        "ru": "Закрепить значки дока на месте, чтобы избежать случайного перетаскивания, перемещения или удаления",
+        "ar": "قفل أيقونات الشريط في أماكنها لمنع السحب أو إعادة الترتيب أو الإزالة العرضية"
     },
     "Workspace Only:": {
         "zh_CN": "仅限当前工作区:",
@@ -4322,7 +4752,8 @@ translations = {
         "ca": "Només l'àrea de treball:",
         "de": "Nur aktueller Arbeitsbereich:",
         "uk": "Лише робочий простір:",
-        "ru": "Только текущий рабочий стол:"
+        "ru": "Только текущий рабочий стол:",
+        "ar": "مساحة العمل الحالية فقط:"
     },
     "Scroll on Overflow:": {
         "zh_CN": "超限平滑翻页:",
@@ -4332,7 +4763,8 @@ translations = {
         "ca": "Desplaçament per desbordament:",
         "de": "Überlauf-Scrollen:",
         "uk": "Прокручування при переповненні:",
-        "ru": "Прокрутка при переполнении:"
+        "ru": "Прокрутка при переполнении:",
+        "ar": "التمرير عند الامتلاء:"
     },
     "Smoothly scroll items with mouse wheel when dock exceeds screen space, preserving full icon size instead of auto-shrinking icons": {
         "zh_CN": "当停靠栏超出屏幕空间时使用鼠标滚轮平滑滚动浏览图标，完整保留图标原始大小而不自动缩小",
@@ -4342,7 +4774,8 @@ translations = {
         "ca": "Desplaça suaument els elements amb la roda del ratolí quan el dock superi l'espai de pantalla, conservant la mida completa de les icones",
         "de": "Elemente bei Platzmangel sanft mit dem Mausrad scrollen und die volle Symbolgröße beibehalten, statt Symbole automatisch zu verkleinern",
         "uk": "Плавно прокручувати елементи колесом миші, коли док перевищує розмір екрана, зберігаючи повний розмір піктограм замість автозменшення",
-        "ru": "Плавная прокрутка элементов колёсиком мыши, когда док не помещается на экране, с сохранением полного размера значков вместо их автоуменьшения"
+        "ru": "Плавная прокрутка элементов колёсиком мыши, когда док не помещается на экране, с сохранением полного размера значков вместо их автоуменьшения",
+        "ar": "تمرير العناصر بسلاسة بعجلة الفأرة عند تجاوز سعة الشاشة مع الحفاظ على الحجم الكامل للأيقونات"
     },
     "Start on Login:": {
         "zh_CN": "开机自动启动:",
@@ -4352,7 +4785,8 @@ translations = {
         "ca": "Inicia a l'entrada:",
         "de": "Bei Anmeldung starten:",
         "uk": "Запускати під час входу:",
-        "ru": "Запускать при входе:"
+        "ru": "Запускать при входе:",
+        "ar": "التشغيل عند تسجيل الدخول:"
     },
     "Automatically launch WayPlank when logging into your desktop session": {
         "zh_CN": "登录桌面会话时自动启动 WayPlank",
@@ -4362,7 +4796,8 @@ translations = {
         "ca": "Inicia automàticament el WayPlank en entrar a la sessió d'escriptori",
         "de": "WayPlank beim Anmelden an der Desktop-Sitzung automatisch starten",
         "uk": "Автоматично запускати WayPlank під час входу до сеансу стільниці",
-        "ru": "Автоматически запускать WayPlank при входе в сеанс рабочего стола"
+        "ru": "Автоматически запускать WayPlank при входе в сеанс рабочего стола",
+        "ar": "تشغيل WayPlank تلقائيًا عند تسجيل الدخول إلى سطح المكتب"
     },
     "Categorize Items:": {
         "zh_CN": "分类整理项目:",
@@ -4372,7 +4807,8 @@ translations = {
         "ca": "Categoritza els elements:",
         "de": "Elemente kategorisieren:",
         "uk": "Категоризувати елементи:",
-        "ru": "Группировать по категориям:"
+        "ru": "Группировать по категориям:",
+        "ar": "تصنيف العناصر:"
     },
     "Group dock items into Folders, Pinned Apps, Docklets, and Running Apps with dynamic separators": {
         "zh_CN": "使用动态分隔线将停靠栏项目自动归类为文件夹、固定应用、插件与运行中应用",
@@ -4382,7 +4818,8 @@ translations = {
         "ca": "Agrupa els elements del dock en Carpetes, Aplicacions ancorades, Docklets i Aplicacions en execució amb separadors dinàmics",
         "de": "Dock-Elemente mit dynamischen Trennlinien in Ordner, Angeheftete Apps, Docklets und Laufende Apps gruppieren",
         "uk": "Групувати елементи дока в Теки, Закріплені програми, Докліти та Запущені програми за допомогою динамічних роздільників",
-        "ru": "Группировать элементы дока в папки, закреплённые приложения, доклеты и запущенные приложения с динамическими разделителями"
+        "ru": "Группировать элементы дока в папки, закреплённые приложения, доклеты и запущенные приложения с динамическими разделителями",
+        "ar": "تجميع عناصر الشريط في مجلدات وتطبيقات مثبّتة وأدوات وتطبيقات قيد التشغيل بفواصل ديناميكية"
     },
     "One-shot reorder: arrange dock items by Folders, Docklets, and Applications without enabling rigid categories or extra separators": {
         "zh_CN": "一键重排：按文件夹、插件和应用程序顺序整理停靠栏图标，无需启用严格分类限制或额外分隔线",
@@ -4392,7 +4829,8 @@ translations = {
         "ca": "Reordenació immediata: ordena els elements per Carpetes, Docklets i Aplicacions sense activar categories rígides ni separadors addicionals",
         "de": "Einmalig neu ordnen: Elemente nach Ordnern, Docklets und Anwendungen sortieren, ohne feste Kategorien oder zusätzliche Trennlinien zu aktivieren",
         "uk": "Одноразове впорядкування: розташувати елементи за Теками, Доклітами та Програмами без жорстких категорій чи додаткових роздільників",
-        "ru": "Однократная сортировка: упорядочить элементы дока по папкам, доклетам и приложениям без жёстких категорий и дополнительных разделителей"
+        "ru": "Однократная сортировка: упорядочить элементы дока по папкам, доклетам и приложениям без жёстких категорий и дополнительных разделителей",
+        "ar": "ترتيب فوري للعناصر حسب المجلدات والأدوات والتطبيقات دون تفعيل فئات ثابتة أو فواصل إضافية"
     },
     "Align by Type": {
         "zh_CN": "按类型对齐",
@@ -4402,7 +4840,8 @@ translations = {
         "ca": "Alinea per tipus",
         "de": "Nach Typ ordnen",
         "uk": "Вирівняти за типом",
-        "ru": "Выровнять по типу"
+        "ru": "Выровнять по типу",
+        "ar": "الترتيب حسب النوع"
     },
     "Docklet Accordion:": {
         "zh_CN": "插件折叠手风琴:",
@@ -4411,7 +4850,8 @@ translations = {
         "fr": "Accordéon des docklets :",
         "ca": "Acordió de docklets:",
         "de": "Docklet-Akkordeon:",
-        "uk": "Акордеон доклітів:"
+        "uk": "Акордеон доклітів:",
+        "ar": "أكورديون الأدوات:"
     },
     "Collapse docklets in-line showing only the first item; expand on hover": {
         "zh_CN": "将插件栏内联折叠为仅显示主图标；鼠标悬停时平滑展开",
@@ -4420,7 +4860,8 @@ translations = {
         "fr": "Réduire les docklets en ligne en n'affichant que le premier élément ; développer au survol",
         "ca": "Replega els docklets en línia mostrant només el primer element; desplega en passar-hi el ratolí",
         "de": "Docklets in einer Reihe einklappen und nur das erste Element anzeigen; beim Überfahren mit der Maus ausklappen",
-        "uk": "Згортати докліти в рядок, показуючи лише перший елемент; розгортати при наведенні курсора"
+        "uk": "Згортати докліти в рядок, показуючи лише перший елемент; розгортати при наведенні курсора",
+        "ar": "طي أدوات الشريط مع إظهار أول عنصر فقط والتوسيع عند التمرير"
     },
     "Click to Expand:": {
         "zh_CN": "点击展开:",
@@ -4429,7 +4870,8 @@ translations = {
         "fr": "Cliquer pour développer :",
         "ca": "Clic per desplegar:",
         "de": "Klicken zum Ausklappen:",
-        "uk": "Клацніть для розгортання:"
+        "uk": "Клацніть для розгортання:",
+        "ar": "الضغط للتوسيع:"
     },
     "Expand docklets only when clicking the Master Preferences icon instead of on hover": {
         "zh_CN": "仅在左键点击主首选项图标时展开折叠的插件，而非鼠标悬停时展开",
@@ -4438,7 +4880,8 @@ translations = {
         "fr": "Développer les docklets uniquement en cliquant sur l'icône principale des Préférences plutôt qu'au survol",
         "ca": "Desplega els docklets només en fer clic a la icona principal de Preferències en lloc de passar-hi el ratolí",
         "de": "Docklets erst beim Klicken auf das Haupteinstellungssymbol statt beim Überfahren mit der Maus ausklappen",
-        "uk": "Розгортати докліти лише після клацання головної піктограми параметрів, а не при наведенні курсора"
+        "uk": "Розгортати докліти лише після клацання головної піктограми параметрів, а не при наведенні курсора",
+        "ar": "توسيع الأدوات فقط عند الضغط على أيقونة التفضيلات بدلًا من التمرير"
     },
     "Collapse Delay:": {
         "zh_CN": "折叠收回延迟:",
@@ -4448,7 +4891,8 @@ translations = {
         "ca": "Retard de replegament:",
         "de": "Einklappverzögerung:",
         "uk": "Затримка згортання:",
-        "ru": "Задержка сворачивания:"
+        "ru": "Задержка сворачивания:",
+        "ar": "تأخير الطي:"
     },
     "Delay before collapsing docklets accordion back to master icon": {
         "zh_CN": "将插件手风琴折叠收回至主图标前的等待延迟时间",
@@ -4457,7 +4901,8 @@ translations = {
         "fr": "Délai avant de replier l'accordéon des docklets vers l'icône principale",
         "ca": "Retard abans de tornar a replegar l'acordió de docklets a la icona principal",
         "de": "Verzögerung vor dem Einklappen des Docklet-Akkordeons zurück zum Hauptsymbol",
-        "uk": "Затримка перед згортанням акордеона доклітів назад до головної піктограми"
+        "uk": "Затримка перед згортанням акордеона доклітів назад до головної піктограми",
+        "ar": "التأخير قبل طي أكورديون الأدوات مجددًا إلى الأيقونة الرئيسية"
     },
     "Behaviour": {
         "zh_CN": "行为",
@@ -4467,7 +4912,8 @@ translations = {
         "ca": "Comportament",
         "de": "Verhalten",
         "uk": "Поведінка",
-        "ru": "Поведение"
+        "ru": "Поведение",
+        "ar": "السلوك"
     },
     "Window Management": {
         "zh_CN": "窗口管理",
@@ -4477,7 +4923,8 @@ translations = {
         "ca": "Gestió de finestres",
         "de": "Fensterverwaltung",
         "uk": "Керування вікнами",
-        "ru": "Управление окнами"
+        "ru": "Управление окнами",
+        "ar": "إدارة النوافذ"
     },
     "Click Behavior:": {
         "zh_CN": "点击行为:",
@@ -4487,7 +4934,8 @@ translations = {
         "ca": "Comportament en fer clic:",
         "de": "Klickverhalten:",
         "uk": "Поведінка при клацанні:",
-        "ru": "Действие при щелчке:"
+        "ru": "Действие при щелчке:",
+        "ar": "سلوك النقر:"
     },
     "How clicking a running application icon interacts with its windows": {
         "zh_CN": "点击正在运行的应用程序图标时如何与其打开的窗口进行交互",
@@ -4497,7 +4945,8 @@ translations = {
         "ca": "Com interactua amb les seves finestres el fet de clicar la icona d'una aplicació en execució",
         "de": "Wie das Klicken auf das Symbol einer laufenden Anwendung mit deren Fenstern interagiert",
         "uk": "Як клацання піктограми запущеної програми взаємодіє з її вікнами",
-        "ru": "Как щелчок по значку запущенного приложения влияет на его окна"
+        "ru": "Как щелчок по значку запущенного приложения влияет на его окна",
+        "ar": "كيفية تفاعل النقر على أيقونة تطبيق قيد التشغيل مع نوافذه"
     },
     "Smart: Focus, toggle or cycle windows": {
         "zh_CN": "智能模式：激活焦点、最小化切换或循环切换窗口",
@@ -4507,7 +4956,8 @@ translations = {
         "ca": "Intel·ligent: enfoca, commuta o recorre les finestres",
         "de": "Intelligent: Fenster fokussieren, umschalten oder durchwechseln",
         "uk": "Розумний: фокус, згортання або перемикання вікон по колу",
-        "ru": "Умное: фокус, переключение или перебор окон"
+        "ru": "Умное: фокус, переключение или перебор окон",
+        "ar": "ذكي: تركيز أو تبديل أو تنقل بين النوافذ"
     },
     "Focus: Raise active window to front": {
         "zh_CN": "聚焦模式：始终将活动窗口提升至最前端",
@@ -4517,7 +4967,8 @@ translations = {
         "ca": "Enfocament: porta la finestra activa a primer pla",
         "de": "Fokus: Aktives Fenster in den Vordergrund bringen",
         "uk": "Фокус: виводити активне вікно на передній план",
-        "ru": "Фокус: вывести активное окно на передний план"
+        "ru": "Фокус: вывести активное окно на передний план",
+        "ar": "تركيز: رفع النافذة النشطة للمقدمة"
     },
     "Cycle: Step through open windows": {
         "zh_CN": "循环模式：依次遍历切换已打开的窗口",
@@ -4527,7 +4978,8 @@ translations = {
         "ca": "Cicle: recorre les finestres obertes pas a pas",
         "de": "Zyklisch: Offene Fenster nacheinander durchschalten",
         "uk": "Цикл: послідовний перехід між відкритими вікнами",
-        "ru": "Перебор: переключение между открытыми окнами"
+        "ru": "Перебор: переключение между открытыми окнами",
+        "ar": "تنقل: المرور على النوافذ المفتوحة"
     },
     "Window Preview Cards:": {
         "zh_CN": "窗口预览卡片:",
@@ -4537,7 +4989,8 @@ translations = {
         "ca": "Targetes de previsualització:",
         "de": "Fenster-Vorschaukarten:",
         "uk": "Картки перегляду вікон:",
-        "ru": "Карточки предпросмотра окон:"
+        "ru": "Карточки предпросмотра окон:",
+        "ar": "بطاقات معاينة النوافذ:"
     },
     "Display floating visual preview cards when interacting with applications that have multiple open windows": {
         "zh_CN": "与拥有多个打开窗口的应用程序交互时显示浮动视觉预览卡片",
@@ -4547,7 +5000,8 @@ translations = {
         "ca": "Mostra targetes flotants de previsualització en interactuar amb aplicacions que tenen diverses finestres obertes",
         "de": "Schwebende Vorschaukarten anzeigen, wenn mit Anwendungen interagiert wird, die mehrere offene Fenster haben",
         "uk": "Показувати спливні картки візуального перегляду під час взаємодії з програмами, що мають кілька відкритих вікон",
-        "ru": "Показывать всплывающие карточки предпросмотра при работе с приложениями, у которых открыто несколько окон"
+        "ru": "Показывать всплывающие карточки предпросмотра при работе с приложениями, у которых открыто несколько окон",
+        "ar": "عرض بطاقات معاينة مرئية عائمة للتطبيقات التي لديها عدة نوافذ مفتوحة"
     },
     "Restore Minimized:": {
         "zh_CN": "恢复最小化窗口:",
@@ -4557,7 +5011,8 @@ translations = {
         "ca": "Restaura les minimitzades:",
         "de": "Minimierte wiederherstellen:",
         "uk": "Відновлювати згорнуті:",
-        "ru": "Восстанавливать свёрнутые:"
+        "ru": "Восстанавливать свёрнутые:",
+        "ar": "استعادة المصغّرة:"
     },
     "Restore and unminimize windows when clicking their dock icon": {
         "zh_CN": "点击停靠栏图标时自动恢复并展开已最小化的窗口",
@@ -4567,7 +5022,8 @@ translations = {
         "ca": "Restaura i desminimitza les finestres en fer clic a la seva icona del dock",
         "de": "Minimierte Fenster beim Klicken auf ihr Dock-Symbol wiederherstellen",
         "uk": "Відновлювати та розгортати згорнуті вікна при клацанні їхньої піктограми в доці",
-        "ru": "Восстанавливать свёрнутые окна при щелчке по значку в доке"
+        "ru": "Восстанавливать свёрнутые окна при щелчке по значку в доке",
+        "ar": "استعادة النوافذ المصغّرة عند الضغط على أيقونتها في الشريط"
     },
     "Indicators": {
         "zh_CN": "运行指示器",
@@ -4577,7 +5033,8 @@ translations = {
         "ca": "Indicadors",
         "de": "Indikatoren",
         "uk": "Індикатори",
-        "ru": "Индикаторы"
+        "ru": "Индикаторы",
+        "ar": "المؤشرات"
     },
     "Show Running:": {
         "zh_CN": "显示运行指示点:",
@@ -4587,7 +5044,8 @@ translations = {
         "ca": "Mostra en execució:",
         "de": "Laufende anzeigen:",
         "uk": "Показувати запущені:",
-        "ru": "Показывать запущенные:"
+        "ru": "Показывать запущенные:",
+        "ar": "إظهار قيد التشغيل:"
     },
     "Display indicator dots beneath icons for actively running applications": {
         "zh_CN": "在正在运行的应用程序图标下方显示状态指示圆点",
@@ -4597,7 +5055,8 @@ translations = {
         "ca": "Mostra punts indicadors sota les icones de les aplicacions en execució",
         "de": "Indikatorpunkte unter Symbolen aktiv laufender Anwendungen anzeigen",
         "uk": "Показувати точки-індикатори під піктограмами активно запущених програм",
-        "ru": "Показывать точки-индикаторы под значками запущенных приложений"
+        "ru": "Показывать точки-индикаторы под значками запущенных приложений",
+        "ar": "عرض نقاط مؤشر أسفل أيقونات التطبيقات قيد التشغيل"
     },
     "Show Attention:": {
         "zh_CN": "显示注意提醒:",
@@ -4607,7 +5066,8 @@ translations = {
         "ca": "Mostra les demandes d'atenció:",
         "de": "Aufmerksamkeit anzeigen:",
         "uk": "Показувати запити уваги:",
-        "ru": "Показывать внимание:"
+        "ru": "Показывать внимание:",
+        "ar": "إظهار طلب الانتباه:"
     },
     "Highlight or animate indicator dots when an application requests user attention": {
         "zh_CN": "当应用程序请求用户注意时高亮或动画闪烁指示圆点",
@@ -4617,7 +5077,8 @@ translations = {
         "ca": "Ressalta o anima els punts indicadors quan una aplicació sol·licita l'atenció de l'usuari",
         "de": "Indikatorpunkte hervorheben oder animieren, wenn eine Anwendung die Aufmerksamkeit des Benutzers anfordert",
         "uk": "Підсвічувати або анімувати точки-індикатори, коли програма потребує уваги користувача",
-        "ru": "Выделять или анимировать индикаторы, когда приложение требует внимания"
+        "ru": "Выделять или анимировать индикаторы, когда приложение требует внимания",
+        "ar": "إبراز أو تحريك نقاط المؤشر عندما يطلب التطبيق انتباه المستخدم"
     },
     "Applications": {
         "zh_CN": "应用程序",
@@ -4627,7 +5088,8 @@ translations = {
         "ca": "Aplicacions",
         "de": "Anwendungen",
         "uk": "Програми",
-        "ru": "Приложения"
+        "ru": "Приложения",
+        "ar": "التطبيقات"
     },
     "Built-in Docklets": {
         "zh_CN": "内置微件 (Docklets)",
@@ -4637,7 +5099,8 @@ translations = {
         "ca": "Docklets integrats",
         "de": "Integrierte Docklets",
         "uk": "Вбудовані докліти",
-        "ru": "Встроенные доклеты"
+        "ru": "Встроенные доклеты",
+        "ar": "الأدوات المدمجة"
     },
     "CPU & RAM Monitor": {
         "zh_CN": "CPU 与内存监控",
@@ -4647,7 +5110,8 @@ translations = {
         "ca": "Monitor de CPU i RAM",
         "de": "CPU- & RAM-Monitor",
         "uk": "Монітор ЦП та ОЗП",
-        "ru": "Монитор ЦП и ОЗУ"
+        "ru": "Монитор ЦП и ОЗУ",
+        "ar": "مراقب المعالج والذاكرة"
     },
     "Analog Clock": {
         "zh_CN": "模拟时钟",
@@ -4657,7 +5121,8 @@ translations = {
         "ca": "Rellotge analògic",
         "de": "Analoge Uhr",
         "uk": "Аналоговий годинник",
-        "ru": "Аналоговые часы"
+        "ru": "Аналоговые часы",
+        "ar": "ساعة بعقارب"
     },
     "Battery Monitor": {
         "zh_CN": "电池监控",
@@ -4667,7 +5132,8 @@ translations = {
         "ca": "Monitor de bateria",
         "de": "Batteriemonitor",
         "uk": "Монітор батареї",
-        "ru": "Монитор батареи"
+        "ru": "Монитор батареи",
+        "ar": "مراقب البطارية"
     },
     "Volume Control": {
         "zh_CN": "音量控制",
@@ -4677,7 +5143,8 @@ translations = {
         "ca": "Control de volum",
         "de": "Lautstärkeregelung",
         "uk": "Керування гучністю",
-        "ru": "Регулятор громкости"
+        "ru": "Регулятор громкости",
+        "ar": "التحكم في الصوت"
     },
     "Network / Wi-Fi": {
         "zh_CN": "网络 / Wi-Fi",
@@ -4687,7 +5154,8 @@ translations = {
         "ca": "Xarxa / Wi-Fi",
         "de": "Netzwerk / WLAN",
         "uk": "Мережа / Wi-Fi",
-        "ru": "Сеть / Wi-Fi"
+        "ru": "Сеть / Wi-Fi",
+        "ar": "الشبكة / Wi-Fi"
     },
     "Apps & Layout": {
         "zh_CN": "应用与布局",
@@ -4697,7 +5165,8 @@ translations = {
         "ca": "Apps i Disposició",
         "de": "Apps & Layout",
         "uk": "Програми та макет",
-        "ru": "Приложения и раскладка"
+        "ru": "Приложения и раскладка",
+        "ar": "التطبيقات والتخطيط"
     },
     "Categories & Layout": {
         "zh_CN": "分类与布局",
@@ -4707,7 +5176,8 @@ translations = {
         "ca": "Categories i Disposició",
         "de": "Kategorien & Layout",
         "uk": "Категорії та макет",
-        "ru": "Категории и раскладка"
+        "ru": "Категории и раскладка",
+        "ar": "الفئات والتخطيط"
     },
     "Docklets on Right:": {
         "zh_CN": "插件置于右侧:",
@@ -4717,7 +5187,8 @@ translations = {
         "ca": "Docklets a la dreta:",
         "de": "Docklets rechts:",
         "uk": "Докліти праворуч:",
-        "ru": "Доклеты справа:"
+        "ru": "Доклеты справа:",
+        "ar": "الأدوات على اليمين:"
     },
     "Place the Docklets group on the right near the Trash (System Tray style) instead of on the left before applications": {
         "zh_CN": "将插件组放置在右侧回收站旁（系统托盘风格），而不是置于左侧应用程序之前",
@@ -4727,7 +5198,8 @@ translations = {
         "ca": "Col·loca el grup de Docklets a la dreta prop de la Paperera (estil safata del sistema) en lloc de a l'esquerra abans de les aplicacions",
         "de": "Platzieren Sie die Docklet-Gruppe rechts neben dem Papierkorb (System-Tray-Stil) anstatt links vor den Anwendungen",
         "uk": "Розмістити групу доклітів праворуч біля Смітника (у стилі системного лотка) замість ліворуч перед програмами",
-        "ru": "Размещать группу доклетов справа возле корзины (как системный лоток), а не слева перед приложениями"
+        "ru": "Размещать группу доклетов справа возле корзины (как системный лоток), а не слева перед приложениями",
+        "ar": "وضع مجموعة الأدوات على اليمين قرب سلة المهملات بدلًا من اليسار قبل التطبيقات"
     },
     "WayPlank Always Left:": {
         "zh_CN": "WayPlank 始终居左:",
@@ -4737,7 +5209,8 @@ translations = {
         "ca": "WayPlank sempre a l'esquerra:",
         "de": "WayPlank immer links:",
         "uk": "WayPlank завжди ліворуч:",
-        "ru": "WayPlank всегда слева:"
+        "ru": "WayPlank всегда слева:",
+        "ar": "إبقاء WayPlank على اليسار:"
     },
     "Always anchor the WayPlank icon at the far left of the dock with its own vertical separator": {
         "zh_CN": "始终将 WayPlank 图标固定在停靠栏最左侧，并带有独立的垂直分隔线",
@@ -4747,7 +5220,8 @@ translations = {
         "ca": "Ancora sempre la icona de WayPlank a l'extrem esquerre del dock amb el seu propi separador vertical",
         "de": "Das WayPlank-Symbol immer ganz links im Dock mit einer eigenen vertikalen Trennlinie verankern",
         "uk": "Завжди закріплювати піктограму WayPlank крайньою ліворуч на доці з власним вертикальним розділювачем",
-        "ru": "Всегда закреплять значок WayPlank с левого края дока с отдельным вертикальным разделителем"
+        "ru": "Всегда закреплять значок WayPlank с левого края дока с отдельным вертикальным разделителем",
+        "ar": "تثبيت أيقونة WayPlank دائمًا في أقصى يسار الشريط مع فاصل عمودي خاص بها"
     },
     "_Hibernate": {
         "zh_CN": "休眠(_H)",
@@ -4757,7 +5231,8 @@ translations = {
         "ca": "_Hiberna",
         "de": "_Ruhezustand",
         "uk": "_Гібернація",
-        "ru": "_Гибернация"
+        "ru": "_Гибернация",
+        "ar": "إسبات"
     },
     "H_ybrid Sleep": {
         "zh_CN": "混合睡眠(_Y)",
@@ -4767,7 +5242,8 @@ translations = {
         "ca": "Suspensió hí_brida",
         "de": "H_ybrider Energiesparmodus",
         "uk": "Г_ібридний сон",
-        "ru": "_Гибридный сон"
+        "ru": "_Гибридный сон",
+        "ar": "سكون هجين"
     },
     "_UEFI / BIOS...": {
         "zh_CN": "UEFI / BIOS(_U)...",
@@ -4777,7 +5253,8 @@ translations = {
         "ca": "_UEFI / BIOS...",
         "de": "_UEFI / BIOS...",
         "uk": "_UEFI / BIOS...",
-        "ru": "_UEFI / BIOS..."
+        "ru": "_UEFI / BIOS...",
+        "ar": "UEFI / BIOS..."
     },
     "Reboot to UEFI / BIOS": {
         "zh_CN": "重启进入 UEFI / BIOS",
@@ -4787,7 +5264,8 @@ translations = {
         "ca": "Reinicia a l'UEFI / BIOS",
         "de": "Neustart ins UEFI / BIOS",
         "uk": "Перезавантажити в UEFI / BIOS",
-        "ru": "Перезагрузка в UEFI / BIOS"
+        "ru": "Перезагрузка в UEFI / BIOS",
+        "ar": "إعادة التشغيل إلى UEFI / BIOS"
     },
     "Are you sure you want to restart your computer and enter the UEFI / BIOS firmware settings?": {
         "zh_CN": "您确定要重启计算机并进入 UEFI / BIOS 固件设置吗？",
@@ -4797,7 +5275,8 @@ translations = {
         "ca": "Segur que voleu reiniciar l'ordinador i entrar a la configuració del microprogramari UEFI / BIOS?",
         "de": "Möchten Sie den Computer wirklich neu starten und die UEFI-/BIOS-Firmware-Einstellungen öffnen?",
         "uk": "Ви впевнені, що хочете перезавантажити комп'ютер і увійти до налаштувань прошивки UEFI / BIOS?",
-        "ru": "Перезагрузить компьютер и войти в настройки прошивки UEFI / BIOS?"
+        "ru": "Перезагрузить компьютер и войти в настройки прошивки UEFI / BIOS?",
+        "ar": "هل تريد إعادة تشغيل الحاسوب والدخول إلى إعدادات UEFI / BIOS؟"
     },
     "UEFI / BIOS": {
         "zh_CN": "UEFI / BIOS",
@@ -4807,7 +5286,8 @@ translations = {
         "ca": "UEFI / BIOS",
         "de": "UEFI / BIOS",
         "uk": "UEFI / BIOS",
-        "ru": "UEFI / BIOS"
+        "ru": "UEFI / BIOS",
+        "ar": "UEFI / BIOS"
     },
     "Hibernate": {
         "zh_CN": "休眠",
@@ -4817,7 +5297,8 @@ translations = {
         "ca": "Hiberna",
         "de": "Ruhezustand",
         "uk": "Гібернація",
-        "ru": "Гибернация"
+        "ru": "Гибернация",
+        "ar": "إسبات"
     },
     "Save session to disk and power off": {
         "zh_CN": "将当前会话保存到磁盘并关闭电源",
@@ -4827,7 +5308,8 @@ translations = {
         "ca": "Desa la sessió al disc i apaga l'ordinador",
         "de": "Sitzung auf der Festplatte speichern und ausschalten",
         "uk": "Зберегти сеанс на диск і вимкнути живлення",
-        "ru": "Сохранить сеанс на диск и выключить питание"
+        "ru": "Сохранить сеанс на диск и выключить питание",
+        "ar": "حفظ الجلسة على القرص وإيقاف التشغيل"
     },
     "Hibernation is not available on this system (swap or kernel support missing)": {
         "zh_CN": "此系统不支持休眠（缺少交换分区或内核支持）",
@@ -4837,7 +5319,8 @@ translations = {
         "ca": "La hibernació no està disponible en aquest sistema (manca compatibilitat d'intercanvi o del nucli)",
         "de": "Der Ruhezustand ist auf diesem System nicht verfügbar (Swap- oder Kernel-Unterstützung fehlt)",
         "uk": "Гібернація недоступна в цій системі (відсутня підтримка swap або ядра)",
-        "ru": "Гибернация недоступна в этой системе (нет подкачки или поддержки ядра)"
+        "ru": "Гибернация недоступна в этой системе (нет подкачки или поддержки ядра)",
+        "ar": "الإسبات غير متاح على هذا النظام (دعم swap أو النواة مفقود)"
     },
     "Hybrid Sleep": {
         "zh_CN": "混合睡眠",
@@ -4847,7 +5330,8 @@ translations = {
         "ca": "Suspensió híbrida",
         "de": "Hybrider Energiesparmodus",
         "uk": "Гібридний сон",
-        "ru": "Гибридный сон"
+        "ru": "Гибридный сон",
+        "ar": "سكون هجين"
     },
     "Save session to disk and put computer into low-power sleep mode": {
         "zh_CN": "将会话保存到磁盘并将计算机置于低功耗睡眠状态",
@@ -4857,7 +5341,8 @@ translations = {
         "ca": "Desa la sessió al disc i posa l'ordinador en mode de suspensió de baix consum",
         "de": "Sitzung auf der Festplatte speichern und Computer in den Energiesparmodus versetzen",
         "uk": "Зберегти сеанс на диск і перевести комп'ютер у режим сну з низьким енергоспоживанням",
-        "ru": "Сохранить сеанс на диск и перевести компьютер в энергосберегающий режим сна"
+        "ru": "Сохранить сеанс на диск и перевести компьютер в энергосберегающий режим сна",
+        "ar": "حفظ الجلسة على القرص ووضع الحاسوب في السكون"
     },
     "Hybrid Sleep is not available on this system (swap or kernel support missing)": {
         "zh_CN": "此系统不支持混合睡眠（缺少交换分区或内核支持）",
@@ -4867,7 +5352,8 @@ translations = {
         "ca": "La suspensió híbrida no està disponible en aquest sistema (manca compatibilitat d'intercanvi o del nucli)",
         "de": "Der hybride Energiesparmodus ist auf diesem System nicht verfügbar (Swap- oder Kernel-Unterstützung fehlt)",
         "uk": "Гібридний сон недоступний у цій системі (відсутня підтримка swap або ядра)",
-        "ru": "Гибридный сон недоступен в этой системе (нет подкачки или поддержки ядра)"
+        "ru": "Гибридный сон недоступен в этой системе (нет подкачки или поддержки ядра)",
+        "ar": "السكون الهجين غير متاح على هذا النظام (دعم swap أو النواة مفقود)"
     },
     "Restart and enter the motherboard UEFI / BIOS firmware settings": {
         "zh_CN": "重启并进入主板 UEFI / BIOS 固件设置",
@@ -4877,7 +5363,8 @@ translations = {
         "ca": "Reinicia i entra a la configuració del microprogramari UEFI / BIOS de la placa base",
         "de": "Neu starten und die UEFI-/BIOS-Firmware-Einstellungen des Mainboards öffnen",
         "uk": "Перезавантажити та увійти до налаштувань прошивки UEFI / BIOS материнської плати",
-        "ru": "Перезагрузить и войти в настройки прошивки UEFI / BIOS материнской платы"
+        "ru": "Перезагрузить и войти в настройки прошивки UEFI / BIOS материнской платы",
+        "ar": "إعادة التشغيل والدخول إلى إعدادات UEFI / BIOS"
     },
     "UEFI / BIOS firmware setup is not supported on this system": {
         "zh_CN": "此系统不支持直接进入 UEFI / BIOS 固件设置",
@@ -4887,7 +5374,8 @@ translations = {
         "ca": "La configuració del microprogramari UEFI / BIOS no és compatible amb aquest sistema",
         "de": "Das Öffnen der UEFI-/BIOS-Firmware-Einstellungen wird auf diesem System nicht unterstützt",
         "uk": "Налаштування прошивки UEFI / BIOS не підтримується в цій системі",
-        "ru": "Вход в настройки прошивки UEFI / BIOS не поддерживается в этой системе"
+        "ru": "Вход в настройки прошивки UEFI / BIOS не поддерживается в этой системе",
+        "ar": "الدخول إلى إعدادات UEFI / BIOS غير مدعوم على هذا النظام"
     },
     "Reboot to UEFI / BIOS?": {
         "zh_CN": "重启进入 UEFI / BIOS？",
@@ -4897,7 +5385,8 @@ translations = {
         "ca": "Vols reiniciar a l'UEFI / BIOS?",
         "de": "Ins UEFI / BIOS neu starten?",
         "uk": "Перезавантажити в UEFI / BIOS?",
-        "ru": "Перезагрузить в UEFI / BIOS?"
+        "ru": "Перезагрузить в UEFI / BIOS?",
+        "ar": "هل تريد إعادة التشغيل إلى UEFI / BIOS؟"
     },
     "Are you sure you want to restart your computer and enter the UEFI / BIOS firmware settings? Unsaved changes will be lost.": {
         "zh_CN": "您确定要重启计算机并进入 UEFI / BIOS 固件设置吗？未保存的更改将会丢失。",
@@ -4907,7 +5396,8 @@ translations = {
         "ca": "Segur que voleu reiniciar l'ordinador i entrar a la configuració del microprogramari UEFI / BIOS? Els canvis no desats es perdran.",
         "de": "Möchten Sie den Computer wirklich neu starten und die UEFI-/BIOS-Firmware-Einstellungen öffnen? Nicht gespeicherte Änderungen gehen verloren.",
         "uk": "Ви впевнені, що хочете перезавантажити комп'ютер і увійти до налаштувань прошивки UEFI / BIOS? Незбережені зміни буде втрачено.",
-        "ru": "Перезагрузить компьютер и войти в настройки прошивки UEFI / BIOS? Несохранённые изменения будут потеряны."
+        "ru": "Перезагрузить компьютер и войти в настройки прошивки UEFI / BIOS? Несохранённые изменения будут потеряны.",
+        "ar": "هل تريد إعادة تشغيل الحاسوب والدخول إلى إعدادات UEFI / BIOS؟ ستُفقد التغييرات غير المحفوظة."
     },
     "Not supported by this compositor": {
         "zh_CN": "当前合成器不支持",
@@ -4917,7 +5407,8 @@ translations = {
         "ca": "No compatible amb aquest compositor",
         "de": "Von diesem Compositor nicht unterstützt",
         "uk": "Не підтримується цим композитором",
-        "ru": "Не поддерживается этим композитором"
+        "ru": "Не поддерживается этим композитором",
+        "ar": "غير مدعوم من هذا المؤلف"
     },
     "Visual Effects": {
         "zh_CN": "视觉效果",
@@ -4926,7 +5417,8 @@ translations = {
         "fr": "Effets visuels",
         "ca": "Efectes visuals",
         "de": "Visuelle Effekte",
-        "uk": "Візуальні ефекти"
+        "uk": "Візуальні ефекти",
+        "ar": "المؤثرات البصرية"
     },
     "Icons Visual Effects": {
         "zh_CN": "图标视觉效果",
@@ -4936,7 +5428,8 @@ translations = {
         "ca": "Efectes visuals de les icones",
         "de": "Visuelle Symboleffekte",
         "uk": "Візуальні ефекти піктограм",
-        "ru": "Визуальные эффекты значков"
+        "ru": "Визуальные эффекты значков",
+        "ar": "المؤثرات البصرية للأيقونات"
     },
     "Focused App:": {
         "zh_CN": "焦点应用:",
@@ -4946,7 +5439,8 @@ translations = {
         "ca": "App activa:",
         "de": "Aktive App:",
         "uk": "Активна програма:",
-        "ru": "Активное приложение:"
+        "ru": "Активное приложение:",
+        "ar": "التطبيق النشط:"
     },
     "Highlight style for the currently focused application on the dock": {
         "zh_CN": "停靠栏上当前焦点应用程序的高亮样式",
@@ -4956,7 +5450,8 @@ translations = {
         "ca": "Estil de ressaltat per a l'aplicació enfocada actualment al dock",
         "de": "Hervorhebungsstil für die aktuell fokussierte Anwendung im Dock",
         "uk": "Стиль підсвічування для поточної активної програми на доці",
-        "ru": "Стиль выделения приложения, находящегося в фокусе"
+        "ru": "Стиль выделения приложения, находящегося в фокусе",
+        "ar": "نمط إبراز التطبيق النشط حاليًا على الشريط"
     },
     "Icon Glow": {
         "zh_CN": "图标光晕",
@@ -4966,7 +5461,8 @@ translations = {
         "ca": "Halo d'icona",
         "de": "Symbolleuchten",
         "uk": "Сяйво піктограми",
-        "ru": "Свечение значка"
+        "ru": "Свечение значка",
+        "ar": "توهج الأيقونة"
     },
     "Classic Box": {
         "zh_CN": "经典方框",
@@ -4976,7 +5472,8 @@ translations = {
         "ca": "Marc clàssic",
         "de": "Klassischer Rahmen",
         "uk": "Класична рамка",
-        "ru": "Классическая рамка"
+        "ru": "Классическая рамка",
+        "ar": "إطار كلاسيكي"
     },
     "None": {
         "zh_CN": "无",
@@ -4986,7 +5483,8 @@ translations = {
         "ca": "Cap",
         "de": "Keine",
         "uk": "Немає",
-        "ru": "Нет"
+        "ru": "Нет",
+        "ar": "بلا"
     },
     "Launch Effect:": {
         "zh_CN": "启动效果:",
@@ -4996,7 +5494,8 @@ translations = {
         "ca": "Efecte d'inici:",
         "de": "Starteffekt:",
         "uk": "Ефект запуску:",
-        "ru": "Эффект запуска:"
+        "ru": "Эффект запуска:",
+        "ar": "تأثير التشغيل:"
     },
     "Animation played when launching or clicking an application icon": {
         "zh_CN": "启动或点击应用程序图标时播放的动画效果",
@@ -5006,7 +5505,8 @@ translations = {
         "ca": "Animació reproduïda en iniciar o fer clic a la icona d'una aplicació",
         "de": "Animation beim Starten oder Anklicken eines Anwendungssymbols",
         "uk": "Анімація під час запуску або клацання на піктограмі програми",
-        "ru": "Анимация при запуске приложения или щелчке по его значку"
+        "ru": "Анимация при запуске приложения или щелчке по его значку",
+        "ar": "الحركة المعروضة عند تشغيل أيقونة تطبيق أو النقر عليها"
     },
     "Bounce": {
         "zh_CN": "弹跳",
@@ -5016,7 +5516,8 @@ translations = {
         "ca": "Rebot",
         "de": "Hüpfen",
         "uk": "Стрибок",
-        "ru": "Подпрыгивание"
+        "ru": "Подпрыгивание",
+        "ar": "ارتداد"
     },
     "Pulse": {
         "zh_CN": "脉冲",
@@ -5026,7 +5527,8 @@ translations = {
         "ca": "Pols",
         "de": "Impuls",
         "uk": "Імпульс",
-        "ru": "Пульсация"
+        "ru": "Пульсация",
+        "ar": "نبض"
     },
     "Spotlight": {
         "zh_CN": "聚光灯",
@@ -5036,7 +5538,8 @@ translations = {
         "ca": "Focus",
         "de": "Scheinwerfer",
         "uk": "Прожектор",
-        "ru": "Прожектор"
+        "ru": "Прожектор",
+        "ar": "إضاءة موضعية"
     },
     "Rounded Card": {
         "zh_CN": "圆角卡片",
@@ -5046,7 +5549,8 @@ translations = {
         "ca": "Targeta arrodonida",
         "de": "Abgerundete Karte",
         "uk": "Округлена картка",
-        "ru": "Скруглённая карточка"
+        "ru": "Скруглённая карточка",
+        "ar": "بطاقة مستديرة"
     },
     "Accent Bar": {
         "zh_CN": "强调灯条",
@@ -5056,7 +5560,8 @@ translations = {
         "ca": "Barra d'accent",
         "de": "Akzentbalken",
         "uk": "Акцентна смужка",
-        "ru": "Акцентная полоса"
+        "ru": "Акцентная полоса",
+        "ar": "شريط تمييز"
     },
     "Rim Halo": {
         "zh_CN": "边缘光环",
@@ -5066,7 +5571,8 @@ translations = {
         "ca": "Halo perimetral",
         "de": "Randleuchten",
         "uk": "Контурне сяйво",
-        "ru": "Ободок-ореол"
+        "ru": "Ободок-ореол",
+        "ar": "هالة محيطية"
     },
     "Floor Reflection": {
         "zh_CN": "底板倒影",
@@ -5076,7 +5582,8 @@ translations = {
         "ca": "Reflex a la base",
         "de": "Bodenspiegelung",
         "uk": "Віддзеркалення",
-        "ru": "Отражение на полу"
+        "ru": "Отражение на полу",
+        "ar": "انعكاس سفلي"
     },
     "Elastic": {
         "zh_CN": "弹性弹跳",
@@ -5086,7 +5593,8 @@ translations = {
         "ca": "Elàstic",
         "de": "Elastisch",
         "uk": "Пружний",
-        "ru": "Упругость"
+        "ru": "Упругость",
+        "ar": "مرن"
     },
     "Spring": {
         "zh_CN": "弹簧按压",
@@ -5096,7 +5604,8 @@ translations = {
         "ca": "Molla",
         "de": "Federnd",
         "uk": "Пружина",
-        "ru": "Пружина"
+        "ru": "Пружина",
+        "ar": "زنبركي"
     },
     "Ripple": {
         "zh_CN": "涟漪波纹",
@@ -5106,7 +5615,8 @@ translations = {
         "ca": "Ona",
         "de": "Welle",
         "uk": "Хвиля",
-        "ru": "Рябь"
+        "ru": "Рябь",
+        "ar": "موجة"
     },
     "Flip": {
         "zh_CN": "翻转旋转",
@@ -5116,7 +5626,8 @@ translations = {
         "ca": "Gir",
         "de": "Drehung",
         "uk": "Обертання",
-        "ru": "Переворот"
+        "ru": "Переворот",
+        "ar": "قلب"
     },
     "Swing": {
         "zh_CN": "钟摆摇晃",
@@ -5126,7 +5637,8 @@ translations = {
         "ca": "Oscil·lació",
         "de": "Pendel",
         "uk": "Маятник",
-        "ru": "Покачивание"
+        "ru": "Покачивание",
+        "ar": "تأرجح"
     },
     "Flash": {
         "zh_CN": "闪光高亮",
@@ -5136,7 +5648,8 @@ translations = {
         "ca": "Flaix",
         "de": "Aufblitzen",
         "uk": "Спалах",
-        "ru": "Вспышка"
+        "ru": "Вспышка",
+        "ar": "وميض"
     },
     "Add Effect:": {
         "zh_CN": "添加动效:",
@@ -5146,7 +5659,8 @@ translations = {
         "ca": "Efecte d'addició:",
         "de": "Hinzufügen-Effekt:",
         "uk": "Ефект додавання:",
-        "ru": "Эффект добавления:"
+        "ru": "Эффект добавления:",
+        "ar": "تأثير الإضافة:"
     },
     "Remove Effect:": {
         "zh_CN": "移除动效:",
@@ -5156,7 +5670,8 @@ translations = {
         "ca": "Efecte de retirada:",
         "de": "Entfernen-Effekt:",
         "uk": "Ефект вилучення:",
-        "ru": "Эффект удаления:"
+        "ru": "Эффект удаления:",
+        "ar": "تأثير الإزالة:"
     },
     "Animation played when pinning or dropping an icon onto the dock": {
         "zh_CN": "将图标固定或拖放到停靠栏时播放的动画效果",
@@ -5166,7 +5681,8 @@ translations = {
         "ca": "Animació reproduïda en ancorar o deixar anar una icona al dock",
         "de": "Animation beim Anheften oder Ablegen eines Symbols im Dock",
         "uk": "Анімація під час закріплення або перетягування піктограми на док",
-        "ru": "Анимация при закреплении или перетаскивании значка на док"
+        "ru": "Анимация при закреплении или перетаскивании значка на док",
+        "ar": "الحركة المعروضة عند تثبيت أيقونة أو إفلاتها على الشريط"
     },
     "Poof Appear": {
         "zh_CN": "青烟显现",
@@ -5176,7 +5692,8 @@ translations = {
         "ca": "Aparició fum",
         "de": "Rauch-Erscheinen",
         "uk": "Поява з диму",
-        "ru": "Появление из облачка"
+        "ru": "Появление из облачка",
+        "ar": "ظهور فوري"
     },
     "Grow & Fade": {
         "zh_CN": "放大淡入",
@@ -5186,7 +5703,8 @@ translations = {
         "ca": "Créixer i aparèixer",
         "de": "Wachsen & Einblenden",
         "uk": "Збільшення і поява",
-        "ru": "Рост и появление"
+        "ru": "Рост и появление",
+        "ar": "تكبير وتلاشٍ"
     },
     "Unwind Spin": {
         "zh_CN": "旋涡展开",
@@ -5196,7 +5714,8 @@ translations = {
         "ca": "Espiral inversa",
         "de": "Aufdreh-Wirbel",
         "uk": "Зворотне обертання",
-        "ru": "Раскручивание"
+        "ru": "Раскручивание",
+        "ar": "فك دوران"
     },
     "Shard Assemble": {
         "zh_CN": "碎片重组",
@@ -5206,7 +5725,8 @@ translations = {
         "ca": "Recomposició",
         "de": "Splitter-Aufbau",
         "uk": "Збирання осколків",
-        "ru": "Сборка осколков"
+        "ru": "Сборка осколков",
+        "ar": "تجمّع الشظايا"
     },
     "Materialize": {
         "zh_CN": "凝聚成型",
@@ -5216,7 +5736,8 @@ translations = {
         "ca": "Materialitzar",
         "de": "Materialisieren",
         "uk": "Матеріалізація",
-        "ru": "Материализация"
+        "ru": "Материализация",
+        "ar": "تجسّد"
     },
     "3D Flip In": {
         "zh_CN": "3D翻入",
@@ -5226,7 +5747,8 @@ translations = {
         "ca": "Gir 3D entrada",
         "de": "3D-Eindrehen",
         "uk": "3D-поворот",
-        "ru": "3D-переворот"
+        "ru": "3D-переворот",
+        "ar": "دخول ثلاثي الأبعاد"
     },
     "Pulse Converge": {
         "zh_CN": "冲击波汇聚",
@@ -5236,7 +5758,8 @@ translations = {
         "ca": "Ona convergent",
         "de": "Wellen-Konvergenz",
         "uk": "Збіжна хвиля",
-        "ru": "Сходящаяся волна"
+        "ru": "Сходящаяся волна",
+        "ar": "تقارب نبضي"
     },
     "Pixel Assemble": {
         "zh_CN": "像素聚合",
@@ -5246,7 +5769,8 @@ translations = {
         "ca": "Assemblatge píxels",
         "de": "Pixel-Aufbau",
         "uk": "Збирання пікселів",
-        "ru": "Сборка пикселей"
+        "ru": "Сборка пикселей",
+        "ar": "تجمّع البكسلات"
     },
     "World Clock": {
         "zh_CN": "世界时钟",
@@ -5256,7 +5780,8 @@ translations = {
         "ca": "Rellotge mundial",
         "de": "Weltuhr",
         "uk": "Світовий годинник",
-        "ru": "Мировые часы"
+        "ru": "Мировые часы",
+        "ar": "الساعة العالمية"
     },
     "_World Clock": {
         "zh_CN": "世界时钟(_W)",
@@ -5266,7 +5791,8 @@ translations = {
         "ca": "Rellotge _mundial",
         "de": "_Weltuhr",
         "uk": "Світовий _годинник",
-        "ru": "_Мировые часы"
+        "ru": "_Мировые часы",
+        "ar": "الساعة العالمية"
     },
     "Click to open world map": {
         "zh_CN": "点击打开世界地图",
@@ -5276,7 +5802,8 @@ translations = {
         "ca": "Fes clic per obrir el mapamundi",
         "de": "Klicken, um die Weltkarte zu öffnen",
         "uk": "Натисніть, щоб відкрити карту світу",
-        "ru": "Нажмите, чтобы открыть карту мира"
+        "ru": "Нажмите, чтобы открыть карту мира",
+        "ar": "اضغط لفتح خريطة العالم"
     },
     "Open World Clock & Map...": {
         "zh_CN": "打开世界时钟与地图...",
@@ -5286,7 +5813,8 @@ translations = {
         "ca": "Obre el rellotge mundial i el mapa...",
         "de": "Weltuhr & Karte öffnen...",
         "uk": "Відкрити світовий годинник і карту...",
-        "ru": "Открыть мировые часы и карту..."
+        "ru": "Открыть мировые часы и карту...",
+        "ar": "فتح الساعة العالمية والخريطة..."
     },
     "24-Hour Format": {
         "zh_CN": "24 小时制",
@@ -5296,7 +5824,8 @@ translations = {
         "ca": "Format de 24 hores",
         "de": "24-Stunden-Format",
         "uk": "24-годинний формат",
-        "ru": "24-часовой формат"
+        "ru": "24-часовой формат",
+        "ar": "نظام 24 ساعة"
     },
     "Show Seconds": {
         "zh_CN": "显示秒数",
@@ -5306,7 +5835,8 @@ translations = {
         "ca": "Mostra els segons",
         "de": "Sekunden anzeigen",
         "uk": "Показувати секунди",
-        "ru": "Показывать секунды"
+        "ru": "Показывать секунды",
+        "ar": "إظهار الثواني"
     },
     "24h": {
         "zh_CN": "24小时",
@@ -5316,7 +5846,8 @@ translations = {
         "ca": "24h",
         "de": "24h",
         "uk": "24г",
-        "ru": "24ч"
+        "ru": "24ч",
+        "ar": "24 س"
     },
     "Sec": {
         "zh_CN": "秒",
@@ -5326,7 +5857,8 @@ translations = {
         "ca": "Seg",
         "de": "Sek",
         "uk": "Сек",
-        "ru": "Сек"
+        "ru": "Сек",
+        "ar": "ثوانٍ"
     },
     "Reset": {
         "zh_CN": "重置",
@@ -5336,7 +5868,8 @@ translations = {
         "ca": "Restableix",
         "de": "Zurücksetzen",
         "uk": "Скинути",
-        "ru": "Сбросить"
+        "ru": "Сбросить",
+        "ar": "إعادة تعيين"
     },
     "Reset Defaults": {
         "zh_CN": "恢复默认",
@@ -5346,7 +5879,8 @@ translations = {
         "ca": "Restableix els valors predeterminats",
         "de": "Standard wiederherstellen",
         "uk": "Скинути до типових",
-        "ru": "Сбросить по умолчанию"
+        "ru": "Сбросить по умолчанию",
+        "ar": "استعادة الافتراضيات"
     },
     "Local": {
         "zh_CN": "本地",
@@ -5356,7 +5890,8 @@ translations = {
         "ca": "Local",
         "de": "Lokal",
         "uk": "Місцевий",
-        "ru": "Местное"
+        "ru": "Местное",
+        "ar": "محلي"
     },
     "Tomorrow": {
         "zh_CN": "明天",
@@ -5366,7 +5901,8 @@ translations = {
         "ca": "Demà",
         "de": "Morgen",
         "uk": "Завтра",
-        "ru": "Завтра"
+        "ru": "Завтра",
+        "ar": "غدًا"
     },
     "Yesterday": {
         "zh_CN": "昨天",
@@ -5376,7 +5912,8 @@ translations = {
         "ca": "Ahir",
         "de": "Gestern",
         "uk": "Вчора",
-        "ru": "Вчера"
+        "ru": "Вчера",
+        "ar": "أمس"
     },
     "Click any city on the map to add or remove it, or search below:": {
         "zh_CN": "点击地图上的任意城市进行添加或移除，或在下方搜索：",
@@ -5386,7 +5923,8 @@ translations = {
         "ca": "Fes clic a qualsevol ciutat del mapa per afegir-la o treure-la, o cerca a sota:",
         "de": "Klicken Sie auf eine Stadt auf der Karte, um sie hinzuzufügen/zu entfernen, oder suchen Sie unten:",
         "uk": "Натисніть будь-яке місто на карті, щоб додати або вилучити його, або шукайте нижче:",
-        "ru": "Нажмите на любой город на карте, чтобы добавить или удалить его, или найдите ниже:"
+        "ru": "Нажмите на любой город на карте, чтобы добавить или удалить его, или найдите ниже:",
+        "ar": "اضغط على أي مدينة في الخريطة لإضافتها أو إزالتها، أو ابحث أدناه:"
     },
     "Search city, country, or timezone (e.g. Tokyo, UTC+9, New York)...": {
         "zh_CN": "搜索城市、国家或时区（如 Tokyo、UTC+9、New York）...",
@@ -5396,7 +5934,8 @@ translations = {
         "ca": "Cerca ciutat, país o fus horari (p. ex. Tokyo, UTC+9, New York)...",
         "de": "Stadt, Land oder Zeitzone suchen (z. B. Tokyo, UTC+9, New York)...",
         "uk": "Пошук міста, країни або часового поясу (напр. Tokyo, UTC+9, New York)...",
-        "ru": "Поиск города, страны или часового пояса (напр. Tokyo, UTC+9, New York)..."
+        "ru": "Поиск города, страны или часового пояса (напр. Tokyo, UTC+9, New York)...",
+        "ar": "ابحث عن مدينة أو دولة أو منطقة زمنية (مثل طوكيو، UTC+3، الرياض)..."
     },
     "No world clocks selected. Click any city on the map above to add one.": {
         "zh_CN": "未选择世界时钟。点击上方地图中的任意城市即可添加。",
@@ -5406,7 +5945,8 @@ translations = {
         "ca": "No hi ha cap rellotge mundial seleccionat. Fes clic a qualsevol ciutat del mapa per afegir-ne un.",
         "de": "Keine Weltuhren ausgewählt. Klicken Sie oben auf der Karte auf eine Stadt, um eine hinzuzufügen.",
         "uk": "Світові годинники не вибрано. Натисніть на будь-яке місто на карті вище, щоб додати.",
-        "ru": "Мировые часы не выбраны. Нажмите на любой город на карте выше, чтобы добавить."
+        "ru": "Мировые часы не выбраны. Нажмите на любой город на карте выше, чтобы добавить.",
+        "ar": "لا توجد ساعات عالمية مختارة. اضغط على أي مدينة في الخريطة أعلاه لإضافتها."
     },
     "Copy Time": {
         "zh_CN": "复制时间",
@@ -5416,7 +5956,8 @@ translations = {
         "ca": "Copia l'hora",
         "de": "Uhrzeit kopieren",
         "uk": "Копіювати час",
-        "ru": "Копировать время"
+        "ru": "Копировать время",
+        "ar": "نسخ الوقت"
     },
     "Remove": {
         "zh_CN": "移除",
@@ -5426,7 +5967,8 @@ translations = {
         "ca": "Treu",
         "de": "Entfernen",
         "uk": "Вилучити",
-        "ru": "Удалить"
+        "ru": "Удалить",
+        "ar": "إزالة"
     },
     "Add": {
         "zh_CN": "添加",
@@ -5436,7 +5978,8 @@ translations = {
         "ca": "Afegeix",
         "de": "Hinzufügen",
         "uk": "Додати",
-        "ru": "Добавить"
+        "ru": "Добавить",
+        "ar": "إضافة"
     },
     "No matching city found.": {
         "zh_CN": "未找到匹配的城市。",
@@ -5446,7 +5989,8 @@ translations = {
         "ca": "No s'ha trobat cap ciutat coincident.",
         "de": "Keine passende Stadt gefunden.",
         "uk": "Відповідних міст не знайдено.",
-        "ru": "Подходящих городов не найдено."
+        "ru": "Подходящих городов не найдено.",
+        "ar": "لم يُعثر على مدينة مطابقة."
     },
     "Search Online": {
         "zh_CN": "在线搜索",
@@ -5456,7 +6000,8 @@ translations = {
         "ca": "Cerca en línia",
         "de": "Online suchen",
         "uk": "Шукати онлайн",
-        "ru": "Искать онлайн"
+        "ru": "Искать онлайн",
+        "ar": "بحث عبر الإنترنت"
     },
     "Search any city or town worldwide online": {
         "zh_CN": "在线搜索全球任意城市或城镇",
@@ -5466,7 +6011,8 @@ translations = {
         "ca": "Cerca en línia qualsevol ciutat o municipi del món",
         "de": "Beliebige Stadt weltweit online suchen",
         "uk": "Шукати онлайн будь-яке місто світу",
-        "ru": "Найти онлайн любой город мира"
+        "ru": "Найти онлайн любой город мира",
+        "ar": "البحث عن أي مدينة أو بلدة حول العالم عبر الإنترنت"
     },
     "Searching online...": {
         "zh_CN": "正在在线搜索...",
@@ -5476,7 +6022,8 @@ translations = {
         "ca": "Cercant en línia...",
         "de": "Online-Suche läuft...",
         "uk": "Пошук онлайн...",
-        "ru": "Поиск онлайн..."
+        "ru": "Поиск онлайн...",
+        "ar": "جارٍ البحث عبر الإنترنت..."
     },
     "Unpin Effect:": {
         "zh_CN": "移除动效:",
@@ -5486,7 +6033,8 @@ translations = {
         "ca": "Efecte de retirada:",
         "de": "Entfernen-Effekt:",
         "uk": "Ефект вилучення:",
-        "ru": "Эффект открепления:"
+        "ru": "Эффект открепления:",
+        "ar": "تأثير الإزالة:"
     },
     "Animation played when removing or unpinning an icon from the dock": {
         "zh_CN": "从停靠栏移除或取消固定图标时播放的动画效果",
@@ -5496,7 +6044,8 @@ translations = {
         "ca": "Animació reproduïda en retirar o desancorar una icona del dock",
         "de": "Animation beim Entfernen oder Lösen eines Symbols aus dem Dock",
         "uk": "Анімація під час вилучення або відкріплення піктограми з дока",
-        "ru": "Анимация при удалении или откреплении значка из дока"
+        "ru": "Анимация при удалении или откреплении значка из дока",
+        "ar": "الحركة المعروضة عند إزالة أيقونة من الشريط"
     },
     "Poof Cloud": {
         "zh_CN": "经典青烟",
@@ -5506,7 +6055,8 @@ translations = {
         "ca": "Núvol de fum",
         "de": "Rauchwolke",
         "uk": "Хмарка диму",
-        "ru": "Облачко"
+        "ru": "Облачко",
+        "ar": "سحابة اختفاء"
     },
     "Shrink & Fade": {
         "zh_CN": "缩小淡出",
@@ -5516,7 +6066,8 @@ translations = {
         "ca": "Encongir i esvair",
         "de": "Schrumpfen & Ausblenden",
         "uk": "Зменшення і згасання",
-        "ru": "Сжатие и исчезновение"
+        "ru": "Сжатие и исчезновение",
+        "ar": "تصغير وتلاشٍ"
     },
     "Implode Spin": {
         "zh_CN": "漩涡坍缩",
@@ -5526,7 +6077,8 @@ translations = {
         "ca": "Vòrtex implosiu",
         "de": "Wirbel-Implosion",
         "uk": "Вихровий колапс",
-        "ru": "Схлопывание с вращением"
+        "ru": "Схлопывание с вращением",
+        "ar": "التفاف للداخل"
     },
     "Shatter Burst": {
         "zh_CN": "碎裂迸射",
@@ -5536,7 +6088,8 @@ translations = {
         "ca": "Fragments explosius",
         "de": "Splitterexplosion",
         "uk": "Розліт уламків",
-        "ru": "Разлёт осколков"
+        "ru": "Разлёт осколков",
+        "ar": "تبعثر"
     },
     "Vaporize": {
         "zh_CN": "星火升腾",
@@ -5546,7 +6099,8 @@ translations = {
         "ca": "Vaporització",
         "de": "Verdampfen",
         "uk": "Випаровування",
-        "ru": "Испарение"
+        "ru": "Испарение",
+        "ar": "تبخّر"
     },
     "3D Tumble": {
         "zh_CN": "3D 翻滚远去",
@@ -5556,7 +6110,8 @@ translations = {
         "ca": "Tombarella 3D",
         "de": "3D-Taumeln",
         "uk": "3D-переворот",
-        "ru": "3D-кувырок"
+        "ru": "3D-кувырок",
+        "ar": "انقلاب ثلاثي الأبعاد"
     },
     "Shockwave": {
         "zh_CN": "冲击光环",
@@ -5566,7 +6121,8 @@ translations = {
         "ca": "Ona de xoc",
         "de": "Druckwelle",
         "uk": "Ударна хвиля",
-        "ru": "Ударная волна"
+        "ru": "Ударная волна",
+        "ar": "موجة صادمة"
     },
     "Pixel Dissolve": {
         "zh_CN": "像素消融",
@@ -5576,7 +6132,8 @@ translations = {
         "ca": "Dissolució de píxels",
         "de": "Pixel-Auflösung",
         "uk": "Піксельне розчинення",
-        "ru": "Растворение пикселей"
+        "ru": "Растворение пикселей",
+        "ar": "ذوبان البكسلات"
     },
     "Reserve screen space matching the dock thickness (Panel Mode) so maximized windows tile without overlapping the dock; enabling this automatically turns off Hide Dock and Icon Zoom, and enabling either automatically turns off Reserve Screen Space": {
         "zh_CN": "按停靠栏厚度预留屏幕边缘空间（面板模式），使最大化窗口自动平铺而不重叠；开启此项将自动关闭“隐藏停靠栏”与“图标缩放”，而开启这两项中的任意一项将自动关闭“预留屏幕空间”",
@@ -5586,7 +6143,8 @@ translations = {
         "ca": "Reserva espai de pantalla igual al gruix del dock (Mode Plafó) perquè les finestres maximitzades no s'hi superposin; en activar-ho es desactiven automàticament Amaga el dock i Zoom de les icones, i en activar qualsevol dels dos es desactiva automàticament Reserva espai de pantalla",
         "de": "Reserviert Bildschirmplatz entsprechend der Dock-Dicke (Leistenmodus), sodass maximierte Fenster das Dock nicht überlappen; beim Aktivieren werden Dock ausblenden und Symbol-Vergrößerung automatisch deaktiviert, und beim Aktivieren einer dieser Optionen wird Bildschirmplatz reservieren automatisch deaktiviert",
         "uk": "Резервує простір екрана відповідно до товщини дока (режим панелі), щоб максимізовані вікна не перекривали док; увімкнення автоматично вимикає «Приховувати док» і «Збільшення піктограм», а увімкнення будь-якої з них автоматично вимикає «Резервувати простір екрана»",
-        "ru": "Резервировать место на экране по толщине дока (режим панели), чтобы развёрнутые окна не перекрывали док; включение автоматически отключает «Скрывать док» и «Увеличение значков», а включение любого из них автоматически отключает «Резервировать место на экране»"
+        "ru": "Резервировать место на экране по толщине дока (режим панели), чтобы развёрнутые окна не перекрывали док; включение автоматически отключает «Скрывать док» и «Увеличение значков», а включение любого из них автоматически отключает «Резервировать место на экране»",
+        "ar": "حجز مساحة من الشاشة تعادل سُمك الشريط (وضع اللوحة) حتى لا تتداخل النوافذ المكبّرة معه؛ تفعيله يوقف إخفاء الشريط وتكبير الأيقونات تلقائيًا، وتفعيل أحدهما يوقفه"
     },
     "Effect Duration:": {
         "zh_CN": "动画时长:",
@@ -5596,7 +6154,8 @@ translations = {
         "ca": "Durada dels efectes:",
         "de": "Effektdauer:",
         "uk": "Тривалість ефектів:",
-        "ru": "Длительность эффекта:"
+        "ru": "Длительность эффекта:",
+        "ar": "مدة التأثير:"
     },
     "Duration in milliseconds (300 ms to 1500 ms) for icon visual animations": {
         "zh_CN": "图标视觉动画持续时间（300 毫秒至 1500 毫秒）",
@@ -5606,7 +6165,8 @@ translations = {
         "ca": "Durada en mil·lisegons (de 300 ms a 1500 ms) de les animacions visuals de les icones",
         "de": "Dauer der visuellen Symbolanimationen in Millisekunden (300 ms bis 1500 ms)",
         "uk": "Тривалість візуальних анімацій піктограм у мілісекундах (від 300 мс до 1500 мс)",
-        "ru": "Длительность анимаций значков в миллисекундах (от 300 до 1500 мс)"
+        "ru": "Длительность анимаций значков в миллисекундах (от 300 до 1500 мс)",
+        "ar": "المدة بالملي ثانية (300 إلى 1500ms) لحركات الأيقونات"
     },
     "Welcome to WayPlank": {
         "zh_CN": "欢迎使用 WayPlank",
@@ -5616,7 +6176,8 @@ translations = {
         "ca": "Us donem la benvinguda a WayPlank",
         "de": "Willkommen bei WayPlank",
         "uk": "Ласкаво просимо до WayPlank",
-        "ru": "Добро пожаловать в WayPlank"
+        "ru": "Добро пожаловать в WayPlank",
+        "ar": "مرحبًا بك في WayPlank"
     },
     "Your existing Plank launchers, folders and compatible settings have been imported safely without modifying ~/.config/plank. Choose how you want WayPlank to start:": {
         "zh_CN": "您现有的 Plank 启动器、文件夹和兼容设置已安全导入，且未修改 ~/.config/plank。请选择 WayPlank 的启动方式：",
@@ -5626,7 +6187,8 @@ translations = {
         "ca": "Els vostres llançadors, carpetes i paràmetres compatibles de Plank s'han importat de manera segura sense modificar ~/.config/plank. Trieu com voleu iniciar WayPlank:",
         "de": "Ihre vorhandenen Plank-Starter, Ordner und kompatiblen Einstellungen wurden sicher importiert, ohne ~/.config/plank zu verändern. Wählen Sie, wie WayPlank starten soll:",
         "uk": "Ваші наявні пускачі, теки та сумісні параметри Plank безпечно імпортовано без зміни ~/.config/plank. Оберіть спосіб запуску WayPlank:",
-        "ru": "Существующие значки запуска, папки и совместимые параметры Plank безопасно импортированы без изменения ~/.config/plank. Выберите, как запустить WayPlank:"
+        "ru": "Существующие значки запуска, папки и совместимые параметры Plank безопасно импортированы без изменения ~/.config/plank. Выберите, как запустить WayPlank:",
+        "ar": "تم استيراد مشغّلات Plank ومجلداتك وإعداداتك المتوافقة بأمان دون تعديل ~/.config/plank. اختر طريقة بدء WayPlank:"
     },
     "Choose how you want to initialize your dock:": {
         "zh_CN": "请选择您的程序坞初始化方式：",
@@ -5636,7 +6198,8 @@ translations = {
         "ca": "Trieu com voleu inicialitzar el vostre dock:",
         "de": "Wählen Sie, wie Ihr Dock initialisiert werden soll:",
         "uk": "Оберіть спосіб ініціалізації вашого дока:",
-        "ru": "Выберите способ начальной настройки дока:"
+        "ru": "Выберите способ начальной настройки дока:",
+        "ar": "اختر كيفية تهيئة الشريط:"
     },
     "WayPlank Classic": {
         "zh_CN": "WayPlank 经典模式",
@@ -5646,7 +6209,8 @@ translations = {
         "ca": "WayPlank Clàssic",
         "de": "WayPlank Klassisch",
         "uk": "WayPlank Класичний",
-        "ru": "WayPlank Классический"
+        "ru": "WayPlank Классический",
+        "ar": "WayPlank الكلاسيكي"
     },
     "Start classical near old Plank and discover at your pace": {
         "zh_CN": "以贴近传统 Plank 的经典方式启动，按您的节奏逐步探索",
@@ -5656,7 +6220,8 @@ translations = {
         "ca": "Inicieu a prop del Plank clàssic i descobriu les novetats al vostre ritme",
         "de": "Starten Sie klassisch wie beim alten Plank und entdecken Sie Neues in Ihrem Tempo",
         "uk": "Почніть у класичному стилі старого Plank і відкривайте нове у власному темпі",
-        "ru": "Классический старт в духе старого Plank: новые возможности осваиваются постепенно"
+        "ru": "Классический старт в духе старого Plank: новые возможности осваиваются постепенно",
+        "ar": "ابدأ بالنمط الكلاسيكي القريب من Plank القديم واستكشف المزايا على مهلك"
     },
     "Keeps your dock minimal in Free Mode with your existing items, core pinned applications and Trash, without auto-adding category folders or accordion drawers.": {
         "zh_CN": "在自由模式下保持极简程序坞，仅保留您现有的项目、核心固定应用和回收站，不自动添加分类文件夹或折叠抽屉。",
@@ -5666,7 +6231,8 @@ translations = {
         "ca": "Manté el dock minimalista en Mode Lliure amb els vostres elements existents, les aplicacions fixades essencials i la Paperera, sense afegir automàticament carpetes de categories ni calaixos en acordió.",
         "de": "Hält Ihr Dock im freien Modus minimalistisch mit Ihren vorhandenen Elementen, angehefteten Kernanwendungen und dem Papierkorb, ohne automatisch Kategorieordner oder Akkordeon-Schubladen hinzuzufügen.",
         "uk": "Зберігає док мінімалістичним у вільному режимі з наявними елементами, основними закріпленими програмами та Смітником, без автоматичного додавання тек категорій чи шухляд-акордеонів.",
-        "ru": "Сохраняет минималистичный док в свободном режиме с существующими элементами, основными закреплёнными приложениями и корзиной, без автоматического добавления папок категорий и выдвижных панелей."
+        "ru": "Сохраняет минималистичный док в свободном режиме с существующими элементами, основными закреплёнными приложениями и корзиной, без автоматического добавления папок категорий и выдвижных панелей.",
+        "ar": "يبقي الشريط بسيطًا في الوضع الحر مع عناصرك الحالية والتطبيقات المثبّتة الأساسية وسلة المهملات دون إضافة مجلدات فئات أو أدراج تلقائيًا."
     },
     "Start Classic": {
         "zh_CN": "启用经典模式",
@@ -5676,7 +6242,8 @@ translations = {
         "ca": "Inicia en Clàssic",
         "de": "Klassisch starten",
         "uk": "Запустити класичний",
-        "ru": "Начать: Классический"
+        "ru": "Начать: Классический",
+        "ar": "البدء بالكلاسيكي"
     },
     "WayPlank Explorer": {
         "zh_CN": "WayPlank 探索模式",
@@ -5686,7 +6253,8 @@ translations = {
         "ca": "WayPlank Explorer",
         "de": "WayPlank Explorer",
         "uk": "WayPlank Експлорер",
-        "ru": "WayPlank Исследователь"
+        "ru": "WayPlank Исследователь",
+        "ar": "WayPlank الاستكشافي"
     },
     "Start modern with all new features in the best experience spot": {
         "zh_CN": "以最佳体验配置启用全部现代新功能",
@@ -5696,7 +6264,8 @@ translations = {
         "ca": "Inicieu en mode modern amb totes les noves funcions en la configuració òptima",
         "de": "Starten Sie modern mit allen neuen Funktionen in der optimalen Einstellung",
         "uk": "Почніть у сучасному режимі з усіма новими функціями в оптимальній конфігурації",
-        "ru": "Современный старт со всеми новыми возможностями в оптимальной конфигурации"
+        "ru": "Современный старт со всеми новыми возможностями в оптимальной конфигурации",
+        "ar": "ابدأ بالنمط الحديث مع جميع المزايا الجديدة"
     },
     "Enables Smart Categorized Layout, 4 Application Folder Drawers, System Tray Docklets with Accordion, Smart Pinned Apps Accordion, and Window Preview Cards.": {
         "zh_CN": "启用智能分类布局、4 个应用分类文件夹抽屉、带折叠功能的系统托盘插件、智能固定应用折叠以及多窗口预览卡片。",
@@ -5706,7 +6275,8 @@ translations = {
         "ca": "Activa la disposició categoritzada intel·ligent, 4 carpetes d'aplicacions, els docklets de safata amb acordió, l'acordió intel·ligent d'apps fixades i les targetes de previsualització.",
         "de": "Aktiviert intelligentes kategorisiertes Layout, 4 Anwendungsordner-Schubladen, System-Tray-Docklets mit Akkordeon, intelligentes Akkordeon für angeheftete Apps und Fenster-Vorschaukarten.",
         "uk": "Вмикає розумний категоризований макет, 4 теки програм, системні докліти з акордеоном, розумний акордеон закріплених програм і картки перегляду вікон.",
-        "ru": "Включает умную раскладку по категориям, 4 выдвижные папки приложений, системные доклеты с выдвижной панелью, умную выдвижную панель закреплённых приложений и карточки предпросмотра окон."
+        "ru": "Включает умную раскладку по категориям, 4 выдвижные папки приложений, системные доклеты с выдвижной панелью, умную выдвижную панель закреплённых приложений и карточки предпросмотра окон.",
+        "ar": "يفعّل التخطيط المصنّف الذكي، و4 أدراج مجلدات تطبيقات، وأدوات شريط النظام بأكورديون، وأكورديون المثبّتات الذكي، وبطاقات معاينة النوافذ."
     },
     "Start Explorer": {
         "zh_CN": "启用探索模式",
@@ -5716,7 +6286,8 @@ translations = {
         "ca": "Inicia en Explorer",
         "de": "Explorer starten",
         "uk": "Запустити експлорер",
-        "ru": "Начать: Исследователь"
+        "ru": "Начать: Исследователь",
+        "ar": "البدء بالاستكشافي"
     },
     "You can switch or customize any feature at any time in WayPlank Preferences.": {
         "zh_CN": "您可以随时在 WayPlank 首选项中切换或自定义任何功能。",
@@ -5726,7 +6297,8 @@ translations = {
         "ca": "Podeu canviar o personalitzar qualsevol funció en qualsevol moment a les Preferències de WayPlank.",
         "de": "Sie können jede Funktion jederzeit in den WayPlank-Einstellungen wechseln oder anpassen.",
         "uk": "Ви можете будь-коли змінити або налаштувати будь-яку функцію в Параметрах WayPlank.",
-        "ru": "Любую возможность можно переключить или настроить в любое время в параметрах WayPlank."
+        "ru": "Любую возможность можно переключить или настроить в любое время в параметрах WayPlank.",
+        "ar": "يمكنك تبديل أي ميزة أو تخصيصها في أي وقت من تفضيلات WayPlank."
     },
     "Pinned Expander (» / «)": {
         "zh_CN": "固定应用展开钮 (» / «)",
@@ -5736,7 +6308,8 @@ translations = {
         "ca": "Expansor d'apps fixades (» / «)",
         "de": "Angeheftete-Apps-Erweiterung (» / «)",
         "uk": "Розширювач закріплених програм (» / «)",
-        "ru": "Развёртывание закреплённых (» / «)"
+        "ru": "Развёртывание закреплённых (» / «)",
+        "ar": "موسّع المثبّتات (» / «)"
     },
     "Hover or click to expand hidden pinned apps (Auto-Fit or Top Most Used); click « to collapse in Click-to-Expand mode": {
         "zh_CN": "悬停或点击以展开隐藏的固定应用（自动适应或最常用模式）；在“点击展开”模式下点击 « 收起",
@@ -5746,7 +6319,8 @@ translations = {
         "ca": "Passeu el ratolí o feu clic per desplegar les apps fixades amagades (Ajusta a la capacitat o Més usades); feu clic a « per reduir en mode Clic per desplegar",
         "de": "Überfahren oder klicken, um ausgeblendete angeheftete Apps auszuklappen (Automatisch oder Meistgenutzte); im Klick-Modus auf « klicken zum Einklappen",
         "uk": "Наведіть або клацніть, щоб розгорнути приховані закріплені програми (Автопідбір або Найуживаніші); клацніть « для згортання в режимі «Клацнути для розгортання»",
-        "ru": "Наведите или щёлкните, чтобы развернуть скрытые закреплённые приложения (автоподбор или самые используемые); в режиме «Развернуть по щелчку» нажмите «, чтобы свернуть"
+        "ru": "Наведите или щёлкните, чтобы развернуть скрытые закреплённые приложения (автоподбор или самые используемые); в режиме «Развернуть по щелчку» нажмите «, чтобы свернуть",
+        "ar": "مرّر المؤشر أو اضغط لتوسيع التطبيقات المثبّتة المخفية؛ اضغط « للطي في وضع الضغط للتوسيع"
     },
     "Load environment failed": {
         "zh_CN": "加载环境配置失败",
@@ -5756,7 +6330,8 @@ translations = {
         "ca": "Ha fallat la càrrega de l'entorn",
         "de": "Laden der Umgebung fehlgeschlagen",
         "uk": "Помилка завантаження середовища",
-        "ru": "Не удалось загрузить окружение"
+        "ru": "Не удалось загрузить окружение",
+        "ar": "تعذر تحميل البيئة"
     },
     "Defaulting partially to default config for:": {
         "zh_CN": "以下配置项已部分恢复为默认配置：",
@@ -5766,7 +6341,8 @@ translations = {
         "ca": "S'està restablint parcialment a la configuració predeterminada per a:",
         "de": "Teilweises Zurücksetzen auf die Standardkonfiguration für:",
         "uk": "Часткове скидання до типової конфігурації для:",
-        "ru": "Частично применена конфигурация по умолчанию для:"
+        "ru": "Частично применена конфигурация по умолчанию для:",
+        "ar": "العودة جزئيًا إلى الإعدادات الافتراضية لـ:"
     },
     "All settings (corrupted latch-state.ini)": {
         "zh_CN": "全部设置 (latch-state.ini 已损坏)",
@@ -5776,7 +6352,8 @@ translations = {
         "ca": "Tots els paràmetres (latch-state.ini malmès)",
         "de": "Alle Einstellungen (latch-state.ini beschädigt)",
         "uk": "Усі параметри (latch-state.ini пошкоджено)",
-        "ru": "Все параметры (повреждён latch-state.ini)"
+        "ru": "Все параметры (повреждён latch-state.ini)",
+        "ar": "كل الإعدادات (ملف latch-state.ini تالف)"
     },
     "Discarded corrupted or invalid dockitem:": {
         "zh_CN": "已丢弃损坏或无效的启动器项 (.dockitem)：",
@@ -5786,7 +6363,8 @@ translations = {
         "ca": "S'ha descartat l'element dockitem malmès o no vàlid:",
         "de": "Beschädigtes oder ungültiges Dockitem verworfen:",
         "uk": "Відхилено пошкоджений або недійсний елемент dockitem:",
-        "ru": "Отброшен повреждённый или недопустимый dockitem:"
+        "ru": "Отброшен повреждённый или недопустимый dockitem:",
+        "ar": "تجاهل عنصر dockitem تالف أو غير صالح:"
     },
     "Click to Expand/Compress:": {
         "zh_CN": "点击展开/收起:",
@@ -5796,7 +6374,8 @@ translations = {
         "ca": "Clic per desplegar/replegar:",
         "de": "Klicken zum Aus-/Einklappen:",
         "uk": "Клацніть для розгортання/згортання:",
-        "ru": "Развернуть/свернуть по щелчку:"
+        "ru": "Развернуть/свернуть по щелчку:",
+        "ar": "الضغط للتوسيع/الطي:"
     },
     "Migrating your Plank configuration...": {
         "zh_CN": "正在迁移您的 Plank 配置...",
@@ -5806,7 +6385,8 @@ translations = {
         "ca": "S'està migrant la vostra configuració de Plank...",
         "de": "Ihre Plank-Konfiguration wird migriert...",
         "uk": "Міграція вашої конфігурації Plank...",
-        "ru": "Перенос конфигурации Plank..."
+        "ru": "Перенос конфигурации Plank...",
+        "ar": "جارٍ نقل إعدادات Plank..."
     },
     "Creating your WayPlank experience...": {
         "zh_CN": "正在创建您的 WayPlank 体验...",
@@ -5816,7 +6396,8 @@ translations = {
         "ca": "S'està creant la vostra experiència WayPlank...",
         "de": "Ihre WayPlank-Umgebung wird erstellt...",
         "uk": "Створення вашого середовища WayPlank...",
-        "ru": "Подготовка WayPlank..."
+        "ru": "Подготовка WayPlank...",
+        "ar": "جارٍ تهيئة WayPlank..."
     },
     "Note: Please remove any custom launchers or autostart workarounds (such as GDK_BACKEND=x11) previously created to force legacy Plank to run in X11 mode on Wayland.": {
         "zh_CN": "注意：如果您之前为了在 Wayland 下强制以 X11 模式运行旧版 Plank 而创建过自定义启动器或开机自启变通方案（例如 GDK_BACKEND=x11），请将其移除。",
@@ -5826,7 +6407,8 @@ translations = {
         "ca": "Nota: suprimiu qualsevol llançador personalitzat o solució d'inici automàtic (com ara GDK_BACKEND=x11) creat anteriorment per forçar l'antic Plank a executar-se en mode X11 sobre Wayland.",
         "de": "Hinweis: Bitte entfernen Sie alle benutzerdefinierten Starter oder Autostart-Workarounds (wie GDK_BACKEND=x11), die zuvor erstellt wurden, um das alte Plank im X11-Modus unter Wayland zu erzwingen.",
         "uk": "Примітка: будь ласка, видаліть будь-які власні ярлики запуску або обхідні рішення автозапуску (наприклад, GDK_BACKEND=x11), створені раніше для примусового запуску старого Plank у режимі X11 на Wayland.",
-        "ru": "Примечание: удалите собственные значки запуска и обходные решения автозапуска (например, GDK_BACKEND=x11), ранее созданные для принудительного запуска старого Plank в режиме X11 под Wayland."
+        "ru": "Примечание: удалите собственные значки запуска и обходные решения автозапуска (например, GDK_BACKEND=x11), ранее созданные для принудительного запуска старого Plank в режиме X11 под Wayland.",
+        "ar": "ملاحظة: يُرجى إزالة أي مشغّلات مخصصة أو حلول بدء تلقائي (مثل GDK_BACKEND=x11) أُنشئت سابقًا لإجبار Plank القديم على العمل بوضع X11 على Wayland."
     },
     "Drive is no longer mounted": {
         "zh_CN": "驱动器已不再挂载",
@@ -5836,7 +6418,8 @@ translations = {
         "ca": "La unitat ja no està muntada",
         "de": "Laufwerk ist nicht mehr eingehängt",
         "uk": "Диск більше не змонтовано",
-        "ru": "Накопитель больше не смонтирован"
+        "ru": "Накопитель больше не смонтирован",
+        "ar": "لم يعد القرص موصولًا"
     },
     "Drive not available": {
         "zh_CN": "驱动器不可用",
@@ -5846,7 +6429,8 @@ translations = {
         "ca": "Unitat no disponible",
         "de": "Laufwerk nicht verfügbar",
         "uk": "Диск недоступний",
-        "ru": "Накопитель недоступен"
+        "ru": "Накопитель недоступен",
+        "ar": "القرص غير متاح"
     },
     "Move to _Folder": {
         "zh_CN": "移动到文件夹(_F)",
@@ -5856,7 +6440,8 @@ translations = {
         "ca": "Mou a la _carpeta",
         "de": "In _Ordner verschieben",
         "uk": "Перемістити до _теки",
-        "ru": "Переместить в _папку"
+        "ru": "Переместить в _папку",
+        "ar": "نقل إلى مجلد"
     },
     "Add _Folder...": {
         "zh_CN": "添加文件夹(_F)...",
@@ -5866,7 +6451,8 @@ translations = {
         "ca": "Afegeix una _carpeta...",
         "de": "_Ordner hinzufügen...",
         "uk": "Додати _теку...",
-        "ru": "Добавить _папку..."
+        "ru": "Добавить _папку...",
+        "ar": "إضافة مجلد..."
     },
     "Open _Dock...": {
         "zh_CN": "打开程序坞(_D)...",
@@ -5876,7 +6462,8 @@ translations = {
         "ca": "Obre un _dock...",
         "de": "_Dock öffnen...",
         "uk": "Відкрити _панель...",
-        "ru": "Открыть _док..."
+        "ru": "Открыть _док...",
+        "ar": "فتح شريط..."
     },
     "_Close This Dock": {
         "zh_CN": "关闭此程序坞(_C)",
@@ -5886,7 +6473,8 @@ translations = {
         "ca": "_Tanca aquest dock",
         "de": "Dieses Dock _schließen",
         "uk": "_Закрити цю панель",
-        "ru": "_Закрыть этот док"
+        "ru": "_Закрыть этот док",
+        "ar": "إغلاق هذا الشريط"
     },
     "_Apply": {
         "zh_CN": "应用(_A)",
@@ -5896,7 +6484,8 @@ translations = {
         "ca": "_Aplica",
         "de": "_Anwenden",
         "uk": "_Застосувати",
-        "ru": "_Применить"
+        "ru": "_Применить",
+        "ar": "تطبيق"
     },
     "Display": {
         "zh_CN": "显示器",
@@ -5906,7 +6495,8 @@ translations = {
         "ca": "Pantalla",
         "de": "Bildschirm",
         "uk": "Дисплей",
-        "ru": "Дисплей"
+        "ru": "Дисплей",
+        "ar": "الشاشة"
     },
     "Screen %d (Primary — %s %dx%d)": {
         "zh_CN": "屏幕 %d（主屏幕 — %s %dx%d）",
@@ -5916,7 +6506,8 @@ translations = {
         "ca": "Pantalla %d (Principal — %s %dx%d)",
         "de": "Bildschirm %d (Primär — %s %dx%d)",
         "uk": "Екран %d (Основний — %s %dx%d)",
-        "ru": "Экран %d (основной — %s %dx%d)"
+        "ru": "Экран %d (основной — %s %dx%d)",
+        "ar": "الشاشة %d (رئيسية — %s %dx%d)"
     },
     "Screen %d (%s %dx%d)": {
         "zh_CN": "屏幕 %d（%s %dx%d）",
@@ -5926,7 +6517,8 @@ translations = {
         "ca": "Pantalla %d (%s %dx%d)",
         "de": "Bildschirm %d (%s %dx%d)",
         "uk": "Екран %d (%s %dx%d)",
-        "ru": "Экран %d (%s %dx%d)"
+        "ru": "Экран %d (%s %dx%d)",
+        "ar": "الشاشة %d (%s %dx%d)"
     },
     "Add Folder": {
         "zh_CN": "添加文件夹",
@@ -5936,7 +6528,8 @@ translations = {
         "ca": "Afegeix una carpeta",
         "de": "Ordner hinzufügen",
         "uk": "Додати теку",
-        "ru": "Добавить папку"
+        "ru": "Добавить папку",
+        "ar": "إضافة مجلد"
     },
     "_Add Folder": {
         "zh_CN": "添加文件夹(_A)",
@@ -5946,7 +6539,8 @@ translations = {
         "ca": "_Afegeix la carpeta",
         "de": "Ordner _hinzufügen",
         "uk": "_Додати теку",
-        "ru": "_Добавить папку"
+        "ru": "_Добавить папку",
+        "ar": "إضافة مجلد"
     },
     "Folder _Name:": {
         "zh_CN": "文件夹名称(_N):",
@@ -5956,7 +6550,8 @@ translations = {
         "ca": "_Nom de la carpeta:",
         "de": "Ordner_name:",
         "uk": "_Назва теки:",
-        "ru": "_Имя папки:"
+        "ru": "_Имя папки:",
+        "ar": "اسم المجلد:"
     },
     "e.g. Work, Tools, Projects": {
         "zh_CN": "例如：工作、工具、项目",
@@ -5966,7 +6561,8 @@ translations = {
         "ca": "p. ex. Feina, Eines, Projectes",
         "de": "z. B. Arbeit, Werkzeuge, Projekte",
         "uk": "напр. Робота, Інструменти, Проєкти",
-        "ru": "например: Работа, Инструменты, Проекты"
+        "ru": "например: Работа, Инструменты, Проекты",
+        "ar": "مثل العمل، الأدوات، المشاريع"
     },
     "Folder _Path:": {
         "zh_CN": "文件夹路径(_P):",
@@ -5976,7 +6572,8 @@ translations = {
         "ca": "_Camí de la carpeta:",
         "de": "Ordner_pfad:",
         "uk": "_Шлях до теки:",
-        "ru": "_Путь к папке:"
+        "ru": "_Путь к папке:",
+        "ar": "مسار المجلد:"
     },
     "Leave empty to create inside WayPlank config": {
         "zh_CN": "留空则在 WayPlank 配置目录中创建",
@@ -5986,7 +6583,8 @@ translations = {
         "ca": "Deixeu-ho buit per crear-la dins la configuració de WayPlank",
         "de": "Leer lassen, um im WayPlank-Konfigurationsordner zu erstellen",
         "uk": "Залиште порожнім, щоб створити у конфігурації WayPlank",
-        "ru": "Оставьте пустым, чтобы создать внутри конфигурации WayPlank"
+        "ru": "Оставьте пустым, чтобы создать внутри конфигурации WayPlank",
+        "ar": "اتركه فارغًا للإنشاء داخل مجلد إعدادات WayPlank"
     },
     "_Browse...": {
         "zh_CN": "浏览(_B)...",
@@ -5996,7 +6594,8 @@ translations = {
         "ca": "_Navega...",
         "de": "_Durchsuchen...",
         "uk": "_Огляд...",
-        "ru": "_Обзор..."
+        "ru": "_Обзор...",
+        "ar": "استعراض..."
     },
     "Target:": {
         "zh_CN": "目标:",
@@ -6006,7 +6605,8 @@ translations = {
         "ca": "Destinació:",
         "de": "Ziel:",
         "uk": "Призначення:",
-        "ru": "Назначение:"
+        "ru": "Назначение:",
+        "ar": "الهدف:"
     },
     "Enter a folder name (or select a folder path).": {
         "zh_CN": "请输入文件夹名称（或选择文件夹路径）。",
@@ -6016,7 +6616,8 @@ translations = {
         "ca": "Introduïu un nom de carpeta (o seleccioneu un camí).",
         "de": "Geben Sie einen Ordnernamen ein (oder wählen Sie einen Ordnerpfad).",
         "uk": "Введіть назву теки (або виберіть шлях до теки).",
-        "ru": "Введите имя папки (или выберите путь к папке)."
+        "ru": "Введите имя папки (или выберите путь к папке).",
+        "ar": "أدخل اسم مجلد (أو اختر مسار مجلد)."
     },
     "Select Folder Location": {
         "zh_CN": "选择文件夹位置",
@@ -6026,7 +6627,8 @@ translations = {
         "ca": "Seleccioneu la ubicació de la carpeta",
         "de": "Ordnerpfad auswählen",
         "uk": "Вибрати розташування теки",
-        "ru": "Выбор расположения папки"
+        "ru": "Выбор расположения папки",
+        "ar": "اختيار موقع المجلد"
     },
     "_Select": {
         "zh_CN": "选择(_S)",
@@ -6036,7 +6638,8 @@ translations = {
         "ca": "_Selecciona",
         "de": "_Auswählen",
         "uk": "_Вибрати",
-        "ru": "_Выбрать"
+        "ru": "_Выбрать",
+        "ar": "اختيار"
     },
     "Open Dock": {
         "zh_CN": "打开程序坞",
@@ -6046,7 +6649,8 @@ translations = {
         "ca": "Obre un dock",
         "de": "Dock öffnen",
         "uk": "Відкрити панель",
-        "ru": "Открыть док"
+        "ru": "Открыть док",
+        "ar": "فتح شريط"
     },
     "_Open Dock": {
         "zh_CN": "打开程序坞(_O)",
@@ -6056,7 +6660,8 @@ translations = {
         "ca": "_Obre el dock",
         "de": "Dock _öffnen",
         "uk": "_Відкрити панель",
-        "ru": "_Открыть док"
+        "ru": "_Открыть док",
+        "ar": "فتح شريط"
     },
     "_Dock Slot:": {
         "zh_CN": "程序坞槽位(_D):",
@@ -6066,7 +6671,8 @@ translations = {
         "ca": "Ranura del _dock:",
         "de": "_Dock-Slot:",
         "uk": "Слот _панелі:",
-        "ru": "_Слот дока:"
+        "ru": "_Слот дока:",
+        "ar": "موضع الشريط:"
     },
     "Dock %d (%s — saved config)": {
         "zh_CN": "程序坞 %d（%s — 已保存配置）",
@@ -6076,7 +6682,8 @@ translations = {
         "ca": "Dock %d (%s — configuració desada)",
         "de": "Dock %d (%s — gespeicherte Konfiguration)",
         "uk": "Панель %d (%s — збережена конфігурація)",
-        "ru": "Док %d (%s — сохранённая конфигурация)"
+        "ru": "Док %d (%s — сохранённая конфигурация)",
+        "ar": "شريط %d (%s — إعدادات محفوظة)"
     },
     "Dock %d (%s)": {
         "zh_CN": "程序坞 %d（%s）",
@@ -6086,7 +6693,8 @@ translations = {
         "ca": "Dock %d (%s)",
         "de": "Dock %d (%s)",
         "uk": "Панель %d (%s)",
-        "ru": "Док %d (%s)"
+        "ru": "Док %d (%s)",
+        "ar": "شريط %d (%s)"
     },
     "_Screen:": {
         "zh_CN": "屏幕(_S):",
@@ -6096,7 +6704,8 @@ translations = {
         "ca": "_Pantalla:",
         "de": "_Bildschirm:",
         "uk": "_Екран:",
-        "ru": "_Экран:"
+        "ru": "_Экран:",
+        "ar": "الشاشة:"
     },
     "Screen %d (Multi-seat / Offline)": {
         "zh_CN": "屏幕 %d（多席位 / 离线）",
@@ -6106,7 +6715,8 @@ translations = {
         "ca": "Pantalla %d (Multiseient / Fora de línia)",
         "de": "Bildschirm %d (Multi-Seat / Offline)",
         "uk": "Екран %d (Мультисіт / Офлайн)",
-        "ru": "Экран %d (многоместный режим / отключён)"
+        "ru": "Экран %d (многоместный режим / отключён)",
+        "ar": "الشاشة %d (متعددة / غير متصلة)"
     },
     "_Position:": {
         "zh_CN": "位置(_P):",
@@ -6116,7 +6726,8 @@ translations = {
         "ca": "_Posició:",
         "de": "_Position:",
         "uk": "_Розташування:",
-        "ru": "_Положение:"
+        "ru": "_Положение:",
+        "ar": "الموضع:"
     },
     "Maximum number of docks (4) already active.": {
         "zh_CN": "已达到最大活动程序坞数量（4）。",
@@ -6126,7 +6737,8 @@ translations = {
         "ca": "Ja s'ha assolit el nombre màxim de docks actius (4).",
         "de": "Maximale Anzahl aktiver Docks (4) bereits erreicht.",
         "uk": "Уже досягнуто максимальної кількості активних панелей (4).",
-        "ru": "Уже активно максимальное число доков (4)."
+        "ru": "Уже активно максимальное число доков (4).",
+        "ar": "الحد الأقصى للأشرطة (4) نشط بالفعل."
     },
     "Another active dock already uses this Screen and Position.": {
         "zh_CN": "另一个活动程序坞已占用了此屏幕和位置。",
@@ -6136,7 +6748,8 @@ translations = {
         "ca": "Un altre dock actiu ja utilitza aquesta pantalla i posició.",
         "de": "Ein anderes aktives Dock verwendet diesen Bildschirm und diese Position bereits.",
         "uk": "Інша активна панель уже використовує цей екран і розташування.",
-        "ru": "Этот экран и положение уже заняты другим активным доком."
+        "ru": "Этот экран и положение уже заняты другим активным доком.",
+        "ar": "يوجد شريط نشط آخر يستخدم الشاشة والموضع نفسهما."
     },
     "Saved configuration found for '%s' — will re-open with all pinned items intact.": {
         "zh_CN": "找到“%s”的已保存配置 — 将保留所有固定项目重新打开。",
@@ -6146,7 +6759,8 @@ translations = {
         "ca": "S'ha trobat una configuració desada per a '%s' — es tornarà a obrir amb tots els elements fixats intactes.",
         "de": "Gespeicherte Konfiguration für „%s“ gefunden — wird mit allen angehefteten Elementen unverändert wiedergeöffnet.",
         "uk": "Знайдено збережену конфігурацію для «%s» — панель буде відкрито з усіма закріпленими елементами.",
-        "ru": "Найдена сохранённая конфигурация для «%s» — док откроется со всеми закреплёнными элементами."
+        "ru": "Найдена сохранённая конфигурация для «%s» — док откроется со всеми закреплёнными элементами.",
+        "ar": "عُثر على إعدادات محفوظة لـ «%s» — سيُعاد فتحه مع بقاء كل العناصر المثبّتة."
     },
     "Will launch '%s' immediately without repeating onboarding.": {
         "zh_CN": "将立即启动“%s”，无需重复首次引导。",
@@ -6156,7 +6770,8 @@ translations = {
         "ca": "Iniciarà '%s' immediatament sense repetir la configuració inicial.",
         "de": "Startet „%s“ sofort ohne die Ersteinrichtung zu wiederholen.",
         "uk": "Негайно запустить «%s» без повторення початкового налаштування.",
-        "ru": "«%s» будет запущен сразу, без повторного первоначального знакомства."
+        "ru": "«%s» будет запущен сразу, без повторного первоначального знакомства.",
+        "ar": "سيتم تشغيل «%s» فورًا دون إعادة التهيئة."
     },
     "Delete dock '%s'?": {
         "zh_CN": "确定删除程序坞“%s”吗？",
@@ -6166,7 +6781,8 @@ translations = {
         "ca": "Voleu suprimir el dock '%s'?",
         "de": "Dock „%s“ löschen?",
         "uk": "Видалити панель «%s»?",
-        "ru": "Удалить док «%s»?"
+        "ru": "Удалить док «%s»?",
+        "ar": "هل تريد حذف الشريط «%s»؟"
     },
     "Delete Dock": {
         "zh_CN": "删除程序坞",
@@ -6176,7 +6792,8 @@ translations = {
         "ca": "Suprimeix el dock",
         "de": "Dock löschen",
         "uk": "Видалити панель",
-        "ru": "Удалить док"
+        "ru": "Удалить док",
+        "ar": "حذف الشريط"
     },
     "This will close '%s' and permanently remove its configuration and pinned item list.": {
         "zh_CN": "这将关闭“%s”并永久删除其配置和固定项目列表。",
@@ -6186,7 +6803,8 @@ translations = {
         "ca": "Això tancarà '%s' i suprimirà permanentment la seva configuració i llista d'elements fixats.",
         "de": "Dies schließt „%s“ und entfernt dauerhaft dessen Konfiguration und angeheftete Elemente.",
         "uk": "Це закриє «%s» і назавжди видалить її конфігурацію та список закріплених елементів.",
-        "ru": "Док «%s» будет закрыт, а его конфигурация и список закреплённых элементов — удалены безвозвратно."
+        "ru": "Док «%s» будет закрыт, а его конфигурация и список закреплённых элементов — удалены безвозвратно.",
+        "ar": "سيؤدي ذلك إلى إغلاق «%s» وحذف إعداداته وقائمة عناصره المثبّتة نهائيًا."
     },
     "_Delete Dock": {
         "zh_CN": "删除程序坞(_D)",
@@ -6196,7 +6814,8 @@ translations = {
         "ca": "_Suprimeix el dock",
         "de": "Dock _löschen",
         "uk": "_Видалити панель",
-        "ru": "_Удалить док"
+        "ru": "_Удалить док",
+        "ar": "حذف الشريط"
     },
     "Move to _Dock": {
         "zh_CN": "移动到程序坞(_D)",
@@ -6206,7 +6825,8 @@ translations = {
         "ca": "Mou al _dock",
         "de": "In _Dock verschieben",
         "uk": "Перемістити на _панель",
-        "ru": "Переместить в _док"
+        "ru": "Переместить в _док",
+        "ar": "نقل إلى شريط"
     },
     "Screen %d": {
         "zh_CN": "屏幕 %d",
@@ -6216,7 +6836,8 @@ translations = {
         "ca": "Pantalla %d",
         "de": "Bildschirm %d",
         "uk": "Екран %d",
-        "ru": "Экран %d"
+        "ru": "Экран %d",
+        "ar": "الشاشة %d"
     },
     "Hide and close this dock while keeping all of its pinned items and screen settings for later": {
         "zh_CN": "隐藏并关闭此程序坞，同时保留其所有固定项目和屏幕设置以供日后使用",
@@ -6226,7 +6847,8 @@ translations = {
         "ca": "Amaga i tanca aquest dock conservant tots els elements fixats i la configuració de pantalla per a més endavant",
         "de": "Blendet dieses Dock aus und schließt es, behält aber alle angehefteten Elemente und Bildschirmeinstellungen bei",
         "uk": "Приховує й закриває цю панель, зберігаючи всі закріплені елементи та налаштування екрана на майбутнє",
-        "ru": "Скрыть и закрыть этот док, сохранив все его закреплённые элементы и параметры экрана на будущее"
+        "ru": "Скрыть и закрыть этот док, сохранив все его закреплённые элементы и параметры экрана на будущее",
+        "ar": "إخفاء هذا الشريط وإغلاقه مع الاحتفاظ بعناصره المثبّتة وإعدادات الشاشة لاحقًا"
     },
     "_Delete This Dock...": {
         "zh_CN": "删除此程序坞(_D)...",
@@ -6236,7 +6858,8 @@ translations = {
         "ca": "_Suprimeix aquest dock...",
         "de": "Dieses Dock _löschen...",
         "uk": "_Видалити цю панель...",
-        "ru": "_Удалить этот док..."
+        "ru": "_Удалить этот док...",
+        "ar": "حذف هذا الشريط..."
     },
     "Permanently remove this dock and delete its pinned item configuration": {
         "zh_CN": "永久移除此程序坞并删除其固定项目配置",
@@ -6246,7 +6869,8 @@ translations = {
         "ca": "Suprimeix permanentment aquest dock i esborra la configuració dels seus elements fixats",
         "de": "Entfernt dieses Dock dauerhaft und löscht seine Konfiguration angehefteter Elemente",
         "uk": "Назавжди видаляє цю панель та її конфігурацію закріплених елементів",
-        "ru": "Безвозвратно удалить этот док и конфигурацию его закреплённых элементов"
+        "ru": "Безвозвратно удалить этот док и конфигурацию его закреплённых элементов",
+        "ar": "إزالة هذا الشريط نهائيًا وحذف إعدادات عناصره المثبّتة"
     },
     "Screen %d (Disconnected)": {
         "zh_CN": "屏幕 %d（已断开）",
@@ -6256,7 +6880,8 @@ translations = {
         "ca": "Pantalla %d (Desconnectada)",
         "de": "Bildschirm %d (Getrennt)",
         "uk": "Екран %d (Від'єднано)",
-        "ru": "Экран %d (отключён)"
+        "ru": "Экран %d (отключён)",
+        "ar": "الشاشة %d (غير متصلة)"
     },
     "Automatically display the dock on the primary monitor; disable to choose a logical multi-seat screen index": {
         "zh_CN": "自动在主显示器上显示程序坞；禁用以选择逻辑多席位屏幕索引",
@@ -6266,7 +6891,8 @@ translations = {
         "ca": "Mostra automàticament el dock al monitor principal; desactiveu-ho per triar un índex lògic de pantalla multiseient",
         "de": "Zeigt das Dock automatisch auf dem primären Monitor an; deaktivieren, um einen logischen Multi-Seat-Bildschirmindex zu wählen",
         "uk": "Автоматично показувати панель на основному моніторі; вимкніть, щоб вибрати логічний індекс екрана мультисіту",
-        "ru": "Автоматически показывать док на основном мониторе; отключите, чтобы выбрать логический номер экрана в многоместной конфигурации"
+        "ru": "Автоматически показывать док на основном мониторе; отключите, чтобы выбрать логический номер экрана в многоместной конфигурации",
+        "ar": "عرض الشريط تلقائيًا على الشاشة الرئيسية؛ أوقفه لاختيار رقم شاشة آخر"
     },
     "Smart Accordion:": {
         "zh_CN": "智能手风琴:",
@@ -6275,7 +6901,8 @@ translations = {
         "fr": "Accordéon intelligent :",
         "ca": "Acordió intel·ligent:",
         "de": "Intelligentes Akkordeon:",
-        "uk": "Розумний акордеон:"
+        "uk": "Розумний акордеон:",
+        "ar": "الأكورديون الذكي:"
     },
     "Hide the least used items behind an expander. Auto-Fit keeps as many as fit on screen, Top Most Used keeps the N most used. Running apps, folders with running apps, urgent apps and items marked Keep Always Visible always stay": {
         "zh_CN": "将最少使用的项目隐藏在展开按钮后。自动适应尽可能保留屏幕可容纳的项目，最常使用保留最常用的 N 项。正在运行的应用、包含运行中应用的文件夹、需要关注的应用以及标记为始终显示的项目会一直保留",
@@ -6285,7 +6912,8 @@ translations = {
         "ca": "Amaga els elements menys usats darrere d'un botó desplegable. Autoajust manté tants com càpiguen en pantalla, Més usats manté els N més usats. Les aplicacions en execució, carpetes amb aplicacions actives, aplicacions urgents i elements marcats Mantén sempre visible resten sempre",
         "de": "Blendet die am seltensten verwendeten Elemente hinter einer Erweiterung aus. Auto-Fit behält so viele wie auf den Bildschirm passen, Meistgenutzte behält die N häufigsten. Laufende Apps, Ordner mit laufenden Apps, dringende Apps und als Immer sichtbar markierte Elemente bleiben immer sichtbar",
         "uk": "Приховує найрідше використовувані елементи за кнопкою розгортання. Автопідбір залишає стільки, скільки вміщується на екрані, Найуживаніші залишає N найпопулярніших. Запущені програми, теки із запущеними програмами, термінові програми та елементи з позначкою Завжди видимий залишаються завжди",
-        "ru": "Скрывать наименее используемые элементы за кнопкой развёртывания. «Автоподбор» оставляет столько, сколько помещается на экране, «Самые используемые» — N самых используемых. Запущенные приложения, папки с запущенными приложениями, срочные приложения и элементы с отметкой «Всегда видимый» остаются всегда"
+        "ru": "Скрывать наименее используемые элементы за кнопкой развёртывания. «Автоподбор» оставляет столько, сколько помещается на экране, «Самые используемые» — N самых используемых. Запущенные приложения, папки с запущенными приложениями, срочные приложения и элементы с отметкой «Всегда видимый» остаются всегда",
+        "ar": "إخفاء العناصر الأقل استخدامًا خلف زر التوسيع. تبقي الملاءمة التلقائية ما يتسع على الشاشة، ويبقي الأكثر استخدامًا أول N عناصر. تبقى التطبيقات قيد التشغيل والمجلدات التي تضمها والتطبيقات العاجلة والعناصر المثبتة ظاهرة دائمًا"
     },
     "Number of most used items kept visible": {
         "zh_CN": "保持可见的最常用项目数量",
@@ -6295,7 +6923,8 @@ translations = {
         "ca": "Nombre d'elements més usats que romanen visibles",
         "de": "Anzahl der meistgenutzten Elemente, die sichtbar bleiben",
         "uk": "Кількість найуживаніших елементів, що залишаються видимими",
-        "ru": "Число самых используемых элементов, остающихся видимыми"
+        "ru": "Число самых используемых элементов, остающихся видимыми",
+        "ar": "عدد العناصر الأكثر استخدامًا التي تبقى ظاهرة"
     },
     "Expand accordions only when clicking the expander instead of on hover": {
         "zh_CN": "仅在点击展开按钮时展开手风琴，而非悬停时展开",
@@ -6305,7 +6934,8 @@ translations = {
         "ca": "Desplega els acordions només en fer clic al botó en lloc de passar-hi el cursor",
         "de": "Akkordeons nur beim Klicken auf die Erweiterung statt beim Überfahren ausklappen",
         "uk": "Розгортати акордеони лише після натискання на кнопку замість наведення курсора",
-        "ru": "Разворачивать панели только по щелчку на кнопке развёртывания, а не при наведении"
+        "ru": "Разворачивать панели только по щелчку на кнопке развёртывания, а не при наведении",
+        "ar": "توسيع الأكورديون عند الضغط على الزر فقط بدلًا من التمرير"
     },
     "Delay before collapsing accordions": {
         "zh_CN": "折叠手风琴前的延迟",
@@ -6315,7 +6945,8 @@ translations = {
         "ca": "Retard abans de plegar els acordions",
         "de": "Verzögerung vor dem Einklappen der Akkordeons",
         "uk": "Затримка перед згортанням акордеонів",
-        "ru": "Задержка перед сворачиванием выдвижных панелей"
+        "ru": "Задержка перед сворачиванием выдвижных панелей",
+        "ar": "التأخير قبل طي الأكورديون"
     },
     "Collapse hidden items": {
         "zh_CN": "折叠隐藏的项目",
@@ -6325,7 +6956,8 @@ translations = {
         "ca": "Plega els elements ocults",
         "de": "Ausgeblendete Elemente einklappen",
         "uk": "Згорнути приховані елементи",
-        "ru": "Свернуть скрытые элементы"
+        "ru": "Свернуть скрытые элементы",
+        "ar": "طي العناصر المخفية"
     },
     "Hidden items: %d": {
         "zh_CN": "已隐藏项目: %d",
@@ -6335,7 +6967,8 @@ translations = {
         "ca": "Elements ocults: %d",
         "de": "Ausgeblendete Elemente: %d",
         "uk": "Приховані елементи: %d",
-        "ru": "Скрытые элементы: %d"
+        "ru": "Скрытые элементы: %d",
+        "ar": "العناصر المخفية: %d"
     },
     "Accordion (Pinned):": {
         "zh_CN": "手风琴 (固定):",
@@ -6345,7 +6978,8 @@ translations = {
         "ca": "Acordió (Fixades):",
         "de": "Akkordeon (Angeheftet):",
         "uk": "Акордеон (Закріплені):",
-        "ru": "Выдвижная панель (закреплённые):"
+        "ru": "Выдвижная панель (закреплённые):",
+        "ar": "أكورديون (المثبّتات):"
     },
     "Accordion (Docklets):": {
         "zh_CN": "手风琴 (插件):",
@@ -6355,7 +6989,8 @@ translations = {
         "ca": "Acordió (Docklets):",
         "de": "Akkordeon (Docklets):",
         "uk": "Акордеон (Доклети):",
-        "ru": "Выдвижная панель (доклеты):"
+        "ru": "Выдвижная панель (доклеты):",
+        "ar": "أكورديون (الأدوات):"
     },
     "Accordion (All):": {
         "zh_CN": "手风琴 (全部):",
@@ -6365,7 +7000,8 @@ translations = {
         "ca": "Acordió (Tots):",
         "de": "Akkordeon (Alle):",
         "uk": "Акордеон (Усі):",
-        "ru": "Выдвижная панель (все):"
+        "ru": "Выдвижная панель (все):",
+        "ar": "أكورديون (الكل):"
     },
     "Accordion (N/A):": {
         "zh_CN": "手风琴 (不适用):",
@@ -6375,7 +7011,8 @@ translations = {
         "ca": "Acordió (N/D):",
         "de": "Akkordeon (k. A.):",
         "uk": "Акордеон (Н/Д):",
-        "ru": "Выдвижная панель (н/д):"
+        "ru": "Выдвижная панель (н/д):",
+        "ar": "أكورديون (غير متاح):"
     },
     "Hide the least used docklets behind an expander in Categorized mode. Auto-Fit keeps as many as fit on screen, Top Most Used keeps the N most used. Docklets marked Keep Always Visible always stay": {
         "zh_CN": "在分类模式下将最少使用的插件隐藏在展开按钮后。自动适应尽可能保留屏幕可容纳的插件，最常使用保留最常用的 N 个插件。标记为始终显示的插件会一直保留",
@@ -6385,7 +7022,8 @@ translations = {
         "ca": "Amaga els docklets menys usats darrere d'un botó desplegable en mode categoritzat. Autoajust manté tants com càpiguen en pantalla, Més usats manté els N més usats. Els docklets marcats Mantén sempre visible resten sempre",
         "de": "Blendet im kategorisierten Modus die am seltensten verwendeten Docklets hinter einer Erweiterung aus. Auto-Fit behält so viele wie auf den Bildschirm passen, Meistgenutzte behält die N häufigsten. Als Immer sichtbar markierte Docklets bleiben immer sichtbar",
         "uk": "Приховує найрідше використовувані доклети за кнопкою розгортання в категорізованому режимі. Автопідбір залишає стільки, скільки вміщується на екрані, Найуживаніші залишає N найпопулярніших. Доклети з позначкою Завжди видимий залишаються завжди",
-        "ru": "Скрывать наименее используемые доклеты за кнопкой развёртывания в режиме категорий. «Автоподбор» оставляет столько, сколько помещается на экране, «Самые используемые» — N самых используемых. Доклеты с отметкой «Всегда видимый» остаются всегда"
+        "ru": "Скрывать наименее используемые доклеты за кнопкой развёртывания в режиме категорий. «Автоподбор» оставляет столько, сколько помещается на экране, «Самые используемые» — N самых используемых. Доклеты с отметкой «Всегда видимый» остаются всегда",
+        "ar": "إخفاء الأدوات الأقل استخدامًا خلف زر التوسيع في الوضع المصنّف. تبقي الملاءمة التلقائية ما يتسع على الشاشة، ويبقي الأكثر استخدامًا أول N أدوات. تبقى الأدوات المحددة ظاهرة دائمًا"
     },
     "Number of most used docklets kept visible": {
         "zh_CN": "保持可见的最常用插件数量",
@@ -6395,7 +7033,8 @@ translations = {
         "ca": "Nombre de docklets més usats que romanen visibles",
         "de": "Anzahl der meistgenutzten Docklets, die sichtbar bleiben",
         "uk": "Кількість найуживаніших доклетів, що залишаються видимими",
-        "ru": "Число самых используемых доклетов, остающихся видимыми"
+        "ru": "Число самых используемых доклетов, остающихся видимыми",
+        "ar": "عدد الأدوات الأكثر استخدامًا التي تبقى ظاهرة"
     },
     "Collapse docklets": {
         "zh_CN": "折叠插件",
@@ -6405,7 +7044,8 @@ translations = {
         "ca": "Plega els docklets",
         "de": "Docklets einklappen",
         "uk": "Згорнути доклети",
-        "ru": "Свернуть доклеты"
+        "ru": "Свернуть доклеты",
+        "ar": "طي الأدوات"
     },
     "Hidden docklets: %d": {
         "zh_CN": "已隐藏插件: %d",
@@ -6415,7 +7055,8 @@ translations = {
         "ca": "Docklets ocults: %d",
         "de": "Ausgeblendete Docklets: %d",
         "uk": "Приховані доклети: %d",
-        "ru": "Скрытые доклеты: %d"
+        "ru": "Скрытые доклеты: %d",
+        "ar": "الأدوات المخفية: %d"
     },
     "Applications Menu": {
         "zh_CN": "应用程序菜单",
@@ -6425,7 +7066,8 @@ translations = {
         "ca": "Menú d'aplicacions",
         "de": "Anwendungsmenü",
         "uk": "Меню програм",
-        "ru": "Меню приложений"
+        "ru": "Меню приложений",
+        "ar": "قائمة التطبيقات"
     },
     "A_pplications Menu": {
         "zh_CN": "应用程序菜单(_P)",
@@ -6435,7 +7077,8 @@ translations = {
         "ca": "Menú d'a_plicacions",
         "de": "_Anwendungsmenü",
         "uk": "Меню _програм",
-        "ru": "Меню _приложений"
+        "ru": "Меню _приложений",
+        "ar": "قائمة التطبيقات"
     },
     "Settings": {
         "zh_CN": "设置",
@@ -6445,7 +7088,8 @@ translations = {
         "ca": "Configuració",
         "de": "Einstellungen",
         "uk": "Налаштування",
-        "ru": "Настройки"
+        "ru": "Настройки",
+        "ar": "الإعدادات"
     },
     "Sound & Video": {
         "zh_CN": "影音",
@@ -6455,7 +7099,8 @@ translations = {
         "ca": "So i vídeo",
         "de": "Audio und Video",
         "uk": "Звук і відео",
-        "ru": "Аудио и видео"
+        "ru": "Аудио и видео",
+        "ar": "الصوت والفيديو"
     },
     "Universal Access": {
         "zh_CN": "辅助功能",
@@ -6465,7 +7110,8 @@ translations = {
         "ca": "Accés universal",
         "de": "Barrierefreiheit",
         "uk": "Спеціальні можливості",
-        "ru": "Специальные возможности"
+        "ru": "Специальные возможности",
+        "ar": "سهولة الاستخدام"
     },
     "Programming": {
         "zh_CN": "编程",
@@ -6475,7 +7121,8 @@ translations = {
         "ca": "Programació",
         "de": "Entwicklung",
         "uk": "Програмування",
-        "ru": "Программирование"
+        "ru": "Программирование",
+        "ar": "البرمجة"
     },
     "Education": {
         "zh_CN": "教育",
@@ -6485,7 +7132,8 @@ translations = {
         "ca": "Educació",
         "de": "Bildung",
         "uk": "Освіта",
-        "ru": "Образование"
+        "ru": "Образование",
+        "ar": "التعليم"
     },
     "Graphics": {
         "zh_CN": "图形",
@@ -6495,7 +7143,8 @@ translations = {
         "ca": "Gràfics",
         "de": "Grafik",
         "uk": "Графіка",
-        "ru": "Графика"
+        "ru": "Графика",
+        "ar": "الرسوميات"
     },
     "System Tools": {
         "zh_CN": "系统工具",
@@ -6505,7 +7154,8 @@ translations = {
         "ca": "Eines del sistema",
         "de": "Systemwerkzeuge",
         "uk": "Системні інструменти",
-        "ru": "Системные"
+        "ru": "Системные",
+        "ar": "أدوات النظام"
     },
     "Accessories": {
         "zh_CN": "附件",
@@ -6515,7 +7165,8 @@ translations = {
         "ca": "Accessoris",
         "de": "Zubehör",
         "uk": "Стандартні",
-        "ru": "Стандартные"
+        "ru": "Стандартные",
+        "ar": "الملحقات"
     },
     "No applications available": {
         "zh_CN": "没有可用的应用程序",
@@ -6525,7 +7176,8 @@ translations = {
         "ca": "No hi ha aplicacions disponibles",
         "de": "Keine Anwendungen verfügbar",
         "uk": "Немає доступних програм",
-        "ru": "Нет доступных приложений"
+        "ru": "Нет доступных приложений",
+        "ar": "لا توجد تطبيقات متاحة"
     },
     "System Tray": {
         "zh_CN": "系统托盘",
@@ -6535,7 +7187,8 @@ translations = {
         "ca": "Safata del sistema",
         "de": "System-Tray",
         "uk": "Системний лоток",
-        "ru": "Системный лоток"
+        "ru": "Системный лоток",
+        "ar": "صينية النظام"
     },
     "Show tray icons of applications (StatusNotifierItem) as docklets": {
         "zh_CN": "将应用程序的托盘图标 (StatusNotifierItem) 显示为插件",
@@ -6545,7 +7198,8 @@ translations = {
         "ca": "Mostra les icones de safata de les aplicacions (StatusNotifierItem) com a docklets",
         "de": "Tray-Symbole von Anwendungen (StatusNotifierItem) als Docklets anzeigen",
         "uk": "Показувати піктограми програм у лотку (StatusNotifierItem) як докліти",
-        "ru": "Показывать значки приложений в системном лотке (StatusNotifierItem) как доклеты"
+        "ru": "Показывать значки приложений в системном лотке (StatusNotifierItem) как доклеты",
+        "ar": "إظهار أيقونات صينية النظام (StatusNotifierItem) كأدوات شريط"
     },
     "Tray Icon Size (%):": {
         "zh_CN": "托盘图标大小 (%):",
@@ -6555,7 +7209,8 @@ translations = {
         "ca": "Mida de les icones de safata (%):",
         "de": "Tray-Symbolgröße (%):",
         "uk": "Розмір піктограм лотка (%):",
-        "ru": "Размер значков лотка (%):"
+        "ru": "Размер значков лотка (%):",
+        "ar": "حجم أيقونات الصينية (%):"
     },
     "Tray Icon": {
         "zh_CN": "托盘图标",
@@ -6565,7 +7220,8 @@ translations = {
         "ca": "Icona de safata",
         "de": "Tray-Symbol",
         "uk": "Піктограма лотка",
-        "ru": "Значок лотка"
+        "ru": "Значок лотка",
+        "ar": "أيقونة الصينية"
     },
     "Loading HD...": {
         "zh_CN": "正在加载高清地图...",
@@ -6575,7 +7231,8 @@ translations = {
         "ca": "Carregant HD...",
         "de": "HD wird geladen...",
         "uk": "Завантаження HD...",
-        "ru": "Загрузка HD..."
+        "ru": "Загрузка HD...",
+        "ar": "جارٍ تحميل الدقة العالية..."
     },
     "Loading Cities...": {
         "zh_CN": "正在加载城市...",
@@ -6585,7 +7242,8 @@ translations = {
         "ca": "Carregant ciutats...",
         "de": "Städte werden geladen...",
         "uk": "Завантаження міст...",
-        "ru": "Загрузка городов..."
+        "ru": "Загрузка городов...",
+        "ar": "جارٍ تحميل المدن..."
     },
     "Zoom In": {
         "zh_CN": "放大",
@@ -6595,7 +7253,8 @@ translations = {
         "ca": "Amplia",
         "de": "Vergrößern",
         "uk": "Збільшити",
-        "ru": "Увеличить"
+        "ru": "Увеличить",
+        "ar": "تكبير"
     },
     "Zoom Out": {
         "zh_CN": "缩小",
@@ -6605,7 +7264,8 @@ translations = {
         "ca": "Redueix",
         "de": "Verkleinern",
         "uk": "Зменшити",
-        "ru": "Уменьшить"
+        "ru": "Уменьшить",
+        "ar": "تصغير"
     },
     "Center on Home": {
         "zh_CN": "居中显示所在地",
@@ -6615,7 +7275,8 @@ translations = {
         "ca": "Centra a l'inici",
         "de": "Auf Heimat zentrieren",
         "uk": "Центрувати на домі",
-        "ru": "Центрировать на доме"
+        "ru": "Центрировать на доме",
+        "ar": "التركيز على الموقع الرئيسي"
     },
     "Auto": {
         "zh_CN": "自动",
@@ -6625,7 +7286,8 @@ translations = {
         "ca": "Auto",
         "de": "Auto",
         "uk": "Авто",
-        "ru": "Авто"
+        "ru": "Авто",
+        "ar": "تلقائي"
     },
     "Click any city or point on the map to set your weather location • Scroll/Pinch to zoom": {
         "zh_CN": "点击地图上的任意城市或位置以设置天气地点 • 滚轮/捏合缩放",
@@ -6635,7 +7297,8 @@ translations = {
         "ca": "Feu clic a qualsevol ciutat o punt del mapa per definir la ubicació meteorològica • Roda/Pessic per fer zoom",
         "de": "Klicken Sie auf eine Stadt oder einen Punkt auf der Karte, um Ihren Wetterstandort festzulegen • Scrollen/Pinch zum Zoomen",
         "uk": "Натисніть на будь-яке місто чи точку на карті, щоб встановити місце погоди • Прокручування/щипок для масштабування",
-        "ru": "Нажмите на любой город или точку на карте, чтобы задать местоположение погоды • Прокрутка/щипок для масштаба"
+        "ru": "Нажмите на любой город или точку на карте, чтобы задать местоположение погоды • Прокрутка/щипок для масштаба",
+        "ar": "اضغط على أي مدينة أو نقطة على الخريطة لتحديد موقع الطقس • مرّر أو قرّب للتكبير"
     },
     "Isobars & Pressure (H/L)": {
         "zh_CN": "等压线与气压中心 (H/L)",
@@ -6645,7 +7308,8 @@ translations = {
         "ca": "Isòbares i Pressió (H/L)",
         "de": "Isobaren & Luftdruck (H/L)",
         "uk": "Ізобари та тиск (H/L)",
-        "ru": "Изобары и давление (H/L)"
+        "ru": "Изобары и давление (H/L)",
+        "ar": "خطوط الضغط المتساوي (H/L)"
     },
     "Loading radar...": {
         "zh_CN": "正在加载雷达...",
@@ -6655,7 +7319,8 @@ translations = {
         "ca": "Carregant radar...",
         "de": "Radar wird geladen...",
         "uk": "Завантаження радара...",
-        "ru": "Загрузка радара..."
+        "ru": "Загрузка радара...",
+        "ar": "جارٍ تحميل الرادار..."
     },
     "Open Interactive Weather Map (H/L Pressure, Radar, Wind & Location)": {
         "zh_CN": "打开交互式天气地图（高低气压、雷达、风向与定位）",
@@ -6665,7 +7330,8 @@ translations = {
         "ca": "Obre el Mapa Meteorològic Interactiu (Pressió H/L, Radar, Vent i Ubicació)",
         "de": "Interaktive Wetterkarte öffnen (H/L-Druck, Radar, Wind & Standort)",
         "uk": "Відкрити інтерактивну карту погоди (тиск H/L, радар, вітер і місце)",
-        "ru": "Открыть интерактивную карту погоды (давление H/L, радар, ветер и место)"
+        "ru": "Открыть интерактивную карту погоды (давление H/L, радар, ветер и место)",
+        "ar": "فتح خريطة الطقس التفاعلية (الضغط، الرادار، الرياح والموقع)"
     },
     "Precipitation Radar & Clouds": {
         "zh_CN": "降水雷达与云层",
@@ -6675,7 +7341,8 @@ translations = {
         "ca": "Radar de Precipitacions i Núvols",
         "de": "Niederschlagsradar & Wolken",
         "uk": "Радар опадів та хмарність",
-        "ru": "Радар осадков и облачность"
+        "ru": "Радар осадков и облачность",
+        "ar": "رادار الهطول والسحب"
     },
     "Radar": {
         "zh_CN": "雷达",
@@ -6685,7 +7352,8 @@ translations = {
         "ca": "Radar",
         "de": "Radar",
         "uk": "Радар",
-        "ru": "Радар"
+        "ru": "Радар",
+        "ar": "الرادار"
     },
     "Search any city or town worldwide online...": {
         "zh_CN": "在线搜索全球任意城市或乡镇...",
@@ -6695,7 +7363,8 @@ translations = {
         "ca": "Cerca en línia qualsevol ciutat o municipi del món...",
         "de": "Weltweit online nach beliebigen Städten oder Orten suchen...",
         "uk": "Пошук будь-якого міста чи селища у світі онлайн...",
-        "ru": "Поиск любого города или населённого пункта в мире онлайн..."
+        "ru": "Поиск любого города или населённого пункта в мире онлайн...",
+        "ar": "ابحث عن أي مدينة أو بلدة حول العالم..."
     },
     "Switch Temperature Units (°C / °F)": {
         "zh_CN": "切换温度单位 (°C / °F)",
@@ -6705,7 +7374,8 @@ translations = {
         "ca": "Canvia les unitats de temperatura (°C / °F)",
         "de": "Temperatureinheit wechseln (°C / °F)",
         "uk": "Перемкнути одиниці температури (°C / °F)",
-        "ru": "Переключить единицы температуры (°C / °F)"
+        "ru": "Переключить единицы температуры (°C / °F)",
+        "ar": "تبديل وحدات الحرارة (°C / °F)"
     },
     "Weather Map": {
         "zh_CN": "天气地图",
@@ -6715,7 +7385,8 @@ translations = {
         "ca": "Mapa Meteorològic",
         "de": "Wetterkarte",
         "uk": "Карта погоди",
-        "ru": "Карта погоды"
+        "ru": "Карта погоды",
+        "ar": "خريطة الطقس"
     },
     "Wind": {
         "zh_CN": "风场",
@@ -6725,7 +7396,8 @@ translations = {
         "ca": "Vent",
         "de": "Wind",
         "uk": "Вітер",
-        "ru": "Ветер"
+        "ru": "Ветер",
+        "ar": "الرياح"
     },
     "Wind Vectors": {
         "zh_CN": "风向矢量",
@@ -6735,7 +7407,8 @@ translations = {
         "ca": "Vectors de Vent",
         "de": "Windvektoren",
         "uk": "Вектори вітру",
-        "ru": "Векторы ветра"
+        "ru": "Векторы ветра",
+        "ar": "أسهم الرياح"
     },
     "🌍 Weather Map...": {
         "zh_CN": "🌍 天气地图...",
@@ -6745,7 +7418,8 @@ translations = {
         "ca": "🌍 Mapa Meteo...",
         "de": "🌍 Wetterkarte...",
         "uk": "🌍 Карта погоди...",
-        "ru": "🌍 Карта погоды..."
+        "ru": "🌍 Карта погоды...",
+        "ar": "🌍 خريطة الطقس..."
     },
     "Relief": {
         "zh_CN": "地形",
@@ -6755,7 +7429,8 @@ translations = {
         "ca": "Relleu",
         "de": "Relief",
         "uk": "Рельєф",
-        "ru": "Рельеф"
+        "ru": "Рельеф",
+        "ar": "التضاريس"
     },
     "Physical Elevation & 3D Hillshade": {
         "zh_CN": "物理海拔与 3D 山体阴影",
@@ -6765,7 +7440,8 @@ translations = {
         "ca": "Elevació Física i Ombrejat 3D",
         "de": "Physische Höhe & 3D-Schummerung",
         "uk": "Фізичний рельєф та 3D-тіні",
-        "ru": "Физический рельеф и 3D-тени"
+        "ru": "Физический рельеф и 3D-тени",
+        "ar": "الارتفاعات الطبيعية والتظليل ثلاثي الأبعاد"
     },
     "Highways & Major Roads": {
         "zh_CN": "高速公路与主要干道",
@@ -6775,7 +7451,8 @@ translations = {
         "ca": "Autopistes i Carreteres Principals",
         "de": "Autobahnen & Hauptstraßen",
         "uk": "Автомагістралі та головні дороги",
-        "ru": "Автомагистрали и главные дороги"
+        "ru": "Автомагистрали и главные дороги",
+        "ar": "الطرق السريعة والرئيسية"
     },
     "Timezones & Day/Night": {
         "zh_CN": "时区与昼夜分界",
@@ -6785,7 +7462,8 @@ translations = {
         "ca": "Fusos Horaris i Dia/Nit",
         "de": "Zeitzonen & Tag/Nacht",
         "uk": "Часові пояси та День/Ніч",
-        "ru": "Часовые пояса и День/Ночь"
+        "ru": "Часовые пояса и День/Ночь",
+        "ar": "المناطق الزمنية والليل والنهار"
     },
     "Temp": {
         "zh_CN": "气温",
@@ -6795,7 +7473,8 @@ translations = {
         "ca": "Temp",
         "de": "Temp",
         "uk": "Темп",
-        "ru": "Темп"
+        "ru": "Темп",
+        "ar": "الحرارة"
     },
     "Temperature Heatmap & Values": {
         "zh_CN": "气温热力图与数值",
@@ -6805,7 +7484,8 @@ translations = {
         "ca": "Mapa Tèrmic i Valors de Temperatura",
         "de": "Temperatur-Heatmap & Werte",
         "uk": "Теплова карта температур і значення",
-        "ru": "Тепловая карта температур и значения"
+        "ru": "Тепловая карта температур и значения",
+        "ar": "خريطة الحرارة والقيم"
     },
     "Live": {
         "zh_CN": "实时",
@@ -6815,7 +7495,8 @@ translations = {
         "ca": "En directe",
         "de": "Live",
         "uk": "Наживо",
-        "ru": "Прямой эфир"
+        "ru": "Прямой эфир",
+        "ar": "مباشر"
     },
     "Satellite": {
         "zh_CN": "卫星",
@@ -6825,7 +7506,8 @@ translations = {
         "ca": "Satèl·lit",
         "de": "Satellit",
         "uk": "Супутник",
-        "ru": "Спутник"
+        "ru": "Спутник",
+        "ar": "الأقمار الصناعية"
     },
     "Forecast": {
         "zh_CN": "预报",
@@ -6835,7 +7517,8 @@ translations = {
         "ca": "Previsió",
         "de": "Vorhersage",
         "uk": "Прогноз",
-        "ru": "Прогноз"
+        "ru": "Прогноз",
+        "ar": "التوقعات"
     },
     "Play / Pause 12-hour weather timeline (-6h Satellite to +6h Forecast)": {
         "zh_CN": "播放/暂停 12 小时天气时间轴（-6小时卫星至 +6小时预报）",
@@ -6845,7 +7528,8 @@ translations = {
         "ca": "Reprodueix / Pausa la línia temporal meteo de 12 h (-6h Satèl·lit a +6h Previsió)",
         "de": "12-Stunden-Wetterzeitachse wiedergeben / pausieren (-6h Satellit bis +6h Vorhersage)",
         "uk": "Відтворити / Призупинити 12-годинну шкалу погоди (-6 год Супутник до +6 год Прогноз)",
-        "ru": "Воспроизвести / Пауза 12-часовой шкалы погоды (-6 ч Спутник до +6 ч Прогноз)"
+        "ru": "Воспроизвести / Пауза 12-часовой шкалы погоды (-6 ч Спутник до +6 ч Прогноз)",
+        "ar": "تشغيل / إيقاف الخط الزمني للطقس (12 ساعة: -6 أقمار صناعية إلى +6 توقعات)"
     },
     "Jump back to Live weather": {
         "zh_CN": "返回实时天气",
@@ -6855,7 +7539,8 @@ translations = {
         "ca": "Torna a la meteorologia en directe",
         "de": "Zurück zum Live-Wetter",
         "uk": "Повернутися до поточної погоди",
-        "ru": "Вернуться к текущей погоде"
+        "ru": "Вернуться к текущей погоде",
+        "ar": "العودة إلى الطقس المباشر"
     },
     "Rain Intensity": {
         "zh_CN": "降雨强度",
@@ -6865,7 +7550,8 @@ translations = {
         "ca": "Intensitat de pluja",
         "de": "Regenintensität",
         "uk": "Інтенсивність дощу",
-        "ru": "Интенсивность дождя"
+        "ru": "Интенсивность дождя",
+        "ar": "شدة المطر"
     },
     "Temperature": {
         "zh_CN": "温度",
@@ -6875,7 +7561,8 @@ translations = {
         "ca": "Temperatura",
         "de": "Temperatur",
         "uk": "Температура",
-        "ru": "Температура"
+        "ru": "Температура",
+        "ar": "درجة الحرارة"
     },
     "Elevation": {
         "zh_CN": "海拔",
@@ -6885,7 +7572,8 @@ translations = {
         "ca": "Altitud",
         "de": "Höhe",
         "uk": "Висота",
-        "ru": "Высота"
+        "ru": "Высота",
+        "ar": "الارتفاع"
     },
     "High": {
         "zh_CN": "高压",
@@ -6895,7 +7583,8 @@ translations = {
         "ca": "Alta",
         "de": "Hoch",
         "uk": "Високий",
-        "ru": "Высокое"
+        "ru": "Высокое",
+        "ar": "مرتفع"
     },
     "Low": {
         "zh_CN": "低压",
@@ -6905,7 +7594,8 @@ translations = {
         "ca": "Baixa",
         "de": "Tief",
         "uk": "Низький",
-        "ru": "Низкое"
+        "ru": "Низкое",
+        "ar": "منخفض"
     },
     "🌍 City Chooser / Weather Map": {
         "zh_CN": "🌍 选择城市 / 天气地图",
@@ -6915,7 +7605,8 @@ translations = {
         "ca": "🌍 Tria Ciutat / Mapa del Temps",
         "de": "🌍 Stadt wählen / Wetterkarte",
         "uk": "🌍 Вибір міста / Карта погоди",
-        "ru": "🌍 Выбор города / Карта погоды"
+        "ru": "🌍 Выбор города / Карта погоды",
+        "ar": "🌍 اختيار المدينة / خريطة الطقس"
     },
     "📍 Pick on Map": {
         "zh_CN": "📍 在地图上选择",
@@ -6925,7 +7616,8 @@ translations = {
         "ca": "📍 Tria al Mapa",
         "de": "📍 Auf Karte wählen",
         "uk": "📍 Обрати на карті",
-        "ru": "📍 Выбрать на карте"
+        "ru": "📍 Выбрать на карте",
+        "ar": "📍 اختيار من الخريطة"
     },
     "Click the map to choose your weather city": {
         "zh_CN": "点击地图以选择天气城市",
@@ -6935,7 +7627,8 @@ translations = {
         "ca": "Fes clic al mapa per triar la ciutat meteorològica",
         "de": "Klicken Sie auf die Karte, um Ihre Wetterstadt zu wählen",
         "uk": "Натисніть на карту, щоб обрати місто для погоди",
-        "ru": "Нажмите на карту, чтобы выбрать город для погоды"
+        "ru": "Нажмите на карту, чтобы выбрать город для погоды",
+        "ar": "اضغط على الخريطة لاختيار مدينة الطقس"
     },
     "Drag to pan • Scroll/Pinch to zoom • Click 📍 Pick on Map or search to change city": {
         "zh_CN": "拖动平移 • 滚轮/双指缩放 • 点击 📍 在地图上选择 或搜索以更改城市",
@@ -6945,7 +7638,8 @@ translations = {
         "ca": "Arrossega per moure • Roda/Pessic per zoom • Clica 📍 Tria al Mapa o cerca per canviar ciutat",
         "de": "Ziehen zum Verschieben • Scrollen/Pinch zum Zoomen • Klick auf 📍 Auf Karte wählen oder suchen",
         "uk": "Перетягніть для переміщення • Колесо/щипок для масштабу • Натисніть 📍 Обрати на карті або пошук",
-        "ru": "Перетащите для перемещения • Колесо/щипок для масштаба • Нажмите 📍 Выбрать на карте или поиск"
+        "ru": "Перетащите для перемещения • Колесо/щипок для масштаба • Нажмите 📍 Выбрать на карте или поиск",
+        "ar": "اسحب للتحريك • مرّر أو قرّب للتكبير • اضغط 📍 اختيار من الخريطة أو ابحث لتغيير المدينة"
     }
 }
 
@@ -7013,6 +7707,14 @@ languages = [
         "team": "Russian <ru@li.org>",
         "plural": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n",
         "author": "sfs <sfslinux@gmail.com>"
+    },
+    {
+        "code": "ar",
+        "name": "Arabic",
+        "locale": "ar_SA.UTF-8",
+        "team": "Arabic <ar@li.org>",
+        "plural": "nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n",
+        "author": "ds1s1s1 <345260045+ds1s1s1@users.noreply.github.com>"
     }
 ]
 
